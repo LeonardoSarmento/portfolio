@@ -1,4 +1,11 @@
-# portfolio
+# starter
+
+> **Template de projeto.** Monorepo pronto (TanStack Start, Hono, tRPC, Better Auth, Drizzle, Cloudflare D1, Alchemy) e a documentação que registra as decisões de arquitetura, organização e padrões. Para começar um projeto novo, rode `pnpm docs:dev` e abra **Guias → Usar este template** (arquivo `apps/fumadocs/content/docs/guias/usar-este-template.mdx`).
+>
+> ```bash
+> node scripts/init-project.mjs --name meu-app --repo meu-usuario/meu-app --title "Meu App"
+> pnpm install
+> ```
 
 This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines React, TanStack Start, Hono, TRPC, and more.
 
@@ -119,7 +126,7 @@ Alchemy creates a stage-specific Axiom dataset and a least-privilege ingest toke
 ## Project Structure
 
 ```
-portfolio/
+starter/
 ├── apps/
 │   ├── web/         # Frontend application (React + TanStack Start)
 │   ├── server/      # Backend API (Hono, TRPC)
