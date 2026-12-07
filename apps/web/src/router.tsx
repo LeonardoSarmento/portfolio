@@ -7,6 +7,7 @@ import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import { toast } from "@portfolio/ui/components/toast";
 
 import Loader from "./components/loader";
+import { NotFound } from "./components/not-found";
 import { ENV } from "./env.public";
 import { routeTree } from "./routeTree.gen";
 import { TRPCProvider } from "./utils/trpc";
@@ -56,7 +57,7 @@ export const getRouter = () => {
     defaultPreloadStaleTime: 0,
     context: { trpc, queryClient },
     defaultPendingComponent: () => <Loader />,
-    defaultNotFoundComponent: () => <div>Not Found</div>,
+    defaultNotFoundComponent: () => <NotFound title="Página não encontrada" />,
     Wrap: ({ children }) => (
       <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
         {children}

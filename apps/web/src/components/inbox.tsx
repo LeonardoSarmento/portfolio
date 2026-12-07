@@ -50,6 +50,8 @@ export function Inbox({
   });
 
   const rows = table.getRowModel().rows;
+  // On phones the list and the reading pane are separate screens (H11).
+  const reading = slug !== undefined;
   const index = rows.findIndex((r) => r.original.slug === slug);
   const open = (i: number) => {
     const row = rows[i];
@@ -60,7 +62,8 @@ export function Inbox({
   useHotkey("Escape", () => void navigate({ to: "/", search: { label } }));
 
   return (
-    <div className="grid h-full grid-cols-[12rem_22rem_1fr] overflow-hidden">
+    <div className="grid h-full grid-cols-[minmax(0,1fr)] overflow-hidden md:grid-cols-[12rem_22rem_1fr]">
+      <div className="hidden md:block">
       <SideNav>
         <p className="text-muted-foreground mt-4 px-2 text-xs uppercase">Labels</p>
         {labels.map((l) => (
@@ -74,7 +77,32 @@ export function Inbox({
           </Link>
         ))}
       </SideNav>
-      <ul className="overflow-y-auto border-r">
+      </div>
+      <div className={`flex min-h-0 flex-col border-r ${reading ? "hidden md:flex" : ""}`}>
+      <nav
+        aria-label="Labels"
+        className="flex gap-2 overflow-x-auto border-b px-3 py-2 text-xs md:hidden"
+      >
+        <Link
+          to="/"
+          search={{}}
+          activeOptions={{ exact: true, includeSearch: true }}
+          className="bg-muted data-[status=active]:bg-primary data-[status=active]:text-primary-foreground rounded px-2 py-1 whitespace-nowrap"
+        >
+          Todos
+        </Link>
+        {labels.map((l) => (
+          <Link
+            key={l}
+            to="/"
+            search={{ label: l }}
+            className="bg-muted data-[status=active]:bg-primary data-[status=active]:text-primary-foreground rounded px-2 py-1 whitespace-nowrap"
+          >
+            {l}
+          </Link>
+        ))}
+      </nav>
+      <ul className="overflow-y-auto">
         <li className="text-muted-foreground flex gap-3 border-b px-3 py-2 text-xs">
           {table.getHeaderGroups()[0]?.headers
             .filter((h) => h.column.id === "date")
@@ -84,6 +112,16 @@ export function Inbox({
               </button>
             ))}
         </li>
+        {rows.length === 0 ? (
+          <li className="text-muted-foreground px-3 py-6 text-sm">
+            Nenhum e-mail aqui.{" "}
+            {label ? (
+              <Link to="/" search={{}} className="underline">
+                Ver todos
+              </Link>
+            ) : null}
+          </li>
+        ) : null}
         {table.getRowModel().rows.map((row) => (
           <li key={row.id} className="border-b">
             <Link
@@ -110,7 +148,19 @@ export function Inbox({
           </li>
         ))}
       </ul>
-      <main className="overflow-y-auto p-8">{children}</main>
+      </div>
+      <main className={`overflow-y-auto p-4 md:p-8 ${reading ? "" : "hidden md:block"}`}>
+        {reading ? (
+          <Link
+            to="/"
+            search={{ label }}
+            className="text-muted-foreground mb-4 block text-sm md:hidden"
+          >
+            ← Caixa de entrada
+          </Link>
+        ) : null}
+        {children}
+      </main>
     </div>
   );
 }

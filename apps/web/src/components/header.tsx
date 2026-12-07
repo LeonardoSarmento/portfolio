@@ -13,7 +13,7 @@ export default function Header() {
   return (
     <div>
       <div className="flex flex-row items-center justify-between px-2 py-1">
-        <nav aria-label="Principal" className="flex gap-4 text-lg">
+        <nav aria-label="Principal" className="flex min-w-0 gap-3 overflow-x-auto text-base whitespace-nowrap md:gap-4 md:text-lg">
           {links.map(({ to, label }) => {
             return (
               <Link key={to} to={to}>
@@ -22,7 +22,7 @@ export default function Header() {
             );
           })}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <UserMenu />
         </div>
       </div>

@@ -117,12 +117,19 @@ try {
     }
     throw new Error(`Timeout em ${path}`);
   };
+  const textFits = () =>
+    evaluate(`(() => {
+      const bad = [...document.querySelectorAll('main p, main h1, main h2, main h3, main li, main a, ul li, ul a, ul div')]
+        .filter((el) => !el.closest('pre') && !el.closest('nav') && el.offsetParent)
+        .filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1);
+      return bad.length === 0;
+    })()`);
   const hasText = (t) => `() => document.body.innerText.includes(${JSON.stringify(t)})`;
 
   for (const [name, w, h, mobile] of [["desktop", 1280, 800, false], ["mobile", 390, 844, true]]) {
     await viewport(w, h, mobile);
     console.log(`Posts continuam funcionando (${name})`);
-    await go("/", hasText("Selecione um e-mail"));
+    await go("/", hasText("Olá, mundo"));
     check("home lista os posts", (await text()).includes("Olá, mundo"));
     if (!mobile) {await shot(`0-posts-home-${name}`);}
     if (!mobile) {
@@ -142,7 +149,7 @@ try {
       check("K abre o post mais novo", afterK.startsWith("/posts/") && afterK === "/posts/por-que-tanstack");
     }
     if (mobile) {
-      await go("/", hasText("Selecione"));
+      await go("/", hasText("Olá, mundo"));
       check("header leva a Projetos no celular", await evaluate(`!!document.querySelector('nav[aria-label="Principal"] a[href="/projetos"]')`));
     }
     console.log(`Lista (${name})`);
@@ -159,7 +166,7 @@ try {
       );
       check(
         "sem rolagem horizontal",
-        await evaluate(`document.documentElement.scrollWidth <= window.innerWidth`),
+        await evaluate(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`),
       );
     }
     await shot(`1-lista-${name}`);
@@ -180,9 +187,10 @@ try {
         "no celular só a leitura aparece, com voltar",
         detail.includes("← Projetos") && !detail.includes("Vários jogos"),
       );
+      check("nenhum texto cortado à direita no detalhe", await textFits());
       check(
         "sem rolagem horizontal no detalhe",
-        await evaluate(`document.documentElement.scrollWidth <= window.innerWidth`),
+        await evaluate(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`),
       );
     }
     await shot(`2-detalhe-${name}`);

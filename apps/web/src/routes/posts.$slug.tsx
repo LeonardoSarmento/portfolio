@@ -4,6 +4,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { BotAvatar } from "@/components/bot-avatar";
 import { Inbox } from "@/components/inbox";
 import { MarkdownBody } from "@/components/markdown";
+import { NotFound } from "@/components/not-found";
 import { postsQueryOptions } from "@/lib/posts";
 
 export const Route = createFileRoute("/posts/$slug")({
@@ -14,8 +15,19 @@ export const Route = createFileRoute("/posts/$slug")({
     const posts = await context.queryClient.ensureQueryData(postsQueryOptions);
     if (!posts.some((p) => p.slug === params.slug)) {throw notFound();}
   },
+  notFoundComponent: PostNotFound,
   component: PostPage,
 });
+
+function PostNotFound() {
+  const { slug } = Route.useParams();
+  const { label } = Route.useSearch();
+  return (
+    <Inbox label={label} slug={slug}>
+      <NotFound title="Post não encontrado" hint="Esse post não existe ou foi removido." />
+    </Inbox>
+  );
+}
 
 function PostPage() {
   const { slug } = Route.useParams();

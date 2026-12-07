@@ -10,7 +10,7 @@ export function ProjectsView({ children }: { children: ReactNode }) {
   // On phones the list and the reading pane are separate screens (H11).
   const reading = useParams({ strict: false }).slug !== undefined;
   return (
-    <div className="grid h-full grid-cols-1 overflow-hidden md:grid-cols-[12rem_22rem_1fr]">
+    <div className="grid h-full grid-cols-[minmax(0,1fr)] overflow-hidden md:grid-cols-[12rem_22rem_1fr]">
       <div className="hidden md:block">
         <SideNav />
       </div>

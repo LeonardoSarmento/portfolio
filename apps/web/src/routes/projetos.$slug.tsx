@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { MarkdownBody } from "@/components/markdown";
+import { NotFound } from "@/components/not-found";
 import { projectsQueryOptions } from "@/lib/projects";
 
 export const Route = createFileRoute("/projetos/$slug")({
@@ -13,10 +14,7 @@ export const Route = createFileRoute("/projetos/$slug")({
   },
   head: ({ loaderData }) => ({ meta: [{ title: loaderData?.title ?? "Projetos" }] }),
   notFoundComponent: () => (
-    <div>
-      <h1 className="font-heading text-xl font-semibold">Projeto não encontrado</h1>
-      <p className="text-muted-foreground mt-2 text-sm">Esse projeto não existe ou foi removido.</p>
-    </div>
+    <NotFound title="Projeto não encontrado" hint="Esse projeto não existe ou foi removido." />
   ),
   component: ProjectPage,
 });
