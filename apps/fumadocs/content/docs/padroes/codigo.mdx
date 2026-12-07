@@ -47,13 +47,14 @@ O par obrigatório para dados que uma rota precisa:
 
 ```tsx
 export const Route = createFileRoute("/posts/$slug")({
-  loader: ({ context }) =>
-    context.queryClient.query({ ...postsQueryOptions, staleTime: "static" }),
+  loader: ({ context, params }) =>
+    context.queryClient.ensureQueryData(postOptions(context.trpc, params.slug)),
   component: PostPage,
 });
 
 function PostPage() {
-  const { data: posts } = useSuspenseQuery(postsQueryOptions);
+  const { slug } = Route.useParams();
+  const { data: post } = usePost(slug); // useSuspenseQuery(postOptions(trpc, slug))
   // ...
 }
 ```

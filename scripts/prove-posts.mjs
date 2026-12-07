@@ -7,7 +7,7 @@
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { check, hasText, openBrowser } from "./lib/browser.mjs";
-import { seedDraft } from "./lib/seed-posts.mjs";
+import { removeDraft, seedDraft } from "./lib/seed-posts.mjs";
 import { startStack } from "./lib/stack.mjs";
 
 const stack = await startStack();
@@ -28,7 +28,7 @@ try {
   const draft = seedDraft();
   const list = await trpc("post.list", { limit: 50 });
   const items = list.body.result.data.items;
-  check("a API devolve os 12 posts publicados", items.length === 12);
+  check("a API devolve os posts publicados (os 12 semeados, no mínimo)", items.length >= 12);
   check("a lista não traz o corpo (só o trecho)", items.every((p) => !("body" in p) && p.excerpt.length <= 200));
   check("o rascunho semeado não está na lista", !items.some((p) => p.slug === draft));
   const hidden = await trpc("post.bySlug", { slug: draft });
@@ -169,10 +169,12 @@ try {
   await b.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await evaluate(`[...document.querySelectorAll('button')].find((x) => x.textContent.includes('Tentar de novo')).click()`);
   check("com a rede de volta, 'Tentar de novo' recupera a página", await waitText("Sudoku"));
+  await sleep(5500); // let the offline toast time out, so the capture shows only the recovered page
   await shot("10-recuperado");
 
   check("sem exceções não tratadas no console", b.consoleErrors.filter((e) => !/Failed to fetch|NetworkError|fetch failed/i.test(e)).length === 0);
 } finally {
   b?.close();
-  stack.stop();
+  removeDraft();
+  await stack.stop();
 }

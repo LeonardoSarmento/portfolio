@@ -81,3 +81,8 @@ export function seedDraft(slug = "rascunho-secreto") {
   );
   return slug;
 }
+
+/** Removes the draft fixture, so a proof leaves the dev database as it found it. */
+export function removeDraft(slug = "rascunho-secreto") {
+  withD1((db) => db.prepare("delete from post where slug = ? and status = 'draft'").run(slug));
+}

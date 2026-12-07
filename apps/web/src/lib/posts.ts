@@ -21,9 +21,24 @@ export type Post = {
 
 type Trpc = TRPCOptionsProxy<AppRouter>;
 
-/** The excerpt is raw Markdown; the list preview is plain text without the markup. */
+/**
+ * The excerpt is raw Markdown, cut at 200 characters; the list preview is plain text. Only markup is
+ * removed (fences, headings, list markers, emphasis, link targets), so "2048" and "Node.js" stay.
+ */
 function previewOf(excerpt: string) {
-  return excerpt.replaceAll(/[#>*`|\-\d.]+/g, " ").replaceAll(/\s+/g, " ").trim().slice(0, 120);
+  return excerpt
+    .replaceAll(/```[\s\S]*?(```|$)/g, " ")
+    .replaceAll(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replaceAll(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+/gm, "")
+    .replaceAll(/[*`|~]/g, " ")
+    .replaceAll(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
+}
+
+/** The author's calendar day, in Brazil's time zone: a post published at 22h still shows its own day. */
+export function dayOf(iso: string | null) {
+  return iso ? new Date(iso).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }) : "";
 }
 
 type Row = { slug: string; subject: string; labels: Array<string>; publishedAt: string | null; excerpt: string };
@@ -34,7 +49,7 @@ function toPost(row: Row): Post {
     subject: row.subject,
     from: AUTHOR_NAME,
     // Dates travel as ISO strings (no transformer, ADR 0028); the list shows the day.
-    date: row.publishedAt?.slice(0, 10) ?? "",
+    date: dayOf(row.publishedAt),
     labels: row.labels,
     preview: previewOf(row.excerpt),
   };

@@ -5,7 +5,7 @@ import { BotAvatar } from "@/components/bot-avatar";
 import { Inbox } from "@/components/inbox";
 import { MarkdownBody } from "@/components/markdown";
 import { NotFound } from "@/components/not-found";
-import { AUTHOR_NAME, isNotFound, listPostsOptions, postOptions, usePost } from "@/lib/posts";
+import { AUTHOR_NAME, dayOf, isNotFound, listPostsOptions, postOptions, usePost } from "@/lib/posts";
 
 export const Route = createFileRoute("/posts/$slug")({
   validateSearch: (s: Record<string, unknown>): { label?: string } => ({
@@ -15,7 +15,8 @@ export const Route = createFileRoute("/posts/$slug")({
     const { queryClient, trpc } = context;
     // A slug the server would refuse (uppercase, underscore, too long) is "no such post", not a failure.
     if (!postSlug.safeParse({ slug: params.slug }).success) {throw notFound();}
-    // The list warms the cache for the column beside the post; the post itself decides 404.
+    // Both are part of the page (the list is the column beside the post). Settling both first lets
+    // the post decide 404 even when the list is slow; any other failure goes to the error state.
     const [, post] = await Promise.allSettled([
       queryClient.ensureQueryData(listPostsOptions(trpc)),
       queryClient.ensureQueryData(postOptions(trpc, params.slug)),
@@ -53,7 +54,7 @@ function PostPage() {
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{AUTHOR_NAME}</p>
           <p className="text-muted-foreground text-xs tabular-nums">
-            para: você · {post.publishedAt?.slice(0, 10)}
+            para: você · {dayOf(post.publishedAt)}
           </p>
         </div>
       </div>

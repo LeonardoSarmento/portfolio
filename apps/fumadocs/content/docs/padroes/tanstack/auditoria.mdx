@@ -34,7 +34,7 @@ Comparação do código de `apps/web` com as regras de [Query](/docs/padroes/tan
 | Leitura com `useSuspenseQuery`, sem `useLoaderData` | `components/inbox.tsx`, `routes/posts.$slug.tsx` |
 | Sem callbacks em `useQuery` | nenhum uso |
 | Erro global em `QueryCache`, não por observador | `router.tsx` |
-| `queryOptions` compartilhado entre loader e componente | `postsQueryOptions` em `lib/posts.ts` |
+| `queryOptions` compartilhado entre loader e componente | `listPostsOptions` e `postOptions` em `lib/posts.ts` |
 | tRPC com `createTRPCOptionsProxy` e `useTRPC` | `utils/trpc.ts`, `router.tsx` |
 | Fronteira real de dados no servidor | `protectedProcedure` e `authMiddleware` em `getUser` |
 | `Link` com `params` (sem interpolar na string) | `components/inbox.tsx` |

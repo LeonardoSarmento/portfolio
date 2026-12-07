@@ -4,18 +4,21 @@ description: "Posts em Markdown, frontmatter, renderização e a evolução para
 icon: FileText
 ---
 
-## Hoje: arquivos Markdown no repositório
+## Hoje: posts vêm da API
 
-Posts vivem em `apps/web/src/content/posts/*.md`. O arquivo é lido **no build** com `import.meta.glob` (`query: "?raw"`, `eager: true`) em `apps/web/src/lib/posts.ts`, convertido em objetos `Post` e exposto como `postsQueryOptions` do TanStack Query.
+O site lê os posts do servidor (`post.list` e `post.bySlug`, tRPC) em `apps/web/src/lib/posts.ts`: `listPostsOptions` e `postOptions` servem o loader e o componente, `usePosts` e `usePost` leem com `useSuspenseQuery`. Os arquivos `apps/web/src/content/posts/*.md` **não entram mais no site**: são só a fonte de semente do banco local (`scripts/seed-posts.mjs`) e o formato de importação.
 
 ```mermaid
 flowchart LR
-  md["arquivo .md"] --> parse["parse<br/>frontmatter + corpo"] --> posts["Post[]"] --> query["Query<br/>query() no loader"]
+  d1["D1<br/>tabela post"] --> api["post.list<br/>post.bySlug"] --> query["Query<br/>loader + useSuspenseQuery"]
   query --> inbox["Inbox<br/>TanStack Table"]
   query --> post["Post aberto<br/>react-markdown"]
+  md["arquivo .md"] -. semente .-> d1
 ```
 
-### Formato de um post
+O 404 é decidido pelo servidor: um post inexistente, um rascunho e um slug malformado (maiúscula, sublinhado, mais de 80 caracteres) respondem igual, `notFound()`.
+
+### Formato de um post em arquivo (semente)
 
 ```md
 ---
@@ -71,7 +74,7 @@ O servidor já guarda e serve posts ([ADR 0006](/docs/decisoes/produto-e-stack/0
 
 - A checagem de slug repetido está **no próprio `INSERT`/`UPDATE`** (`ON CONFLICT DO NOTHING` e `NOT EXISTS`), então duas gravações simultâneas não disputam o mesmo endereço ([ADR 0033](/docs/decisoes/banco/0033-escritas-atomicas-no-d1)).
 - Diferenças da proposta original: `labels` ficou como JSON na própria linha (a tabela `label` com relação muitos-para-muitos não se justifica com poucas labels por post); `author_id`, `cover` e `preview` ficam para quando houver mais de um autor, imagens de capa e prévia escrita à mão.
-- A troca da fonte no site **não é transparente**: `loadPosts` já é assíncrona, mas `post.list` não traz `body` nem `from`, e devolve `publishedAt` como data, não `date` em texto. A página do post passa a usar `post.bySlug`, a lista precisa seguir o cursor, e a prévia (hoje sem marcação) é gerada a partir do trecho em Markdown. Isso é a próxima fatia.
+- A troca da fonte no site **não foi transparente** e já está feita: `post.list` não traz `body` nem `from` e devolve `publishedAt` como texto ISO, então a página do post usa `post.bySlug`, o remetente é uma constante (`AUTHOR_NAME`) e a prévia é gerada do trecho em Markdown. A lista lê **uma página** no teto do servidor (50); seguir o `nextCursor` fica para quando houver mais posts que isso.
 - Ficam para depois: esquemas Zod de **saída** ([ADR 0034](/docs/decisoes/banco/0034-acesso-a-dados), item 8) e a tabela `post_version` do histórico (F3).
 - Texto: `subject` e `body` passam pelo mesmo filtro de caracteres perigosos do formulário de contato (controles, marcas de direção e sobreposição bidirecional). O corpo aceita tabulação e quebras de linha; recusar NUL importa porque o `length()` do SQLite para nele e anularia o `CHECK` de tamanho.
 

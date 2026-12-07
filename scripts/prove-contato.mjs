@@ -109,5 +109,5 @@ try {
   check("sem exceções no console", b.consoleErrors.length === 0);
 } finally {
   b?.close();
-  stack.stop();
+  await stack.stop();
 }

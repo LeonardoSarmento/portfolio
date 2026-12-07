@@ -24,17 +24,17 @@ function portInUse(port) {
   });
 }
 
-export async function startStack({ timeoutMs = 240_000 } = {}) {
+export async function startStack({ timeoutMs = 240_000, allowSignup = "false" } = {}) {
   for (const port of [3000, 3001]) {
     if (await portInUse(port)) {
       throw new Error(`A porta ${port} já está em uso. Encerre o outro servidor de desenvolvimento e rode de novo.`);
     }
   }
-  // ALLOW_SIGNUP is forced off so a local .env can never open sign-up during a proof.
+  // ALLOW_SIGNUP is forced (off by default) so a local .env can never open sign-up during a proof.
   const child = spawn("pnpm", ["dev:infra"], {
     shell: true,
     stdio: ["ignore", "pipe", "pipe"],
-    env: { ...process.env, ALLOW_SIGNUP: "false" },
+    env: { ...process.env, ALLOW_SIGNUP: allowSignup },
   });
   const lines = [];
   const webUrl = WEB_URL;
@@ -55,14 +55,25 @@ export async function startStack({ timeoutMs = 240_000 } = {}) {
   child.stdout.on("data", onData);
   child.stderr.on("data", onData);
 
-  const stop = () => {
+  // Kills the whole tree, then waits until both ports are really free: the runtime takes a moment
+  // to release them, and the next run (or the next stack in the same script) would trip on that.
+  const stop = async () => {
     spawnSync("taskkill", ["/pid", String(child.pid), "/t", "/f"], { stdio: "ignore" });
+    for (let i = 0; i < 60 && ((await portInUse(3000)) || (await portInUse(3001))); i += 1) {
+      await sleep(500);
+    }
   };
+
+  // Ctrl+C must not leave the workerd runtime behind.
+  process.once("SIGINT", async () => {
+    await stop();
+    process.exit(130);
+  });
 
   const deadline = Date.now() + timeoutMs;
   while (!serverUrl) {
     if (exited || Date.now() > deadline) {
-      stop();
+      await stop();
       throw new Error(
         `A pilha não subiu (${exited ? "o processo terminou" : "tempo esgotado"}):\n${lines.slice(-25).join("\n")}`,
       );
@@ -84,7 +95,7 @@ export async function startStack({ timeoutMs = 240_000 } = {}) {
         // not up yet
       }
       if (i > 120) {
-        stop();
+        await stop();
         throw new Error(`Sem resposta de ${url}`);
       }
       await sleep(500);

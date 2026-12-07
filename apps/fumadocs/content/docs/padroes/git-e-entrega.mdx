@@ -60,7 +60,7 @@ Uma tarefa só está pronta quando **cada item** abaixo tem evidência:
 
 Prova é **gerada por script**, não feita à mão, e roda contra a **pilha real**, sem respostas falsas:
 
-1. O script sobe `alchemy dev` (`scripts/lib/stack.mjs`): o Worker do servidor em `localhost:3000`, o web em `localhost:3001` (a origem que o servidor aceita no CORS) e o D1 local com as migrações aplicadas. O cadastro fica **fechado** durante a prova. As portas 3000 e 3001 precisam estar livres; o script avisa se não estiverem.
+1. O script sobe `alchemy dev` (`scripts/lib/stack.mjs`): o Worker do servidor em `localhost:3000`, o web em `localhost:3001` (a origem que o servidor aceita no CORS) e o D1 local com as migrações aplicadas. O cadastro fica **fechado** durante a prova: o script força `ALLOW_SIGNUP` no ambiente do processo, e isso vence o `.env` (verificado: forçado em `true`, o servidor recusa pela trava do e-mail do autor; em `false`, pelo interruptor). As portas 3000 e 3001 precisam estar livres; o script avisa se não estiverem.
 2. Um navegador headless (`scripts/lib/browser.mjs`, Edge ou Chrome pelo protocolo DevTools; defina `EDGE_PATH` se o seu estiver em outro lugar) percorre o fluxo, tira capturas e imprime o que verificou.
 3. O que o servidor gravou é conferido no **arquivo SQLite do D1 local** (`scripts/lib/d1.mjs`), e os dados de partida (os posts do repositório) entram por `scripts/lib/seed-posts.mjs`.
 4. **Abra cada captura** e confira se mostra o que a legenda diz: página certa, sem spinner, sem erro. Uma captura de carregamento **não é prova**.

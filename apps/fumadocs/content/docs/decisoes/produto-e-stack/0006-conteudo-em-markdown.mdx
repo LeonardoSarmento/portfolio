@@ -14,7 +14,7 @@ O autor quer escrever posts com texto rico e detalhes (capa, callouts, tabelas, 
 
 1. **O formato guardado é sempre Markdown com frontmatter**, nunca HTML. O editor de texto rico lê e grava Markdown.
 2. **Hoje:** posts são arquivos `.md` em `apps/web/src/content/posts/`, embutidos no build. Já funciona e serve de base para desenvolver as telas (F1).
-3. **Depois (F2):** posts passam para o D1, editados pelo editor, publicados sem deploy. Os componentes não mudam, só a fonte de `postsQueryOptions`.
+3. **Depois (F2):** posts passam para o D1, editados pelo editor, publicados sem deploy. A fonte já passou a ser a API (`listPostsOptions` e `postOptions`); os arquivos viraram semente.
 
 ## Alternativas
 
