@@ -1,124 +1,36 @@
 #!/usr/bin/env node
-// Proof for the login (sign-up closed) flow (docs: Padrões → Git e entrega → Como provar).
-// Starts the web app and drives it in a headless browser (Chrome DevTools Protocol). Nothing is
-// mocked: the login page makes no server call. Writes screenshots to proof/login/. It prints what it verified; open each PNG before claiming "done".
+// Proof for the login screen and the closed sign-up (docs: Padrões → Git e entrega → Como provar),
+// against the REAL local stack (`alchemy dev`): the server Worker is asked to create an account and
+// refuses. Nothing is mocked. Screenshots go to proof/login/; open each PNG before claiming "done".
 //
 //   node scripts/prove-login.mjs            (set EDGE_PATH to your Edge/Chrome binary if needed)
-import { spawn } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
-const BASE = "http://localhost:3001";
-const OUT = "proof/login";
-const BROWSER =
-  process.env.EDGE_PATH ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
-mkdirSync(OUT, { recursive: true });
+import { check, hasText, openBrowser } from "./lib/browser.mjs";
+import { startStack } from "./lib/stack.mjs";
 
-const web = spawn("pnpm", ["web:dev"], { shell: true, stdio: "ignore" });
-const port = 9500 + Math.floor(Math.random() * 400);
-const browser = spawn(
-  BROWSER,
-  [
-    "--headless=new",
-    "--disable-gpu",
-    `--remote-debugging-port=${port}`,
-    `--user-data-dir=${join(tmpdir(), `prove-login-${port}`)}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
+const asText = async (response) => `${response.status} ${await response.text()}`;
 
-// Browser-side predicate (as source text) that is true once the page shows `t`.
-const hasText = (t) => `() => document.body.innerText.includes(${JSON.stringify(t)})`;
-
-const check = (label, ok) => {
-  console.log(`${ok ? "OK   " : "FALHA"} ${label}`);
-  if (!ok) {
-    process.exitCode = 1;
-  }
-};
-
-const cleanup = () => {
-  browser.kill();
-  spawn("taskkill", ["/pid", String(web.pid), "/t", "/f"], { stdio: "ignore" });
-};
-
-async function waitFor(url, tries = 120) {
-  for (let i = 0; i < tries; i += 1) {
-    try {
-      const response = await fetch(url);
-      if (response.ok) {
-        return response;
-      }
-    } catch {
-      // not up yet
-    }
-    await sleep(500);
-  }
-  throw new Error(`Timed out waiting for ${url}`);
-}
-
+const stack = await startStack();
+console.log(`pilha real: web ${stack.webUrl}, servidor ${stack.serverUrl}`);
+let b;
 try {
-  await waitFor(BASE);
-  const targets = await (await waitFor(`http://127.0.0.1:${port}/json`)).json();
-  const ws = new WebSocket(targets.find((target) => target.type === "page").webSocketDebuggerUrl);
-  await new Promise((resolve) => {
-    ws.onopen = resolve;
-  });
-
-  let nextId = 0;
-  const pending = new Map();
-  const handlers = [];
-  const consoleErrors = [];
-  ws.onmessage = ({ data }) => {
-    const message = JSON.parse(data);
-    if (message.id && pending.has(message.id)) {
-      pending.get(message.id)(message);
-      pending.delete(message.id);
-    } else {
-      for (const handler of handlers) {
-        handler(message);
-      }
-    }
-  };
-  const send = (method, params = {}) =>
-    new Promise((resolve) => {
-      const id = (nextId += 1);
-      pending.set(id, resolve);
-      ws.send(JSON.stringify({ id, method, params }));
+  b = await openBrowser({ baseUrl: stack.webUrl, outDir: "proof/login", name: "login" });
+  const { text, go, shot, evaluate, viewport, noHScroll } = b;
+  const signUp = (email) =>
+    fetch(`${stack.serverUrl}/api/auth/sign-up/email`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: stack.webUrl },
+      body: JSON.stringify({ email, password: "correct-horse-battery", name: "Alguém" }),
     });
-  const evaluate = async (expression) =>
-    (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result
-      .result.value;
 
-  handlers.push((message) => {
-    if (message.method === "Runtime.exceptionThrown") {
-      consoleErrors.push(message.params.exceptionDetails.text + " " + JSON.stringify(message.params.exceptionDetails.exception?.description ?? "").slice(0, 300));
-    }
-  });
-  await send("Page.enable");
-  await send("Runtime.enable");
-  const text = () => evaluate(`document.body.innerText`);
-  const shot = async (name) => {
-    const result = await send("Page.captureScreenshot", { format: "png" });
-    writeFileSync(join(OUT, `${name}.png`), Buffer.from(result.result.data, "base64"));
-    console.log(`  captura: ${OUT}/${name}.png`);
-  };
-  const viewport = (width, height, mobile) =>
-    send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
-  const go = async (path, ready) => {
-    await send("Page.navigate", { url: `${BASE}${path}` });
-    for (let i = 0; i < 60; i += 1) {
-      if (await evaluate(`(${ready})()`)) {
-        await sleep(400);
-        return;
-      }
-      await sleep(250);
-    }
-    throw new Error(`Timeout em ${path}`);
-  };
+  console.log("Servidor real: o cadastro está fechado");
+  const closed = await asText(await signUp("qualquer@example.com"));
+  check("cadastro recusado pelo servidor (400)", closed.startsWith("400") && closed.includes("EMAIL_PASSWORD_SIGN_UP_DISABLED"));
+  const closedForAuthor = await asText(await signUp("autor@example.com"));
+  check("recusado também para outro e-mail, sem criar conta", closedForAuthor.startsWith("400"));
+  const session = await (await fetch(`${stack.serverUrl}/api/auth/get-session`, { headers: { origin: stack.webUrl } })).text();
+  check("sem sessão para quem não entrou", session === "null" || session === "");
 
   await viewport(1280, 800, false);
   console.log("Login abre em 'entrar', sem convite ao cadastro");
@@ -138,7 +50,8 @@ try {
 
   console.log("Navegar entre /login e /login?cadastro sem recarregar a página");
   await go("/login", hasText("Welcome Back"));
-  await evaluate(`(() => { window.__marker = 1; history.pushState({}, '', '/login?cadastro'); window.dispatchEvent(new PopStateEvent('popstate')); })()`);
+  await evaluate(`window.__marker = 1`);
+  await evaluate(`(() => { history.pushState({}, '', '/login?cadastro'); window.dispatchEvent(new PopStateEvent('popstate')); })()`);
   await sleep(800);
   check("trocou para o cadastro na mesma página", (await text()).includes("Create Account") && (await evaluate(`window.__marker === 1`)));
   await evaluate(`(() => { history.pushState({}, '', '/login'); window.dispatchEvent(new PopStateEvent('popstate')); })()`);
@@ -149,12 +62,11 @@ try {
   await viewport(390, 844, true);
   await go("/login", hasText("Sign In"));
   check("login no celular sem 'Sign Up'", !(await text()).includes("Sign Up"));
-  check("sem rolagem horizontal", await evaluate(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`));
+  check("sem rolagem horizontal", await noHScroll());
   await shot("3-login-celular");
 
-  if (consoleErrors.length) { console.log("  exceções:", consoleErrors); }
-  check("sem exceções no console", consoleErrors.length === 0);
-  ws.close();
+  check("sem exceções no console", b.consoleErrors.length === 0);
 } finally {
-  cleanup();
+  b?.close();
+  stack.stop();
 }

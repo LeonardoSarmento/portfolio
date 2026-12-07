@@ -1,7 +1,15 @@
-import { queryOptions } from "@tanstack/react-query";
+import type { AppRouter } from "@portfolio/api/routers/index";
+import { POSTS_PAGE } from "@portfolio/api/schemas/post";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { TRPCClientError } from "@trpc/client";
+import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
-import { parseFrontmatter, parseList } from "@/lib/frontmatter";
+import { useTRPC } from "@/utils/trpc";
 
+/** The site has one author; the server does not send a sender name (ADR 0003: posts are e-mails). */
+export const AUTHOR_NAME = "Leonardo Sarmento";
+
+/** What the list shows. The body is fetched only when a post is opened. */
 export type Post = {
   slug: string;
   subject: string;
@@ -9,36 +17,50 @@ export type Post = {
   date: string;
   labels: Array<string>;
   preview: string;
-  body: string;
 };
 
-const files = import.meta.glob("../content/posts/*.md", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-}) as Record<string, string>;
+type Trpc = TRPCOptionsProxy<AppRouter>;
 
-function parse(path: string, raw: string): Post {
-  const { meta, body } = parseFrontmatter(raw);
+/** The excerpt is raw Markdown; the list preview is plain text without the markup. */
+function previewOf(excerpt: string) {
+  return excerpt.replaceAll(/[#>*`|\-\d.]+/g, " ").replaceAll(/\s+/g, " ").trim().slice(0, 120);
+}
+
+type Row = { slug: string; subject: string; labels: Array<string>; publishedAt: string | null; excerpt: string };
+
+function toPost(row: Row): Post {
   return {
-    slug: path.split("/").pop()!.replace(/\.md$/, ""),
-    subject: meta.subject ?? "(sem assunto)",
-    from: meta.from ?? "",
-    date: meta.date ?? "",
-    labels: parseList(meta.labels),
-    preview: body.replaceAll(/[#>*`|\-\d.]+/g, " ").replaceAll(/\s+/g, " ").trim().slice(0, 120),
-    body,
+    slug: row.slug,
+    subject: row.subject,
+    from: AUTHOR_NAME,
+    // Dates travel as ISO strings (no transformer, ADR 0028); the list shows the day.
+    date: row.publishedAt?.slice(0, 10) ?? "",
+    labels: row.labels,
+    preview: previewOf(row.excerpt),
   };
 }
 
-// Async so the source can later move to tRPC/D1 without touching callers.
-async function loadPosts(): Promise<Array<Post>> {
-  return Object.entries(files)
-    .map(([path, raw]) => parse(path, raw))
-    .sort((a, b) => b.date.localeCompare(a.date));
+// One page at the server's ceiling: enough for the whole inbox today. Following `nextCursor`
+// (infinite scroll) is the next step once there are more posts than one page.
+export const listPostsOptions = (trpc: Trpc) =>
+  trpc.post.list.queryOptions({ limit: POSTS_PAGE.max });
+
+export const postOptions = (trpc: Trpc, slug: string) => trpc.post.bySlug.queryOptions({ slug });
+
+export function usePosts() {
+  const trpc = useTRPC();
+  return useSuspenseQuery({
+    ...listPostsOptions(trpc),
+    select: (page) => page.items.map(toPost),
+  });
 }
 
-export const postsQueryOptions = queryOptions({
-  queryKey: ["posts"],
-  queryFn: loadPosts,
-});
+export function usePost(slug: string) {
+  const trpc = useTRPC();
+  return useSuspenseQuery(postOptions(trpc, slug));
+}
+
+/** True when the server answered "no such post" (a draft looks the same as a missing post). */
+export function isNotFound(error: unknown) {
+  return error instanceof TRPCClientError && error.data?.code === "NOT_FOUND";
+}

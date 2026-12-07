@@ -1,136 +1,54 @@
 #!/usr/bin/env node
-// Proof for the posts reading flow (docs: Padrões → Git e entrega → Como provar).
-// Starts the web app, drives it in a headless browser (Chrome DevTools Protocol), mocks only the
-// `contact.send` HTTP call (the real server needs a Cloudflare profile) and writes screenshots to
-// proof/posts/. It prints what it verified; open each PNG before claiming "done".
+// Proof for reading posts (docs: Padrões → Git e entrega → Como provar), against the REAL local
+// stack: `alchemy dev` runs the server Worker and the web, the posts live in the local D1.
+// Nothing is mocked. Screenshots go to proof/posts/; open each PNG before claiming "done".
 //
 //   node scripts/prove-posts.mjs            (set EDGE_PATH to your Edge/Chrome binary if needed)
-import { spawn } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
-const BASE = "http://localhost:3001";
-const OUT = "proof/posts";
-const BROWSER =
-  process.env.EDGE_PATH ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
-mkdirSync(OUT, { recursive: true });
+import { check, hasText, openBrowser } from "./lib/browser.mjs";
+import { seedDraft } from "./lib/seed-posts.mjs";
+import { startStack } from "./lib/stack.mjs";
 
-const web = spawn("pnpm", ["web:dev"], { shell: true, stdio: "ignore" });
-const port = 9500 + Math.floor(Math.random() * 400);
-const browser = spawn(
-  BROWSER,
-  [
-    "--headless=new",
-    "--disable-gpu",
-    `--remote-debugging-port=${port}`,
-    `--user-data-dir=${join(tmpdir(), `prove-posts-${port}`)}`,
-    "about:blank",
-  ],
-  { stdio: "ignore" },
-);
-
-// Browser-side predicate (as source text) that is true once the page shows `t`.
-const hasText = (t) => `() => document.body.innerText.includes(${JSON.stringify(t)})`;
-
-const check = (label, ok) => {
-  console.log(`${ok ? "OK   " : "FALHA"} ${label}`);
-  if (!ok) {
-    process.exitCode = 1;
-  }
-};
-
-const cleanup = () => {
-  browser.kill();
-  spawn("taskkill", ["/pid", String(web.pid), "/t", "/f"], { stdio: "ignore" });
-};
-
-async function waitFor(url, tries = 120) {
-  for (let i = 0; i < tries; i += 1) {
-    try {
-      const response = await fetch(url);
-      if (response.ok) {
-        return response;
-      }
-    } catch {
-      // not up yet
-    }
-    await sleep(500);
-  }
-  throw new Error(`Timed out waiting for ${url}`);
-}
-
+const stack = await startStack();
+console.log(`pilha real: web ${stack.webUrl}, servidor ${stack.serverUrl} (${stack.seeded} post(s) semeados)`);
+let b;
 try {
-  await waitFor(BASE);
-  const targets = await (await waitFor(`http://127.0.0.1:${port}/json`)).json();
-  const ws = new WebSocket(targets.find((target) => target.type === "page").webSocketDebuggerUrl);
-  await new Promise((resolve) => {
-    ws.onopen = resolve;
-  });
-
-  let nextId = 0;
-  const pending = new Map();
-  const handlers = [];
-  const consoleErrors = [];
-  ws.onmessage = ({ data }) => {
-    const message = JSON.parse(data);
-    if (message.id && pending.has(message.id)) {
-      pending.get(message.id)(message);
-      pending.delete(message.id);
-    } else {
-      for (const handler of handlers) {
-        handler(message);
-      }
-    }
-  };
-  const send = (method, params = {}) =>
-    new Promise((resolve) => {
-      const id = (nextId += 1);
-      pending.set(id, resolve);
-      ws.send(JSON.stringify({ id, method, params }));
-    });
-  const evaluate = async (expression) =>
-    (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result
-      .result.value;
-
-  handlers.push((message) => {
-    if (message.method === "Runtime.exceptionThrown") {
-      consoleErrors.push(message.params.exceptionDetails.text);
-    }
-  });
-  await send("Page.enable");
-  await send("Runtime.enable");
-  const text = () => evaluate(`document.body.innerText`);
-  const shot = async (name) => {
-    const result = await send("Page.captureScreenshot", { format: "png" });
-    writeFileSync(join(OUT, `${name}.png`), Buffer.from(result.result.data, "base64"));
-    console.log(`  captura: ${OUT}/${name}.png`);
-  };
-  const viewport = (width, height, mobile) =>
-    send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile });
-  const go = async (path, ready) => {
-    await send("Page.navigate", { url: `${BASE}${path}` });
-    for (let i = 0; i < 60; i += 1) {
-      if (await evaluate(`(${ready})()`)) {
-        await sleep(400);
-        return;
-      }
-      await sleep(250);
-    }
-    throw new Error(`Timeout em ${path}`);
-  };
-
-  const textFits = () =>
-    evaluate(`(() => {
-      const bad = [...document.querySelectorAll('main p, main h1, main h2, main h3, main li, main a, ul li, ul a, ul div')]
-        .filter((el) => !el.closest('pre') && !el.closest('nav') && el.offsetParent)
-        .filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1);
-      return bad.length === 0;
-    })()`);
-  const noHScroll = () => evaluate(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`);
+  b = await openBrowser({ baseUrl: stack.webUrl, outDir: "proof/posts", name: "posts" });
+  const { text, go, shot, evaluate, viewport, noHScroll, textFits } = b;
   const mainHidden = () => evaluate(`document.querySelector('main').offsetParent === null`);
   const listVisible = () => evaluate(`!!document.querySelector('ul')?.offsetParent`);
+  const trpc = async (path, input) => {
+    const url = `${stack.serverUrl}/trpc/${path}?batch=1&input=${encodeURIComponent(JSON.stringify({ 0: input }))}`;
+    const response = await fetch(url);
+    return { status: response.status, body: (await response.json())[0] };
+  };
+
+  console.log("API real: lista pública e rascunho");
+  const draft = seedDraft();
+  const list = await trpc("post.list", { limit: 50 });
+  const items = list.body.result.data.items;
+  check("a API devolve os 12 posts publicados", items.length === 12);
+  check("a lista não traz o corpo (só o trecho)", items.every((p) => !("body" in p) && p.excerpt.length <= 200));
+  check("o rascunho semeado não está na lista", !items.some((p) => p.slug === draft));
+  const hidden = await trpc("post.bySlug", { slug: draft });
+  check("o rascunho responde NOT_FOUND pelo slug", hidden.body.error?.data?.code === "NOT_FOUND");
+  check("o corpo do rascunho não vaza na resposta", !JSON.stringify(hidden.body).includes("ninguem pode ver"));
+  const page1 = await trpc("post.list", { limit: 5 });
+  check("a paginação devolve cursor", page1.body.result.data.nextCursor !== null);
+  const tooMany = await trpc("post.list", { limit: 51 });
+  check("o teto de 50 por página vale no servidor", tooMany.body.error?.data?.code === "BAD_REQUEST");
+  const write = await fetch(`${stack.serverUrl}/trpc/post.create`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: stack.webUrl },
+    body: JSON.stringify({ slug: "invasor", subject: "x", body: "x", labels: [] }),
+  });
+  check("escrever sem sessão é recusado (401)", write.status === 401);
+
+  console.log("SSR: o HTML já chega com os posts");
+  const html = await (await fetch(`${stack.webUrl}/`)).text();
+  check("o HTML do servidor contém títulos de posts", html.includes("Wordle") && html.includes("TanStack"));
+  check("o HTML não contém o rascunho", !html.includes("Segredo de rascunho"));
 
   // ---- phone ----
   await viewport(390, 844, true);
@@ -150,10 +68,22 @@ try {
   check("só posts de games", !(await text()).includes("Por que escolhi") && (await text()).includes("Wordle"));
   await shot("2-filtro-games-celular");
 
-  console.log("Celular: leitura");
+  console.log("Celular: chip ativo");
+  await go("/?label=games", hasText("Wordle"));
+  check(
+    "só o chip games está ativo (não o Todos)",
+    await evaluate(`(() => {
+      const on = [...document.querySelectorAll('nav[aria-label=Labels] a')].filter((a) => a.dataset.status === 'active').map((a) => a.textContent);
+      return on.length === 1 && on[0] === 'games';
+    })()`),
+  );
+  await shot("2b-chip-ativo");
+
+  console.log("Celular: leitura (corpo vem da API)");
   await go("/posts/wordle", hasText("← Caixa de entrada"));
   const reading = await text();
   check("só a leitura aparece, com voltar", reading.includes("← Caixa de entrada") && !reading.includes("Por que escolhi"));
+  check("o corpo do post foi renderizado", reading.length > 1500);
   check("lista oculta", !(await listVisible()));
   check("sem rolagem horizontal", await noHScroll());
   check("nenhum texto cortado à direita", await textFits());
@@ -173,29 +103,34 @@ try {
   await shot("4b-post-320px");
   await viewport(390, 844, true);
 
-  console.log("Celular: chip ativo");
-  await go("/?label=games", hasText("Wordle"));
-  check(
-    "só o chip games está ativo (não o Todos)",
-    await evaluate(`(() => {
-      const on = [...document.querySelectorAll('nav[aria-label=Labels] a')].filter((a) => a.dataset.status === 'active').map((a) => a.textContent);
-      return on.length === 1 && on[0] === 'games';
-    })()`),
-  );
-  await shot("2b-chip-ativo");
-
-  console.log("Celular: 404");
+  console.log("Celular: 404 e rascunho");
+  for (const bad of ["Wordle", "a_b", "x".repeat(81)]) {
+    const status = (await fetch(`${stack.webUrl}/posts/${bad}`)).status;
+    check(`slug malformado (${bad.slice(0, 8)}) responde 404, não 500`, status === 404);
+  }
+  await go("/posts/Wordle", hasText("Post não encontrado"));
+  check("slug malformado mostra o 404 em português", (await text()).includes("Post não encontrado"));
   await go("/posts/nao-existe", hasText("Post não encontrado"));
   check("404 em português com voltar", (await text()).includes("← Caixa de entrada"));
   await shot("5-nao-encontrado-celular");
+  await go(`/posts/${draft}`, hasText("Post não encontrado"));
+  check("o rascunho abre como 404, sem revelar o conteúdo", !(await text()).includes("ninguem pode ver"));
 
   // ---- desktop ----
   await viewport(1280, 800, false);
-  console.log("Desktop: continua em três colunas");
+  console.log("Desktop: três colunas e atalhos");
   await go("/posts/wordle", hasText("Wordle"));
   check("lista e leitura juntas", (await listVisible()) && !(await mainHidden()));
   check("sem link de voltar visível", !(await evaluate(`[...document.querySelectorAll('a')].some((a) => a.textContent.includes('← Caixa') && a.offsetParent)`)));
   await shot("6-leitura-desktop");
+  await go("/posts/bem-vindo-ao-portfolio", hasText("Bem-vindo"));
+  for (const type of ["keyDown", "keyUp"]) {
+    await b.send("Input.dispatchKeyEvent", { type, key: "k", code: "KeyK", windowsVirtualKeyCode: 75, text: type === "keyDown" ? "k" : undefined });
+  }
+  await sleep(1000);
+  const afterK = await evaluate(`location.pathname`);
+  console.log("  caminho depois do K:", afterK);
+  check("K abre o post mais novo da lista", afterK !== "/posts/bem-vindo-ao-portfolio" && afterK.startsWith("/posts/"));
 
   console.log("Desktop: label sem posts");
   await go("/?label=inexistente", hasText("Nenhum e-mail aqui"));
@@ -211,8 +146,33 @@ try {
   await go("/nao-existe", hasText("Página não encontrada"));
   check("404 geral", (await text()).includes("Página não encontrada"));
 
-  check("sem exceções no console", consoleErrors.length === 0);
-  ws.close();
+  console.log("Servidor inalcançável (rede do navegador desligada, sem resposta falsa)");
+  await go("/posts/wordle", hasText("Wordle"));
+  await b.send("Network.enable");
+  await b.send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await evaluate(`document.querySelector('a[href="/posts/sudoku"]').click()`);
+  const waitText = async (t, ms = 15_000) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      if ((await text()).includes(t)) {return true;}
+      await sleep(250);
+    }
+    return false;
+  };
+  check("a navegação falha mostra o estado de erro", await waitText("Não foi possível carregar"));
+  const down = await text();
+  check("com botão para tentar de novo", down.includes("Tentar de novo"));
+  check("sem vazar detalhes internos", !/ECONNREFUSED|Failed to fetch|fetch failed|\.(ts|js):\d+/.test(down));
+  check("o aviso é em português e sem o texto cru do navegador", down.includes("Sem conexão com o servidor"));
+  await sleep(800); // let the toast finish sliding in
+  await shot("9-servidor-inalcancavel");
+  await b.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await evaluate(`[...document.querySelectorAll('button')].find((x) => x.textContent.includes('Tentar de novo')).click()`);
+  check("com a rede de volta, 'Tentar de novo' recupera a página", await waitText("Sudoku"));
+  await shot("10-recuperado");
+
+  check("sem exceções não tratadas no console", b.consoleErrors.filter((e) => !/Failed to fetch|NetworkError|fetch failed/i.test(e)).length === 0);
 } finally {
-  cleanup();
+  b?.close();
+  stack.stop();
 }

@@ -2,12 +2,13 @@ import type { AppRouter } from "@portfolio/api/routers/index";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
-import { createTRPCClient, httpBatchLink } from "@trpc/client";
+import { createTRPCClient, httpBatchLink, TRPCClientError } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import { toast } from "@portfolio/ui/components/toast";
 
 import Loader from "./components/loader";
 import { NotFound } from "./components/not-found";
+import { RouteError } from "./components/route-error";
 import { ENV } from "./env.public";
 import { routeTree } from "./routeTree.gen";
 import { TRPCProvider } from "./utils/trpc";
@@ -16,9 +17,15 @@ function createQueryClient() {
   return new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
-        toast.error(error.message, {
+        // The server sanitizes its own errors (ADR 0027); a network failure has no `data` and its
+        // raw message ("Failed to fetch") means nothing to a visitor.
+        const message =
+          error instanceof TRPCClientError && error.data && error.data.code !== "BAD_REQUEST"
+            ? error.message
+            : "Sem conexão com o servidor. Verifique a internet.";
+        toast.error(message, {
           action: {
-            label: "retry",
+            label: "tentar de novo",
             onAction: () => {
               query.invalidate();
             },
@@ -26,7 +33,12 @@ function createQueryClient() {
         });
       },
     }),
-    defaultOptions: { queries: { staleTime: 60 * 1000 } },
+    // "always": do not pause requests while the browser reports offline. A paused query shows an
+    // endless spinner; trying and failing lets the error state (with "try again") appear instead.
+    defaultOptions: {
+      queries: { staleTime: 60 * 1000, networkMode: "always" },
+      mutations: { networkMode: "always" },
+    },
   });
 }
 
@@ -57,6 +69,7 @@ export const getRouter = () => {
     defaultPreloadStaleTime: 0,
     context: { trpc, queryClient },
     defaultPendingComponent: () => <Loader />,
+    defaultErrorComponent: RouteError,
     defaultNotFoundComponent: () => <NotFound title="Página não encontrada" />,
     Wrap: ({ children }) => (
       <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>

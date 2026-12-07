@@ -58,15 +58,23 @@ Uma tarefa só está pronta quando **cada item** abaixo tem evidência:
 
 ## Como provar
 
-Prova é **gerada por script**, não feita à mão:
+Prova é **gerada por script**, não feita à mão, e roda contra a **pilha real**, sem respostas falsas:
 
-1. Suba o app (`pnpm --filter web dev:bare`, porta 3001) e rode um script de Playwright que percorre o fluxo.
-2. O script tira capturas de tela (e vídeo, quando o fluxo tem várias telas) e imprime o que verificou (URL final, contagem de elementos, erros de console).
-3. **Abra cada captura** e confira se mostra o que a legenda diz: página certa, sem spinner, sem erro. Uma captura de carregamento **não é prova**.
-4. Para lógica só de servidor, a prova é um teste que exercita o passo.
+1. O script sobe `alchemy dev` (`scripts/lib/stack.mjs`): o Worker do servidor em `localhost:3000`, o web em `localhost:3001` (a origem que o servidor aceita no CORS) e o D1 local com as migrações aplicadas. O cadastro fica **fechado** durante a prova. As portas 3000 e 3001 precisam estar livres; o script avisa se não estiverem.
+2. Um navegador headless (`scripts/lib/browser.mjs`, Edge ou Chrome pelo protocolo DevTools; defina `EDGE_PATH` se o seu estiver em outro lugar) percorre o fluxo, tira capturas e imprime o que verificou.
+3. O que o servidor gravou é conferido no **arquivo SQLite do D1 local** (`scripts/lib/d1.mjs`), e os dados de partida (os posts do repositório) entram por `scripts/lib/seed-posts.mjs`.
+4. **Abra cada captura** e confira se mostra o que a legenda diz: página certa, sem spinner, sem erro. Uma captura de carregamento **não é prova**.
+5. Para lógica só de servidor, a prova é um teste que exercita o passo.
+
+Scripts hoje: `prove-posts`, `prove-projetos`, `prove-contato` e `prove-login` (`node scripts/prove-<nome>.mjs`). Cada um sobe a pilha por conta própria, o que leva cerca de um minuto.
+
+O que **não** é resposta falsa, e o que é: a falta de rede é provocada desligando a rede do navegador, não inventando uma resposta do servidor; o limite de envios do contato é atingido com envios reais.
 
 Dicas que já custaram tempo:
 
-- Espere a hidratação antes de pressionar teclas (ver [ADR 0007](/docs/decisoes/frontend/0007-bibliotecas-tanstack)).
+- Espere a **hidratação** antes de clicar ou pressionar teclas (o `go` da biblioteca já espera): um clique antes disso vira uma navegação completa do navegador, não do roteador (ver [ADR 0007](/docs/decisoes/frontend/0007-bibliotecas-tanstack)).
+- Em desenvolvimento o Vite injeta o CSS por JavaScript depois do HTML do servidor; medir layout antes disso dá resultado falso. O `go` também espera as folhas de estilo.
+- Meça a largura **visível** (`clientWidth`), não `innerWidth`: na emulação de celular o `innerWidth` se alarga até caber o conteúdo.
+- O log do Alchemy **mascara** valores que coincidem com segredos do `.env` (por exemplo a URL do web); não leia portas dele.
 - Ao capturar o avatar, espere um pouco: ele desenha em canvas depois da montagem.
-- Erros de rede esperados em desenvolvimento (servidor desligado, Axiom sem chave) não devem ser confundidos com defeitos; filtre-os e diga que filtrou.
+- Erros de rede esperados (o teste de rede desligada) não devem ser confundidos com defeitos; filtre-os e diga que filtrou.

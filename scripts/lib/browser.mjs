@@ -1,0 +1,130 @@
+// A headless Edge/Chrome driven over the DevTools protocol, plus the small helpers every proof uses.
+import { spawn } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const BROWSER =
+  process.env.EDGE_PATH ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+
+/** Browser-side predicate (as source text) that is true once the page shows `t`. */
+export const hasText = (t) => `() => document.body.innerText.includes(${JSON.stringify(t)})`;
+
+/** Prints one verification and fails the run if it did not hold. */
+export const check = (label, ok) => {
+  console.log(`${ok ? "OK   " : "FALHA"} ${label}`);
+  if (!ok) {
+    process.exitCode = 1;
+  }
+};
+
+async function waitFor(url, tries = 120) {
+  for (let i = 0; i < tries; i += 1) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) {
+        return response;
+      }
+    } catch {
+      // not up yet
+    }
+    await sleep(500);
+  }
+  throw new Error(`Timed out waiting for ${url}`);
+}
+
+export async function openBrowser({ baseUrl, outDir, name }) {
+  mkdirSync(outDir, { recursive: true });
+  const port = 9500 + Math.floor(Math.random() * 400);
+  const process_ = spawn(
+    BROWSER,
+    [
+      "--headless=new",
+      "--disable-gpu",
+      `--remote-debugging-port=${port}`,
+      `--user-data-dir=${join(tmpdir(), `prove-${name}-${port}`)}`,
+      "about:blank",
+    ],
+    { stdio: "ignore" },
+  );
+  const targets = await (await waitFor(`http://127.0.0.1:${port}/json`)).json();
+  const ws = new WebSocket(targets.find((target) => target.type === "page").webSocketDebuggerUrl);
+  await new Promise((resolve) => {
+    ws.onopen = resolve;
+  });
+
+  let nextId = 0;
+  const pending = new Map();
+  const consoleErrors = [];
+  ws.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.id && pending.has(message.id)) {
+      pending.get(message.id)(message);
+      pending.delete(message.id);
+    } else if (message.method === "Runtime.exceptionThrown") {
+      const details = message.params.exceptionDetails;
+      consoleErrors.push(`${details.text} ${String(details.exception?.description ?? "").slice(0, 200)}`);
+    }
+  };
+  const send = (method, params = {}) =>
+    new Promise((resolve) => {
+      const id = (nextId += 1);
+      pending.set(id, resolve);
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+  const evaluate = async (expression) =>
+    (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result
+      .result.value;
+  await send("Page.enable");
+  await send("Runtime.enable");
+
+  return {
+    send,
+    evaluate,
+    consoleErrors,
+    text: () => evaluate(`document.body.innerText`),
+    viewport: (width, height, mobile) =>
+      send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile }),
+    async shot(file) {
+      const result = await send("Page.captureScreenshot", { format: "png" });
+      writeFileSync(join(outDir, `${file}.png`), Buffer.from(result.result.data, "base64"));
+      console.log(`  captura: ${outDir}/${file}.png`);
+    },
+    async go(path, ready) {
+      await send("Page.navigate", { url: `${baseUrl}${path}` });
+      for (let i = 0; i < 80; i += 1) {
+        // In dev, Vite injects the CSS from JS after the server-rendered HTML is already on screen,
+        // so a page is only "ready" once its styles exist too (else layout checks run unstyled).
+        const styled = await evaluate(
+          `document.readyState === 'complete' && document.styleSheets.length > 0`,
+        );
+        // Hydrated = React attached its handlers to a link (a click before that is a full page load).
+        const hydrated = await evaluate(
+          `(() => { const el = document.querySelector('a, button'); return !!el && Object.keys(el).some((k) => k.startsWith('__reactProps')); })()`,
+        );
+        if (styled && hydrated && (await evaluate(`(${ready})()`))) {
+          await sleep(300);
+          return;
+        }
+        await sleep(250);
+      }
+      const seen = String(await evaluate(`document.body?.innerText ?? ''`)).replaceAll(/\s+/g, " ");
+      throw new Error(`Timeout em ${path}. A página mostrava: "${seen.slice(0, 200)}"`);
+    },
+    /** Visible width, not innerWidth: mobile emulation widens innerWidth to the content. */
+    noHScroll: () =>
+      evaluate(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`),
+    textFits: () =>
+      evaluate(`(() => {
+        const bad = [...document.querySelectorAll('main p, main h1, main h2, main h3, main li, main a, ul li, ul a, ul div')]
+          .filter((el) => !el.closest('pre') && !el.closest('nav') && el.offsetParent)
+          .filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1);
+        return bad.length === 0;
+      })()`),
+    close() {
+      ws.close();
+      process_.kill();
+    },
+  };
+}

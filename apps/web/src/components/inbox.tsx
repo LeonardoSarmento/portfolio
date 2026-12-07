@@ -1,4 +1,3 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import {
@@ -13,7 +12,7 @@ import {
 import type { ReactNode } from "react";
 
 import { SideNav } from "@/components/side-nav";
-import { postsQueryOptions } from "@/lib/posts";
+import { usePosts } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
 
 const _features = tableFeatures({
@@ -37,7 +36,7 @@ export function Inbox({
   slug?: string;
   children: ReactNode;
 }) {
-  const { data: posts } = useSuspenseQuery(postsQueryOptions);
+  const { data: posts } = usePosts();
   const labels = [...new Set(posts.flatMap((p) => p.labels))];
   const data = label ? posts.filter((p) => p.labels.includes(label)) : posts;
   const navigate = useNavigate();

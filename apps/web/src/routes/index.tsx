@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { Inbox } from "@/components/inbox";
-import { postsQueryOptions } from "@/lib/posts";
+import { listPostsOptions } from "@/lib/posts";
 
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): { label?: string } => ({
     label: typeof s.label === "string" ? s.label : undefined,
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(postsQueryOptions),
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(listPostsOptions(context.trpc)),
   component: Home,
 });
 
