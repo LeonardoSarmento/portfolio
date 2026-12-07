@@ -130,6 +130,19 @@ describe("author input and errors", () => {
     await expect(author.adminList({ limit: 51 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 
+  it("publishes with the original date, but never a date in the future", async () => {
+    const { author, anon } = setup();
+    const { id } = await author.create({ ...valid, slug: "importado" });
+    await author.publish({ id, at: "2024-12-27T12:00:00.000Z" });
+    const [first] = (await anon.list({ limit: 5 })).items;
+    expect(first?.publishedAt?.toISOString()).toBe("2024-12-27T12:00:00.000Z");
+    const other = await author.create({ ...valid, slug: "do-futuro" });
+    await expect(
+      author.publish({ id: other.id, at: new Date(Date.now() + 86_400_000).toISOString() }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(author.publish({ id: other.id, at: "ontem" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
   it("refuses bidi marks in the subject and NUL in the body", async () => {
     const { author } = setup();
     await expect(

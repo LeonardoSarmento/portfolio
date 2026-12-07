@@ -125,12 +125,17 @@ export async function updatePost(
 }
 
 /** Publishes; the first publication date is kept if the post was published before. */
-export async function publishPost(db: Database, id: string, now: Date = new Date()) {
+export async function publishPost(
+  db: Database,
+  id: string,
+  now: Date = new Date(),
+  firstPublishedAt: Date = now,
+) {
   const rows = await db
     .update(post)
     .set({
       status: "published",
-      publishedAt: sql`coalesce(${post.publishedAt}, ${now.getTime()})`,
+      publishedAt: sql`coalesce(${post.publishedAt}, ${firstPublishedAt.getTime()})`,
       updatedAt: now,
     })
     .where(eq(post.id, id))

@@ -67,6 +67,18 @@ export const postListInput = z
   .default({ limit: POSTS_PAGE.default });
 
 export const postId = z.object({ id: z.uuid() });
+
+/**
+ * Publishing may carry the date the post first came out, so an imported post keeps its own. It
+ * cannot be in the future: scheduling is a separate feature (F3), not a loophole here.
+ */
+export const postPublishInput = z.object({
+  id: z.uuid(),
+  at: z.iso
+    .datetime()
+    .refine((value) => Date.parse(value) <= Date.now() + 60_000, "A data não pode estar no futuro")
+    .optional(),
+});
 export const postSlug = z.object({ slug });
 export const postUpdateInput = postInput.extend({ id: z.uuid() });
 

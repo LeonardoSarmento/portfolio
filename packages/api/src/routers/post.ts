@@ -1,7 +1,14 @@
 import { TRPCError } from "@trpc/server";
 
 import { authorProcedure, publicProcedure, router } from "../core/trpc";
-import { postId, postInput, postListInput, postSlug, postUpdateInput } from "../schemas/post";
+import {
+  postId,
+  postInput,
+  postListInput,
+  postPublishInput,
+  postSlug,
+  postUpdateInput,
+} from "../schemas/post";
 import {
   createPost,
   deletePost,
@@ -58,8 +65,9 @@ export const postRouter = router({
     return { ok: true as const };
   }),
 
-  publish: authorProcedure.input(postId).mutation(async ({ ctx, input }) => {
-    if (!(await publishPost(ctx.db, input.id))) {
+  publish: authorProcedure.input(postPublishInput).mutation(async ({ ctx, input }) => {
+    const first = input.at ? new Date(input.at) : undefined;
+    if (!(await publishPost(ctx.db, input.id, new Date(), first))) {
       throw notFound();
     }
     return { ok: true as const };
