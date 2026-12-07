@@ -33,6 +33,11 @@ export default defineConfig({
     },
     overrides: [
       {
+        // CLI scripts print to the terminal on purpose.
+        files: ["scripts/**"],
+        rules: { "no-console": "off" },
+      },
+      {
         // ADR boundaries (SOLID, see /docs/padroes/principios): the web never imports
         // server runtime; type-only imports of the router are allowed.
         files: ["apps/web/**"],
@@ -42,16 +47,11 @@ export default defineConfig({
             {
               patterns: [
                 {
-                  group: [
-                    "@portfolio/db",
-                    "@portfolio/db/**",
-                    "@portfolio/auth",
-                    "@portfolio/auth/**",
-                  ],
+                  group: ["@starter/db", "@starter/db/**", "@starter/auth", "@starter/auth/**"],
                   message: "The web must not import server packages (ADR 0016).",
                 },
                 {
-                  group: ["@portfolio/api", "@portfolio/api/**"],
+                  group: ["@starter/api", "@starter/api/**"],
                   allowTypeImports: true,
                   message: "The web may only `import type` from the API.",
                 },
@@ -70,7 +70,7 @@ export default defineConfig({
               patterns: [
                 {
                   group: ["drizzle-orm/d1"],
-                  message: "Only @portfolio/db creates the client; others receive `Database`.",
+                  message: "Only @starter/db creates the client; others receive `Database`.",
                 },
               ],
             },
