@@ -112,6 +112,45 @@ export async function openBrowser({ baseUrl, outDir, name }) {
       const seen = String(await evaluate(`document.body?.innerText ?? ''`)).replaceAll(/\s+/g, " ");
       throw new Error(`Timeout em ${path}. A página mostrava: "${seen.slice(0, 200)}"`);
     },
+    /** Types into a React-controlled input/textarea (plain `.value =` would not reach React). */
+    fill: (id, value) =>
+      evaluate(`(() => {
+        const el = document.getElementById(${JSON.stringify(id)});
+        const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement : HTMLInputElement;
+        Object.getOwnPropertyDescriptor(proto.prototype, 'value').set.call(el, ${JSON.stringify(value)});
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      })()`),
+    /** Clicks the first button/link whose visible text contains `label`. */
+    clickText: (label) =>
+      evaluate(`(() => {
+        const el = [...document.querySelectorAll('button, a')].find((x) => x.offsetParent && x.textContent.includes(${JSON.stringify(label)}));
+        if (!el) { return false; }
+        el.click();
+        return true;
+      })()`),
+    /** Polls the page text until it contains `t`. */
+    async waitText(t, ms = 15_000) {
+      const end = Date.now() + ms;
+      while (Date.now() < end) {
+        if (String(await evaluate(`document.body.innerText`)).includes(t)) {
+          return true;
+        }
+        await sleep(250);
+      }
+      return false;
+    },
+    /** Polls a browser-side expression until it is truthy (e.g. the URL changed). */
+    async waitFor(expression, ms = 15_000) {
+      const end = Date.now() + ms;
+      while (Date.now() < end) {
+        if (await evaluate(expression)) {
+          return true;
+        }
+        await sleep(250);
+      }
+      return false;
+    },
+    clearCookies: () => send("Network.clearBrowserCookies"),
     /** Visible width, not innerWidth: mobile emulation widens innerWidth to the content. */
     noHScroll: () =>
       evaluate(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`),

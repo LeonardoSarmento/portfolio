@@ -36,7 +36,20 @@ function createQueryClient() {
     // "always": do not pause requests while the browser reports offline. A paused query shows an
     // endless spinner; trying and failing lets the error state (with "try again") appear instead.
     defaultOptions: {
-      queries: { staleTime: 60 * 1000, networkMode: "always" },
+      queries: {
+        staleTime: 60 * 1000,
+        networkMode: "always",
+        // A missing, forbidden or invalid request will fail the same way again: retrying only
+        // makes the page wait (1 s + 2 s + 4 s). Network and server failures still retry.
+        retry: (count, error) =>
+          count < 3 &&
+          !(
+            error instanceof TRPCClientError &&
+            ["NOT_FOUND", "BAD_REQUEST", "UNAUTHORIZED", "FORBIDDEN", "CONFLICT"].includes(
+              error.data?.code ?? "",
+            )
+          ),
+      },
       mutations: { networkMode: "always" },
     },
   });

@@ -1,19 +1,24 @@
 import { Link } from "@tanstack/react-router";
 
+import { authClient } from "@/lib/auth-client";
+
 import UserMenu from "./user-menu";
 
 export default function Header() {
+  const { data: session } = authClient.useSession();
   const links = [
     { to: "/", label: "Home" },
     { to: "/projetos", label: "Projetos" },
     { to: "/contato", label: "Contato" },
     { to: "/dashboard", label: "Dashboard" },
+    // The author's tools show up once someone is signed in; the server still decides who may write.
+    ...(session ? ([{ to: "/rascunhos", label: "Meus posts" }] as const) : []),
   ] as const;
 
   return (
     <div>
       <div className="flex flex-row items-center justify-between px-2 py-1">
-        <nav aria-label="Principal" className="flex min-w-0 gap-3 overflow-x-auto text-base whitespace-nowrap md:gap-4 md:text-lg">
+        <nav aria-label="Principal" className="flex min-w-0 flex-wrap gap-x-3 text-base md:gap-x-4 md:text-lg">
           {links.map(({ to, label }) => {
             return (
               <Link key={to} to={to}>

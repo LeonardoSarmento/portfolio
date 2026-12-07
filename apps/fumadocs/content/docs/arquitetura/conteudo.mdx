@@ -78,6 +78,21 @@ O servidor já guarda e serve posts ([ADR 0006](/docs/decisoes/produto-e-stack/0
 - Ficam para depois: esquemas Zod de **saída** ([ADR 0034](/docs/decisoes/banco/0034-acesso-a-dados), item 8) e a tabela `post_version` do histórico (F3).
 - Texto: `subject` e `body` passam pelo mesmo filtro de caracteres perigosos do formulário de contato (controles, marcas de direção e sobreposição bidirecional). O corpo aceita tabulação e quebras de linha; recusar NUL importa porque o `length()` do SQLite para nele e anularia o `CHECK` de tamanho.
 
+## Escrever e publicar (o fluxo do autor)
+
+Telas do autor, sob o layout `_auth` (só no cliente, `ssr: false`; a guarda de rota é conforto, a segurança está no servidor, [ADR 0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao)):
+
+| Rota | O que faz |
+| --- | --- |
+| `/rascunhos` | "Meus posts": todos os posts com o status (rascunho ou publicado), mais "Novo post" |
+| `/escrever` | Novo post: assunto, endereço (acompanha o assunto até ser editado), labels e texto em Markdown, com **prévia ao vivo** ao lado (no celular, abas Escrever e Prévia) |
+| `/escrever/$id` | Editar: salvar, publicar ou despublicar, excluir (em duas etapas, sem diálogo do navegador) |
+
+- O editor valida com o **mesmo esquema do servidor** (`postInput`), então os erros aparecem antes do envio e dizem a mesma coisa. Um endereço repetido volta como `CONFLICT` e é explicado no campo.
+- Publicar salva primeiro e depois publica; despublicar volta o post a rascunho (a data da primeira publicação é mantida); todo salvamento invalida as consultas de posts, então lista pública, post e "Meus posts" refletem a mudança.
+- O texto é **Markdown puro** (a prévia usa o mesmo renderizador do site, sem HTML cru). Um editor de texto rico (Tiptap, decisão em aberto nº 4) pode substituir a caixa de texto depois sem mudar nada guardado.
+- Ainda não há: salvamento automático, agendamento, capa e anexos (F3), aviso de alterações não salvas.
+
 ## Anexos e imagens
 
 Ainda não decididos. Opções: R2 (armazenamento de objetos da Cloudflare) com URLs assinadas, ou arquivos no repositório. Entra nas [decisões em aberto](/docs/decisoes/em-aberto).

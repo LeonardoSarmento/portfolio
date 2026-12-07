@@ -81,22 +81,27 @@ export async function startStack({ timeoutMs = 240_000, allowSignup = "false" } 
     await sleep(500);
   }
 
-  // The web is ready when the dev server answers; the server when its health check does.
-  for (const [url, ok] of [
-    [serverUrl + "/", (r) => r.ok],
-    [webUrl + "/contato", (r) => r.ok],
+  // The web is ready when the dev server answers; the server when its health check does. Every
+  // probe has its own timeout: a dev server that accepts the connection but never answers (a
+  // stuck dependency optimizer, for example) must fail loudly, not hang the run forever.
+  const readyDeadline = Date.now() + 120_000;
+  for (const [name, url, ok] of [
+    ["servidor", serverUrl + "/", (r) => r.ok],
+    ["web", webUrl + "/contato", (r) => r.ok],
   ]) {
-    for (let i = 0; ; i += 1) {
+    for (;;) {
       try {
-        if (ok(await fetch(url))) {
+        if (ok(await fetch(url, { signal: AbortSignal.timeout(10_000) }))) {
           break;
         }
       } catch {
-        // not up yet
+        // not up yet, or slow: try again until the deadline
       }
-      if (i > 120) {
+      if (Date.now() > readyDeadline) {
         await stop();
-        throw new Error(`Sem resposta de ${url}`);
+        throw new Error(
+          `O ${name} (${url}) não respondeu a tempo. Últimas linhas do alchemy:\n${lines.slice(-15).join("\n")}`,
+        );
       }
       await sleep(500);
     }
