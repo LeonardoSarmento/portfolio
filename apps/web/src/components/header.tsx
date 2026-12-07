@@ -12,7 +12,12 @@ export default function Header() {
     { to: "/contato", label: "Contato" },
     { to: "/dashboard", label: "Dashboard" },
     // The author's tools show up once someone is signed in; the server still decides who may write.
-    ...(session ? ([{ to: "/rascunhos", label: "Meus posts" }] as const) : []),
+    ...(session
+      ? ([
+          { to: "/rascunhos", label: "Meus posts" },
+          { to: "/mensagens", label: "Mensagens" },
+        ] as const)
+      : []),
   ] as const;
 
   return (

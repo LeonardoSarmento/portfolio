@@ -28,3 +28,18 @@ export const contactInput = z.object({
 });
 
 export type ContactInput = z.infer<typeof contactInput>;
+
+/** Author inbox: keyset pages, newest first. The cursor is the `(created_at, id)` of the last row. */
+export const MESSAGES_PAGE = { default: 20, max: 50 } as const;
+
+export const messageListInput = z
+  .object({
+    limit: z.number().int().min(1).max(MESSAGES_PAGE.max).default(MESSAGES_PAGE.default),
+    cursor: z.object({ at: z.number().int(), id: z.string().max(64) }).optional(),
+  })
+  .default({ limit: MESSAGES_PAGE.default });
+
+export const messageId = z.object({ id: z.uuid() });
+export const messageReadInput = z.object({ id: z.uuid(), read: z.boolean() });
+
+export type MessageListInput = z.infer<typeof messageListInput>;

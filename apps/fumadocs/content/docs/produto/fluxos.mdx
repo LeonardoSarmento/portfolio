@@ -12,6 +12,7 @@ Cada fluxo mostra **quem** faz **o quê** e onde o site responde. Os códigos (H
 | [Contato](#contato-enviar-mensagem-sem-criar-conta) | Contratante e Avaliador | F1 | H4 |
 | [Leitor técnico](#leitor-técnico-ler-copiar-e-seguir) | Leitor técnico | F1 e F3 | H6, H7, H8, H9, H10 |
 | [Publicar](#autor-escrever-e-publicar) | Autor | F2 | H13, H14, H15, H16 |
+| [Caixa de mensagens](#autor-ler-as-mensagens-do-contato) | Autor | F3 | H17 |
 | [Criar a conta do autor](#autor-criar-a-conta-única-operação) | Autor (operação) | F2 | [ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao) |
 
 ## Avaliador: decidir em minutos
@@ -37,6 +38,10 @@ O botão de copiar código (H7) e os atalhos J e K (H9) são da fase F3; na F1 o
 Fase F2; o editor ainda não existe. Rascunho só aparece para o autor ([ADR 0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao)). Qualquer outra conta recebe erro de permissão no servidor (`authorProcedure`).
 
 <Bpmn src="/bpmn/autor-publicar.bpmn" />
+
+## Autor: ler as mensagens do Contato
+
+O autor vê as mensagens em **Mensagens** (só com sessão; qualquer outra conta recebe erro de permissão no servidor). A lista traz as 50 mais recentes, com marca de não lida e contador. Abrir uma mensagem a marca como lida; o autor pode marcá-la de novo como não lida, responder por e-mail (`mailto`) ou excluir em duas etapas. O corpo é sempre texto puro, nunca HTML. Prova: `node scripts/prove-mensagens.mjs`, capturas em `proof/mensagens/`.
 
 ## Autor: criar a conta única (operação)
 

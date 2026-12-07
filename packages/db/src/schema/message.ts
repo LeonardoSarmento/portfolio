@@ -15,6 +15,8 @@ export const message = snakeCase.table(
     body: t.text().notNull(),
     /** Salted hash of the sender's IP: enough to rate limit, never the address itself. */
     clientHash: t.text().notNull(),
+    /** When the author opened it; null while unread. */
+    readAt: t.integer({ mode: "timestamp_ms" }),
     createdAt: t
       .integer({ mode: "timestamp_ms" })
       .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
