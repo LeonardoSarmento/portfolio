@@ -1,24 +1,13 @@
 import { contactInput } from "@portfolio/api/schemas/message";
 import type { ContactInput } from "@portfolio/api/schemas/message";
 import { Button } from "@portfolio/ui/components/button";
-import { Input } from "@portfolio/ui/components/input";
-import { Label } from "@portfolio/ui/components/label";
-import { Textarea } from "@portfolio/ui/components/textarea";
 import { toast } from "@portfolio/ui/components/toast";
-import { useForm } from "@tanstack/react-form";
+import { useAppForm } from "@portfolio/form/public";
 import { useMutation } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 import { useState } from "react";
 
 import { useTRPC } from "@/utils/trpc";
-
-type FieldName = "name" | "email" | "subject" | "body";
-
-const fields: Array<{ name: FieldName; label: string; type?: string; autoComplete?: string }> = [
-  { name: "name", label: "Seu nome", autoComplete: "name" },
-  { name: "email", label: "Seu e-mail", type: "email", autoComplete: "email" },
-  { name: "subject", label: "Assunto" },
-];
 
 /** Only the rate limit has a message worth showing; anything else gets a generic text in Portuguese. */
 function errorMessage(error: unknown) {
@@ -35,7 +24,7 @@ export function ContactForm() {
   const send = useMutation(trpc.contact.send.mutationOptions());
 
   const defaultValues: ContactInput = { name: "", email: "", subject: "", body: "", website: "" };
-  const form = useForm({
+  const form = useAppForm({
     defaultValues,
     validators: { onSubmit: contactInput },
     onSubmit: async ({ value }) => {
@@ -80,97 +69,52 @@ export function ContactForm() {
         event.stopPropagation();
         void form.handleSubmit();
       }}
-      className="mx-auto mt-10 w-full max-w-xl space-y-4 p-6"
+      className="mx-auto mt-10 flex w-full max-w-xl flex-col gap-4 p-6"
     >
       <h1 className="text-2xl font-semibold">Nova mensagem</h1>
       <p className="text-sm text-muted-foreground">
         Sem criar conta. Todos os campos são obrigatórios.
       </p>
 
-      {fields.map(({ name, label, type, autoComplete }) => (
-        <form.Field key={name} name={name}>
-          {(field) => (
-            <div className="space-y-2">
-              <Label htmlFor={field.name}>{label}</Label>
-              <Input
-                id={field.name}
-                name={field.name}
-                type={type}
-                autoComplete={autoComplete}
-                value={field.state.value}
-                aria-invalid={field.state.meta.errors.length > 0}
-                onBlur={field.handleBlur}
-                onChange={(event) => field.handleChange(event.target.value)}
-              />
-              {field.state.meta.errors.map((error) => (
-                <p key={error?.message} className="text-sm text-red-500">
-                  {error?.message}
-                </p>
-              ))}
-            </div>
-          )}
-        </form.Field>
-      ))}
-
-      <form.Field name="body">
+      <form.AppField name="name">
+        {(field) => <field.TextField label="Seu nome" autoComplete="name" />}
+      </form.AppField>
+      <form.AppField name="email">
+        {(field) => <field.TextField label="Seu e-mail" type="email" autoComplete="email" />}
+      </form.AppField>
+      <form.AppField name="subject">{(field) => <field.TextField label="Assunto" />}</form.AppField>
+      <form.AppField name="body">
         {(field) => (
-          <div className="space-y-2">
-            <Label htmlFor={field.name}>Mensagem</Label>
-            <Textarea
-              id={field.name}
-              name={field.name}
-              rows={7}
-              value={field.state.value}
-              aria-invalid={field.state.meta.errors.length > 0}
-              onBlur={field.handleBlur}
-              onChange={(event) => field.handleChange(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-                  event.preventDefault();
-                  void form.handleSubmit();
-                }
-              }}
-            />
-            {field.state.meta.errors.map((error) => (
-              <p key={error?.message} className="text-sm text-red-500">
-                {error?.message}
-              </p>
-            ))}
-          </div>
+          <field.TextareaField
+            label="Mensagem"
+            rows={7}
+            onModEnter={() => void form.handleSubmit()}
+          />
         )}
-      </form.Field>
+      </form.AppField>
 
       {/* Honeypot: invisible to people and to screen readers; bots fill it. */}
-      <form.Field name="website">
-        {(field) => (
-          <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-            <label htmlFor="website">Não preencha este campo</label>
-            <input
-              id="website"
-              name="website"
-              tabIndex={-1}
+      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <form.AppField name="website">
+          {(field) => (
+            <field.TextField
+              label="Não preencha este campo"
               autoComplete="off"
-              value={field.state.value ?? ""}
-              onChange={(event) => field.handleChange(event.target.value)}
+              tabIndex={-1}
+              hideError
             />
-          </div>
-        )}
-      </form.Field>
+          )}
+        </form.AppField>
+      </div>
 
-      <form.Subscribe
-        selector={(state) => ({ canSubmit: state.canSubmit, isSubmitting: state.isSubmitting })}
-      >
-        {({ canSubmit, isSubmitting }) => (
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={!canSubmit || isSubmitting}
-            data-agent-confirm="Envia esta mensagem ao autor do site"
-          >
-            {isSubmitting ? "Enviando..." : "Enviar (Ctrl+Enter)"}
-          </Button>
-        )}
-      </form.Subscribe>
+      <form.AppForm>
+        <form.SubmitButton
+          className="w-full"
+          data-agent-confirm="Envia esta mensagem ao autor do site"
+        >
+          Enviar (Ctrl+Enter)
+        </form.SubmitButton>
+      </form.AppForm>
     </form>
   );
 }
