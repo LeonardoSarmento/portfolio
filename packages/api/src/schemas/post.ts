@@ -12,6 +12,21 @@ const slug = z
   .max(80, "No máximo 80 caracteres")
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use letras minúsculas, números e hífens");
 
+/**
+ * A URL segment from a title: lowercase, accents removed, anything else becomes one hyphen.
+ * Always satisfies the `slug` rule below, or is empty when the title has no letters or digits.
+ */
+export function slugify(title: string) {
+  return title
+    .normalize("NFD")
+    .replaceAll(/\p{M}/gu, "")
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replaceAll(/-+$/g, "");
+}
+
 const label = z
   .string()
   .trim()
