@@ -10,6 +10,8 @@
     "0014-estado-na-url",
     "0015-mutacoes-invalidacao-e-erros",
     "0017-politica-de-atalhos",
-    "0018-table-v9-dados-estaveis"
+    "0018-table-v9-dados-estaveis",
+    "0036-editor-de-texto-rico",
+    "0037-renderizador-de-markdown-tanstack"
   ]
 }

@@ -66,7 +66,7 @@ Prova é **gerada por script**, não feita à mão, e roda contra a **pilha real
 4. **Abra cada captura** e confira se mostra o que a legenda diz: página certa, sem spinner, sem erro. Uma captura de carregamento **não é prova**.
 5. Para lógica só de servidor, a prova é um teste que exercita o passo.
 
-Scripts hoje: `prove-posts`, `prove-projetos`, `prove-contato`, `prove-login` e `prove-autor` (`node scripts/prove-<nome>.mjs`). Cada um sobe a pilha por conta própria, o que leva cerca de um minuto.
+Scripts hoje: `prove-posts`, `prove-projetos`, `prove-contato`, `prove-login`, `prove-autor`, `prove-editor` e `prove-importar` (`node scripts/prove-<nome>.mjs`). Cada um sobe a pilha por conta própria, o que leva cerca de um minuto.
 
 `prove-autor` é o único que **abre o cadastro** (`ALLOW_SIGNUP=true` só naquela execução): cria a conta do autor pela rota real, com o `AUTHOR_EMAIL` do `apps/server/.env` (nunca impresso) e uma senha aleatória que só existe no processo, entra pela tela e, ao terminar, apaga a conta e os posts que criou. Se já existir no D1 local uma conta com o e-mail do autor, ele aborta sem tocar nela.
 

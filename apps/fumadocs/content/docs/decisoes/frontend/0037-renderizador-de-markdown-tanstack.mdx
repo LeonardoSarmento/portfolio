@@ -1,0 +1,52 @@
+---
+title: "0037 · Renderizador de Markdown: @tanstack/markdown e @tanstack/highlight"
+description: "Por que o site renderiza posts com os pacotes da TanStack e não com react-markdown, e o que isso exigiu do conteúdo."
+icon: Layout
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Relacionado:** [ADR 0007](/docs/decisoes/frontend/0007-bibliotecas-tanstack), [ADR 0036](/docs/decisoes/frontend/0036-editor-de-texto-rico)
+
+## Contexto
+
+O site renderizava Markdown com `react-markdown`, `remark-gfm`, `rehype-highlight` e `highlight.js`. Isso veio do scaffold e **nunca foi uma decisão**: nenhum ADR comparou alternativas, e a TanStack, cujas bibliotecas são o eixo do projeto ([ADR 0007](/docs/decisoes/frontend/0007-bibliotecas-tanstack)), publica `@tanstack/markdown` e `@tanstack/highlight`. A pergunta foi levantada na revisão, e a resposta honesta é que ninguém tinha avaliado.
+
+## Medição
+
+Os 12 posts e os 7 projetos reais foram renderizados com os dois (`react-markdown` com `remark-gfm` e `skipHtml`, e `@tanstack/markdown`), comparando estrutura e texto (sem atributos, sem os `span` do realce, lista solta igual a apertada).
+
+| Resultado | Quantos | O que difere |
+| --- | --- | --- |
+| Iguais | **13 de 19** | nada |
+| Diferentes | 6 | um `\n` final dentro de código (sem efeito); um comentário HTML; e quebras de linha |
+
+Os dois efeitos reais:
+
+- **Comentário HTML:** o `@tanstack/markdown` **escapa** HTML cru por padrão, então o comentário apareceria como texto.
+- **Quebra de linha:** só reconhece a barra invertida no fim da linha. Dois espaços no fim da linha (que o `react-markdown` aceita) viram espaço comum. Quatro projetos legados usavam dois espaços, 16 linhas ao todo.
+
+## Decisão
+
+1. **Renderizar com `@tanstack/markdown/react`** e realçar código com **`@tanstack/highlight`**, registrando só as linguagens que o conteúdo usa (`ts`, `tsx`, `js`, `jsx`, `json`, `shell`, `html`, `css`, `plaintext`) e os apelidos `typescript`, `javascript`, `bash`, `sh`, `zsh`. Uma linguagem desconhecida cai para texto escapado. O tema é o GitHub escuro, pelas variáveis do `createThemeCss`.
+2. **Comentários HTML são removidos antes de renderizar** (`stripHtmlComments`), fora de blocos de código, onde `<!-- -->` é só um exemplo.
+3. **Quebra de linha é a barra invertida.** Os 16 casos dos projetos legados foram migrados. O editor visual escreve a quebra assim (ver [ADR 0036](/docs/decisoes/frontend/0036-editor-de-texto-rico)), para o que o autor vê no editor ser o que o site mostra.
+4. **HTML cru continua desligado.** O padrão do pacote já o escapa e remove URLs executáveis; a opção `allowHtml` não é usada. O React renderiza elementos, nunca `dangerouslySetInnerHTML`.
+5. **O renderizador de referência da regra de fidelidade do editor é o do site** (`renderHtml` do mesmo pacote), não uma biblioteca vizinha.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Manter `react-markdown` | Funciona, mas é outra pilha (unified) ao lado de um projeto TanStack, com quatro dependências e o `highlight.js` inteiro; e o editor precisaria de um segundo renderizador como referência |
+| `marked` só para a regra de fidelidade | Não entende notas de rodapé, que o renderizador do site entende: a regra não via a diferença |
+| `allowHtml` com sanitização | Mais superfície de ataque para um recurso que o conteúdo não usa |
+
+## Consequências
+
+- Quatro dependências saem do `web` (`react-markdown`, `remark-gfm`, `rehype-highlight`, `highlight.js`) e o `marked` sai do pacote de UI.
+- O `@tanstack/markdown` **não é CommonMark nem GFM completos**, por escolha do projeto dele: sem títulos com sublinhado (setext), sem código por indentação, entidades só parcialmente decodificadas. Texto novo deve seguir o que o editor produz; o editor visual só abre o que volta sem perda.
+- O renderizador **não decodifica entidades**: um `&amp;` no texto é mostrado literalmente. Por isso o editor escreve `&`, `<` e `>` como foram digitados e não como entidades (ver o ADR 0036).
+- Os pacotes são recentes (1.x); versões ficam fixas pelo lockfile e atualizações passam pela receita de [atualizar uma dependência](/docs/guias/fluxo-de-trabalho).
+
+## Quando revisitar
+
+Se o conteúdo passar a precisar de construções fora do perfil do pacote (por exemplo código indentado ou HTML), reavaliar `allowHtml` com sanitização ou voltar a um renderizador completo.

@@ -1,0 +1,62 @@
+---
+title: "0036 · Editor de texto rico sobre Markdown"
+description: "Tiptap para escrever, Markdown para guardar, e uma regra que só abre no modo visual o que volta sem perda."
+icon: Layout
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Resolve:** a pergunta nº 4 de [Decisões em aberto](/docs/decisoes/em-aberto) · **Relacionado:** [ADR 0006](/docs/decisoes/produto-e-stack/0006-conteudo-em-markdown), [ADR 0004](/docs/decisoes/produto-e-stack/0004-shadcn-base-ui-sdk)
+
+## Contexto
+
+O autor precisa de texto rico (títulos, negrito, listas, tabelas, código, links), mas o ADR 0006 manda **guardar Markdown**, o mesmo formato que o site renderiza. Um editor visual não guarda Markdown: guarda um documento próprio e o **escreve de volta** como Markdown. Se essa volta muda o texto, abrir um post e salvar o reescreve. A recomendação inicial era Tiptap gravando Markdown, "avaliando a conversão de ida e volta antes de comprometer". A avaliação foi feita com os 12 posts e os 7 projetos reais.
+
+## Medição
+
+Para cada texto: Markdown → documento do Tiptap → Markdown, comparando **a página renderizada pelo renderizador do próprio site** ([ADR 0037](/docs/decisoes/frontend/0037-renderizador-de-markdown-tanstack)) do original e da volta (só se ignoram diferenças inofensivas: lista solta ou apertada, ordem de negrito e itálico; o espaço dentro de código conta).
+
+| Resultado | Quantos | O que acontece |
+| --- | --- | --- |
+| Volta igual | **13 de 19** | Abrem no modo visual |
+| Perda | **6 de 19** | Um comentário HTML e `&nbsp;` viram texto visível (um texto); um bloco de código com linhas `#` se parte em título (um); código dentro de lista ganha um espaço à esquerda (quatro) |
+
+Comparar só a árvore do documento **não basta**: o post de SSH passava, porque a perda acontece já na primeira leitura e as duas árvores coincidem. A comparação precisa de uma referência independente (aqui, o HTML renderizado).
+
+A referência importa, e a medição mudou duas vezes. Com `marked` (outra biblioteca) 13 textos passavam. Com o renderizador real do site passaram 10: o texto do `wordle` e do `data-table` deixaram de passar por um `&` escrito como `&amp;` (que o site mostra literalmente), e o `jogos` por dois espaços de quebra de linha, que o site não reconhece. Depois de migrar as quebras (`jogos` e seus três irmãos) e de escrever `&`, `<` e `>` como foram digitados, **13** passam: os mesmos que passavam com `marked`, agora por um critério que usa o site de verdade.
+
+O defeito do `&` não estava só em textos existentes: **qualquer `&`, `<` ou `>` digitado no modo visual era gravado como entidade** (`&amp;amp;` no site). A regra só protege um texto que já existe, por isso foi preciso corrigir a escrita (`restoreEntities`, fora de código) e não apenas a medição.
+
+## Decisão
+
+1. **Escrever com Tiptap** (`@tiptap/core`, `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/markdown`, tabelas). **Guardar Markdown.** Sublinhado fica de fora (não existe em Markdown) e links só se editam pela barra, nunca se seguem dentro do editor.
+2. **Regra de fidelidade** (`survivesTheEditor` em `packages/ui/src/lib/markdown-fidelity.ts`): o modo visual só abre um texto cuja volta renderiza igual. Qualquer outro abre no modo **Markdown**, byte a byte, com a razão na tela; pedir o visual é recusado com a mesma razão. **Abrir ou trocar de modo nunca reescreve o texto**: só uma edição real emite mudança.
+3. **Dois modos no mesmo componente:** Visual (barra e área do Tiptap) e Markdown (texto-fonte com prévia). O modo Markdown é a válvula de escape da regra e também o jeito de um agente escrever o texto.
+4. **O componente é feito de partes do ui-sdk**, como manda a skill `ui-sdk` ([ADR 0004](/docs/decisoes/produto-e-stack/0004-shadcn-base-ui-sdk)): `Toolbar`, `Toggle`, `Select` (tipo de bloco), `Popover` (link), `Textarea`. Só a área editável é Tiptap, porque nenhuma parte do ui-sdk edita texto rico.
+5. **Pronto para agentes:** todo controle tem nome em português e aparece na ponte `createAgent`; os botões comuns da barra são acionados pela entrada da barra (`press` com o texto). O texto é escrito pelo campo "Texto em Markdown". As ações que precisam de uma pessoa (publicar, despublicar, excluir, descartar alterações) levam `data-agent-confirm`; a aplicação pergunta antes de deixar um agente fazê-las.
+6. **A quebra de linha é escrita com barra invertida** (o Tiptap usaria dois espaços, que o renderizador do site não reconhece). Um texto com dois espaços é recusado pelo visual, porque o editor o reescreveria e mudaria o que o site mostra.
+7. **Limites:** textos acima de 60 mil caracteres ou com mais de 2 mil marcadores de ênfase abrem só em Markdown (o analisador do Tiptap é superlinear com ênfase densa: dezenas de milhares de `_` levaram minutos).
+8. **Carregado sob demanda:** o editor só entra no pacote das telas do autor (`React.lazy`), nunca no das páginas públicas.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Só a caixa de Markdown com prévia | Já existia e funciona, mas pede que o autor saiba Markdown; é o modo de reserva, não o único |
+| Confiar na conversão sem regra | 6 de 19 textos reais seriam alterados ao serem salvos, sem aviso (e um `&` digitado viraria `&amp;amp;`) |
+| Guardar o documento do editor (JSON) | Perde o formato único (ADR 0006): importar e exportar deixaria de ser trivial |
+| Outro editor (Lexical, Slate) | Sem ganho aqui; o Tiptap tem a extensão oficial de Markdown e as tabelas necessárias |
+
+## Consequências
+
+- Seis textos do repositório só se editam em Markdown, até o conteúdo ou a extensão mudarem. É um custo conhecido e medido, registrado nos testes (`markdown-fidelity.test.ts` lista cada um com o motivo).
+- O código dentro de listas ganhar um espaço é um defeito da escrita de Markdown do Tiptap; se uma versão futura o corrigir, esses textos passam a abrir no visual sem mudar nada aqui.
+- HTML cru não existe no editor nem no site (o renderizador o escapa). Os comentários são removidos antes de renderizar, então deixam de aparecer como texto.
+- A regra roda o Tiptap e o renderizador do site no navegador ao abrir um texto e ao trocar de modo: centenas de milissegundos para um texto de 100 mil caracteres, e os limites acima impedem os casos patológicos.
+
+## Limitações conhecidas
+
+- **Duas abas editando o mesmo post:** vale a última gravação, sem aviso. O salvamento automático torna isso mais provável. Para um único autor é aceitável; se houver mais de um autor ou a perda ocorrer, acrescentar uma versão (`updated_at`) conferida no `UPDATE`.
+- Um agente do navegador de um **visitante** consegue preencher o formulário de Contato (age em nome dele); o envio continua exigindo a confirmação de uma pessoa (`data-agent-confirm`).
+
+## Quando revisitar
+
+Se a extensão de Markdown do Tiptap passar a preservar HTML e código em listas, a regra tende a aprovar mais textos sozinha. Se o autor passar a usar construções que o editor não tem (tarefas, notas de rodapé), acrescentar a extensão e medir de novo.
