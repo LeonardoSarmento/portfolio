@@ -32,7 +32,7 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp?: ()
             navigate({
               to: "/dashboard",
             });
-            toast.success("Sign in successful");
+            toast.success("Você entrou");
           },
           onError: (error) => {
             toast.error(error.error.message || error.error.statusText);

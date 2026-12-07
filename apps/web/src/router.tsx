@@ -9,9 +9,16 @@ import { toast } from "@portfolio/ui/components/toast";
 import Loader from "./components/loader";
 import { NotFound } from "./components/not-found";
 import { RouteError } from "./components/route-error";
+import { startAgentBridge } from "./lib/agent";
 import { ENV } from "./env.public";
 import { routeTree } from "./routeTree.gen";
 import { TRPCProvider } from "./utils/trpc";
+
+/** The server's text for these is English and internal; the person is told what it means. */
+const codeMessages: Record<string, string> = {
+  FORBIDDEN: "Somente o autor do site pode fazer isso.",
+  UNAUTHORIZED: "Sua sessão terminou. Entre de novo.",
+};
 
 function createQueryClient() {
   return new QueryClient({
@@ -21,7 +28,7 @@ function createQueryClient() {
         // raw message ("Failed to fetch") means nothing to a visitor.
         const message =
           error instanceof TRPCClientError && error.data && error.data.code !== "BAD_REQUEST"
-            ? error.message
+            ? (codeMessages[error.data.code] ?? error.message)
             : "Sem conexão com o servidor. Verifique a internet.";
         toast.error(message, {
           action: {
@@ -70,6 +77,8 @@ const trpcClient = createTRPCClient<AppRouter>({
 });
 
 export const getRouter = () => {
+  // Before anything renders, so every component registers with it (browser only).
+  startAgentBridge();
   const queryClient = createQueryClient();
   const trpc = createTRPCOptionsProxy({
     client: trpcClient,

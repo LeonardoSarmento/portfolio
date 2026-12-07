@@ -161,7 +161,12 @@ export function ContactForm() {
         selector={(state) => ({ canSubmit: state.canSubmit, isSubmitting: state.isSubmitting })}
       >
         {({ canSubmit, isSubmitting }) => (
-          <Button type="submit" className="w-full" disabled={!canSubmit || isSubmitting}>
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={!canSubmit || isSubmitting}
+            data-agent-confirm="Envia esta mensagem ao autor do site"
+          >
             {isSubmitting ? "Enviando..." : "Enviar (Ctrl+Enter)"}
           </Button>
         )}
