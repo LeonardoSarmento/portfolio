@@ -7,19 +7,19 @@ import { cva } from "class-variance-authority";
 import type { VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
-import { useIsMobile } from "@portfolio/ui/hooks/use-mobile";
-import { Button } from "@portfolio/ui/components/button";
-import { Input } from "@portfolio/ui/components/input";
-import { Separator } from "@portfolio/ui/components/separator";
+import { useIsMobile } from "@starter/ui/hooks/use-mobile";
+import { Button } from "@starter/ui/components/button";
+import { Input } from "@starter/ui/components/input";
+import { Separator } from "@starter/ui/components/separator";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@portfolio/ui/components/sheet";
-import { Skeleton } from "@portfolio/ui/components/skeleton";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@portfolio/ui/components/tooltip";
+} from "@starter/ui/components/sheet";
+import { Skeleton } from "@starter/ui/components/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@starter/ui/components/tooltip";
 import { SidebarIcon } from "@phosphor-icons/react";
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state";

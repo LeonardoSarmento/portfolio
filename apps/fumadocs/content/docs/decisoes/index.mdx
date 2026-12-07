@@ -6,11 +6,15 @@ icon: Scale
 
 Cada decisão importante vira um **ADR** (registro de decisão de arquitetura): um arquivo curto com o contexto, o que foi decidido, as alternativas descartadas e as consequências. Assim, quem chegar depois entende o motivo e sabe quando vale revisitar.
 
+<Callout type="info" title="Numeração">
+  Os ADRs 0002, 0003, 0005, 0006, 0009, 0010 e 0011 eram específicos do projeto de origem (um portfólio) e foram removidos do template. A numeração não é reaproveitada: o próximo ADR do seu projeto é o **0036**.
+</Callout>
+
 ## Por tema
 
 <Cards>
-  <Card title="Produto e stack" href="/docs/decisoes/produto-e-stack">
-    Stack, branches, metáfora do produto, conteúdo, docs e fases de entrega.
+  <Card title="Stack e processo" href="/docs/decisoes/produto-e-stack">
+    A stack gerada, a biblioteca de UI, as versões pré-1.0 e as skills.
   </Card>
   <Card title="Front-end e TanStack" href="/docs/decisoes/frontend">
     Estado do servidor, loaders, URL, mutações, tabelas, movimento e atalhos.
@@ -28,19 +32,12 @@ Cada decisão importante vira um **ADR** (registro de decisão de arquitetura): 
 
 ## Todas as decisões
 
-### Produto e stack
+### Stack e processo
 
 | ADR | Decisão | Status |
 | --- | --- | --- |
 | [0001](/docs/decisoes/produto-e-stack/0001-stack-better-t-stack) | Stack gerada com Better-T-Stack | <Status>Aceita</Status> |
-| [0002](/docs/decisoes/produto-e-stack/0002-branches-legacy-e-v2) | Branches `legacy` e `v2` | <Status>Aceita</Status> |
-| [0003](/docs/decisoes/produto-e-stack/0003-metafora-caixa-de-email) | Metáfora de caixa de e-mail | <Status>Aceita</Status> |
 | [0004](/docs/decisoes/produto-e-stack/0004-shadcn-base-ui-sdk) | shadcn na base `ui-sdk` | <Status>Aceita, com risco</Status> |
-| [0005](/docs/decisoes/produto-e-stack/0005-typeset-e-fontes) | `typeset` e fontes do conteúdo | <Status>Aceita</Status> |
-| [0006](/docs/decisoes/produto-e-stack/0006-conteudo-em-markdown) | Conteúdo em Markdown; arquivos hoje, banco depois | <Status>Proposta</Status> |
-| [0009](/docs/decisoes/produto-e-stack/0009-avatar-open-bot-avatar) | Avatar open-bot-avatar | <Status>Aceita</Status> |
-| [0010](/docs/decisoes/produto-e-stack/0010-docs-e-prototipos) | Documentação aqui, protótipos no canvas | <Status>Aceita</Status> |
-| [0011](/docs/decisoes/produto-e-stack/0011-fases-de-entrega) | Entrega em três fases | <Status>Aceita</Status> |
 | [0019](/docs/decisoes/produto-e-stack/0019-versoes-pre-1-0-e-skills) | Versões pré-1.0 e skills do Intent | <Status>Aceita</Status> |
 
 ### Front-end e TanStack

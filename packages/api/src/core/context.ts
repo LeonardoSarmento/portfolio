@@ -1,5 +1,5 @@
-import type { Session } from "@portfolio/auth";
-import type { Database } from "@portfolio/db";
+import type { Session } from "@starter/auth";
+import type { Database } from "@starter/db";
 
 export type Context = {
   session: Session | null;

@@ -19,7 +19,7 @@ Web e servidor são dois Workers com endereços diferentes. O código atual for�
 
 1. **Em produção, web e API ficam no mesmo site**: domínio próprio com subdomínios (`app.exemplo.com` e `api.exemplo.com`).
 2. Ligar `advanced.crossSubDomainCookies: { enabled: true, domain: "exemplo.com" }` com o **domínio mais específico** possível e as duas origens em `trustedOrigins`; voltar ao `SameSite` padrão (`Lax`) sempre que o arranjo permitir.
-3. `secure: true` e `httpOnly: true` ficam. `advanced.cookiePrefix: "portfolio"`.
+3. `secure: true` e `httpOnly: true` ficam. `advanced.cookiePrefix: "starter"`.
 4. **`SameSite=None` entre domínios `workers.dev` é só para desenvolvimento e teste**, e **não** é a configuração de produção.
 5. **Teste obrigatório:** login e chamada autenticada em **Safari** e em **Chrome com cookies de terceiros bloqueados**, antes de liberar.
 

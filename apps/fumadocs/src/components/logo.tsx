@@ -1,6 +1,6 @@
 import { ThumbsUp } from "lucide-react";
 
-/** The portfolio mark: the green thumbs-up of the legacy site's favicon, on a dark tile. */
+/** Placeholder mark (a green thumbs-up on a dark tile). Replace it and public/logo.svg. */
 export function Logo({ size = 28 }: { size?: number }) {
   return (
     <span

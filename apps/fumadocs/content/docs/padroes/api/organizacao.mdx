@@ -61,10 +61,10 @@ A documentação pede **uma** chamada de `initTRPC` por aplicação, em um arqui
 | Quem | Pode importar | Não pode importar |
 | --- | --- | --- |
 | `routers/*` | `trpc.ts`, `schemas/*`, `services/*` | `apps/server`, `apps/web` |
-| `services/*` | `@portfolio/db`, tipos de `schemas/*` | `trpc.ts`, qualquer coisa de tRPC |
+| `services/*` | `@starter/db`, tipos de `schemas/*` | `trpc.ts`, qualquer coisa de tRPC |
 | `schemas/*` | `zod` | `trpc.ts`, `db`, `auth` (o web pode importar daqui) |
-| `apps/server` | `@portfolio/api` (routers, contexto) | nada de dentro do `apps/web` |
-| `apps/web` | **tipo** `AppRouter` (`import type`) e `@portfolio/api/schemas/*` | `routers/*` como valor, `services/*`, `trpc.ts` |
+| `apps/server` | `@starter/api` (routers, contexto) | nada de dentro do `apps/web` |
+| `apps/web` | **tipo** `AppRouter` (`import type`) e `@starter/api/schemas/*` | `routers/*` como valor, `services/*`, `trpc.ts` |
 
 <Callout type="warn" title="Import de valor puxa o servidor para o bundle do web">
   O pacote exporta `./*` apontando para `src/*.ts`. Um `import` sem `type` de `routers/index` no web levaria o código do servidor junto. Use sempre `import type { AppRouter }`. Se um lint puder impor isso, melhor ([padrões de código](/docs/padroes/codigo)).

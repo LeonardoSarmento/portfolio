@@ -14,8 +14,8 @@
     "@fontsource-variable/merriweather": "^5.3.1",
     "@fontsource-variable/noto-sans": "^5.3.1",
     "@phosphor-icons/react": "^2.1.10",
-    "@portfolio/api": "workspace:*",
-    "@portfolio/ui": "workspace:*",
+    "@starter/api": "workspace:*",
+    "@starter/ui": "workspace:*",
     "@shadcn/react": "^0.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-form": "^1.33.5",
@@ -51,7 +51,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@portfolio/config": "workspace:*",
+    "@starter/config": "workspace:*",
     "@tanstack/react-query-devtools": "^5.107.1",
     "@tanstack/react-router-devtools": "^1.167.5",
     "@testing-library/dom": "^10.4.2",

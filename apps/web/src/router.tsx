@@ -1,10 +1,10 @@
-import type { AppRouter } from "@portfolio/api/routers/index";
+import type { AppRouter } from "@starter/api/routers/index";
 import { QueryCache, QueryClient } from "@tanstack/react-query";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
-import { toast } from "@portfolio/ui/components/toast";
+import { toast } from "@starter/ui/components/toast";
 
 import Loader from "./components/loader";
 import { ENV } from "./env.public";

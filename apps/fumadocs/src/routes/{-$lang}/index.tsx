@@ -23,66 +23,60 @@ const order = ["produto", "arquitetura", "decisoes", "padroes", "guias"] as cons
 
 const copy = {
   pt: {
-    badge: "Portfólio v2 · documentação",
-    title: "O que foi decidido, por quê e como manter o padrão",
-    lead: "Requisitos, arquitetura, decisões e padrões de um portfólio que funciona como uma caixa de e-mail: cada post é um e-mail, cada projeto é uma conversa.",
+    badge: "Template de projeto · documentação",
+    title: "Arquitetura, organização e padrões prontos para começar",
+    lead: "Um monorepo com TanStack Start, Hono, tRPC, Better Auth, Drizzle e Cloudflare D1, e a documentação que explica cada decisão para você manter o mesmo padrão em todo projeto.",
     open: "Abrir a documentação",
-    flows: "Ver os fluxos de uso",
+    flows: "Como usar este template",
     hint: "Pesquise com",
     stats: [
-      ["5", "seções"],
-      ["35", "decisões (ADRs)"],
-      ["6", "diagramas BPMN"],
-      ["2", "idiomas"],
+      ["Better Auth", "login e sessão"],
+      ["tRPC + Hono", "API tipada"],
+      ["Drizzle + D1", "banco e migrações"],
+      ["Mermaid + BPMN", "diagramas nas docs"],
     ],
     sections: {
-      produto: [
-        "Produto",
-        "Requisitos, usuários e fluxos em BPMN, telas, design e o avatar do bot.",
-      ],
+      produto: ["Produto", "Modelo para requisitos, histórias de usuário e fluxos em BPMN."],
       arquitetura: [
         "Arquitetura",
         "Monorepo, apps e pacotes, dados, autenticação e infraestrutura.",
       ],
       decisoes: [
         "Decisões",
-        "35 ADRs agrupados por tema, com contexto, alternativas e consequências.",
+        "ADRs agrupados por tema, com contexto, alternativas e consequências.",
       ],
       padroes: ["Padrões", "Regras de código, API, banco, autenticação, UI e princípios SOLID."],
-      guias: ["Guias", "Fluxo de trabalho e como contribuir sem quebrar o que foi decidido."],
+      guias: ["Guias", "Usar o template, rodar o projeto e o fluxo de trabalho."],
     },
   },
   en: {
-    badge: "Portfolio v2 · documentation",
-    title: "What was decided, why, and how to keep the pattern",
-    lead: "Requirements, architecture, decisions and standards for a portfolio that works like a mailbox: each post is an e-mail, each project is a conversation.",
+    badge: "Project template · documentation",
+    title: "Architecture, organization and standards, ready to start",
+    lead: "A monorepo with TanStack Start, Hono, tRPC, Better Auth, Drizzle and Cloudflare D1, plus the documentation that explains each decision so every project keeps the same pattern.",
     open: "Open the documentation",
-    flows: "See the usage flows",
+    flows: "How to use this template",
     hint: "Search with",
     stats: [
-      ["5", "sections"],
-      ["35", "decisions (ADRs)"],
-      ["6", "BPMN diagrams"],
-      ["2", "languages"],
+      ["Better Auth", "login and session"],
+      ["tRPC + Hono", "typed API"],
+      ["Drizzle + D1", "database and migrations"],
+      ["Mermaid + BPMN", "diagrams in the docs"],
     ],
     sections: {
-      produto: [
-        "Product",
-        "Requirements, users and BPMN flows, screens, design and the bot avatar.",
-      ],
+      produto: ["Product", "A model for requirements, user stories and BPMN flows."],
       arquitetura: [
         "Architecture",
         "Monorepo, apps and packages, data, authentication and infrastructure.",
       ],
       decisoes: [
         "Decisions",
-        "35 ADRs grouped by topic, with context, alternatives and consequences.",
+        "ADRs grouped by topic, with context, alternatives and consequences.",
       ],
       padroes: [
         "Standards",
         "Rules for code, API, database, authentication, UI and SOLID principles.",
       ],
-      guias: ["Guides", "Workflow and how to contribute without breaking what was decided."],
+      guias: ["Guides", "Use the template, run the project and the workflow."],
     },
   },
 } as const;
@@ -124,7 +118,7 @@ function Home() {
               </Link>
               <Link
                 to="/{-$lang}/docs/$"
-                params={{ lang, _splat: "produto/fluxos" }}
+                params={{ lang, _splat: "guias/usar-este-template" }}
                 className="rounded-lg border bg-fd-card px-5 py-2.5 text-sm font-medium transition-colors hover:bg-fd-accent"
               >
                 {text.flows}

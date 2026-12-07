@@ -6,10 +6,6 @@
   "pages": [
     "index",
     "requisitos",
-    "usuarios",
-    "fluxos",
-    "telas",
-    "design",
-    "avatar"
+    "fluxos"
   ]
 }

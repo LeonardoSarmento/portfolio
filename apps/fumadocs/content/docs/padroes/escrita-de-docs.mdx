@@ -76,4 +76,13 @@ Veja [Registro de decisões](/docs/decisoes#como-escrever-um-adr). Resumo: um AD
 
 ## Posts do site
 
-Formato e campos em [Como o conteúdo flui](/docs/arquitetura/conteudo). Resumo: um arquivo `.md` por post, com `subject`, `from`, `date` e `labels`. O nome do arquivo vira o endereço.
+Formato e campos em Como o conteúdo flui. Resumo: um arquivo `.md` por post, com `subject`, `from`, `date` e `labels`. O nome do arquivo vira o endereço.
+
+## Diagramas e componentes
+
+| Preciso de... | Use |
+| --- | --- |
+| Blocos, sequência ou dependências | Um bloco ```` ```mermaid ```` |
+| Fluxo de uso por papel | `<Bpmn src="/bpmn/arquivo.bpmn" />` (BPMN 2.0, editável no bpmn.io) |
+| Prioridade ou status em tabela | `<Status>Alta</Status>` (Alta, Média, Baixa, Corrigido, Aceita, Proposta, Must, Should) |
+| Passo a passo | `<Steps>` com `<Step>` |

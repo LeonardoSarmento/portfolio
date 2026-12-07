@@ -67,7 +67,7 @@ npx shadcn@latest add accordion dialog popover sheet table -c packages/ui
 Import shared components like this:
 
 ```tsx
-import { Button } from "@portfolio/ui/components/button";
+import { Button } from "@starter/ui/components/button";
 ```
 
 ### Add app-specific blocks
@@ -122,7 +122,8 @@ Alchemy creates a stage-specific Axiom dataset and a least-privilege ingest toke
 portfolio/
 ├── apps/
 │   ├── web/         # Frontend application (React + TanStack Start)
-│   └── server/      # Backend API (Hono, TRPC)
+│   ├── server/      # Backend API (Hono, TRPC)
+│   └── fumadocs/    # Documentação (padrões, arquitetura, ADRs)
 ├── packages/
 │   ├── ui/          # Shared shadcn/ui components and styles
 │   ├── api/         # API layer / business logic

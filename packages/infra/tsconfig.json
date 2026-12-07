@@ -1,4 +1,4 @@
 {
-  "extends": "@portfolio/config/tsconfig.base.json",
+  "extends": "@starter/config/tsconfig.base.json",
   "include": ["alchemy.run.ts"]
 }

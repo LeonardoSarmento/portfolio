@@ -24,7 +24,7 @@ A base `ui-sdk` difere do que a maioria dos tutoriais mostra. Consulte a documen
 | `<DialogTrigger asChild><Button/></DialogTrigger>` | `<DialogTrigger render={<Button />}>Abrir</DialogTrigger>` |
 | `<Button render={<a href="/x" />} nativeButton={false}>` | `<Button render={<a href="/x" />}>` (sem `nativeButton`) |
 | `<TooltipProvider>` em volta do app | Nada: tooltips funcionam sozinhos |
-| `import { toast } from "sonner"` | `import { toast } from "@portfolio/ui/components/toast"` e `toast("...")`, `toast.success(...)`, `toast.error(...)` |
+| `import { toast } from "sonner"` | `import { toast } from "@starter/ui/components/toast"` e `toast("...")`, `toast.success(...)`, `toast.error(...)` |
 | `toast.error(msg, { action: { label, onClick } })` | `toast.error(msg, { action: { label, onAction } })` |
 | `data-selected:bg-accent` | `data-[selected]:bg-accent` (estados booleanos são strings vazias) |
 | `<Slider defaultValue={50} />` | `<Slider defaultValue={[50]} />` |
@@ -84,7 +84,7 @@ Toda lista e todo cabeçalho precisam sobreviver ao pior caso. O protótipo “P
 
 ## Estados
 
-Toda tela de dados desenha: **vazio** (`Empty`), **carregando** (`Skeleton` com a forma real), **sem resultados**, **erro** (preserva o que a pessoa digitou) e **404**. O avatar do bot marca cada estado (ver [Avatar](/docs/produto/avatar)).
+Toda tela de dados desenha: **vazio** (`Empty`), **carregando** (`Skeleton` com a forma real), **sem resultados**, **erro** (preserva o que a pessoa digitou) e **404**. O avatar do bot marca cada estado (ver Avatar).
 
 ## Acessibilidade
 
@@ -104,4 +104,4 @@ Toda tela de dados desenha: **vazio** (`Empty`), **carregando** (`Skeleton` com 
 
 ## Movimento
 
-Siga a tabela de [Design](/docs/produto/design#movimento). Em resumo: ação de teclado não anima, só `transform` e `opacity`, nunca `transition: all`, saída mais rápida que a entrada.
+Siga a tabela de Design. Em resumo: ação de teclado não anima, só `transform` e `opacity`, nunca `transition: all`, saída mais rápida que a entrada.

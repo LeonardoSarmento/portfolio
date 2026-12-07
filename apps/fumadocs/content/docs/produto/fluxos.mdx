@@ -1,45 +1,27 @@
 ---
 title: "Fluxos de uso"
-description: "Os caminhos de cada papel pelo site, desenhados em BPMN, com as histórias e as fases de cada um."
+description: "Os caminhos de cada papel pelo sistema, em BPMN 2.0."
 icon: Workflow
 ---
 
-Cada fluxo mostra **quem** faz **o quê** e onde o site responde. Os códigos (H1, H2...) são as [histórias de usuário](/docs/produto/requisitos#histórias-de-usuário). Os papéis estão em [Usuários e papéis](/docs/produto/usuarios).
+Cada fluxo mostra **quem** faz **o quê** e onde o sistema responde. Os códigos (H1, H2...) são as [histórias de usuário](/docs/produto/requisitos#histórias-de-usuário).
 
-| Fluxo | Papel | Fase | Histórias |
-| --- | --- | --- | --- |
-| [Avaliador](#avaliador-decidir-em-minutos) | Avaliador | F1 | H1, H2, H3 |
-| [Contato](#contato-enviar-mensagem-sem-criar-conta) | Contratante e Avaliador | F1 | H4 |
-| [Leitor técnico](#leitor-técnico-ler-copiar-e-seguir) | Leitor técnico | F1 e F3 | H6, H7, H8, H9, H10 |
-| [Publicar](#autor-escrever-e-publicar) | Autor | F2 | H13, H14, H15, H16 |
-| [Criar a conta do autor](#autor-criar-a-conta-única-operação) | Autor (operação) | F2 | [ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao) |
+## Exemplo: entrar na área restrita
 
-## Avaliador: decidir em minutos
+<Bpmn src="/bpmn/exemplo-login.bpmn" />
 
-Quem avalia tem de 1 a 3 minutos. O fluxo existe para chegar ao código e ao contato com o mínimo de cliques.
+## Como criar um fluxo
 
-<Bpmn src="/bpmn/avaliador.bpmn" />
+1. Copie `apps/fumadocs/public/bpmn/exemplo-login.bpmn` e abra no [bpmn.io](https://bpmn.io) ou no Camunda Modeler.
+2. Uma raia por quem faz a tarefa (pessoa ou sistema); decisões em losangos; um fim para cada desfecho.
+3. Salve em `public/bpmn/` e inclua com `<Bpmn src="/bpmn/seu-fluxo.bpmn" />`.
 
-## Contato: enviar mensagem sem criar conta
+| Símbolo | Significado |
+| --- | --- |
+| Círculo fino / grosso | Início / fim |
+| Retângulo com pessoa / engrenagem | Tarefa de uma pessoa / do sistema |
+| Losango com X | Decisão |
+| Raia | Quem faz a tarefa |
+| Seta cheia / tracejada | Ordem / mensagem entre participantes |
 
-Vale para o Contratante e para o Avaliador. O erro nunca apaga o que a pessoa digitou. O limite de envios e a verificação anti-spam são requisitos de [segurança](/docs/produto/requisitos#requisitos-não-funcionais); o limite do formulário ainda é uma tarefa em aberto ([ADR 0024](/docs/decisoes/auth/0024-limite-de-taxa-em-workers)).
-
-<Bpmn src="/bpmn/contato.bpmn" />
-
-## Leitor técnico: ler, copiar e seguir
-
-O botão de copiar código (H7) e os atalhos J e K (H9) são da fase F3; na F1 o leitor lê e filtra.
-
-<Bpmn src="/bpmn/leitor-tecnico.bpmn" />
-
-## Autor: escrever e publicar
-
-Fase F2; o editor ainda não existe. Rascunho só aparece para o autor ([ADR 0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao)). Qualquer outra conta recebe erro de permissão no servidor (`authorProcedure`).
-
-<Bpmn src="/bpmn/autor-publicar.bpmn" />
-
-## Autor: criar a conta única (operação)
-
-Não é uma tela do produto: é o passo a passo para criar a única conta, com o cadastro fechado por padrão ([ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao)). Perder a senha repete este fluxo depois de apagar o usuário no D1.
-
-<Bpmn src="/bpmn/autor-bootstrap.bpmn" />
+Para diagramas de arquitetura (blocos, sequência), use [Mermaid](/docs/padroes/escrita-de-docs).

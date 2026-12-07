@@ -2,7 +2,7 @@ import handler from "@tanstack/react-start/server-entry";
 import { createAxiomDrain } from "evlog/axiom";
 import { initWorkersLogger, withEvlog } from "evlog/workers";
 
-initWorkersLogger({ env: { service: "portfolio-web" } });
+initWorkersLogger({ env: { service: "starter-web" } });
 
 export default withEvlog(
   async (request) => {

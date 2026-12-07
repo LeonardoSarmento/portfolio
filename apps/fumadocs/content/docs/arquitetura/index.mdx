@@ -21,7 +21,7 @@ Dois Workers separados: o **web** renderiza as páginas e o **server** expõe a 
 ## Caminho de uma requisição
 
 <Callout type="info">
-  Hoje só `healthCheck` e `privateData` existem na API. Posts são lidos de arquivos no build (ver [Conteúdo](/docs/arquitetura/conteudo)). O caminho abaixo é o que novas rotas devem seguir.
+  Hoje só `healthCheck` e `privateData` existem na API. Posts são lidos de arquivos no build (ver Conteúdo). O caminho abaixo é o que novas rotas devem seguir.
 </Callout>
 
 1. O componente chama `useTRPC()` (`apps/web/src/utils/trpc.ts`) com TanStack Query.
@@ -39,10 +39,10 @@ Dois Workers separados: o **web** renderiza as páginas e o **server** expõe a 
 
 ## Princípios de arquitetura
 
-1. **Tipos fluem do servidor para o cliente.** `AppRouter` é exportado por `@portfolio/api` e importado pelo web. Nenhum tipo de API é redigitado à mão.
+1. **Tipos fluem do servidor para o cliente.** `AppRouter` é exportado por `@starter/api` e importado pelo web. Nenhum tipo de API é redigitado à mão.
 2. **Pacotes compartilham, apps montam.** Regra de negócio e esquema em `packages/*`; apps só ligam as peças.
 3. **Nada de sistema de arquivos em tempo de execução.** Workers não têm. Conteúdo vem do banco ou é embutido no build.
-4. **Uma fonte para UI.** Componentes shadcn vivem em `packages/ui` e são importados como `@portfolio/ui/components/*`.
+4. **Uma fonte para UI.** Componentes shadcn vivem em `packages/ui` e são importados como `@starter/ui/components/*`.
 5. **Ambiente declarado, não adivinhado.** Variáveis passam pelo `varlock` e geram tipos (ver [Infraestrutura](/docs/arquitetura/infraestrutura)).
 
 Próximos: [Apps e pacotes](/docs/arquitetura/apps-e-pacotes) e [Decisões](/docs/decisoes).

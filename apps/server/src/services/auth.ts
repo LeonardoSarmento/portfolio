@@ -1,5 +1,5 @@
-import { createAuth as createConfiguredAuth } from "@portfolio/auth";
-import type { Database } from "@portfolio/db";
+import { createAuth as createConfiguredAuth } from "@starter/auth";
+import type { Database } from "@starter/db";
 
 import { ENV } from "../env.server";
 import { getDb } from "./db";

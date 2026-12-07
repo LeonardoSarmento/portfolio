@@ -4,7 +4,7 @@ import * as React from "react";
 import * as SheetPrimitive from "@ui-sdk/react/dialog";
 import { cn } from "cn";
 
-import { Button } from "@portfolio/ui/components/button";
+import { Button } from "@starter/ui/components/button";
 import { XIcon } from "@phosphor-icons/react";
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Dialog>) {

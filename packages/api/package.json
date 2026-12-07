@@ -1,5 +1,5 @@
 {
-  "name": "@portfolio/api",
+  "name": "@starter/api",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -9,14 +9,14 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@portfolio/auth": "workspace:*",
-    "@portfolio/db": "workspace:*",
+    "@starter/auth": "workspace:*",
+    "@starter/db": "workspace:*",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@portfolio/config": "workspace:*",
+    "@starter/config": "workspace:*",
     "typescript": "catalog:"
   }
 }

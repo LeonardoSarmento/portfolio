@@ -12,15 +12,15 @@ export const db = Cloudflare.D1.Database("database", {
 
 export const observability = Effect.gen(function* () {
   const { stage } = yield* Alchemy.Stack;
-  const datasetName = `portfolio-${stage}-logs`;
+  const datasetName = `starter-${stage}-logs`;
 
   const dataset = yield* Axiom.Dataset("logs", {
     name: datasetName,
     kind: "axiom:events:v1",
-    description: "portfolio application logs",
+    description: "starter application logs",
   });
   const ingest = yield* Axiom.ApiToken("logs-ingest", {
-    name: `portfolio-${stage}-logs-ingest`,
+    name: `starter-${stage}-logs-ingest`,
     datasetCapabilities: {
       [datasetName]: {
         ingest: ["create"],
@@ -68,7 +68,7 @@ export const server = Cloudflare.Worker("server", {
 export type ServerEnv = Cloudflare.InferEnv<typeof server>;
 
 export default Alchemy.Stack(
-  "portfolio",
+  "starter",
   {
     providers: Layer.mergeAll(Cloudflare.providers(), Axiom.providers()),
     state: Cloudflare.state(),

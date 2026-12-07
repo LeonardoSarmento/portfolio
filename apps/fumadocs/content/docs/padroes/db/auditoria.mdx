@@ -21,7 +21,7 @@ Comparação do código de hoje com as [regras DB](/docs/padroes/db/regras) e as
 | AD9 | <Status>Baixa</Status> | **Colunas repetidas e inconsistentes:** `createdAt` e `updatedAt` escritos à mão em cada tabela; `updatedAt` tem padrão em `user` e `verification`, não em `session` e `account` | DB1 | `packages/db/src/schema/auth.ts` |
 | AD10 | <Status>Baixa</Status> | `export {}` sobra em `schema/index.ts` (resto do template) | — | `packages/db/src/schema/index.ts` |
 | AD11 | <Status>Baixa</Status> | **Nomes de índice** misturam estilos (`session_userId_idx`, em camelCase) com colunas em snake_case | DB4 | `packages/db/src/schema/auth.ts` |
-| AD12 | <Status>Baixa</Status> | **Sem tabelas de domínio** (posts, mensagens) nem `CHECK`; o esquema só tem as do Better Auth | DB3 | [ADR 0006](/docs/decisoes/produto-e-stack/0006-conteudo-em-markdown) |
+| AD12 | <Status>Baixa</Status> | **Sem tabelas de domínio** (posts, mensagens) nem `CHECK`; o esquema só tem as do Better Auth | DB3 | ADR 0006 |
 | AD13 | <Status>Baixa</Status> | **Scripts mínimos:** só `db:generate` na raiz; faltam `check`, aplicar em local e, se útil, `studio` | MG | `package.json` |
 | AD14 | <Status>Baixa</Status> | **Sem `.gitattributes`** para marcar `snapshot.json` como gerado | MG | raiz do repositório |
 

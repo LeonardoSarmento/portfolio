@@ -1,15 +1,11 @@
 {
   "title": "Produto",
-  "description": "Requisitos, telas, design e avatar",
+  "description": "Requisitos e fluxos do seu produto",
   "icon": "Package",
   "root": true,
   "pages": [
     "index",
     "requisitos",
-    "usuarios",
-    "fluxos",
-    "telas",
-    "design",
-    "avatar"
+    "fluxos"
   ]
 }

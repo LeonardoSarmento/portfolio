@@ -2,7 +2,7 @@ import * as React from "react";
 import * as ToastPrimitive from "@ui-sdk/react/toast";
 import { cn } from "cn";
 
-import { Button } from "@portfolio/ui/components/button";
+import { Button } from "@starter/ui/components/button";
 import {
   XIcon,
   CheckCircleIcon,

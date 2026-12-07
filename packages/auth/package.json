@@ -1,5 +1,5 @@
 {
-  "name": "@portfolio/auth",
+  "name": "@starter/auth",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -11,13 +11,13 @@
   "dependencies": {
     "@better-auth/core": "1.7.29",
     "@better-auth/drizzle-adapter": "1.7.29",
-    "@portfolio/db": "workspace:*",
+    "@starter/db": "workspace:*",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@portfolio/config": "workspace:*",
+    "@starter/config": "workspace:*",
     "typescript": "catalog:"
   }
 }

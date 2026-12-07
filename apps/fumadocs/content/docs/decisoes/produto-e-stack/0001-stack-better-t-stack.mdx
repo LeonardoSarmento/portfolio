@@ -8,7 +8,7 @@ icon: Boxes
 
 ## Contexto
 
-O portfólio anterior era um app Vite com TanStack Router, PWA e deploy na Vercel (ver o `vercel.json` da branch `legacy`). A v2 precisa de login do autor, editor de posts, formulário de contato e persistência. Queremos uma stack tipada de ponta a ponta, barata de hospedar e com poucas peças soltas.
+O projeto de origem era um app Vite com TanStack Router, PWA e deploy na Vercel. A nova versão precisava de login do autor, editor, formulário de contato e persistência. Queremos uma stack tipada de ponta a ponta, barata de hospedar e com poucas peças soltas.
 
 ## Decisão
 
@@ -34,12 +34,12 @@ O comando reproduzível está em `bts.jsonc`.
 
 - **Manter Vite + Vercel e só adicionar uma API:** funciona, mas duplica configuração de deploy. Descartado para unir front, API e banco na Cloudflare e usar o ecossistema TanStack de ponta a ponta.
 - **Backend dentro do TanStack Start (server functions):** menos peças, mas acopla a API ao site e dificulta um segundo cliente. Mantemos o Hono separado; server functions ficam para o que for específico do web (por exemplo `get-user`).
-- **Postgres:** mais poderoso, porém pede servidor ou serviço externo. Um portfólio de um autor cabe em SQLite.
+- **Postgres:** mais poderoso, porém pede servidor ou serviço externo. Um sistema de um autor cabe em SQLite.
 
 ## Consequências
 
 - Tipos fluem do `AppRouter` para o front sem redigitar.
-- Tudo roda em Workers: sem sistema de arquivos em tempo de execução (ver [Conteúdo](/docs/arquitetura/conteudo)).
+- Tudo roda em Workers: sem sistema de arquivos em tempo de execução (ver Conteúdo).
 - Cookies entre origens exigem HTTPS e `CORS_ORIGIN` correto.
 - O Alchemy e o Vite+ são ferramentas novas; espere atritos de versão e leia as notas de cada atualização.
 - O template traz código de demonstração (`/dashboard`, cabeçalho) que deve ser removido ou substituído.

@@ -1,9 +1,9 @@
-import { Button } from "@portfolio/ui/components/button";
-import { Input } from "@portfolio/ui/components/input";
-import { Label } from "@portfolio/ui/components/label";
+import { Button } from "@starter/ui/components/button";
+import { Input } from "@starter/ui/components/input";
+import { Label } from "@starter/ui/components/label";
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
-import { toast } from "@portfolio/ui/components/toast";
+import { toast } from "@starter/ui/components/toast";
 import z from "zod";
 
 import { authClient } from "@/lib/auth-client";

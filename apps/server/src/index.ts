@@ -1,5 +1,5 @@
 import { trpcServer } from "@hono/trpc-server";
-import { appRouter } from "@portfolio/api/routers/index";
+import { appRouter } from "@starter/api/routers/index";
 import { initLogger } from "evlog";
 import { createAxiomDrain } from "evlog/axiom";
 import { createAuthMiddleware } from "evlog/better-auth";
@@ -14,7 +14,7 @@ import { ENV } from "./env.server";
 import { createAuth } from "./services/auth";
 
 initLogger({
-  env: { service: "portfolio-server" },
+  env: { service: "starter-server" },
 });
 
 const identifyUser = createAuthMiddleware(createAuth() as BetterAuthInstance, {

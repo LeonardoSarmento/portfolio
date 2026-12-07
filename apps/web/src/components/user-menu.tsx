@@ -1,4 +1,4 @@
-import { Button } from "@portfolio/ui/components/button";
+import { Button } from "@starter/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,8 +7,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@portfolio/ui/components/dropdown-menu";
-import { Skeleton } from "@portfolio/ui/components/skeleton";
+} from "@starter/ui/components/dropdown-menu";
+import { Skeleton } from "@starter/ui/components/skeleton";
 import { Link, useNavigate } from "@tanstack/react-router";
 
 import { authClient } from "@/lib/auth-client";

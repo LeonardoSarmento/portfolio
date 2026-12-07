@@ -1,5 +1,5 @@
-import type { Context as ApiContext } from "@portfolio/api/core/context";
-import { isAuthor } from "@portfolio/auth";
+import type { Context as ApiContext } from "@starter/api/core/context";
+import { isAuthor } from "@starter/auth";
 import type { Context as HonoContext } from "hono";
 
 import { ENV } from "../env.server";

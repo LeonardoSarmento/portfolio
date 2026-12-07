@@ -40,7 +40,7 @@ Comparação do código de hoje com as [regras BA](/docs/padroes/auth/regras). A
 | `disableCSRFCheck` e `disableOriginCheck` **não** estão ligados | ausentes (padrão `false`) |
 | Adaptador Drizzle com relações v2 e as relações do Better Auth mescladas | `@better-auth/drizzle-adapter/relations-v2`, `relations.ts` |
 | Índices recomendados existem (`user.email` único, `session.userId`, `session.token` único, `account.userId`, `verification.identifier`) | `packages/db/src/schema/auth.ts` |
-| Pacotes do Better Auth na **mesma versão exata** (1.7.29) | `package.json` do `@portfolio/auth` e do catálogo |
+| Pacotes do Better Auth na **mesma versão exata** (1.7.29) | `package.json` do `@starter/auth` e do catálogo |
 | Só e-mail e senha, sem login social | `emailAndPassword` apenas |
 | `evlog` identifica o usuário com e-mail mascarado e exclui `/api/auth/**` | `apps/server/src/index.ts` |
 | Contexto do tRPC lê a sessão no servidor, sem rede | `createContext` |
@@ -76,7 +76,7 @@ export function buildAuthOptions(env: AuthConfig, db: Database) {
     },
 
     advanced: {
-      cookiePrefix: "portfolio",
+      cookiePrefix: "starter",
       ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
       // TODO ADR 0021: domínio próprio -> crossSubDomainCookies, SameSite padrão
     },

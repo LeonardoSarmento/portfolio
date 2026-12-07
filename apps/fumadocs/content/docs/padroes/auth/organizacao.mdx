@@ -98,7 +98,7 @@ Uma função `plugins(env)` devolve a lista. Todo plugin é importado do **camin
 | --- | --- |
 | Regra de política | Função pura, nome em inglês descrevendo a pergunta: `isAuthorEmail`, `signUpAllowed` |
 | Variável de ambiente | `BETTER_AUTH_*` para o que é do Better Auth; `AUTHOR_EMAIL` e `ALLOW_SIGNUP` para o projeto |
-| Prefixo de cookie | `advanced.cookiePrefix: "portfolio"` (evita colidir com outros apps no mesmo domínio) |
+| Prefixo de cookie | `advanced.cookiePrefix: "starter"` (evita colidir com outros apps no mesmo domínio) |
 | Erros | `APIError` do `better-auth/api` nos hooks; `isAPIError` (não `instanceof`) ao capturar |
 | Esquema | Gerado por `npx auth@latest generate` e **versionado** em `packages/db/src/schema/auth.ts`; nunca editado sem regerar |
 

@@ -41,12 +41,12 @@ Ponto de entrada `src/index.ts`. Monta o Hono com: log estruturado (`evlog` com 
 
 | Pacote | Conteúdo | Quem usa |
 | --- | --- | --- |
-| `@portfolio/api` | Roteadores tRPC, `publicProcedure`, `protectedProcedure`, tipo `Context` | server, web (só o tipo) |
-| `@portfolio/auth` | Fábrica `createAuth` do Better Auth, tipo `Session` | server |
-| `@portfolio/db` | Drizzle: `createDb`, esquema, relações, migrações | api, auth, server |
-| `@portfolio/ui` | Componentes shadcn (base ui-sdk), hooks, `globals.css`, `typeset.css` | web |
-| `@portfolio/infra` | Alchemy: Workers, D1, Axiom, deploy | só pipeline |
-| `@portfolio/config` | `tsconfig.base.json` compartilhado | todos |
+| `@starter/api` | Roteadores tRPC, `publicProcedure`, `protectedProcedure`, tipo `Context` | server, web (só o tipo) |
+| `@starter/auth` | Fábrica `createAuth` do Better Auth, tipo `Session` | server |
+| `@starter/db` | Drizzle: `createDb`, esquema, relações, migrações | api, auth, server |
+| `@starter/ui` | Componentes shadcn (base ui-sdk), hooks, `globals.css`, `typeset.css` | web |
+| `@starter/infra` | Alchemy: Workers, D1, Axiom, deploy | só pipeline |
+| `@starter/config` | `tsconfig.base.json` compartilhado | todos |
 
 ## Regras de dependência
 
@@ -62,7 +62,7 @@ flowchart LR
 
 - `apps/web` **nunca** importa código de runtime do servidor. Só tipos (`import type { AppRouter }`).
 - `packages/*` não importam de `apps/*`.
-- `@portfolio/ui` não conhece rotas nem dados: recebe tudo por props.
+- `@starter/ui` não conhece rotas nem dados: recebe tudo por props.
 - Um pacote novo só nasce quando dois apps precisam do mesmo código.
 
 ## Onde pôr o quê

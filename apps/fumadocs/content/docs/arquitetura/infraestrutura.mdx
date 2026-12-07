@@ -13,7 +13,7 @@ Declarados em `packages/infra/alchemy.run.ts` (Alchemy):
 | `database` | Banco D1, com as migrações de `packages/db` |
 | `server` | Worker do Hono (`apps/server/src/index.ts`), com binding `DB` |
 | `web` | Site do TanStack Start (`apps/web`) como Website Vite |
-| Dataset e token do Axiom | Destino dos logs (`portfolio-<stage>-logs`) |
+| Dataset e token do Axiom | Destino dos logs (`starter-<stage>-logs`) |
 
 O Worker do servidor recebe: `DB`, `CORS_ORIGIN`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (a URL do próprio Worker) e as variáveis do Axiom. O web recebe `VITE_SERVER_URL` apontando para o Worker do servidor.
 

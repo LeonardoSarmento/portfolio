@@ -1,6 +1,6 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
-import type { Database } from "@portfolio/db";
-import * as schema from "@portfolio/db/schema/auth";
+import type { Database } from "@starter/db";
+import * as schema from "@starter/db/schema/auth";
 import { betterAuth } from "better-auth";
 
 import type { AuthConfig } from "../config/types";

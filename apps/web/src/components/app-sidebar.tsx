@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { NavUser } from "@/components/nav-user"
-import { Label } from "@portfolio/ui/components/label"
+import { Label } from "@starter/ui/components/label"
 import {
   Sidebar,
   SidebarContent,
@@ -16,8 +16,8 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@portfolio/ui/components/sidebar"
-import { Switch } from "@portfolio/ui/components/switch"
+} from "@starter/ui/components/sidebar"
+import { Switch } from "@starter/ui/components/switch"
 import { TrayIcon, FileIcon, PaperPlaneTiltIcon, ArchiveIcon, TrashIcon, CommandIcon } from "@phosphor-icons/react"
 
 // This is sample data

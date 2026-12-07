@@ -7,7 +7,7 @@ import {
 } from "@shadcn/react/message-scroller";
 import { cn } from "cn";
 
-import { Button } from "@portfolio/ui/components/button";
+import { Button } from "@starter/ui/components/button";
 import { ArrowDownIcon } from "@phosphor-icons/react";
 
 function MessageScrollerProvider(

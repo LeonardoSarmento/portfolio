@@ -1,5 +1,5 @@
-import { createDb } from "@portfolio/db";
-import type { Database } from "@portfolio/db";
+import { createDb } from "@starter/db";
+import type { Database } from "@starter/db";
 
 import { ENV } from "../env.server";
 

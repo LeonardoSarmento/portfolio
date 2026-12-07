@@ -12,11 +12,11 @@
   },
   "iconLibrary": "phosphor",
   "aliases": {
-    "components": "@portfolio/ui/components",
-    "utils": "@portfolio/ui/lib/utils",
-    "hooks": "@portfolio/ui/hooks",
-    "lib": "@portfolio/ui/lib",
-    "ui": "@portfolio/ui/components"
+    "components": "@starter/ui/components",
+    "utils": "@starter/ui/lib/utils",
+    "hooks": "@starter/ui/hooks",
+    "lib": "@starter/ui/lib",
+    "ui": "@starter/ui/components"
   },
   "menuColor": "default",
   "menuAccent": "subtle",

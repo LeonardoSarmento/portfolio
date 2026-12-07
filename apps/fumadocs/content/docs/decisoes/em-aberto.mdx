@@ -4,24 +4,11 @@ description: "O que ainda precisa ser decidido, com a recomendação atual e o q
 icon: CircleHelp
 ---
 
-Cada item tem uma **recomendação** e o que ela destrava. Quando decidir, mova o item para um ADR e apague daqui.
+Cada item tem uma **recomendação** e o que ela destrava. Quando decidir, mova o item para um ADR e apague daqui. A numeração é a do projeto de origem; os itens de produto foram removidos, acrescente os seus.
 
 | # | Pergunta | Recomendação atual | Bloqueia |
 | --- | --- | --- | --- |
-| 1 | Quem são os visitantes reais? Confirmar ou trocar as três personas | Validar com 3 a 5 pessoas que já viram o portfólio | Prioridade das histórias |
-| 2 | Quais projetos entram primeiro, e o que cada um pode mostrar (demonstração, código, capturas)? | Dois ou três com demonstração ou código aberto | Conteúdo de F1 |
-| 3 | Onde ficam os posts: D1 com editor, ou só arquivos? | D1 com editor, guardando Markdown ([ADR 0006](/docs/decisoes/produto-e-stack/0006-conteudo-em-markdown)) | Início de F2 |
-| 4 | Qual editor de texto rico? | Tiptap gravando Markdown. Avaliar a conversão de ida e volta antes de comprometer | Editor (F2) |
-| 5 | Tema claro, ou só escuro? | Escuro primeiro; claro depois, se houver demanda | Revisão de tokens |
-| 6 | Qual prazo de resposta prometer no Contato? | Um número honesto que o autor cumpra | Texto do Contato |
-| 7 | Contato por formulário com e-mail transacional, ou só um link de e-mail? | Formulário, com limite de envios e anti-spam | F1 |
-| 8 | Quais labels existem no lançamento? | Poucas (3 a 5), criadas a partir dos posts reais | Lista e filtros |
-| 9 | Segundo idioma (inglês) para avaliadores de fora do Brasil? | Preparar a estrutura, traduzir só o essencial | Textos fixos |
-| 10 | Como fechar o cadastro de contas (autor único)? | Desativar o `sign-up` após criar a conta do autor, e restringir `protectedProcedure` ao autor | **Qualquer deploy público** |
-| 11 | Onde guardar imagens e anexos? | R2 da Cloudflare | Editor, Projetos |
 | 12 | Onde hospedar esta documentação? O build do `apps/fumadocs` usa hoje o preset do Nitro para a Vercel | Como terceiro Worker no Alchemy (trocando o preset para Cloudflare), ou manter na Vercel | Compartilhar docs |
-| 13 | O que fazer com o deploy antigo da Vercel quando a v2 entrar na `main`? | Manter em endereço secundário por um período | Merge da `v2` |
-| 14 | Silhueta do avatar: bolha de chat do app ou quadrado do protótipo? | Ficar com a do pacote e redesenhar o SVG do protótipo | Alinhamento visual |
 | 15 | `verbatimModuleSyntax: true` no tsconfig base vaza código de servidor para o cliente? A skill do Start manda desligar | Verificar no build do web ([auditoria A1](/docs/padroes/tanstack/auditoria)) | Segurança do bundle |
 | 16 | Manter a TanStack Table ou trocar por `sort` se a lista só ordenar por data? | Decidir ao fim da F1 ([ADR 0018](/docs/decisoes/frontend/0018-table-v9-dados-estaveis)) | Dependência |
 | 17 | Como o autor é identificado (lista de e-mails permitidos ou papel no banco)? | Papel no banco, definido na criação da conta | Todo procedimento de escrita |

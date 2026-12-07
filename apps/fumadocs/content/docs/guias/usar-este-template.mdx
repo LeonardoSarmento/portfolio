@@ -1,0 +1,60 @@
+---
+title: "Usar este template"
+description: "Criar um projeto novo a partir da branch template: renomear, configurar e limpar os exemplos."
+icon: Rocket
+---
+
+## 1. Criar o projeto
+
+```bash
+git clone -b template git@github.com:SEU-USUARIO/template-repo.git meu-app
+cd meu-app
+rm -rf .git && git init -b main
+```
+
+Ou, no GitHub, marque o repositório como **Template repository** e use "Use this template".
+
+## 2. Renomear
+
+O script troca o escopo do workspace (`@starter/*`), os nomes dos Workers e do dataset, o título das docs e o repositório do GitHub:
+
+```bash
+node scripts/init-project.mjs --name meu-app --repo meu-usuario/meu-app --title "Meu App" --dry
+node scripts/init-project.mjs --name meu-app --repo meu-usuario/meu-app --title "Meu App"
+pnpm install
+```
+
+`--dry` só lista os arquivos que seriam alterados. `--scope` define um escopo diferente do nome.
+
+## 3. Configurar o ambiente
+
+<Steps>
+<Step>
+Copie `apps/server/.env.schema` para `apps/server/.env` e preencha `BETTER_AUTH_SECRET` (32 caracteres ou mais), `BETTER_AUTH_URL`, `CORS_ORIGIN` e `AUTHOR_EMAIL`.
+</Step>
+<Step>
+Rode `pnpm check-types` e `pnpm lint`. Os dois devem passar antes de qualquer mudança sua.
+</Step>
+<Step>
+Suba a documentação com `pnpm docs:dev` e o web com `pnpm web:dev`.
+</Step>
+</Steps>
+
+## 4. Limpar o que é exemplo
+
+| Apague ou reescreva | Por quê |
+| --- | --- |
+| `apps/fumadocs/content/docs/produto/` | É o produto do projeto de origem; escreva o seu |
+| `apps/web/src/content/posts/` e as telas de posts | Exemplo de leitura; o padrão está em [Padrões TanStack](/docs/padroes/tanstack) |
+| `apps/fumadocs/src/components/logo.tsx` e `public/logo.svg` | Logo de exemplo |
+| ADRs que não valem para o seu caso | Marque como "Substituída" em vez de editar |
+
+## 5. Manter o padrão
+
+- Novas decisões viram ADR (próximo número: **0036**), na pasta do tema.
+- A prova de cada entrega segue [Git e entrega](/docs/padroes/git-e-entrega).
+- As fronteiras de importação do [lint](/docs/padroes/principios) não devem ser desligadas para "fazer passar".
+
+<Callout type="warn" title="Primeiro deploy">
+  O cadastro vem **fechado**. Para criar a conta do autor siga o [bootstrap](/docs/padroes/auth/seguranca-e-operacao#criar-o-autor-bootstrap) e rode `pnpm db:generate` se mudar o esquema: a migração inicial já está em `packages/db/src/migrations`.
+</Callout>

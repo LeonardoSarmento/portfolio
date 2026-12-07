@@ -1,5 +1,5 @@
-import type { AppRouter } from "@portfolio/api/routers/index";
-import { Toaster } from "@portfolio/ui/components/toast";
+import type { AppRouter } from "@starter/api/routers/index";
+import { Toaster } from "@starter/ui/components/toast";
 import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanstack/react-router";

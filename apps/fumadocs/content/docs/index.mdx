@@ -1,57 +1,48 @@
 ---
 title: "Visão geral"
-description: "O que é o portfólio v2, em que pé está e onde achar cada documento."
+description: "O que este template entrega, como usá-lo e onde achar cada documento."
 icon: BookOpen
 ---
 
-O portfólio v2 é um site que funciona como uma **caixa de e-mail**: cada post é um e-mail, cada projeto é uma conversa com anexos, e entrar em contato é escrever uma nova mensagem. O autor escreve os posts em um editor de texto rico, e os visitantes leem, buscam e respondem.
+Este repositório é um **template de projeto**: um monorepo funcionando, com a documentação que registra **por que** cada escolha foi feita. A ideia é começar um projeto novo já com o padrão de arquitetura, organização e código, e mantê-lo igual em todos os projetos.
 
-Esta documentação existe para que quem continuar o desenvolvimento (inclusive você daqui a seis meses) saiba **o que foi decidido, por quê, e como manter o padrão**.
-
-<Callout type="info" title="Fonte da verdade">
-  Requisitos, arquitetura e decisões vivem aqui, no repositório. Os protótipos visuais vivem no canvas de telas (Artifact do Claude). Quando os dois divergirem, esta documentação vence e o protótipo deve ser atualizado.
+<Callout type="info" title="Comece por aqui">
+  Veja [Usar este template](/docs/guias/usar-este-template) para renomear o projeto, configurar o ambiente e apagar o que é só exemplo.
 </Callout>
 
-## Estado atual
+## O que vem pronto
 
-| Área | Estado |
-| --- | --- |
-| Monorepo, auth, banco, deploy | Gerado com Better-T-Stack; compila; ainda não implantado |
-| Leitura de posts (lista, post aberto, markdown, código com destaque) | Funcionando em `apps/web`, a partir de arquivos `.md` |
-| Atalhos de teclado (J, K, Esc) | Funcionando |
-| Avatar do bot | Funcionando na barra lateral e no post |
-| Sidebar completa, busca global, editor, projetos, sobre, contato | **Só em protótipo** (canvas). Fase 1 e seguintes |
-| Posts no banco com editor | Proposto. Ver [ADR 0006](/docs/decisoes/produto-e-stack/0006-conteudo-em-markdown) |
-
-<Callout type="warn" title="O que ainda é demonstração">
-  A rota `/dashboard` e o cabeçalho com “Home” e “Dashboard” vêm do template e serão substituídos. Os componentes `app-sidebar` e `nav-user` (bloco `sidebar-09`) já estão no projeto, mas ainda não estão ligados ao layout.
-</Callout>
+| Camada | Escolha | Onde ler |
+| --- | --- | --- |
+| Front | TanStack Start (Router, Query, Table, Hotkeys) e shadcn | [Padrões TanStack](/docs/padroes/tanstack), [UI](/docs/padroes/ui) |
+| API | Hono em Cloudflare Workers com tRPC | [Padrões da API](/docs/padroes/api) |
+| Autenticação | Better Auth, cadastro fechado, autor único | [Padrões de auth](/docs/padroes/auth) |
+| Dados | SQLite no D1, via Drizzle, migrações geradas e aplicadas pelo Alchemy | [Padrões do banco](/docs/padroes/db) |
+| Infra | Alchemy (D1, Workers, Axiom) | [Infraestrutura](/docs/arquitetura/infraestrutura) |
+| Qualidade | Oxlint com o preset da Cloudflare e fronteiras de importação | [Princípios (SOLID)](/docs/padroes/principios) |
+| Docs | Fumadocs: busca, Mermaid, BPMN, pt e en | [Escrita de docs](/docs/padroes/escrita-de-docs) |
 
 ## Mapa da documentação
 
 <Cards>
   <Card title="Produto" href="/docs/produto">
-    Requisitos, histórias de usuário, o que cada tela mostra, princípios de design e o avatar.
+    Modelo para requisitos, histórias de usuário e fluxos em BPMN. É o que muda de projeto para projeto.
   </Card>
   <Card title="Arquitetura" href="/docs/arquitetura">
-    Monorepo, apps e pacotes, dados e autenticação, infraestrutura e como o conteúdo flui.
+    Monorepo, apps e pacotes, dados e autenticação, infraestrutura.
   </Card>
   <Card title="Decisões" href="/docs/decisoes">
-    Registro de decisões (ADR) com contexto, alternativas e consequências, mais as decisões ainda em aberto.
+    Registro de decisões (ADR) com contexto, alternativas e consequências.
   </Card>
   <Card title="Padrões" href="/docs/padroes">
-    Como escrever código, componentes de UI, commits, provas de entrega e a própria documentação.
+    Como escrever código, API, banco, autenticação, UI, commits e provas de entrega.
   </Card>
   <Card title="Guias" href="/docs/guias">
-    Rodar o projeto, variáveis de ambiente, banco, deploy e fluxo de trabalho.
+    Usar o template, rodar o projeto, variáveis de ambiente, banco e deploy.
   </Card>
 </Cards>
 
-## Em uma frase por camada
+## O que é exemplo e o que é padrão
 
-- **Front:** TanStack Start (rotas, dados, tabela, atalhos) com shadcn na base `ui-sdk`.
-- **API:** Hono em Cloudflare Workers, com tRPC e Better Auth.
-- **Dados:** SQLite no Cloudflare D1, via Drizzle.
-- **Conteúdo:** Markdown com frontmatter, renderizado com o estilo `typeset`.
-- **Observabilidade:** logs estruturados (evlog) enviados ao Axiom.
-- **Docs:** este site, em Fumadocs.
+- **Padrão (mantenha):** `Padrões`, `Arquitetura`, `Decisões` e `Guias`. Foram escritos a partir de um projeto real; ajuste o que não valer para o seu.
+- **Exemplo (substitua):** `Produto`, o app `apps/web` (uma caixa de e-mail de posts) e o conteúdo em `apps/web/src/content/posts`.
