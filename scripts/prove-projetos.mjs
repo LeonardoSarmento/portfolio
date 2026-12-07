@@ -47,6 +47,8 @@ try {
     await go("/projetos/data-table", hasText("Ver o código"));
     const detail = await text();
     check("corpo do projeto renderizado", detail.includes("Bibliotecas Usadas") && detail.includes("DataTable"));
+    check("as quebras de linha do texto aparecem (<br>)", (await evaluate(`document.querySelectorAll('main .typeset li br').length`)) >= 1);
+    check("os blocos de código têm realce de sintaxe", (await evaluate(`document.querySelectorAll('main pre.tm-code span[class]').length`)) > 0);
     check("botões Ver o código e Ver a demonstração", detail.includes("Ver o código") && detail.includes("Ver a demonstração"));
     check(
       "links externos seguros",
@@ -65,6 +67,7 @@ try {
     await shot(`3-nao-encontrado-${name}`);
   }
 
+  check("sem avisos de hidratação nem de propriedades inválidas do React", !b.consoleMessages.some((message) => /hydrat|did not match|invalid|empty string was passed/i.test(message)));
   check("sem exceções no console", b.consoleErrors.length === 0);
 } finally {
   b?.close();

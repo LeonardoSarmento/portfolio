@@ -57,11 +57,22 @@ export async function openBrowser({ baseUrl, outDir, name }) {
   let nextId = 0;
   const pending = new Map();
   const consoleErrors = [];
+  const consoleMessages = [];
+  // Native dialogs (window.confirm): remember what they said, answer as `dialog.accept` says.
+  const dialog = { accept: false, messages: [] };
   ws.onmessage = ({ data }) => {
     const message = JSON.parse(data);
     if (message.id && pending.has(message.id)) {
       pending.get(message.id)(message);
       pending.delete(message.id);
+    } else if (message.method === "Page.javascriptDialogOpening") {
+      dialog.messages.push(message.params.message);
+      void send("Page.handleJavaScriptDialog", { accept: dialog.accept });
+    } else if (message.method === "Runtime.consoleAPICalled" && ["error", "warning"].includes(message.params.type)) {
+      // React reports hydration mismatches and invalid props here, not as exceptions.
+      consoleMessages.push(
+        `${message.params.type}: ${message.params.args.map((arg) => arg.value ?? arg.description ?? "").join(" ").slice(0, 300)}`,
+      );
     } else if (message.method === "Runtime.exceptionThrown") {
       const details = message.params.exceptionDetails;
       consoleErrors.push(`${details.text} ${String(details.exception?.description ?? "").slice(0, 200)}`);
@@ -83,6 +94,16 @@ export async function openBrowser({ baseUrl, outDir, name }) {
     send,
     evaluate,
     consoleErrors,
+    consoleMessages,
+    dialog,
+    /** Types text into whatever has focus, the way an input method would (reaches contenteditable). */
+    insertText: (text) => send("Input.insertText", { text }),
+    /** A real key press (down and up), e.g. press("Enter"). */
+    async press(key, code = key) {
+      for (const type of ["keyDown", "keyUp"]) {
+        await send("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: key === "Enter" ? 13 : 0 });
+      }
+    },
     text: () => evaluate(`document.body.innerText`),
     viewport: (width, height, mobile) =>
       send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile }),
@@ -124,6 +145,14 @@ export async function openBrowser({ baseUrl, outDir, name }) {
     clickText: (label) =>
       evaluate(`(() => {
         const el = [...document.querySelectorAll('button, a')].find((x) => x.offsetParent && x.textContent.includes(${JSON.stringify(label)}));
+        if (!el) { return false; }
+        el.click();
+        return true;
+      })()`),
+    /** Clicks the control named by its aria-label (icon-only buttons have no text to find). */
+    clickLabel: (label) =>
+      evaluate(`(() => {
+        const el = document.querySelector('[aria-label=${JSON.stringify(label)}]');
         if (!el) { return false; }
         el.click();
         return true;

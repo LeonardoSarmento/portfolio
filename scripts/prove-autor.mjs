@@ -8,20 +8,14 @@
 // Screenshots go to proof/autor/; open each PNG before claiming "done".
 //
 //   node scripts/prove-autor.mjs            (set EDGE_PATH to your Edge/Chrome binary if needed)
-import { readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 
+import { authorEmail, bootstrapAuthor, removeAuthor } from "./lib/author.mjs";
 import { check, hasText, openBrowser } from "./lib/browser.mjs";
 import { withD1 } from "./lib/d1.mjs";
 import { startStack } from "./lib/stack.mjs";
 
-// The author's e-mail is configuration (apps/server/.env), never printed.
-const envFile = readFileSync("apps/server/.env", "utf8");
-const AUTHOR_EMAIL = /^AUTHOR_EMAIL=(.+)$/m.exec(envFile)?.[1]?.trim().replaceAll(/^["']|["']$/g, "");
-if (!AUTHOR_EMAIL) {
-  throw new Error("AUTHOR_EMAIL não está definido em apps/server/.env");
-}
-const PASSWORD = `${crypto.randomUUID()}-Aa1`; // lives only in this process
+authorEmail(); // fails early if the author's e-mail is not configured
 
 const RUN_START = Date.now();
 const SLUGS = ["meu-primeiro-rascunho-real", "publicado-direto"];
@@ -37,13 +31,9 @@ const publicList = async () => {
 };
 const publicStatus = async (slug) => (await fetch(`${stack.webUrl}/posts/${slug}`)).status;
 
-let authorId;
+let author;
 let b;
 try {
-  const existing = withD1((db) => db.prepare("select id from user where lower(email) = lower(?)").get(AUTHOR_EMAIL));
-  if (existing) {
-    throw new Error("Já existe uma conta com o e-mail do autor no D1 local; esta prova não mexe nela. Use um D1 local limpo.");
-  }
   if (SLUGS.some((slug) => row(slug))) {
     throw new Error(`Já existe um post com um destes endereços no D1 local (${SLUGS.join(", ")}); esta prova não mexe nele.`);
   }
@@ -52,16 +42,11 @@ try {
   const other = await fetch(`${stack.serverUrl}/api/auth/sign-up/email`, {
     method: "POST",
     headers: { "content-type": "application/json", origin: stack.webUrl },
-    body: JSON.stringify({ email: "visitante@example.com", password: PASSWORD, name: "Visitante" }),
+    body: JSON.stringify({ email: "visitante@example.com", password: "uma-senha-qualquer-1A", name: "Visitante" }),
   });
   check("mesmo com o cadastro aberto, outro e-mail é recusado", other.status === 400 && (await other.text()).includes("Sign-up unavailable"));
-  const created = await fetch(`${stack.serverUrl}/api/auth/sign-up/email`, {
-    method: "POST",
-    headers: { "content-type": "application/json", origin: stack.webUrl },
-    body: JSON.stringify({ email: AUTHOR_EMAIL, password: PASSWORD, name: "Autor" }),
-  });
-  check("o e-mail do autor cria a conta", created.status === 200);
-  authorId = (await created.json()).user?.id;
+  author = await bootstrapAuthor(stack);
+  check("o e-mail do autor cria a conta", Boolean(author.id));
 
   b = await openBrowser({ baseUrl: stack.webUrl, outDir: "proof/autor", name: "autor" });
   const { text, go, shot, evaluate, viewport, fill, clickText, waitText, waitFor, noHScroll } = b;
@@ -74,8 +59,8 @@ try {
   check("a API do autor recusa quem não tem sessão (401)", anonymous.status === 401);
 
   console.log("Login pela tela");
-  await fill("email", AUTHOR_EMAIL);
-  await fill("password", PASSWORD);
+  await fill("email", author.email);
+  await fill("password", author.password);
   await evaluate(`document.querySelector('button[type=submit]').click()`);
   check("depois de entrar, abre o painel", await waitText("Welcome Autor"));
   check("o cabeçalho mostra 'Meus posts'", (await text()).includes("Meus posts"));
@@ -89,7 +74,7 @@ try {
 
   console.log("Novo post: validação antes de salvar");
   await clickText("Novo post");
-  check("abre o editor", await waitText("Texto (Markdown)"));
+  check("abre o editor", await waitFor(`!!document.getElementById('subject') && document.body.innerText.includes('Markdown')`));
   const before = posts().length;
   await evaluate(`document.querySelector('button[type=submit]').click()`);
   check("assunto vazio é apontado", await waitText("Informe o assunto"));
@@ -103,6 +88,8 @@ try {
   check("o erro do endereço some quando o endereço é preenchido sozinho", !(await text()).includes("Informe o endereço"));
   check("o endereço acompanha o assunto", (await evaluate(`document.getElementById('slug').value`)) === "meu-primeiro-rascunho-real");
   await fill("labels", "Teste, Real, teste");
+  await clickText("Markdown");
+  check("o modo Markdown mostra a área de texto", await waitFor(`document.getElementById('body')?.tagName === 'TEXTAREA'`));
   await fill("body", "## Um título\n\nTexto com **negrito**, `código` e uma lista:\n\n- um\n- dois\n\n| a | b |\n| - | - |\n| 1 | 2 |\n");
   await sleep(500);
   check("a prévia renderiza título, negrito, código, lista e tabela", await evaluate(`(() => { const p = document.querySelector('[data-testid=preview]'); return !!p.querySelector('h2') && !!p.querySelector('strong') && !!p.querySelector('code') && p.querySelectorAll('li').length === 2 && !!p.querySelector('table'); })()`));
@@ -123,7 +110,7 @@ try {
   await clickText("Meus posts");
   await waitText("Novo post");
   await clickText("Novo post");
-  await waitText("Texto (Markdown)");
+  await waitFor(`!!document.getElementById('subject')`);
   const totalBefore = posts().length;
   await fill("subject", "Outro assunto");
   await fill("slug", "wordle");
@@ -183,9 +170,11 @@ try {
   check("D1: o post foi removido", row("meu-primeiro-rascunho-real") === undefined);
 
   console.log("Publicar direto de um post novo");
-  await go("/escrever", hasText("Texto (Markdown)"));
+  await go("/escrever", hasText("Markdown"));
   await fill("subject", "Publicado direto");
   await fill("slug", "publicado-direto");
+  await clickText("Markdown");
+  await waitFor(`document.getElementById('body')?.tagName === 'TEXTAREA'`);
   await fill("body", "Texto publicado sem passar pelo rascunho.");
   await clickText("Publicar");
   check("abre o post publicado para o leitor", await waitFor(`location.pathname === '/posts/publicado-direto'`));
@@ -193,15 +182,20 @@ try {
 
   console.log("Celular");
   await viewport(390, 844, true);
-  await go("/escrever", hasText("Texto (Markdown)"));
-  check("no celular há os botões Escrever e Prévia", (await text()).includes("Prévia") && (await evaluate(`!!document.querySelector('[role=group][aria-label="Modo de edição"]')?.offsetParent`)));
+  await go("/escrever", hasText("Markdown"));
+  check("no celular há o seletor de modo Visual e Markdown", await evaluate(`!!document.querySelector('[role=group][aria-label="Modo de edição"]')?.offsetParent`));
   check("o link 'Meus posts' do cabeçalho está visível, sem rolar", await evaluate(`(() => { const a = [...document.querySelectorAll('nav[aria-label=Principal] a')].find((x) => x.textContent === 'Meus posts'); if (!a) { return false; } const r = a.getBoundingClientRect(); return r.right <= document.documentElement.clientWidth && r.width > 0; })()`));
   check("sem rolagem horizontal", await noHScroll());
+  await clickText("Markdown");
+  await waitFor(`document.getElementById('body')?.tagName === 'TEXTAREA'`);
   await fill("body", "# Olá celular\n\nTexto.");
-  await clickText("Prévia");
   await sleep(400);
-  check("a aba Prévia mostra o texto renderizado", await evaluate(`!!document.querySelector('[data-testid=preview] h1')?.offsetParent`));
+  check("no celular a prévia aparece abaixo do texto", await evaluate(`!!document.querySelector('[data-testid=preview] h1')?.offsetParent`));
+  await clickText("Visual");
+  await waitFor(`!!document.querySelector('[role=toolbar]')`);
+  check("a barra de formatação cabe na tela no modo visual", await evaluate(`document.querySelector('[role=toolbar]').getBoundingClientRect().right <= document.documentElement.clientWidth`));
   check("sem rolagem horizontal na prévia", await noHScroll());
+  await sleep(400); // the toggles animate their colour: capture once they are still
   await shot("9-editor-celular");
 
   console.log("Sair");
@@ -219,11 +213,7 @@ try {
     for (const slug of SLUGS) {
       db.prepare("delete from post where slug = ? and created_at >= ?").run(slug, RUN_START);
     }
-    if (authorId) {
-      db.prepare("delete from session where user_id = ?").run(authorId);
-      db.prepare("delete from account where user_id = ?").run(authorId);
-      db.prepare("delete from user where id = ?").run(authorId);
-    }
   });
+  removeAuthor(author);
   await stack.stop();
 }

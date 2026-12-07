@@ -95,6 +95,21 @@ try {
   check("nenhum texto do post cortado à direita", await textFits());
   await shot("4-post-longo-celular");
 
+  console.log("Realce de sintaxe (@tanstack/highlight) e texto");
+  await go("/posts/wordle", hasText("← Caixa de entrada"));
+  await evaluate(`document.querySelector('main pre.tm-code').scrollIntoView({ block: 'center' })`);
+  await sleep(400);
+  await shot("0-codigo-realcado");
+  check("há blocos de código realçados em tokens", (await evaluate(`document.querySelectorAll('main pre.tm-code span[class]').length`)) > 20);
+  check("o código tem cores diferentes por tipo de token", (await evaluate(`new Set([...document.querySelectorAll('main pre.tm-code span[class]')].map((e) => getComputedStyle(e).color)).size`)) >= 3);
+  check("um '&' do texto aparece como '&', não como '&amp;'", (await text()).includes("isGameOver & isGameWon") && !(await text()).includes("&amp;"));
+
+  console.log("Comentário HTML num post não aparece como texto");
+  await go("/posts/configurando-i18n", hasText("← Caixa de entrada"));
+  const i18n = await text();
+  check("o trecho comentado do post de i18n fica escondido", !i18n.includes("<!--") && !i18n.includes("Carregamento Assíncrono de Traduções"));
+  check("o resto do post continua lá", i18n.includes("Configurando o Ambiente"));
+
   console.log("Celular estreito (320 px)");
   await viewport(320, 640, true);
   await go("/posts/configurando-i18n", hasText("← Caixa de entrada"));
@@ -172,6 +187,7 @@ try {
   await sleep(5500); // let the offline toast time out, so the capture shows only the recovered page
   await shot("10-recuperado");
 
+  check("sem avisos de hidratação nem de propriedades inválidas do React", !b.consoleMessages.some((message) => /hydrat|did not match|invalid|empty string was passed/i.test(message)));
   check("sem exceções não tratadas no console", b.consoleErrors.filter((e) => !/Failed to fetch|NetworkError|fetch failed/i.test(e)).length === 0);
 } finally {
   b?.close();
