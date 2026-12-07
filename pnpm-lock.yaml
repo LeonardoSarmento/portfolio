@@ -6,12 +6,18 @@ settings:
 
 catalogs:
   default:
+    '@cloudflare/workers-types':
+      specifier: ^5.20261112.1
+      version: 5.20261203.1
     '@trpc/client':
       specifier: ^11.28.0
       version: 11.36.6
     '@trpc/server':
       specifier: ^11.28.0
       version: 11.36.6
+    '@types/node':
+      specifier: ^26.6.6
+      version: 26.6.11
     '@types/react':
       specifier: ^19.3.0
       version: 19.3.3
@@ -21,6 +27,9 @@ catalogs:
     better-auth:
       specifier: 1.7.29
       version: 1.7.29
+    drizzle-orm:
+      specifier: 1.0.0-rc.6
+      version: 1.0.0-rc.6
     evlog:
       specifier: ^2.35.1
       version: 2.39.0
@@ -242,6 +251,9 @@ importers:
       '@portfolio/api':
         specifier: workspace:*
         version: link:../../packages/api
+      '@portfolio/form':
+        specifier: workspace:*
+        version: link:../../packages/form
       '@portfolio/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -250,7 +262,7 @@ importers:
         version: 0.3.1(@types/react@19.3.3)(react@19.3.1)
       '@tailwindcss/vite':
         specifier: ^4.3.5
-        version: 4.3.5(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))
+        version: 4.3.5(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))
       '@tanstack/highlight':
         specifier: ^1.2.12
         version: 1.2.12
@@ -259,7 +271,7 @@ importers:
         version: 1.2.1(react@19.3.1)
       '@tanstack/react-form':
         specifier: ^1.33.5
-        version: 1.33.6(@tanstack/react-start@1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.33.6(@tanstack/react-start@1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-hotkeys':
         specifier: ^0.33.0
         version: 0.33.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -274,7 +286,7 @@ importers:
         version: 1.167.3(@tanstack/query-core@5.108.6)(@tanstack/react-query@5.108.6(@types/react@19.3.3)(react@19.3.1))(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.172.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-start':
         specifier: ^1.170.1
-        version: 1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0)
+        version: 1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0)
       '@tanstack/react-table':
         specifier: ^9.3.1
         version: 9.3.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -295,7 +307,7 @@ importers:
         version: 0.1.0-beta.24(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.24)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       better-auth:
         specifier: 'catalog:'
-        version: 1.7.29(@tanstack/react-start@1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261203.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(effect@4.2.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261203.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(effect@4.2.1)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.20)(vitest@5.1.2)
+        version: 1.7.29(@tanstack/react-start@1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261203.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(effect@4.2.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261203.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(effect@4.2.1)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.20)(vitest@5.1.2)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -304,7 +316,7 @@ importers:
         version: 0.5.2
       evlog:
         specifier: 'catalog:'
-        version: 2.39.0(@tanstack/start-client-core@1.170.40)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(effect@4.2.1)(hono@4.13.23)(nitro@3.0.261103-rc)(react@19.3.1)
+        version: 2.39.0(@tanstack/start-client-core@1.170.40)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(effect@4.2.1)(hono@4.13.23)(nitro@3.0.261103-rc)(react@19.3.1)
       lucide-react:
         specifier: 'catalog:'
         version: 1.88.0(@types/react@19.3.3)(react@19.3.1)
@@ -362,7 +374,7 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: ^6.3.0
-        version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))
+        version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))
       jsdom:
         specifier: ^31.0.0
         version: 31.0.1(@noble/hashes@2.5.0)
@@ -371,7 +383,7 @@ importers:
         version: 7.0.2
       vite:
         specifier: npm:@voidzero-dev/vite-plus-core@8.4.0
-        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
+        version: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)'
       web-vitals:
         specifier: ^6.2.3
         version: 6.2.3
@@ -476,6 +488,61 @@ importers:
       varlock:
         specifier: 'catalog:'
         version: 1.25.0
+
+  packages/form:
+    dependencies:
+      '@portfolio/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@tanstack/react-form':
+        specifier: ^1.33.5
+        version: 1.33.6(@tanstack/react-start@1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      cn:
+        specifier: ^0.5.2
+        version: 0.5.2
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@portfolio/config':
+        specifier: workspace:*
+        version: link:../config
+      '@testing-library/dom':
+        specifier: ^10.4.2
+        version: 10.4.2
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@testing-library/user-event':
+        specifier: ^14.6.14
+        version: 14.6.14(@testing-library/dom@10.4.2)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.3)
+      '@ui-sdk/react':
+        specifier: 0.1.0-beta.24
+        version: 0.1.0-beta.24(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.24)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      jsdom:
+        specifier: ^31.0.1
+        version: 31.0.1(@noble/hashes@2.5.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
+      vite-plus:
+        specifier: 1.9.0
+        version: 1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.5.0))(typescript@7.0.2)(yaml@2.9.1)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
 
   packages/infra:
     dependencies:
@@ -8346,13 +8413,6 @@ snapshots:
       tailwindcss: 4.3.5
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)'
 
-  '@tailwindcss/vite@4.3.5(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))':
-    dependencies:
-      '@tailwindcss/node': 4.3.5
-      '@tailwindcss/oxide': 4.3.5
-      tailwindcss: 4.3.5
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
-
   '@takumi-rs/core-darwin-arm64@2.22.1':
     optional: true
 
@@ -8447,13 +8507,13 @@ snapshots:
       solid-transition-group: 0.2.3(solid-js@1.9.20)
       superjson: 2.2.7
 
-  '@tanstack/react-form@1.33.6(@tanstack/react-start@1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-form@1.33.6(@tanstack/react-start@1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tanstack/form-core': 1.33.6
       '@tanstack/react-store': 0.11.4(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
     optionalDependencies:
-      '@tanstack/react-start': 1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0)
+      '@tanstack/react-start': 1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0)
     transitivePeerDependencies:
       - '@types/react'
       - react-dom
@@ -8530,32 +8590,6 @@ snapshots:
       '@tanstack/start-client-core': 1.170.40
       '@tanstack/start-fn-stubs': 1.162.0
       '@tanstack/start-plugin-core': 1.173.1(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.4.0)
-      '@tanstack/start-storage-context': 1.167.42
-      pathe: 2.0.3
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-    transitivePeerDependencies:
-      - '@farmfe/core'
-      - '@rsbuild/core'
-      - '@types/react'
-      - bun-types-no-globals
-      - esbuild
-      - rolldown
-      - rollup
-      - supports-color
-      - unloader
-      - vite
-      - vite-plugin-solid
-      - webpack
-
-  '@tanstack/react-start-rsc@0.1.70(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0)':
-    dependencies:
-      '@tanstack/react-router': 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-core': 1.172.0
-      '@tanstack/router-utils': 1.163.0
-      '@tanstack/start-client-core': 1.170.40
-      '@tanstack/start-fn-stubs': 1.162.0
-      '@tanstack/start-plugin-core': 1.173.1(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.4.0)
       '@tanstack/start-storage-context': 1.167.42
       pathe: 2.0.3
       react: 19.3.1
@@ -8653,35 +8687,6 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)'
-    transitivePeerDependencies:
-      - '@farmfe/core'
-      - '@rspack/core'
-      - '@types/react'
-      - bun-types-no-globals
-      - esbuild
-      - react-server-dom-rspack
-      - rolldown
-      - rollup
-      - supports-color
-      - unloader
-      - vite-plugin-solid
-      - webpack
-
-  '@tanstack/react-start@1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0)':
-    dependencies:
-      '@tanstack/react-router': 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-start-client': 1.168.46(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-start-rsc': 0.1.70(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0)
-      '@tanstack/react-start-server': 1.167.53(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-utils': 1.163.0
-      '@tanstack/start-client-core': 1.170.40
-      '@tanstack/start-plugin-core': 1.173.1(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.4.0)
-      '@tanstack/start-server-core': 1.169.46
-      pathe: 2.0.3
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-    optionalDependencies:
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rspack/core'
@@ -8824,30 +8829,6 @@ snapshots:
       - supports-color
       - unloader
 
-  '@tanstack/router-plugin@1.170.1(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.4.0)':
-    dependencies:
-      '@babel/core': 7.29.17
-      '@babel/template': 7.29.17
-      '@babel/types': 7.29.17
-      '@tanstack/router-core': 1.172.0
-      '@tanstack/router-generator': 1.169.1
-      '@tanstack/router-utils': 1.163.0
-      chokidar: 5.0.0
-      unplugin: 3.7.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.4.0)
-      zod: 4.6.7
-    optionalDependencies:
-      '@tanstack/react-router': 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
-    transitivePeerDependencies:
-      - '@farmfe/core'
-      - '@rspack/core'
-      - bun-types-no-globals
-      - esbuild
-      - rolldown
-      - rollup
-      - supports-color
-      - unloader
-
   '@tanstack/router-plugin@1.170.1(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rolldown@1.3.4)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@babel/core': 7.29.17
@@ -8955,44 +8936,6 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)'
-    transitivePeerDependencies:
-      - '@farmfe/core'
-      - '@rspack/core'
-      - '@tanstack/react-router'
-      - bun-types-no-globals
-      - esbuild
-      - rolldown
-      - rollup
-      - supports-color
-      - unloader
-      - vite-plugin-solid
-      - webpack
-
-  '@tanstack/start-plugin-core@1.173.1(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.4.0)':
-    dependencies:
-      '@babel/code-frame': 7.29.7
-      '@babel/core': 7.29.17
-      '@babel/types': 7.29.17
-      '@jridgewell/remapping': 2.3.5
-      '@tanstack/router-core': 1.172.0
-      '@tanstack/router-generator': 1.169.1
-      '@tanstack/router-plugin': 1.170.1(@tanstack/react-router@1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.4.0)
-      '@tanstack/router-utils': 1.163.0
-      '@tanstack/start-server-core': 1.169.46
-      exsolve: 1.2.0
-      lightningcss: 1.33.0
-      pathe: 2.0.3
-      picomatch: 4.0.7
-      seroval: 1.8.6
-      source-map: 0.7.6
-      srvx: 1.0.8
-      tinyglobby: 0.2.17
-      ufo: 1.6.4
-      vitefu: 1.1.4(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))
-      xmlbuilder2: 4.1.0
-      zod: 4.6.7
-    optionalDependencies:
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rspack/core'
@@ -9637,35 +9580,17 @@ snapshots:
       '@rolldown/pluginutils': 1.1.1
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)'
 
-  '@vitejs/plugin-react@6.3.1(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))':
-    dependencies:
-      '@rolldown/pluginutils': 1.1.1
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
-
   '@vitest/browser-preview@5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
       '@testing-library/dom': 10.4.2
       '@testing-library/user-event': 14.6.14(@testing-library/dom@10.4.2)
       '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(vitest@5.1.2)
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
       - vite
-
-  '@vitest/browser-preview@5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(vitest@5.1.2)':
-    dependencies:
-      '@testing-library/dom': 10.4.2
-      '@testing-library/user-event': 14.6.14(@testing-library/dom@10.4.2)
-      '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(vitest@5.1.2)
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
-    transitivePeerDependencies:
-      - bufferutil
-      - msw
-      - utf-8-validate
-      - vite
-    optional: true
 
   '@vitest/browser-preview@5.1.2(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
@@ -9690,32 +9615,13 @@ snapshots:
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
       - vite
-
-  '@vitest/browser@5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(vitest@5.1.2)':
-    dependencies:
-      '@blazediff/core': 1.10.0
-      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))
-      '@vitest/ui': 5.1.2(vitest@5.1.2)
-      '@vitest/utils': 5.1.2
-      magic-string: 1.4.5
-      pngjs: 7.0.0
-      sirv: 3.0.2
-      tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
-      ws: 8.23.1
-    transitivePeerDependencies:
-      - bufferutil
-      - msw
-      - utf-8-validate
-      - vite
-    optional: true
 
   '@vitest/browser@5.1.2(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)':
     dependencies:
@@ -9744,15 +9650,6 @@ snapshots:
       magic-string: 1.4.5
     optionalDependencies:
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)'
-
-  '@vitest/mocker@5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))':
-    dependencies:
-      '@jridgewell/trace-mapping': 0.3.31
-      '@vitest/spy': 5.1.2
-      estree-walker: 3.0.3
-      magic-string: 1.4.5
-    optionalDependencies:
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
 
   '@vitest/mocker@5.1.2(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
@@ -9785,7 +9682,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
 
   '@vitest/utils@5.1.2':
     dependencies:
@@ -9815,32 +9712,6 @@ snapshots:
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0
       tsrs: 7.1.0-beta.tsrs7
-      typescript: 7.0.2
-      yaml: 2.9.1
-    transitivePeerDependencies:
-      - '@yuku-toolchain/wasm'
-
-  '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)':
-    dependencies:
-      '@oxc-project/runtime': 0.161.0
-      '@oxc-project/types': 0.161.0
-      lightningcss: 1.33.0
-      postcss: 8.5.34
-      yuku: 0.29.0
-    optionalDependencies:
-      '@types/node': 26.6.11
-      '@voidzero-dev/vite-plus-darwin-arm64': 1.9.0
-      '@voidzero-dev/vite-plus-darwin-x64': 1.9.0
-      '@voidzero-dev/vite-plus-linux-arm64-gnu': 1.9.0
-      '@voidzero-dev/vite-plus-linux-arm64-musl': 1.9.0
-      '@voidzero-dev/vite-plus-linux-x64-gnu': 1.9.0
-      '@voidzero-dev/vite-plus-linux-x64-musl': 1.9.0
-      '@voidzero-dev/vite-plus-win32-arm64-msvc': 1.9.0
-      '@voidzero-dev/vite-plus-win32-x64-msvc': 1.9.0
-      esbuild: 0.28.2
-      fsevents: 2.3.3
-      jiti: 2.7.0
-      napi-windows-process-start-time: 0.1.0
       typescript: 7.0.2
       yaml: 2.9.1
     transitivePeerDependencies:
@@ -9995,7 +9866,7 @@ snapshots:
       is-alphanumerical: 2.0.1
       is-decimal: 2.0.1
 
-  better-auth@1.7.29(@tanstack/react-start@1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261203.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(effect@4.2.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261203.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(effect@4.2.1)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.20)(vitest@5.1.2):
+  better-auth@1.7.29(@tanstack/react-start@1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0))(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261203.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(effect@4.2.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261203.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(effect@4.2.1)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(solid-js@1.9.20)(vitest@5.1.2):
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.0)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.3.0)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261203.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(effect@4.2.1)(zod@4.6.7))
@@ -10015,13 +9886,13 @@ snapshots:
       nanostores: 1.5.5
       zod: 4.6.7
     optionalDependencies:
-      '@tanstack/react-start': 1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0)
+      '@tanstack/react-start': 1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.4.0)
       drizzle-kit: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@cloudflare/workers-types@5.20261203.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(effect@4.2.1)(zod@4.6.7))
       drizzle-orm: 1.0.0-rc.6(@cloudflare/workers-types@5.20261203.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(effect@4.2.1)(zod@4.6.7)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       solid-js: 1.9.20
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
@@ -10666,14 +10537,14 @@ snapshots:
     dependencies:
       '@types/estree': 1.0.11
 
-  evlog@2.39.0(@tanstack/start-client-core@1.170.40)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(effect@4.2.1)(hono@4.13.23)(nitro@3.0.261103-rc)(react@19.3.1):
+  evlog@2.39.0(@tanstack/start-client-core@1.170.40)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(effect@4.2.1)(hono@4.13.23)(nitro@3.0.261103-rc)(react@19.3.1):
     optionalDependencies:
       '@tanstack/start-client-core': 1.170.40
       effect: 4.2.1
       hono: 4.13.23
       nitro: 3.0.261103-rc
       react: 19.3.1
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)'
 
   evlog@2.39.0(@tanstack/start-client-core@1.170.40)(effect@4.2.1)(hono@4.13.23)(nitro@3.0.261103-rc)(react@19.3.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     optionalDependencies:
@@ -12787,17 +12658,6 @@ snapshots:
       rolldown: 1.4.0
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)'
 
-  unplugin@3.7.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.4.0):
-    dependencies:
-      '@jridgewell/remapping': 2.3.5
-      '@rolldown/pluginutils': 1.1.1
-      picomatch: 4.0.7
-      webpack-virtual-modules: 0.6.2
-    optionalDependencies:
-      esbuild: 0.28.2
-      rolldown: 1.4.0
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
-
   unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@jridgewell/remapping': 2.3.5
@@ -12886,7 +12746,7 @@ snapshots:
       oxlint: 1.96.0(vite-plus@1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.5.0))(typescript@7.0.2)(yaml@2.9.1))
       tsrs: 7.1.0-beta.tsrs7
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)'
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
     optionalDependencies:
       '@voidzero-dev/vite-plus-darwin-arm64': 1.9.0
       '@voidzero-dev/vite-plus-darwin-x64': 1.9.0
@@ -12952,14 +12812,34 @@ snapshots:
     optionalDependencies:
       vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)'
 
-  vitefu@1.1.4(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)):
-    optionalDependencies:
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
-
   vitefu@1.1.4(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     optionalDependencies:
       vite: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
     optional: true
+
+  vitest@5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0)):
+    dependencies:
+      '@types/chai': 5.2.3
+      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))
+      chai: 6.3.0
+      es-module-lexer: 2.3.2
+      expect-type: 1.4.0
+      magic-string: 1.4.5
+      obug: 3.0.0
+      picomatch: 4.0.7
+      std-env: 4.3.0
+      tinybench: 6.2.5
+      tinyexec: 1.5.1
+      tinyglobby: 0.2.17
+      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)'
+      why-is-node-running: 3.2.1
+    optionalDependencies:
+      '@types/node': 26.6.11
+      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/ui': 5.1.2(vitest@5.1.2)
+      jsdom: 31.0.1(@noble/hashes@2.5.0)
+    transitivePeerDependencies:
+      - msw
 
   vitest@5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(jsdom@31.0.1(@noble/hashes@2.5.0))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
@@ -12985,54 +12865,6 @@ snapshots:
     transitivePeerDependencies:
       - msw
     optional: true
-
-  vitest@5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0)):
-    dependencies:
-      '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))
-      chai: 6.3.0
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 1.4.5
-      obug: 3.0.0
-      picomatch: 4.0.7
-      std-env: 4.3.0
-      tinybench: 6.2.5
-      tinyexec: 1.5.1
-      tinyglobby: 0.2.17
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)'
-      why-is-node-running: 3.2.1
-    optionalDependencies:
-      '@types/node': 26.6.11
-      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(vitest@5.1.2)
-      '@vitest/ui': 5.1.2(vitest@5.1.2)
-      jsdom: 31.0.1(@noble/hashes@2.5.0)
-    transitivePeerDependencies:
-      - msw
-
-  vitest@5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0)):
-    dependencies:
-      '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))
-      chai: 6.3.0
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 1.4.5
-      obug: 3.0.0
-      picomatch: 4.0.7
-      std-env: 4.3.0
-      tinybench: 6.2.5
-      tinyexec: 1.5.1
-      tinyglobby: 0.2.17
-      vite: '@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1)'
-      why-is-node-running: 3.2.1
-    optionalDependencies:
-      '@types/node': 26.6.11
-      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.0.2)(yaml@2.9.1))(vitest@5.1.2)
-      '@vitest/ui': 5.1.2(vitest@5.1.2)
-      jsdom: 31.0.1(@noble/hashes@2.5.0)
-    transitivePeerDependencies:
-      - msw
 
   w3c-keyname@2.2.8: {}
 
