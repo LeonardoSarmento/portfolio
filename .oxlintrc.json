@@ -7,5 +7,11 @@
   "rules": {},
   "env": {
     "builtin": true
-  }
+  },
+  "overrides": [
+    {
+      "files": ["apps/server/src/env.server.ts"],
+      "rules": { "typescript/triple-slash-reference": "off" }
+    }
+  ]
 }

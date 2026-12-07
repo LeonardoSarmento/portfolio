@@ -18,6 +18,12 @@ const baseEnv: AuthConfig = {
   AUTHOR_EMAIL: AUTHOR,
 };
 
+/** "<status> <code> <message>" of an auth response, for asserting why it was refused. */
+async function reason(response: Response) {
+  const body = (await response.json()) as { code?: string; message?: string };
+  return [response.status, body.code, body.message].filter(Boolean).join(" ");
+}
+
 function setup(env: Partial<AuthConfig> = {}) {
   const db = createTestDb();
   const auth = createAuth({ ...baseEnv, ...env }, db);
@@ -29,12 +35,8 @@ function setup(env: Partial<AuthConfig> = {}) {
         body: JSON.stringify({ email, password: "correct-horse-battery", name: "Alguém" }),
       }),
     );
-  const reason = async (response: Response) => {
-    const body = (await response.json()) as { code?: string; message?: string };
-    return [response.status, body.code, body.message].filter(Boolean).join(" ");
-  };
   const emails = async () => (await db.select({ email: user.email }).from(user)).map((r) => r.email);
-  return { signUp, emails, reason };
+  return { signUp, emails };
 }
 
 describe("signUpDisabled", () => {
@@ -63,7 +65,7 @@ describe("isAuthor", () => {
 
 describe("POST /sign-up/email", () => {
   it("fails for everyone when ALLOW_SIGNUP is off, even for the author e-mail", async () => {
-    const { signUp, emails, reason } = setup();
+    const { signUp, emails } = setup();
     expect(await reason(await signUp(AUTHOR))).toContain("EMAIL_PASSWORD_SIGN_UP_DISABLED");
     expect(await reason(await signUp("visitante@example.com"))).toContain(
       "EMAIL_PASSWORD_SIGN_UP_DISABLED",
@@ -72,13 +74,13 @@ describe("POST /sign-up/email", () => {
   });
 
   it.each(["TRUE", "1", "false", ""])("stays closed when ALLOW_SIGNUP is %j", async (value) => {
-    const { signUp, emails, reason } = setup({ ALLOW_SIGNUP: value });
+    const { signUp, emails } = setup({ ALLOW_SIGNUP: value });
     expect(await reason(await signUp(AUTHOR))).toContain("EMAIL_PASSWORD_SIGN_UP_DISABLED");
     expect(await emails()).toEqual([]);
   });
 
   it("rejects another e-mail during the bootstrap window", async () => {
-    const { signUp, emails, reason } = setup({ ALLOW_SIGNUP: "true" });
+    const { signUp, emails } = setup({ ALLOW_SIGNUP: "true" });
     // Rejected by the author-only hook, not by the "sign-up disabled" switch.
     expect(await reason(await signUp("visitante@example.com"))).toBe("400 Sign-up unavailable");
     expect(await emails()).toEqual([]);

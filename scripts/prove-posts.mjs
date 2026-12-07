@@ -31,6 +31,9 @@ const browser = spawn(
   { stdio: "ignore" },
 );
 
+// Browser-side predicate (as source text) that is true once the page shows `t`.
+const hasText = (t) => `() => document.body.innerText.includes(${JSON.stringify(t)})`;
+
 const check = (label, ok) => {
   console.log(`${ok ? "OK   " : "FALHA"} ${label}`);
   if (!ok) {
@@ -117,7 +120,6 @@ try {
     }
     throw new Error(`Timeout em ${path}`);
   };
-  const hasText = (t) => `() => document.body.innerText.includes(${JSON.stringify(t)})`;
 
   const textFits = () =>
     evaluate(`(() => {

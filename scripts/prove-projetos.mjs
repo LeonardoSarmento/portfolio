@@ -31,6 +31,9 @@ const browser = spawn(
   { stdio: "ignore" },
 );
 
+// Browser-side predicate (as source text) that is true once the page shows `t`.
+const hasText = (t) => `() => document.body.innerText.includes(${JSON.stringify(t)})`;
+
 const check = (label, ok) => {
   console.log(`${ok ? "OK   " : "FALHA"} ${label}`);
   if (!ok) {
@@ -124,7 +127,6 @@ try {
         .filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 1);
       return bad.length === 0;
     })()`);
-  const hasText = (t) => `() => document.body.innerText.includes(${JSON.stringify(t)})`;
 
   for (const [name, w, h, mobile] of [["desktop", 1280, 800, false], ["mobile", 390, 844, true]]) {
     await viewport(w, h, mobile);
