@@ -4,6 +4,60 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@cloudflare/workers-types':
+      specifier: ^5.20261112.1
+      version: 5.20261203.1
+    '@trpc/client':
+      specifier: ^11.28.0
+      version: 11.36.6
+    '@trpc/server':
+      specifier: ^11.28.0
+      version: 11.36.6
+    '@types/node':
+      specifier: ^26.6.6
+      version: 26.6.11
+    '@types/react':
+      specifier: ^19.3.0
+      version: 19.3.3
+    '@types/react-dom':
+      specifier: ^19.3.0
+      version: 19.3.0
+    better-auth:
+      specifier: 1.7.29
+      version: 1.7.29
+    drizzle-orm:
+      specifier: 1.0.0-rc.6
+      version: 1.0.0-rc.6
+    evlog:
+      specifier: ^2.35.1
+      version: 2.39.0
+    lucide-react:
+      specifier: ^1.72.0
+      version: 1.88.0
+    next-themes:
+      specifier: ^0.4.6
+      version: 0.4.6
+    react:
+      specifier: ^19.3.1
+      version: 19.3.1
+    react-dom:
+      specifier: ^19.3.1
+      version: 19.3.1
+    tailwindcss:
+      specifier: ^4.3.5
+      version: 4.3.5
+    typescript:
+      specifier: ^7.0.2
+      version: 7.0.2
+    varlock:
+      specifier: 1.25.0
+      version: 1.25.0
+    zod:
+      specifier: ^4.6.7
+      version: 4.6.7
+
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.0
 
@@ -351,6 +405,9 @@ importers:
       '@trpc/server':
         specifier: 'catalog:'
         version: 11.36.6(@types/ws@8.18.2)(typescript@7.0.2)
+      drizzle-orm:
+        specifier: 'catalog:'
+        version: 1.0.0-rc.6(@cloudflare/workers-types@5.20261203.1)(@effect/sql-d1@4.2.1(effect@4.2.1))(@libsql/client@0.18.0)(effect@4.2.1)(zod@4.6.7)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -358,9 +415,15 @@ importers:
       '@portfolio/config':
         specifier: workspace:*
         version: link:../config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
+      vite-plus:
+        specifier: 1.9.0
+        version: 1.9.0(@types/node@26.6.11)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.28.2)(jiti@2.7.0)(jsdom@31.0.1(@noble/hashes@2.5.0))(typescript@7.0.2)(yaml@2.9.1)
 
   packages/auth:
     dependencies:
@@ -9013,7 +9076,7 @@ snapshots:
       '@testing-library/dom': 10.4.2
       '@testing-library/user-event': 14.6.14(@testing-library/dom@10.4.2)
       '@vitest/browser': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(vitest@5.1.2)
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.5.0))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -9043,7 +9106,7 @@ snapshots:
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.5.0))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
@@ -9087,7 +9150,6 @@ snapshots:
       magic-string: 1.4.5
     optionalDependencies:
       vite: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
-    optional: true
 
   '@vitest/pretty-format@5.1.2':
     dependencies:
@@ -9110,7 +9172,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(jsdom@31.0.1(@noble/hashes@2.5.0))
+      vitest: 5.1.2(@types/node@26.6.11)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.5.0))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   '@vitest/utils@5.1.2':
     dependencies:
@@ -12192,7 +12254,6 @@ snapshots:
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0
       yaml: 2.9.1
-    optional: true
 
   vitefu@1.1.4(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1)):
     optionalDependencies:
@@ -12221,7 +12282,7 @@ snapshots:
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 26.6.11
-      '@vitest/browser-preview': 5.1.2(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2)(yaml@2.9.1))(vitest@5.1.2)
+      '@vitest/browser-preview': 5.1.2(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/ui': 5.1.2(vitest@5.1.2)
       jsdom: 31.0.1(@noble/hashes@2.5.0)
     transitivePeerDependencies:
@@ -12275,7 +12336,6 @@ snapshots:
       jsdom: 31.0.1(@noble/hashes@2.5.0)
     transitivePeerDependencies:
       - msw
-    optional: true
 
   w3c-xmlserializer@6.0.0:
     dependencies:

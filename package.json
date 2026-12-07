@@ -18,6 +18,7 @@
     "server:build": "pnpm --filter server build",
     "build": "vp run -r build",
     "check-types": "vp run -r check-types",
+    "test": "vp run -r test",
     "check": "oxlint && oxfmt --write",
     "lint": "vp lint",
     "format": "vp fmt",

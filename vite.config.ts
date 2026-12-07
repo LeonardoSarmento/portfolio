@@ -33,6 +33,19 @@ export default defineConfig({
     },
     overrides: [
       {
+        // CLI and proof scripts print to the terminal on purpose.
+        files: ["scripts/**"],
+        rules: { "no-console": "off" },
+      },
+      {
+        // Test doubles (a fake D1, a fake session) cast on purpose.
+        files: ["packages/*/src/testing/**", "**/*.test.ts"],
+        rules: {
+          "quality/no-chained-type-assertions": "off",
+          "quality/no-unsafe-dictionary-type": "off",
+        },
+      },
+      {
         // ADR boundaries (SOLID, see /docs/padroes/principios): the web never imports
         // server runtime; type-only imports of the router are allowed.
         files: ["apps/web/**"],
@@ -51,9 +64,16 @@ export default defineConfig({
                   message: "The web must not import server packages (ADR 0016).",
                 },
                 {
-                  group: ["@portfolio/api", "@portfolio/api/**"],
+                  // `@portfolio/api/schemas/**` is shared validation (Zod) and may be imported as a value.
+                  group: [
+                    "@portfolio/api",
+                    "@portfolio/api/core/**",
+                    "@portfolio/api/routers/**",
+                    "@portfolio/api/services/**",
+                    "@portfolio/api/testing/**",
+                  ],
                   allowTypeImports: true,
-                  message: "The web may only `import type` from the API.",
+                  message: "The web may only `import type` from the API (except schemas/).",
                 },
               ],
             },
