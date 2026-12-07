@@ -1,0 +1,88 @@
+---
+title: "Padrões de código"
+description: "Convenções de TypeScript, nomes, imports, dados, erros e ferramentas."
+icon: Code
+---
+
+<Callout type="info">
+  Estas são as convenções adotadas daqui para frente. O código gerado pelo template nem sempre as segue (por exemplo, `header.tsx` usa `export default`). Ao tocar em um arquivo assim, alinhe-o.
+</Callout>
+
+## TypeScript
+
+- Modo estrito. `any` só com comentário dizendo por quê.
+- Tipos da API **vêm do `AppRouter`**; não redeclare formatos de resposta.
+- `import type` para importações só de tipo. O `apps/web` nunca importa runtime do servidor.
+- Prefira tipos de união literal a `enum`.
+- Datas em texto ISO (`AAAA-MM-DD` ou ISO completo). Formate só na hora de exibir.
+
+## Nomes e arquivos
+
+| Coisa | Convenção | Exemplo |
+| --- | --- | --- |
+| Arquivo | `kebab-case` | `bot-avatar.tsx`, `auth-client.ts` |
+| Componente | `PascalCase`, **export nomeado** | `export function BotAvatar()` |
+| Hook | `useCamelCase` | `useIsMobile` |
+| Rota (TanStack Router) | Segue a convenção do roteador | `posts.$slug.tsx`, `_auth/route.tsx` |
+| Variável de ambiente | `MAIÚSCULAS_COM_SUBLINHADO`; `VITE_` só para o que vai ao navegador | `VITE_SERVER_URL` |
+| Slug de post | `kebab-case` sem acento | `por-que-tanstack` |
+| ADR | `NNNN-assunto-curto` | `0012-editor-tiptap` |
+
+Export nomeado, exceto onde o framework exige default.
+
+## Imports
+
+| Alias | Aponta para |
+| --- | --- |
+| `@/…` | `apps/web/src/…` (dentro do web) |
+| `@portfolio/ui/components/…` | `packages/ui/src/components/…` |
+| `@portfolio/ui/hooks/…`, `@portfolio/ui/lib/…` | Hooks e utilitários do pacote de UI |
+| `@portfolio/api/…`, `@portfolio/db/…`, `@portfolio/auth` | Pacotes do servidor |
+
+Ordem: pacotes externos, depois `@portfolio/*`, depois `@/*`, depois relativos. O formatador cuida do resto.
+
+## Dados no front
+
+O par obrigatório para dados que uma rota precisa:
+
+```tsx
+export const Route = createFileRoute("/posts/$slug")({
+  loader: ({ context }) =>
+    context.queryClient.query({ ...postsQueryOptions, staleTime: "static" }),
+  component: PostPage,
+});
+
+function PostPage() {
+  const { data: posts } = useSuspenseQuery(postsQueryOptions);
+  // ...
+}
+```
+
+- Estado que deve sobreviver ao recarregar ou ser compartilhado (filtro, ordem) vai para a **URL** (`validateSearch`), não para `useState`.
+- Estado só de interface (um menu aberto) fica local.
+- Nada de `useEffect` para buscar dados.
+- `ensureQueryData`, `fetchQuery` e `prefetchQuery` estão **obsoletos** na versão instalada; use `queryClient.query`. Regras completas em [Padrões TanStack](/docs/padroes/tanstack).
+
+## Erros
+
+- Na API: `TRPCError` com código semântico (`NOT_FOUND`, `FORBIDDEN`, `UNAUTHORIZED`).
+- No front: `notFound()` do roteador para conteúdo que não existe; erros de consulta mostram toast (já configurado em `router.tsx`).
+- **Nunca engula um erro** em silêncio. Se ignorar for mesmo o certo, comente o motivo.
+- Em formulários, o erro não apaga o que a pessoa digitou.
+
+## Comentários
+
+Comente o **porquê**, não o quê. Um comentário que descreve uma regra não óbvia (“só monta no cliente: o pacote desenha em canvas”) vale muito; um que repete a linha de baixo não vale nada.
+
+## Ferramentas
+
+| Comando | O que faz |
+| --- | --- |
+| `pnpm check` | `oxlint` e `oxfmt --write` (lint e formatação) |
+| `pnpm check-types` | Tipos em todos os workspaces |
+| `pnpm lint`, `pnpm format` | Lint e formatação via Vite+ |
+| `pnpm env:generate` | Regera os tipos de ambiente |
+
+- Arquivos gerados **não se editam**: `env.ts`, `env.public.ts`, `routeTree.gen.ts`.
+- No `apps/web`, `check-types` também faz o build.
+- Rode `pnpm check` e `pnpm check-types` antes de abrir um pull request.

@@ -1,0 +1,40 @@
+---
+title: "0012 · Query como fonte do estado do servidor"
+description: "Todo dado do servidor passa pelo TanStack Query, definido por queryOptions em um arquivo por feature."
+icon: Layout
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [Query Q1 a Q4](/docs/padroes/tanstack/query)
+
+## Contexto
+
+O site lê dados de dois lugares: arquivos embutidos no build (posts de hoje) e a API tRPC (posts no banco, mensagens, rascunhos, a partir da F2). Se cada tela buscar do seu jeito, surgem cópias em `useState`, buscas duplicadas e telas que não se atualizam após uma mutação.
+
+## Decisão
+
+1. **Todo dado do servidor vive no TanStack Query.** Nunca é copiado para `useState` ou para um store.
+2. **Toda consulta nasce de `queryOptions`.** O loader, o componente e `invalidateQueries` usam o **mesmo objeto**. Não há um hook por consulta.
+3. **Organização:** um arquivo por feature em `apps/web/src/queries/<feature>.ts`, que exporta as fábricas de `queryOptions` (a chave fica junto da função). Funções puras de leitura e conversão (por exemplo, o parser do frontmatter) ficam em `lib/`.
+4. **Chaves:** em array, do genérico ao específico (`['posts']`, `['posts','list',{ label }]`, `['posts','detail',slug]`). Um objeto de chaves só existe quando várias consultas do mesmo domínio se invalidam juntas.
+5. **Para procedimentos tRPC**, a fábrica é a que o `@trpc/tanstack-react-query` já gera (`trpc.posts.bySlug.queryOptions(...)`). Para fontes que não são tRPC (arquivos), escrevemos `queryOptions` à mão.
+6. **A função de consulta** é tipada no retorno, lança erro em falha e valida em tempo de execução quando a origem não é confiável.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Um hook por consulta (`usePosts`) | Não roda em loader nem em manipulador de evento, e multiplica a superfície de API. O TkDodo e a documentação oficial recomendam `queryOptions` |
+| Fábrica de chaves global em um arquivo só | Afasta a chave da função que a usa; o TkDodo trata isso como preferência, e `queryOptions` já junta os dois |
+| Pastas verticais por feature (`features/posts/…`) | Faz sentido quando houver várias features com UI própria. Hoje há uma; `queries/` plano é suficiente e migra fácil |
+| Estado do servidor em um store (Zustand, Redux) | Perde refetch, invalidação, deduplicação e coleta de lixo; é o oposto do que o Query resolve |
+
+## Consequências
+
+- Um loader e um componente **não podem** divergir: se o componente acrescenta um parâmetro à chave, o loader usa a mesma fábrica e acompanha.
+- Migrar os posts de arquivo para o banco **não muda os componentes**: só troca o `queryFn` da fábrica (já é assíncrono por isso).
+- Em tRPC, a fábrica gerada é a fonte única; evite reimplementar chaves à mão para o mesmo procedimento.
+- O plugin de lint (`prefer-query-options`, `exhaustive-deps`) passa a poder ser ligado.
+
+## Quando revisitar
+
+Quando houver três ou mais features com UI e consultas próprias: avaliar pastas verticais e mover `queries/<feature>.ts` para dentro delas.

@@ -1,0 +1,38 @@
+---
+title: "0018 · Table v9 e dados estáveis"
+description: "Por que a lista usa TanStack Table v9, como mantê-la estável e quando abrir mão dela."
+icon: Layout
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [Table T1 a T5](/docs/padroes/tanstack/table-e-hotkeys), [ADR 0007](/docs/decisoes/frontend/0007-bibliotecas-tanstack)
+
+## Contexto
+
+A caixa de entrada usa TanStack Table para ordenar os posts por data. A versão instalada é a **9.3**, cuja API **não é compatível** com a v8 dos exemplos mais comuns (`getCoreRowModel`, `useReactTable` não existem). Em tabelas, um erro frequente é recriar dados ou colunas a cada render, o que invalida os modelos de linha e pode causar laços de renderização.
+
+## Decisão
+
+1. **Manter a Table v9**, registrando só as features usadas: hoje `rowSortingFeature`, `sortedRowModel` e `sortFns`.
+2. **`features`, `columns` e `data` estáveis:** módulo, estado ou `useMemo`. O `filter` por label **precisa** de `useMemo`. Fallback de dados no módulo.
+3. **A tabela é dona do estado** (ordenação) por padrão. Só passa a controlado, com o par `state` e `on<Slice>Change`, quando outra parte da interface precisar ler ou escrever esse estado (por exemplo, ordenação na URL).
+4. **O app é dono da marcação:** a lista é uma lista de links, não um `<table>`.
+5. **Registre o pré-requisito antes** do slot que depende dele; fábricas de modelo de linha sem argumentos; sem cast quando uma API "não existe" (a causa é registro faltando).
+6. **`useTable` com genéricos explícitos** e `col.columns([...])`.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Ordenar com `Array.prototype.sort` em um `useMemo` | Seria suficiente **hoje**: só há ordenação por data |
+| Voltar à Table v8 | Perderia a direção da biblioteca; a v9 é a versão atual |
+| Lista virtualizada desde já | Não há volume que justifique; ficaria para quando houver |
+
+## Consequências e honestidade
+
+- **A Table é, hoje, mais do que o necessário.** Ordenar por data cabe em um `sort`. Ela foi escolhida porque a F3 e o filtro/busca tendem a precisar de filtragem, paginação e seleção de várias linhas, que a Table entrega. **Se a F1 terminar sem esses requisitos, remover a Table é uma simplificação legítima.**
+- Ordenação na URL (compartilhável) é o caso que levaria ao estado **controlado**.
+- Cada atualização da Table pode mudar a API em versões menores; fixe a versão e leia as notas ([ADR 0019](/docs/decisoes/produto-e-stack/0019-versoes-pre-1-0-e-skills)).
+
+## Quando revisitar
+
+Ao fim da F1: se a lista só ordena, trocar por `sort` e remover a dependência. Se filtro, busca por coluna ou paginação entrarem, manter e controlar o estado.

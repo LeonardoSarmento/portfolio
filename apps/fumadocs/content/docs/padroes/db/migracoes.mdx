@@ -1,0 +1,102 @@
+---
+title: "Migrações"
+description: "drizzle-kit gera, o Alchemy aplica: fluxo, formato v1, regras, o que nunca fazer, conflitos e recuperação."
+icon: GitMerge
+---
+
+## Quem faz o quê
+
+| Etapa | Ferramenta | Onde |
+| --- | --- | --- |
+| Gerar o SQL a partir do esquema | `drizzle-kit generate` (script `db:generate` na raiz) | `packages/db` |
+| Conferir ordem e conflitos | `drizzle-kit check` | CI e local |
+| Aplicar no banco real | **Alchemy** (`Cloudflare.D1.Database` com `migrations`) | `packages/infra/alchemy.run.ts`, no deploy |
+| Aplicar em banco local | O mesmo mecanismo do Alchemy no modo de desenvolvimento, ou `wrangler d1 migrations apply --local` | máquina do desenvolvedor |
+| Iterar rápido sem versionar | `drizzle-kit push` | **só** em banco local descartável |
+
+O Alchemy lê a pasta `src/migrations`, guarda o histórico na própria tabela `__alchemy_migrations` e aplica no deploy o que for novo. **O estado das migrações pertence ao Alchemy**: ele adota o histórico de `drizzle-kit migrate` ou de `wrangler d1 migrations apply` por uma **conversão sem volta** no primeiro deploy, e a tabela antiga fica congelada. **[Código, comentários da fonte do Alchemy]**
+
+## Formato (drizzle-kit v1)
+
+```text
+src/migrations/
+  20261207120000_criar-tabelas-de-auth/
+    migration.sql      SQL puro; é o que roda
+    snapshot.json      estado do esquema; NÃO se edita
+```
+
+- **Uma pasta por migração**, com nome `AAAAMMDDHHMMSS_nome`. O migrador lê só o `migration.sql` e roda as pastas em ordem de nome. Não existe mais `meta/_journal.json`. **[Skill, Oficial]**
+- **Nunca edite `snapshot.json`.** **[Skill]**
+- **`generate --custom`** cria uma migração vazia para SQL à mão (por exemplo, preencher dados), mas o `check` **não enxerga** o que esse SQL muda. **[Skill]**
+- **Mantenha estáveis os nomes das pastas**: o migrador aplica toda migração local cujo nome falte no banco, mesmo com data antiga. **[Oficial]**
+- No GitHub, marque os snapshots como gerados em `.gitattributes`: `src/migrations/*/snapshot.json linguist-generated=true`. **[Skill]**
+
+## Fluxo do dia a dia
+
+1. **Edite o esquema** (`packages/db/src/schema`).
+2. **Gere:** `pnpm db:generate`. Dê um nome descritivo.
+3. **Leia o `migration.sql`.** Procure `DROP`, recriação de tabela e perda de dados.
+4. **Rode `drizzle-kit check`** (o `generate` já executa a mesma verificação antes).
+5. **Teste em D1 local:** aplique as migrações num banco vazio e rode os testes de banco.
+6. **Faça o commit** do esquema **e** da migração **juntos** no mesmo PR.
+7. **Deploy:** o Alchemy detecta a migração nova e a aplica. Conferir depois: `wrangler d1 migrations list` ou uma consulta de verificação.
+
+### Mudanças destrutivas ou delicadas
+
+- **Renomear** coluna ou tabela: o `generate` pergunta se é renomeação ou criação (rename ou create). Em modo não interativo (`--output json`), responda com `--hints` ou `--hints-file`; sem resposta, ele **não gera** e termina com código 2. **[Skill]**
+- **Perda de dados** (apagar tabela ou coluna com dados, mudar o tipo de uma coluna, `NOT NULL` em SQLite) exige confirmação explícita (`confirm_data_loss`). **[Skill]**
+- **SQLite altera pouco com `ALTER`**; muitas mudanças recriam a tabela. No D1, **apagar uma tabela pai com `ON DELETE CASCADE` ainda apaga as linhas filhas**, mesmo com `defer_foreign_keys`. Revise migrações que recriam tabelas com filhos. **[Oficial]**
+- **Padrão expandir e contrair** para colunas obrigatórias novas: (1) adicione anulável, (2) preencha, (3) torne obrigatória em outra migração. **[Projeto]**
+- **Antes de uma migração destrutiva em produção**, anote um bookmark do Time Travel (`wrangler d1 time-travel info`). **[Projeto]**
+
+## Regras
+
+### MG1. Migração é imutável e linear
+
+- **Nunca edite nem apague** uma migração já aplicada. O Alchemy falha o deploy com `RewrittenMigrationHistoryError` (arquivo aplicado editado ou apagado) e `NonLinearMigrationHistoryError` (arquivo novo que ordena **antes** de um aplicado). Renomear sem mudar o conteúdo mantém como aplicada. **[Código]**
+- Erro numa migração aplicada se corrige com **uma migração nova**, nunca reescrevendo a antiga. **[Projeto]**
+
+### MG2. Só o Alchemy aplica em ambientes reais
+
+- **`drizzle-kit push` nunca** contra o D1 remoto: ele não deixa histórico, e o Alchemy não saberá do que mudou. **[Projeto]**
+- **`drizzle-kit migrate` não é o caminho** (o histórico passaria a ser do `drizzle-kit`). O script `db:migrate:deploy` e o `driver: "d1-http"` sem credenciais em `drizzle.config.ts` são resquícios do modelo e entram na [auditoria](/docs/padroes/db/auditoria). **[Projeto]**
+- Credenciais de API (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID`, `CLOUDFLARE_D1_TOKEN`) só se um dia usarmos `push` ou `studio` contra um banco remoto, vindas de variáveis, **nunca** no repositório. **[Oficial, Skill]**
+
+### MG3. Cada migração faz uma coisa
+
+- Uma migração por mudança lógica; **sem misturar** DDL (estrutura) e carga grande de dados. **[Projeto]**
+- **O D1 sobre HTTP não tem transações**; o Alchemy envia os comandos de uma migração juntos em uma chamada (o "mais próximo de uma unidade disponível", como o `wrangler`). O `wrangler` desfaz a migração que falha; **não confirmei** o mesmo para o Alchemy: trate falha no meio de uma migração como possivelmente parcial e confira o estado. **[Código, Oficial, lacuna]**
+- Comandos de uma migração respeitam o limite de **100 KB por comando**. **[Oficial]**
+
+### MG4. Branches e conflitos
+
+- Duas migrações geradas em branches diferentes **conflitam**: `generate`, `check` e `migrate` param com `check_error` de tipo `conflicts`. **[Skill]**
+- **Em SQLite:** apague as pastas **ainda não aplicadas** de um dos lados e gere de novo; `--ignore-conflicts` só quando as mudanças forem independentes. `--fix-conflicts` é só de PostgreSQL. **[Skill]**
+- **Nunca apague uma migração que algum banco já aplicou.** **[Skill]**
+- **O `check` roda no CI** a cada PR que mexe em `packages/db`. **[Projeto]**
+
+### MG5. Reparo
+
+- Pasta quebrada ou perdida: **restaure do Git**. Só apague uma migração (e as seguintes) se **nenhum** banco a rodou. **[Skill]**
+- `drizzle-kit up` converte migrações do formato antigo (`meta/_journal.json`) para o novo; **não escreve cópia**: faça o commit antes. Não se aplica enquanto não houver migração nenhuma. **[Skill]**
+
+### MG6. Reverter
+
+- **Não há `down`.** Para desfazer, escreva uma migração nova que desfaz. Para desastre, **Time Travel** restaura o banco inteiro para um minuto passado ([ADR 0035](/docs/decisoes/banco/0035-ambientes-backup-e-recuperacao)). **[Projeto, Oficial]**
+
+## Automação e CI
+
+- Use `drizzle-kit <comando> --output json` em CI e em agentes: é não interativo, devolve `status` (`ok`, `no_changes`, `missing_hints`, `error`) e **código de saída 0, 1 ou 2** (2 quando faltam respostas a perguntas de renomeação). **[Skill]**
+- Use o `drizzle-kit` instalado no projeto, **nunca** `npx -y` nem `dlx`. **[Skill]**
+- Passos de CI sugeridos: `db:generate` (falha se gerar migração nova e ela não estiver no commit), `check`, testes de banco com D1 local. **[Projeto]**
+
+## Resumo de proibições
+
+| Não faça | Por quê |
+| --- | --- |
+| Editar `migration.sql` ou `snapshot.json` de migração aplicada | Quebra o histórico (`RewrittenMigrationHistoryError`) |
+| Apagar uma migração aplicada | Mesmo motivo; o migrador não desfaz SQL |
+| Renomear pastas à mão para "reordenar" | Quebra a ordem e a linearidade |
+| `push` no banco remoto | Sem histórico para o Alchemy |
+| Misturar migração destrutiva com mudança de dados grande | Sem transação no D1; difícil de recuperar |
+| Confiar no `check` para `--custom` | Ele não vê o SQL manual |

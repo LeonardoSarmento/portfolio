@@ -1,0 +1,40 @@
+---
+title: "0022 · Instância única do Better Auth"
+description: "Uma instância por isolate, criada de forma preguiçosa, e o contrato do packages/auth."
+icon: ShieldCheck
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [BA12, BA17](/docs/padroes/auth/regras), [P2, P3](/docs/padroes/auth/performance)
+
+## Contexto
+
+`createAuth()` do servidor é chamado em três lugares: no escopo do módulo (`identifyUser`, com `await`), a cada pedido a `/api/auth/*`, e a cada `createContext` (uma vez por chamada tRPC). Cada chamada monta uma nova instância do `betterAuth` e, em `getDb()`, um novo cliente do Drizzle. A documentação do Better Auth mostra **uma instância exportada no módulo** e **não orienta** sobre criar uma por requisição em Workers. Existe também o aviso de **módulos duplicados** ("No request state found", "especialmente em Cloudflare Workers").
+
+## Decisão
+
+1. **Uma instância por isolate**, criada na **primeira** chamada e reaproveitada: `getAuth()` em `apps/server/src/auth.ts`, com memória no módulo.
+2. **Preguiçosa**, não no carregamento do módulo, para não ler o ambiente cedo demais. (O `await createAuth()` atual no escopo do módulo prova que `ENV.DB` está acessível ali, então a instância única é viável.)
+3. **Só o `apps/server` chama `getAuth()`** e todos os caminhos (rota de auth, contexto do tRPC, middleware de log) usam a mesma.
+4. **`packages/auth` expõe uma fábrica pura** (`createAuth(env, db)`) e um construtor de opções (`buildAuthOptions`), sem estado global; a memória fica no servidor.
+5. **`getDb()` também é memorizado** pela mesma razão.
+6. **Uma só cópia dos pacotes do Better Auth no bundle**: `better-auth`, `@better-auth/core` e `@better-auth/drizzle-adapter` na mesma versão exata, e verificação do bundle ([auditoria AB8](/docs/padroes/auth/auditoria)).
+7. Avaliar `better-auth/minimal` com medição ([Performance P3](/docs/padroes/auth/performance#p3-tamanho-do-pacote)).
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Uma instância por requisição (hoje) | Trabalho repetido por pedido; sem ganho documentado |
+| Criar no escopo do módulo, com `await` imediato | Funciona hoje, mas amarra o carregamento do Worker ao ambiente; a versão preguiçosa é igual de simples e mais segura |
+| Instância dentro do `apps/web` também | Duplica a configuração e o segredo |
+
+## Consequências
+
+- Menos alocação e menos trabalho por pedido; o ganho **precisa ser medido** (não presumido).
+- Alterar a configuração exige reimplantar (a instância vive o tempo do isolate).
+- Em testes, a fábrica pura recebe configuração e banco falsos, sem tocar em `cloudflare:workers`.
+- Risco: um cliente do banco guardado entre pedidos. Pela natureza do D1 (uma ligação do Worker, sem conexão TCP; **inferência nossa**), não há conexão "pendurada" como em `pg` ou `mysql2`, que a documentação proíbe no escopo do módulo.
+
+## Quando revisitar
+
+Se a documentação passar a recomendar instâncias por requisição em Workers, ou se um defeito de estado compartilhado aparecer.

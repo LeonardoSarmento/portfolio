@@ -1,0 +1,107 @@
+---
+title: "Auditoria do código atual"
+description: "O que packages/auth, apps/server e apps/web fazem de diferente das regras BA, com correção e prioridade."
+icon: ClipboardCheck
+---
+
+Comparação do código de hoje com as [regras BA](/docs/padroes/auth/regras). As pendências **Altas** marcadas "Corrigido" foram aplicadas em 2026-12-07; o resto segue aberto. A prioridade **Alta** significa "antes de qualquer deploy público".
+
+## Pendências
+
+| # | Prioridade | Achado | Regra | Onde |
+| --- | --- | --- | --- | --- |
+| AB1 | <Status>Corrigido</Status> | **Cadastro aberto.** `emailAndPassword: { enabled: true }` sem `disableSignUp`, sem trava de e-mail, e a tela de login abre **no cadastro** | BA7 | `packages/auth/src/index.ts`, `apps/web/src/routes/login.tsx` |
+| AB2 | <Status>Corrigido</Status> | **Limite de taxa em memória** (armazenamento padrão) e IP lido do cabeçalho padrão (`x-forwarded-for`): em Workers o limite não vale entre isolates e o IP é forjável | BA9 | `packages/auth/src/index.ts` (sem `rateLimit` nem `advanced.ipAddress`) |
+| AB3 | <Status>Alta, verificar</Status> | Cookies com `sameSite: "none"` entre **origens diferentes**: Safari e navegadores que bloqueiam cookies de terceiros podem derrubar o login | BA3 | `packages/auth/src/index.ts` (`advanced.defaultCookieAttributes`) |
+| AB4 | <Status>Média</Status> | **Instância criada várias vezes**: no escopo do módulo (`identifyUser`), a cada pedido em `/api/auth/*` e a cada `createContext`; `getDb()` também recria o cliente | BA12, P2 | `apps/server/src/index.ts`, `apps/server/src/services.ts`, `apps/server/src/context.ts` |
+| AB5 | <Status>Média</Status> | **Sem cache de sessão**: toda leitura de sessão vai ao D1 | P1, BA5 | `packages/auth/src/index.ts` (sem `session`) |
+| AB6 | <Status>Média</Status> | **Política de senha no padrão** (mínimo 8), sem checagem de senha vazada e sem `revokeSessionsOnPasswordReset` | BA6 | `packages/auth/src/index.ts`, `sign-in-form.tsx` (valida 8) |
+| AB7 | <Status>Média</Status> | **Sem recuperação de acesso**: não há `sendResetPassword` nem provedor de e-mail | BA8 | `packages/auth/src/index.ts` |
+| AB8 | <Status>Média, verificar</Status> | **Três cópias físicas do `better-auth`** na árvore (variações de peers do pnpm); duplicatas no bundle causam "No request state found" em Workers | BA17 | `pnpm-lock.yaml` |
+| AB9 | <Status>Média</Status> | `desktopOrigins` é um parâmetro de `createAuth` que **ninguém usa** (resto do template) | BA2 | `packages/auth/src/index.ts` |
+| AB10 | <Status>Baixa</Status> | `onAPIError.errorURL` fica no padrão (`/api/auth/error`, no **servidor**), e não em uma tela do web | BA15 | `packages/auth/src/index.ts` |
+| AB11 | <Status>Baixa</Status> | `advanced.cookiePrefix` no padrão (`better-auth`) | BA3 | `packages/auth/src/index.ts` |
+| AB12 | <Status>Baixa</Status> | `plugins: []` vazio; sem `haveIBeenPwned` nem 2FA do autor | BA11 | `packages/auth/src/index.ts` |
+| AB13 | <Status>Baixa</Status> | Importa `better-auth` e não `better-auth/minimal` (com ORM) | P3 | `packages/auth/src/index.ts` |
+| AB14 | <Status>Baixa</Status> | Guarda `_auth` sem destino de retorno e sem sanitização de `redirect` | R8 | `apps/web/src/routes/_auth/route.tsx` |
+| AB15 | <Status>Baixa</Status> | Sem testes de política (cadastro, senha, hooks) | — | `packages/auth` |
+| AB16 | <Status>Baixa</Status> | Estrutura de um arquivo só; políticas, hooks e plugins misturados | — | [Organização](/docs/padroes/auth/organizacao) |
+
+## O que já está certo
+
+| Regra | Evidência |
+| --- | --- |
+| Segredo com mínimo de 32 caracteres, validado e como segredo do Worker | `.env.schema` (`minLength=32`), `Config.Redacted` no Alchemy |
+| Segredo, URL e origem recebidos por configuração, não escritos no código | `AuthConfig` em `createAuth` |
+| `trustedOrigins` inclui a origem do web | `[env.CORS_ORIGIN, ...]` |
+| CORS do Hono **antes** da rota de auth, com origem explícita e `credentials: true` | `apps/server/src/index.ts` |
+| Rota de auth coerente com o `basePath` padrão | `app.on(["POST", "GET"], "/api/auth/*")` |
+| Cookie `httpOnly` e `secure` | `defaultCookieAttributes` |
+| `disableCSRFCheck` e `disableOriginCheck` **não** estão ligados | ausentes (padrão `false`) |
+| Adaptador Drizzle com relações v2 e as relações do Better Auth mescladas | `@better-auth/drizzle-adapter/relations-v2`, `relations.ts` |
+| Índices recomendados existem (`user.email` único, `session.userId`, `session.token` único, `account.userId`, `verification.identifier`) | `packages/db/src/schema/auth.ts` |
+| Pacotes do Better Auth na **mesma versão exata** (1.7.29) | `package.json` do `@portfolio/auth` e do catálogo |
+| Só e-mail e senha, sem login social | `emailAndPassword` apenas |
+| `evlog` identifica o usuário com e-mail mascarado e exclui `/api/auth/**` | `apps/server/src/index.ts` |
+| Contexto do tRPC lê a sessão no servidor, sem rede | `createContext` |
+| `better-auth` em `dependencies` | `package.json` |
+
+## Configuração-alvo
+
+Resumo do que a auditoria pede, **dependente das decisões** [0020 a 0025](/docs/decisoes). Os valores marcados com `TODO` dependem de medição ou de escolha de domínio.
+
+```ts title="packages/auth/src/options.ts"
+// (esboço)
+export function buildAuthOptions(env: AuthConfig, db: Database) {
+  return {
+    database: drizzleAdapter(db, { provider: "sqlite", schema }),
+    secret: env.BETTER_AUTH_SECRET,
+    baseURL: env.BETTER_AUTH_URL,
+    trustedOrigins: [env.CORS_ORIGIN],
+
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: env.ALLOW_SIGNUP !== "true",   // BA7, ADR 0020
+      minPasswordLength: 12,                         // BA6
+      revokeSessionsOnPasswordReset: true,
+    },
+
+    session: {
+      cookieCache: { enabled: true, maxAge: 5 * 60 },  // P1, ADR 0023
+    },
+
+    rateLimit: {
+      storage: "database",                              // BA9, ADR 0024
+      customRules: { "/get-session": false },           // P7 (confirmar o caminho)
+    },
+
+    advanced: {
+      cookiePrefix: "portfolio",
+      ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
+      // TODO ADR 0021: domínio próprio -> crossSubDomainCookies, SameSite padrão
+    },
+
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => {
+            if (user.email !== env.AUTHOR_EMAIL) {
+              throw new APIError("BAD_REQUEST", { message: "Cadastro indisponível" });
+            }
+          },
+        },
+      },
+    },
+
+    onAPIError: { errorURL: `${env.CORS_ORIGIN}/auth/erro` },
+    plugins: [haveIBeenPwned()],                         // BA11
+  };
+}
+```
+
+## Ordem sugerida de correção
+
+1. **AB1, AB2, AB3** (antes de qualquer deploy).
+2. **AB4 e AB5** (instância única e cache de sessão) com medição antes e depois.
+3. **AB6 a AB9.**
+4. O resto, junto com a reorganização de pastas.

@@ -1,0 +1,40 @@
+---
+title: "0026 · Procedimentos base e contexto"
+description: "Três procedimentos base (público, protegido, do autor), contexto interno pequeno e sessão sob demanda."
+icon: Plug
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [RPC1, RPC2, RPC4, RPC5, RPC7](/docs/padroes/api/regras)
+
+## Contexto
+
+Hoje existem `publicProcedure` e `protectedProcedure`, e o segundo só confere que há sessão. O site tem **um único autor** ([ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao)); "logado" e "é o autor" não são a mesma coisa ([ADR 0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao)). Além disso, `createContext` monta banco, instância do auth e consulta a sessão em toda requisição, mesmo para procedimentos públicos. A documentação do tRPC recomenda estreitar o contexto em middlewares e construir papéis uns sobre os outros.
+
+## Decisão
+
+1. **Três procedimentos base** em `packages/api/src/trpc.ts`: `publicProcedure`, `protectedProcedure` (tem sessão, `UNAUTHORIZED`) e `authorProcedure` (é o autor, `FORBIDDEN`), cada um construído sobre o anterior.
+2. **Todo procedimento parte de um deles.** Nenhum `t.procedure` direto em routers.
+3. **"É o autor"** é uma função única (`isAuthor(user)`), que usa a mesma fonte do cadastro: o e-mail de `AUTHOR_EMAIL` ([ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao)). Não é uma lista espalhada pelos routers.
+4. **Contexto interno pequeno:** `db` e uma função memorizada `getSession()`; **não** `req`, `res` nem a instância do auth. Testes constroem esse contexto sem HTTP.
+5. **Sessão sob demanda:** `createContext` não consulta a sessão; `protectedProcedure` chama `getSession()`. Procedimentos públicos não pagam a consulta.
+6. **Middlewares passam só as chaves novas** em `next({ ctx })` e **retornam** `next`.
+7. **Identidade nunca vem da entrada:** o autor de um recurso é `ctx.session.user.id`.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Só `protectedProcedure` e checar o autor em cada resolver | Esquecer uma checagem vira falha de segurança; a regra deve estar no tipo do procedimento |
+| Papéis e permissões completos (`hasRole`) agora | Há um papel só; entra se surgirem colaboradores |
+| Sessão lida sempre no `createContext` (como hoje) | Custo em toda requisição, inclusive públicas |
+
+## Consequências
+
+- Escrever é `authorProcedure`; ler público é `publicProcedure`. Revisão de código fica mecânica.
+- `getSession()` memorizada precisa de **teste**: duas chamadas no mesmo lote leem a sessão uma vez.
+- O tipo do contexto muda (de `session` para `getSession`); `dashboard` e os procedimentos de exemplo precisam acompanhar.
+- Risco: um procedimento público que **varia por cookie** (mostrar rascunho ao autor) tem de ser `protectedProcedure` ou separado, por causa do cache ([RPC11](/docs/padroes/api/regras#rpc11-cache-http)).
+
+## Quando revisitar
+
+Se o site ganhar um segundo papel: trocar `authorProcedure` por permissões nomeadas.

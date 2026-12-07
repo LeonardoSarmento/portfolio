@@ -1,0 +1,40 @@
+---
+title: "0031 · Convenções do esquema"
+description: "Nomes, chaves, tempo, tipos, restrições e índices das tabelas do D1."
+icon: Database
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [DB1 a DB5](/docs/padroes/db/regras)
+
+## Contexto
+
+O esquema hoje tem só as quatro tabelas do Better Auth, escritas à mão com nomes de coluna explícitos, `createdAt` e `updatedAt` repetidos e índices nomeados em estilo misto. Posts, tags e mensagens virão ([ADR 0006](/docs/decisoes/produto-e-stack/0006-conteudo-em-markdown)). O SQLite não tem tipo booleano nem de data, o D1 impõe chaves estrangeiras e cobra por linha lida, e `$type` e `enum` do Drizzle só valem na compilação.
+
+## Decisão
+
+1. **Tabelas no singular, `snake_case`** no SQL. Colunas em `snake_case` no SQL e `camelCase` no TypeScript; tabelas novas usam `snakeCase.table(...)`.
+2. **Chave primária `text`**, gerada na aplicação (`$defaultFn`), para entidades de domínio. O Better Auth mantém os ids dele.
+3. **Tempo** em `integer` com `timestamp_ms` (UTC). `createdAt` com padrão no banco; `updatedAt` com `$onUpdate`. Colunas compartilhadas em `_columns.ts`.
+4. **Booleano** como `integer({ mode: "boolean" })`; **JSON** como `text({ mode: "json" })` com `$type`, nunca `blob`.
+5. **Restrições no banco:** `NOT NULL` por padrão, `UNIQUE`, `CHECK` para regras críticas (por exemplo, status de post) e chave estrangeira com `onDelete` explícito.
+6. **Índice em toda chave estrangeira e coluna de filtro**; nome `<tabela>_<colunas>_idx` (`_uidx` para únicos). Um índice por pergunta real das telas, não "por via das dúvidas".
+7. **Valores controlados** (`status`, `kind`) com `text` e `CHECK`, não só o `enum` do TypeScript.
+8. **`auth.ts` é o esquema do Better Auth**: regenerado pela CLI dele e com o diff revisado; mudanças manuais ficam registradas.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| `integer` autoincremento como chave | Ids previsíveis e acoplados à ordem de inserção; sem ganho aqui |
+| Datas como texto ISO no banco | Ordenação funciona, mas ocupa mais e foge do que o gerador do Better Auth usa |
+| Só `enum` do TypeScript | Não vale em tempo de execução; o banco aceitaria qualquer texto |
+
+## Consequências
+
+- Todo esquema novo segue um molde; revisão é mecânica.
+- `CHECK` aumenta o trabalho de migração (recriar tabela para alterar).
+- `auth.ts` tem estilo diferente do resto (nomes explícitos); aceito por ser gerado.
+
+## Quando revisitar
+
+Se o Better Auth passar a gerar esquema no estilo `snakeCase`, ou se o número de tabelas justificar um gerador.

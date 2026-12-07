@@ -1,0 +1,68 @@
+---
+title: "Comparação das fontes"
+description: "Onde o TkDodo, a documentação oficial e o Intent concordam, divergem e o que o projeto decidiu."
+icon: Scale
+---
+
+Cada linha compara o que as três fontes dizem sobre o mesmo tema e registra a decisão do projeto. **Concorda** quer dizer que as fontes pedem a mesma coisa; **diverge** quer dizer que pedem coisas diferentes, e a coluna final explica o desempate.
+
+## Query
+
+| Tema | TkDodo | Oficial e Intent | Relação | Decisão do projeto |
+| --- | --- | --- | --- | --- |
+| Hook por consulta ou `queryOptions` | `queryOptions` em vez de um hook para cada consulta; hooks só sobre ele (*The Query Options API*, *Creating Query Abstractions*) | `queryOptions` junta chave e função, usado em hook, loader e cliente | Concorda | **`queryOptions`** (Q2) |
+| Fábrica de chaves | Objeto de chaves por feature, hierárquico (*Effective React Query Keys*, 2021) | Chave em array, `exhaustive-deps`; a fábrica é um pacote de comunidade | Diverge em parte | `queryOptions` com a chave junto e hierarquia por prefixo; objeto de chaves **só** quando várias consultas se invalidam juntas (Q3) |
+| Ordem da checagem de estado | Dados, depois erro, depois carregamento (*Status Checks*) | `isPending`, depois `isError`, depois sucesso | Diverge | **Suspense por padrão** (sem checagem). Com `useQuery`, **dados primeiro**, pela razão do TkDodo: refetch falho deixa erro **e** dados antigos (Q7) |
+| API do loader | `ensureQueryData` ou `prefetchQuery`, e o loader não precisa devolver dados (*TanStack Router and Query*, 2026) | `queryClient.query(...)`; `ensureQueryData` e `prefetchQuery` **obsoletos** nos tipos instalados | Diverge (nomes) | **`query()`** com `staleTime: 'static'` no loader (R3). A ideia do TkDodo continua válida |
+| `useLoaderData` com Query | Evitar: sem observador não há refetch nem invalidação | Ler com `useSuspenseQuery` | Concorda | **Não usar** `useLoaderData` com Query (R3) |
+| `defaultPreloadStaleTime` | `0` | `0` | Concorda | `0` (já configurado) |
+| Callbacks em `useQuery` | Removidos; efeitos globais em `QueryCache` (*Breaking React Query's API on Purpose*) | Removidos na v5 | Concorda | `QueryCache.onError` e `meta` (Q9) |
+| Erros | `throwOnError` como função, toast só se já havia dados (*Error Handling*) | Fronteiras de erro; Suspense só lança sem cache | Concorda | Q10 |
+| `mutate` ou `mutateAsync` | `mutate` por padrão (*Mastering Mutations*) | Documenta os dois, sem preferência | Complementa | **`mutate`** (Q11) |
+| Invalidação | Opção: invalidar tudo no `MutationCache` (*Automatic Query Invalidation*) | Invalidação direcionada por prefixo em `onSettled` | Diverge | **Direcionada** agora; global é evolução futura (Q12, ADR 0015) |
+| Atualização otimista | Com parcimônia | Duas formas: pela interface ou pelo cache | Complementa | **Pela interface** por padrão (Q13) |
+| Re-renderizações | Quase sempre desnecessário; rastreio é o padrão | Mesmo, mais regras de lint | Concorda | Fazer o simples (Q8) |
+| `staleTime` | Botão principal; ele usa cerca de 20 s como mínimo pessoal | Padrão `0`; 60 s para SSR; `'static'` e `Infinity` | Complementa | 60 s global (já), `'static'` para conteúdo do build (Q5) |
+| `QueryClient` | Um estável; nunca no render | Um por requisição no servidor, singleton no navegador | Concorda | Q15 |
+| Formulários | Componente separado para os `defaultValues` (*React Query and Forms*) | Não trata | Só TkDodo | Adotado (Q14) |
+
+## Router
+
+| Tema | TkDodo | Oficial e Intent | Relação | Decisão do projeto |
+| --- | --- | --- | --- | --- |
+| Parâmetros de busca | `validateSearch` com Standard Schema; assinar um campo com `select` (*The Beauty of TanStack Router*) | Schema em `validateSearch`; nota sobre Zod 3 (`fallback`) e Zod 4 (`.catch`) | Concorda | Schema Zod 4 compartilhado, `.catch()` (R5) |
+| `loaderDeps` | Declare só o que afeta os dados (*Reliable Query Prefetching*) | Mesmo, nunca a busca inteira | Concorda | R5 |
+| Opção `context` da rota | Menciona que ainda **não é documentada** | Não aparece nas skills lidas | Cautela | **Não usar** até estar documentada; use `beforeLoad` (R7) |
+| `beforeLoad` e contexto | Devolver valores amplia o contexto (*Context Inheritance*) | Mesmo; sem hooks em `beforeLoad` | Concorda | R7 |
+| Guarda de rota | Não trata | **Não é fronteira de dados**: proteja server functions com middleware | Só Intent | **Adotado** (R8, ADR 0016) |
+| Anotar tipos inferidos | Deixe o roteador verificar as URLs | Nunca anote nem faça cast | Concorda | R1 |
+| Estado derivado | Derive na leitura, sem `useEffect` (*Deriving Client State*) | Não trata | Só TkDodo | Adotado (Q1) |
+| Estado global | Store por subárvore com Context, nunca global com efeito de inicialização (*Zustand and React Context*) | Não trata | Só TkDodo | **Sem store global** por enquanto (ADR 0014) |
+
+## Start, Table e Hotkeys
+
+| Tema | TkDodo | Oficial e Intent | Decisão do projeto |
+| --- | --- | --- | --- |
+| Server functions | Não trata | `.validator()`, auth no handler, `useServerFn`, `router.invalidate` | S1 |
+| Variáveis de ambiente em Workers | Não trata | Skills **divergem**: "nunca no escopo do módulo" contra `import { env } from 'cloudflare:workers'` | Valores tipados do `varlock`; na dúvida, ler por requisição (S6) |
+| `verbatimModuleSyntax` | Não trata | Deve ficar **desligado** no Start | Verificar (ver [auditoria](/docs/padroes/tanstack/auditoria)) |
+| Table | Não há posts | v9: features, dados estáveis, estado controlado em par | T1 a T5 |
+| Hotkeys | Não há posts | Escopos, `ignoreInputs`, WCAG 2.1.4, `aria-keyshortcuts` | H1 a H6 |
+
+## Onde as fontes divergem de verdade
+
+1. **Nome da API de loader.** O TkDodo escreveu antes da mudança; a versão instalada marca os nomes antigos como obsoletos. Vale a **versão instalada**.
+2. **Ordem da checagem de estado.** Duas ordens opostas; a escolha vem da razão técnica (dados antigos + erro), e o Suspense dispensa a checagem na maior parte dos casos.
+3. **Invalidação automática ou direcionada.** Ambas são válidas. A automática é mais simples enquanto há poucas consultas, mas refaz mais do que o necessário; a direcionada exige disciplina nas chaves. Escolhemos a direcionada porque as chaves já são hierárquicas.
+4. **Validador de busca (Zod 3 ou 4).** Resolvido pela versão: o projeto usa Zod 4.
+5. **Ambiente em Workers.** As próprias skills divergem; a regra do projeto evita as duas pontas.
+
+## Limites da pesquisa
+
+Para não afirmar além do que foi lido:
+
+- **TkDodo:** a página *Thinking in React Query* é uma palestra e o texto não veio. Não li, entre outros: *You Might Not Need React Query*, *React 19 and Suspense*, *React Query - The Bad Parts*, *Concurrent Optimistic Updates*, *How Infinite Queries work*, *React Query Selectors, Supercharged*, *Placeholder and Initial Data*, *Offline React Query*, *Please Stop Using Barrel Files* e *The Vertical Codebase*. O blog **não tem** posts sobre Table, Form (TanStack) nem Start.
+- **Oficial:** não li *Migrating to v5*, *Request Waterfalls*, *Query Filters*, *Query Cancellation*, *Infinite Queries*, *Polling*, *Devtools* e três páginas de regras de lint (`infinite-query-property-order`, `no-void-query-fn`, `mutation-property-order`). Os valores padrão de `refetchOnWindowFocus`, `refetchOnMount` e `retryDelay` não vêm explícitos nas páginas lidas.
+- **Intent:** as skills têm `references/*.md` que não li. Os cabeçalhos de versão ficam atrás dos pacotes instalados. **O React Query não distribui skills.** O pacote `@tanstack/react-form` está instalado como dependência, mas **não há padrões de Form** nesta documentação.
+- **Documentação oficial de Router e Start:** usei as skills do Intent e a página de integração com Query; não li as páginas de guia de Router e Start no site.
+- Os nomes e padrões do Query foram conferidos contra os **tipos** de `@tanstack/query-core` 5.108.6 apenas nos pontos citados (métodos `query`, `ensureQueryData` obsoleto, `staleTime: 'static'`, `mutationOptions`) e o `.validator()` do Start. O restante vem da documentação.

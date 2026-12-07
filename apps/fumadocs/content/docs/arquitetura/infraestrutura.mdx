@@ -1,0 +1,64 @@
+---
+title: "Infraestrutura e ambiente"
+description: "Cloudflare, Alchemy, Axiom e variáveis de ambiente."
+icon: Cloud
+---
+
+## Recursos
+
+Declarados em `packages/infra/alchemy.run.ts` (Alchemy):
+
+| Recurso | O que é |
+| --- | --- |
+| `database` | Banco D1, com as migrações de `packages/db` |
+| `server` | Worker do Hono (`apps/server/src/index.ts`), com binding `DB` |
+| `web` | Site do TanStack Start (`apps/web`) como Website Vite |
+| Dataset e token do Axiom | Destino dos logs (`portfolio-<stage>-logs`) |
+
+O Worker do servidor recebe: `DB`, `CORS_ORIGIN`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (a URL do próprio Worker) e as variáveis do Axiom. O web recebe `VITE_SERVER_URL` apontando para o Worker do servidor.
+
+Flags de compatibilidade: `nodejs_compat` nos dois; `global_fetch_strictly_public` no web.
+
+## Variáveis de ambiente
+
+Cada workspace tem um `.env.schema` (varlock) que descreve as variáveis, tipos e se são sensíveis. O `varlock codegen` gera `env.ts` e `env.public.ts` com tipos. **Esses arquivos gerados não se editam**; mude o `.env.schema` e rode:
+
+```bash
+pnpm env:generate
+```
+
+Isso também roda no `postinstall`.
+
+| Variável | Onde | Observação |
+| --- | --- | --- |
+| `BETTER_AUTH_SECRET` | server e infra | Sensível, mínimo de 32 caracteres. Gere um valor longo e aleatório |
+| `BETTER_AUTH_URL` | server | URL pública do servidor (tipo `url`) |
+| `CORS_ORIGIN` | server e infra | Origem do site web (tipo `url`). Precisa casar com a origem real |
+| `VITE_SERVER_URL` | web | URL do servidor, exposta ao cliente (por isso `VITE_`) |
+| `ALCHEMY_PASSWORD` | infra | Sensível. Protege o estado do Alchemy; defina antes de implantar |
+| `AXIOM_API_KEY`, `AXIOM_DATASET`, `AXIOM_EDGE_URL` | server e web | Fornecidas pelo Alchemy em tempo de execução; builds não precisam |
+
+<Callout type="warn" title="Segredos">
+  Arquivos `.env` não entram no Git. Nunca coloque segredo em variável `VITE_*`: ela vai para o navegador.
+</Callout>
+
+## Observabilidade
+
+O servidor usa **evlog**: um evento estruturado por requisição, enviado ao Axiom pelo dreno (`createAxiomDrain`). Quando o usuário está logado, o evento leva a identificação com o **e-mail mascarado**. Rotas `/api/auth/**` ficam fora da identificação.
+
+Sem `AXIOM_API_KEY` e `AXIOM_DATASET` o dreno avisa e segue sem enviar (comportamento visto em desenvolvimento local).
+
+## Primeiro deploy
+
+1. Configure as contas dos provedores: `cd packages/infra && pnpm exec alchemy profile edit`.
+2. `pnpm deploy`.
+3. **Depois do primeiro deploy**, defina `CORS_ORIGIN` em `apps/server/.env` com a origem do web implantado e faça o deploy de novo.
+4. Para desmontar tudo: `pnpm destroy`.
+
+<Callout type="info">
+  Ainda não houve deploy. Os passos acima vêm do assistente de criação do projeto e devem ser confirmados no primeiro deploy real.
+</Callout>
+
+## Docs
+
+`apps/fumadocs` é um site independente (porta 4000 em desenvolvimento). Ele ainda não está declarado no Alchemy; decidir onde hospedá-lo está em [decisões em aberto](/docs/decisoes/em-aberto).

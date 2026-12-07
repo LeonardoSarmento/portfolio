@@ -1,0 +1,15 @@
+{
+  "title": "Product",
+  "description": "Requirements, screens, design and avatar",
+  "icon": "Package",
+  "root": true,
+  "pages": [
+    "index",
+    "requisitos",
+    "usuarios",
+    "fluxos",
+    "telas",
+    "design",
+    "avatar"
+  ]
+}

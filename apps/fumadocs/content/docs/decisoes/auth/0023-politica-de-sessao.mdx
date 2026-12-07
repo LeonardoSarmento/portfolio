@@ -1,0 +1,50 @@
+---
+title: "0023 · Política de sessão"
+description: "Duração, renovação, cache e revogação da sessão do autor."
+icon: ShieldCheck
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [BA5](/docs/padroes/auth/regras), [P1, P8](/docs/padroes/auth/performance)
+
+## Contexto
+
+A sessão do autor é o ativo mais valioso do site. O Better Auth tem padrões (duração de 7 dias, renovação diária, frescura de 1 dia) e um cache de sessão em cookie, desligado por padrão, que evita ir ao banco a cada leitura mas **mantém válida uma sessão revogada até o fim do `maxAge`**.
+
+## Decisão
+
+| Opção | Valor | Por quê |
+| --- | --- | --- |
+| `session.expiresIn` | **7 dias** (padrão) | Autor único, um ou dois dispositivos; sem motivo para reduzir já |
+| `session.updateAge` | **1 dia** (padrão) | Uma escrita por dia, não por pedido |
+| `session.freshAge` | **1 dia** (padrão) para ações sensíveis | Trocar senha, ativar 2FA e afins pedem sessão recente |
+| `session.cookieCache.enabled` | **`true`** | Reduz leituras no D1 |
+| `session.cookieCache.maxAge` | **5 minutos** | Compromisso entre desempenho e atraso na revogação |
+| `session.cookieCache.strategy` | **`compact`** (padrão) | A sessão não tem dado sensível; `jwe` só se isso mudar |
+| `revokeSessionsOnPasswordReset` | **`true`** | Trocar a senha derruba as outras sessões |
+
+Regras de uso:
+
+1. **Toda ação sensível ignora o cache**: `disableCookieCache: true` ao ler a sessão, ou exigir sessão fresca.
+2. **A autorização verifica a sessão no servidor** em cada procedimento protegido, independentemente do que o navegador mostra.
+3. **Revogar:** `revokeSessions()` para tudo; `session.cookieCache.version` incrementada derruba **todas** as sessões em cache; trocar o segredo invalida o que foi assinado com ele (usar `secrets` para transição).
+4. **Sair** chama `signOut()` e limpa o cookie; o botão de sair em dispositivo perdido é a revogação remota.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Sem cache de sessão (padrão) | Cada leitura vai ao D1; mais custo e latência sem um benefício de segurança que compense para um autor único |
+| Cache de 30 minutos ou mais | Uma sessão revogada continuaria válida por muito tempo |
+| Modo sem estado (sem banco) | Perde a revogação individual; o projeto tem banco |
+| Sessão de 1 dia | Desconforto para o autor sem ganho claro; o 2FA ([ADR 0025](/docs/decisoes/auth/0025-segundo-fator-do-autor)) já reforça o login |
+
+## Consequências
+
+- Uma sessão revogada pode continuar válida por **até cinco minutos** em outro dispositivo. Aceito; o incidente real usa a invalidação total (versão do cache ou troca de segredo).
+- Operações que sempre consultam o banco (passkey, 2FA, vinculação social) não sofrem o atraso.
+- O cache usa um cookie assinado a mais: ocupa tamanho de cabeçalho.
+- A documentação **não lista** quais endpoints exigem sessão fresca; testamos os que usarmos.
+
+## Quando revisitar
+
+Se aparecer mais de um dispositivo ou mais de um usuário, reavaliar `maxAge` e `expiresIn`. Se o 2FA entrar, considerar `freshAge` menor para ações sensíveis.

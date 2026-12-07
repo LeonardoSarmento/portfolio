@@ -1,0 +1,134 @@
+---
+title: "Auditoria do código atual"
+description: "O que no código de hoje foge das regras TanStack, com arquivo, correção e prioridade."
+icon: ClipboardCheck
+---
+
+Comparação do código de `apps/web` com as regras de [Query](/docs/padroes/tanstack/query), [Router](/docs/padroes/tanstack/router), [Start](/docs/padroes/tanstack/start) e [Table e Hotkeys](/docs/padroes/tanstack/table-e-hotkeys). **Nada disto foi corrigido ainda**: é a lista de pendências. Apague uma linha quando o ajuste entrar.
+
+## Pendências
+
+| # | Prioridade | Achado | Regra | Onde |
+| --- | --- | --- | --- | --- |
+| A1 | <Status>Alta, verificar</Status> | `verbatimModuleSyntax: true` no tsconfig base; o Start manda deixá-lo **desligado**, senão código de servidor pode vazar para o pacote do cliente | S8 | `packages/config/tsconfig.base.json` |
+| A2 | <Status>Média</Status> | Loaders usam `ensureQueryData`, **obsoleto** na versão instalada | R3, Q2 | `routes/index.tsx` (linha 10), `routes/posts.$slug.tsx` (linha 14) |
+| A3 | <Status>Média</Status> | Dados da tabela instáveis: o `filter` cria um array novo a cada render quando há label | T1 | `components/inbox.tsx` (linha 42) |
+| A4 | <Status>Média</Status> | `QueryCache.onError` mostra toast para **todo** erro, inclusive na primeira carga (a fronteira de erro deveria mostrar) | Q10 | `router.tsx` |
+| A5 | <Status>Média</Status> | Atalhos sem interruptor para teclas de um caractere (WCAG 2.1.4), sem `aria-keyshortcuts`, sem nome (`meta`) e com `Esc` global sem escopo | H2 a H4 | `components/inbox.tsx` (linhas 57 a 60) |
+| A6 | <Status>Baixa</Status> | `createRouter` sem `defaultPreload: 'intent'` e `defaultErrorComponent`; `defaultNotFoundComponent` é só o texto "Not Found" | R4 | `router.tsx` |
+| A7 | <Status>Baixa</Status> | `validateSearch` escrito à mão e **duplicado** nas duas rotas | R5 | `routes/index.tsx`, `routes/posts.$slug.tsx` |
+| A8 | <Status>Baixa</Status> | `beforeLoad` da rota `_auth` redireciona sem guardar o destino (`search.redirect`) | R8 | `routes/_auth/route.tsx` |
+| A9 | <Status>Baixa</Status> | Sem plugin de lint do TanStack Query | Q18 | `.oxlintrc.json` |
+| A10 | <Status>Baixa</Status> | Falta `useBlocker` no editor para alterações não salvas (quando o editor existir) | R11 | futuro |
+| A11 | <Status>Média</Status> | Bibliotecas pré-1.0 ou jovens com `^`: `@tanstack/react-hotkeys`, `@tanstack/react-table`, `open-bot-avatar` ([ADR 0019](/docs/decisoes/produto-e-stack/0019-versoes-pre-1-0-e-skills)) | ADR 0019 | `apps/web/package.json` |
+
+## O que já está certo
+
+| Regra | Evidência |
+| --- | --- |
+| `QueryClient` por chamada de `getRouter()` (por requisição no servidor) | `router.tsx`, `createQueryClient()` |
+| Mesmo cliente no roteador e no provider; integração de SSR | `setupRouterSsrQueryIntegration({ router, queryClient })` |
+| `defaultPreloadStaleTime: 0` | `router.tsx` |
+| `staleTime` global de 60 s (recomendação oficial para SSR) | `defaultOptions.queries.staleTime` |
+| Roteador registrado para tipos | `declare module "@tanstack/react-router"` |
+| Leitura com `useSuspenseQuery`, sem `useLoaderData` | `components/inbox.tsx`, `routes/posts.$slug.tsx` |
+| Sem callbacks em `useQuery` | nenhum uso |
+| Erro global em `QueryCache`, não por observador | `router.tsx` |
+| `queryOptions` compartilhado entre loader e componente | `postsQueryOptions` em `lib/posts.ts` |
+| tRPC com `createTRPCOptionsProxy` e `useTRPC` | `utils/trpc.ts`, `router.tsx` |
+| Fronteira real de dados no servidor | `protectedProcedure` e `authMiddleware` em `getUser` |
+| `Link` com `params` (sem interpolar na string) | `components/inbox.tsx` |
+| Atalhos registrados no componente dono da ação | `components/inbox.tsx` |
+
+## Correções, em código
+
+### A1. `verbatimModuleSyntax`
+
+Antes de mudar, **verifique** se há vazamento: faça o build do web e procure no pacote do cliente (`apps/web/dist/client`) por texto que só existe no servidor (por exemplo o nome de uma variável de ambiente secreta ou um trecho do `packages/auth`). Se não houver vazamento e o build passar, registre a conclusão aqui. Se houver, desligue a opção **no tsconfig do web** (os demais pacotes podem manter a ligada) e rode `pnpm check-types`.
+
+### A2. Loaders com `query()`
+
+```tsx title="routes/index.tsx"
+loader: ({ context }) =>
+  context.queryClient.query({ ...postsQueryOptions, staleTime: "static" }),
+
+// routes/posts.$slug.tsx
+loader: async ({ context, params }) => {
+  const posts = await context.queryClient.query({ ...postsQueryOptions, staleTime: "static" });
+  if (!posts.some((p) => p.slug === params.slug)) throw notFound();
+},
+```
+
+Como os posts vêm do build, a própria consulta também pode ter `staleTime: 'static'` (ver Q5).
+
+### A3. Dados estáveis
+
+```tsx
+const data = useMemo(
+  () => (label ? posts.filter((p) => p.labels.includes(label)) : posts),
+  [posts, label],
+);
+```
+
+### A4. Erro global só para falha em segundo plano
+
+```tsx
+new QueryCache({
+  onError: (error, query) => {
+    // primeira carga: a fronteira de erro do roteador mostra; não repita em toast
+    if (query.state.data === undefined) return;
+    toast.error(query.meta?.errorMessage ?? error.message, {
+      action: { label: "Tentar de novo", onAction: () => query.invalidate() },
+    });
+  },
+}),
+```
+
+### A5. Atalhos
+
+- Dê nome com `meta: { name }` a cada atalho e ligue os rótulos e o `aria-keyshortcuts` nos botões correspondentes.
+- Coloque um `HotkeysProvider` na raiz com `suspendCharacterKeys` ligado a uma preferência do usuário ("Atalhos de uma tecla").
+- Faça os diálogos (busca, ajuda, sheets) abrirem um **escopo exclusivo**, para o `Esc` da lista não disparar por baixo.
+- Considere `defineAppHotkeys` quando o catálogo passar de uns poucos atalhos (ver [ADR 0017](/docs/decisoes/frontend/0017-politica-de-atalhos)).
+
+### A6 e A7. Roteador e busca
+
+```ts
+createTanStackRouter({
+  routeTree,
+  scrollRestoration: true,
+  defaultPreload: "intent",
+  defaultPreloadStaleTime: 0,
+  defaultPendingComponent: PendingScreen,
+  defaultErrorComponent: ErrorScreen,
+  defaultNotFoundComponent: NotFoundScreen,
+  context: { trpc, queryClient },
+  // ...
+});
+```
+
+```ts title="lib/search.ts"
+// : um schema só
+export const inboxSearch = z.object({ label: z.string().optional().catch(undefined) });
+
+// nas duas rotas
+validateSearch: inboxSearch,
+```
+
+### A8. Guarda com destino
+
+```ts
+beforeLoad: async ({ location }) => {
+  const session = await authClient.getSession();
+  if (!session.data) {
+    throw redirect({ to: "/login", search: { redirect: location.href } });
+  }
+  return { session };
+},
+```
+
+E em `/login`, valide `redirect` no `validateSearch`: só aceite quando começa com `/` e **não** com `//`.
+
+### A9. Lint
+
+O plugin `@tanstack/eslint-plugin-query` roda no oxlint por `jsPlugins`. Ative `exhaustive-deps`, `no-rest-destructuring`, `stable-query-client`, `no-unstable-deps` e `prefer-query-options`. `no-void-query-fn` precisa de informação de tipos e **não reporta nada** no oxlint.

@@ -1,0 +1,18 @@
+{
+  "title": "Padrões",
+  "description": "Regras de código, API, banco, auth e UI",
+  "icon": "Ruler",
+  "root": true,
+  "pages": [
+    "index",
+    "principios",
+    "codigo",
+    "ui",
+    "tanstack",
+    "auth",
+    "api",
+    "db",
+    "git-e-entrega",
+    "escrita-de-docs"
+  ]
+}

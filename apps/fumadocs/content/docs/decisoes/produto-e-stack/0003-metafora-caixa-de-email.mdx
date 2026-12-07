@@ -1,0 +1,33 @@
+---
+title: "0003 · Metáfora de caixa de e-mail"
+description: "Por que o portfólio se parece com um cliente de e-mail e onde a metáfora para."
+icon: Boxes
+---
+
+**Status:** Aceita · **Data:** 2026-12-06
+
+## Contexto
+
+Portfólios costumam parecer iguais. Queremos uma identidade memorável que também ajude a navegar: um formato que as pessoas já sabem usar.
+
+## Decisão
+
+A interface segue um cliente de e-mail: barra lateral de pastas, lista e leitura em três colunas, labels, atalhos de teclado, busca, composer. Posts são e-mails, projetos são conversas com anexos, Contato é “Nova mensagem”.
+
+Limites da metáfora:
+
+- Vocabulário de e-mail **só onde ajuda** (“para: você”, Responder, Arquivo, anexos, assinatura).
+- Nada de funcionalidades de e-mail que não existam (caixa de saída, spam).
+- No mobile, a estrutura de três colunas vira telas separadas.
+
+## Alternativas
+
+- **Portfólio de rolagem única com seções:** familiar, porém comum.
+- **Interface de chat:** o bloco `message` do shadcn existe, mas o chat sugere conversa em tempo real, que não existe.
+
+## Consequências
+
+- A estrutura em três colunas exige uma versão mobile própria e cuidadosa.
+- Conteúdo precisa de campos de e-mail (assunto, remetente, prévia, labels).
+- O bloco `sidebar-09` do shadcn já entrega a base estrutural.
+- Quem não conhece clientes de e-mail precisa conseguir usar mesmo assim; teste com essas pessoas.

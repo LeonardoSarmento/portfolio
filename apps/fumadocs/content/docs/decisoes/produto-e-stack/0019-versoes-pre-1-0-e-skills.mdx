@@ -1,0 +1,57 @@
+---
+title: "0019 · Versões pré-1.0 e as skills do Intent"
+description: "Como lidar com bibliotecas jovens, com APIs obsoletas e com orientação que fica para trás."
+icon: Boxes
+---
+
+**Status:** Aceita · **Data:** 2026-12-07
+
+## Contexto
+
+A pesquisa para os padrões TanStack mostrou três riscos reais neste projeto:
+
+- **Bibliotecas jovens:** `@tanstack/react-hotkeys` (abaixo da 1.0), `@tanstack/react-table` 9, `@ui-sdk/*` (beta), `open-bot-avatar` e o próprio Vite+.
+- **APIs que mudam de nome:** `ensureQueryData` e `prefetchQuery` ficaram obsoletos em favor de `queryClient.query` na versão instalada; os posts do TkDodo e parte da documentação pública usam os nomes antigos.
+- **Orientação defasada:** as skills do Intent trazem versões no cabeçalho **anteriores** às instaladas (Start 1.170.14 contra 1.170.39; Hotkeys 0.15 e 0.16 contra 0.45), e as próprias skills divergem em pontos (variáveis de ambiente em Workers; validador de busca).
+
+## Decisão
+
+1. **A verdade sobre uma API é a versão instalada:** os tipos (`.d.ts`) e as marcações `@deprecated`. Documentação e skills dão direção; os tipos dão o que compila.
+2. **Fixar versões exatas** (sem `^`) para o que é pré-1.0 ou beta: `@tanstack/react-hotkeys`, `@tanstack/react-table`, `@ui-sdk/react`, `@ui-sdk/core`, `open-bot-avatar`. As demais seguem o `catalog` do `pnpm-workspace.yaml`.
+3. **Atualizar uma dependência por vez**, lendo as notas de versão, rodando `pnpm check-types` e `pnpm build`, e **procurando `@deprecated`** nos tipos das APIs que usamos.
+4. **Ao copiar um trecho de skill, blog ou documentação**, confirme cada nome nos tipos instalados antes. Se divergir, registre na [comparação das fontes](/docs/padroes/tanstack/comparacao).
+5. **Antes de implementar algo com uma biblioteca TanStack**, ler a skill correspondente em `node_modules/@tanstack/<pacote>/skills/`. O React Query não distribui skills: use a documentação publicada.
+6. **Obsolescência é pendência com dono:** toda API obsoleta em uso entra na [auditoria](/docs/padroes/tanstack/auditoria) com prioridade.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Faixas `^` em tudo | Uma versão menor de uma biblioteca jovem pode mudar a API; a quebra aparece em outra hora |
+| Congelar tudo e nunca atualizar | Acumula obsolescência; a migração futura fica maior |
+| Confiar nas skills sem conferir | As skills estão atrás dos pacotes e divergem entre si |
+
+## Consequências
+
+- Atualizar custa um pouco mais por ciclo, mas cada ciclo é pequeno e reversível.
+- A auditoria passa a ser periódica: a cada atualização relevante, repetir a busca por `@deprecated`.
+- Esta política vale também para o Better Auth, o Drizzle e o tRPC quando suas páginas de padrões forem escritas.
+
+## Estado das dependências (2026-12-07)
+
+Todas as dependências estavam na versão mais recente (`pnpm outdated -r` vazio) depois da atualização de 2026-12-07, que incluiu o **TypeScript 7.0.2** (salto de versão maior), `vite-plus` 1.9, `rolldown` 1.4, `@voidzero-dev/vite-plus-core` 8.4, `@tanstack/react-router` 1.171, `@tanstack/react-start` 1.170.1, `effect` 4.2 e o `alchemy` beta.88. Depois dela, `pnpm check-types`, os builds do web e da documentação e um teste do app rodando (atalhos, destaque de código, ordenação) passaram.
+
+Dois avisos de peers que a atualização **não** resolve, ambos de pacotes transitivos do ecossistema Alchemy:
+
+| Aviso | Origem | Risco |
+| --- | --- | --- |
+| `@distilled.cloud/*` rc.23 pede `effect ~4.1.7`; o instalado é 4.2.1 | O próprio `alchemy` beta.88 pede `effect ~4.2.0`, então o descompasso é interno do Alchemy | Só aparece ao rodar o deploy, que ainda não foi feito. Revalidar no primeiro `alchemy dev` ou `deploy` |
+| `capnp-es` pede `typescript ^5.7.3 ou ^6`; o instalado é 7.0.2 | Dependência transitiva do Alchemy | Baixo: é geração de código em tempo de build |
+
+Também há um aviso de `unenv` (rc.24 pedido, rc.25 instalado), de `@cloudflare/unenv-preset`.
+
+Como o Alchemy ainda não foi executado nesta versão, **a atualização dele não foi testada em execução**, só em tipos e instalação.
+
+## Quando revisitar
+
+Quando as bibliotecas pré-1.0 chegarem à 1.0: trocar a fixação exata pela faixa do `catalog`.

@@ -1,0 +1,108 @@
+---
+title: "Segurança e operação"
+description: "Criar o autor, recuperar acesso, segundo fator, rotação de segredo, incidentes e checklist de deploy."
+icon: LockKeyhole
+---
+
+## Modelo de ameaça
+
+Um site pessoal com **uma conta de alto valor** (o autor, que publica conteúdo) e muitos visitantes anônimos. O que mais importa:
+
+| Ameaça | Defesa |
+| --- | --- |
+| Alguém cria uma conta e escreve no site | Cadastro fechado e trava por e-mail ([BA7](/docs/padroes/auth/regras#ba7-cadastro)) |
+| Adivinhar a senha do autor | Senha longa, vazadas rejeitadas, limite de taxa, 2FA ([BA6](/docs/padroes/auth/regras#ba6-senha), [BA9](/docs/padroes/auth/regras#ba9-limite-de-taxa), [ADR 0025](/docs/decisoes/auth/0025-segundo-fator-do-autor)) |
+| Roubo de sessão | `httpOnly`, `Secure`, `SameSite`, sessão curta o bastante, revogação |
+| CSRF em ações do autor | Validação de origem ligada; rotas próprias conferem a origem |
+| Vazar o segredo | Segredo no Worker, rotação, nunca no repositório |
+| Bots no formulário de contato | Fora do escopo do Better Auth; ver `captcha` e o limite de envio em [ADR 0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao) |
+
+## Criar o autor (bootstrap)
+
+O Better Auth tem uma CLI `create-admin`, mas ela exige o plugin `admin` e um banco persistente acessível pela CLI. A documentação diz que a CLI **não alcança o D1 diretamente** (no contexto das migrações) e **não descreve** `create-admin` com D1; por isso o projeto **não conta com ela**. O caminho do projeto é outro:
+
+<Steps>
+<Step>
+Defina `AUTHOR_EMAIL` (o e-mail do autor) e `ALLOW_SIGNUP=true` **temporariamente** no ambiente.
+</Step>
+<Step>
+Abra a tela de cadastro e crie a conta **com o e-mail do autor**. O hook `user.create.before` rejeita qualquer outro e-mail.
+</Step>
+<Step>
+Confirme que o login funciona.
+</Step>
+<Step>
+**Remova `ALLOW_SIGNUP`** (ou ponha `false`) e reimplante. Com `disableSignUp: true`, o endpoint de cadastro passa a recusar.
+</Step>
+<Step>
+Conferir: `POST /api/auth/sign-up/email` deve falhar.
+</Step>
+</Steps>
+
+A janela entre os passos 1 e 4 deve ser **curta e planejada**. A trava por e-mail impede que alguém aproveite a janela para criar outra conta.
+
+## Recuperar o acesso
+
+O projeto **não tem provedor de e-mail**, então não há "esqueci a senha". Caminho operacional, se a senha for perdida:
+
+1. No D1, com `wrangler d1 execute`, apague as linhas do autor **explicitamente e nesta ordem**: `session`, `account` e `user`. O esquema declara `ON DELETE CASCADE` e o D1 impõe chaves estrangeiras por padrão ([DB3](/docs/padroes/db/regras#db3-restrições-no-banco)), mas apagar na ordem explícita é mais seguro e não custa nada.
+2. Reabra o cadastro como no bootstrap (`ALLOW_SIGNUP=true`, mesmo `AUTHOR_EMAIL`), crie a conta, feche o cadastro de novo.
+
+<Callout type="warn" title="Isso é um custo consciente">
+  Perder a senha significa **mexer no banco**. Para um autor único é aceitável. Se isso incomodar, a evolução é ligar um provedor de e-mail e `sendResetPassword` (lembrando: sem `await` no envio, e com `revokeSessionsOnPasswordReset: true`). Entra nas [decisões em aberto](/docs/decisoes/em-aberto).
+</Callout>
+
+## Segundo fator
+
+Recomendado para o autor, por ser a única conta de alto valor. Duas opções oficiais:
+
+| Opção | Pacote | Observações |
+| --- | --- | --- |
+| **TOTP** (aplicativo autenticador) | plugin `twoFactor` (`better-auth/plugins/two-factor`) | Gera `totpURI` e **códigos de reserva**, de uso único. Bloqueio de conta ligado por padrão após falhas |
+| **Passkey** | `@better-auth/passkey` (pacote separado) | Exige `rpID` (o domínio efetivo) e `rpName`; mais seguro contra phishing |
+
+Pontos de atenção da documentação:
+
+- O URI do TOTP é um segredo: desenhe o QR code **localmente**, nunca por um serviço de terceiros.
+- Gerar novos códigos de reserva **apaga os antigos**. `viewBackupCodes` exige sessão fresca.
+- Só os endpoints de credencial (`/sign-in/email` e afins) passam pelo desafio; **outros métodos de login não** (ver BA11).
+- Durante o desafio, `ctx.context.newSession` é `null` em hooks `after`.
+
+Decisão proposta: [ADR 0025](/docs/decisoes/auth/0025-segundo-fator-do-autor).
+
+## Rotação de segredo
+
+1. Gere um novo segredo (`openssl rand -base64 32`).
+2. Use `secrets` (lista versionada, o novo primeiro) ou `BETTER_AUTH_SECRETS`, para que dados assinados com o segredo antigo continuem legíveis durante a transição.
+3. Reimplante.
+4. Depois do período de transição, remova o segredo antigo.
+
+Para **derrubar todas as sessões** (incidente): incremente `session.cookieCache.version` e/ou chame `revokeSessions`.
+
+## Incidente: suspeita de acesso indevido
+
+1. Revogue todas as sessões (`revokeSessions`, ou `version` do cache).
+2. Troque a senha do autor e **rotacione o segredo**.
+3. Revise o log (`evlog`/Axiom): logins, trocas de senha, revogações.
+4. Confira a lista de contas no D1: deve haver **uma** linha em `user`.
+5. Registre o ocorrido e o que mudou (ADR ou nota).
+
+## Auditoria
+
+Registre, nos hooks `after`: criação de sessão (login), troca de senha, troca de e-mail e criação de conta. Campos: usuário, tipo de evento, horário, IP e agente (já gravados na sessão), **sem** senha, token ou segredo. O `evlog` já mascara o e-mail. **[Skill, Projeto]**
+
+## Checklist antes de qualquer deploy público
+
+- [ ] `BETTER_AUTH_SECRET` gerado, 32 caracteres ou mais, como segredo do Worker.
+- [ ] `BETTER_AUTH_URL` e `CORS_ORIGIN` com as origens reais; sem `localhost` em `trustedOrigins`.
+- [ ] Cadastro fechado: `disableSignUp`, trava por e-mail, `ALLOW_SIGNUP` ausente.
+- [ ] A conta do autor existe e o login funciona; há **uma** linha em `user`.
+- [ ] Cookies: testado em Safari e em Chrome com cookies de terceiros bloqueados ([ADR 0021](/docs/decisoes/auth/0021-cookies-e-dominios)).
+- [ ] `rateLimit` com armazenamento em banco e `ipAddressHeaders: ["cf-connecting-ip"]`; testado.
+- [ ] `disableCSRFCheck` e `disableOriginCheck` **não** estão ligados.
+- [ ] `openAPI()` ausente em produção.
+- [ ] Teste de segurança: procedimento de escrita **sem cookie** e **com a sessão de outra pessoa** recusa.
+- [ ] 2FA do autor ativado (ou decisão registrada de não ativar).
+- [ ] Tempo de `sign-in` medido em Workers (scrypt).
+- [ ] Uma só cópia do `better-auth` no bundle do servidor.
+- [ ] Logs não registram senha, token ou segredo.

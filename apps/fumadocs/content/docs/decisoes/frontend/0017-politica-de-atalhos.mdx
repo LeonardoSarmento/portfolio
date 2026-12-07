@@ -1,0 +1,44 @@
+---
+title: "0017 · Política de atalhos de teclado"
+description: "Escopos, interruptor de teclas de um caractere, acessibilidade e quando declarar um catálogo."
+icon: Layout
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [Hotkeys H1 a H6](/docs/padroes/tanstack/table-e-hotkeys), [ADR 0008](/docs/decisoes/frontend/0008-movimento-e-teclado)
+
+## Contexto
+
+O produto é "teclado primeiro": J e K, B, N, C, `?`, `G` depois `P`, Ctrl K e Esc. Hoje só J, K e Esc existem, registrados direto em `inbox.tsx`. As skills do TanStack Hotkeys trazem exigências que o código atual não cumpre, e a mais importante é de **acessibilidade**: a WCAG 2.1.4 (*Character Key Shortcuts*) exige que atalhos de **um caractere** possam ser desligados ou remapeados.
+
+## Decisão
+
+1. **O atalho é registrado no componente dono da ação**, com `useHotkey`, e tem nome (`meta: { name }`).
+2. **Interruptor de uma tecla:** um `HotkeysProvider` na raiz com `suspendCharacterKeys` ligado a uma preferência do usuário ("Atalhos de uma tecla"), em um menu de ajuda ou de configurações. Teclas **com modificador** (Ctrl K) e **Esc** continuam ativas.
+3. **Escopos:** cada diálogo (busca global, ajuda de atalhos, sheets, composer) abre um **escopo exclusivo** com nome único. **Escape vai para o overlay mais interno.** O `Esc` "voltar à lista" fica em escopo de **página**, que um escopo exclusivo suspende.
+4. **Diálogos sobre `<dialog>`** com `showModal()`, para o Escape ser tratado pelo elemento mais interno.
+5. **Acessibilidade:** `aria-keyshortcuts` (via `useFormatForAria`) em todo controle que tem atalho; rótulos visíveis via `useFormatForDisplay`, com `dir="ltr"` no `<kbd>` em páginas RTL.
+6. **Atalhos do catálogo oficial** do produto: Ctrl K (busca), `?` (ajuda), J e K, B, N (só autor), C, `G` depois `I` ou `P`, `/` (buscar na lista), Esc.
+7. **Catálogo declarado** com `defineAppHotkeys` **quando passar de cerca de cinco atalhos ou quando houver remapeamento ou paleta de comandos** (a busca global é a paleta). Registre `appHotkeys['id']`, nunca `.hotkey`.
+8. **Campos de texto:** manter o padrão `ignoreInputs` (teclas isoladas não disparam ao digitar; Ctrl/Meta e Esc disparam).
+9. **Teste:** esperar a hidratação antes de pressionar teclas; fixar a plataforma nos testes.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Escrever `keydown` à mão | A biblioteca resolve plataforma, escopos, campos de texto, sequências e rótulos; à mão cada caso volta como defeito |
+| Deixar os atalhos de uma tecla sempre ligados | Fere a WCAG 2.1.4 e atrapalha quem usa ditado por voz ou teclado assistivo |
+| Mapear só atalhos com modificador | Perde a ergonomia de J e K, central na metáfora de e-mail |
+| `react-hotkeys-hook` | Nomes parecidos, APIs diferentes; a skill pede não misturar |
+
+## Consequências
+
+- Antes de acrescentar o terceiro ou quarto atalho, **o interruptor precisa existir**.
+- O `Esc` de página precisa ser movido para um escopo que os diálogos suspendam ([auditoria A5](/docs/padroes/tanstack/auditoria)).
+- Os rótulos dos atalhos que aparecem na interface (botões, ajuda) vêm do mesmo registro, então não divergem.
+- A preferência do interruptor é estado do usuário, lido no cliente após a hidratação.
+- As skills do Hotkeys declaram versões anteriores à instalada (0.15 e 0.16 contra 0.45); confirme os nomes nos tipos antes de implementar.
+
+## Quando revisitar
+
+Se o remapeamento pelo usuário virar requisito: usar `setCustomHotkey` e persistir **apenas** o que `onCustomHotkeysChange` entrega.

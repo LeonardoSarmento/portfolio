@@ -1,0 +1,53 @@
+---
+title: "Fontes e limites"
+description: "De onde vêm as regras, onde as fontes divergem, o que a documentação não diz e o que não foi lido."
+icon: Scale
+---
+
+## Fontes
+
+| Fonte | O que é | Peso |
+| --- | --- | --- |
+| **Tipos instalados** | `better-auth` e `@better-auth/core` 1.7.29 | Decide o que compila: nomes de opção e caminhos de importação foram conferidos aqui |
+| **Documentação oficial** | `better-auth.com/docs`, linha 1.7 (a atual) | Padrões e comportamento |
+| **Skills do projeto** | `better-auth-best-practices`, `better-auth-security-best-practices`, `email-and-password-best-practices` | Direção e armadilhas; podem divergir da documentação |
+| **O código atual** | `packages/auth`, `apps/server`, `apps/web` | Base da auditoria |
+
+Ao contrário do TanStack, **não há um blog de referência** equivalente ao do TkDodo para o Better Auth nesta pesquisa. O pacote `better-auth` **não distribui skills do TanStack Intent**.
+
+## Onde as fontes divergem
+
+| Tema | O que dizem | Como resolvemos |
+| --- | --- | --- |
+| Tamanho do segredo | Uma skill diz "mínimo de 32 caracteres"; outra diz que a produção só **avisa** abaixo de 32 ou abaixo de 120 bits de entropia | Mínimo de 32 caracteres **e** gerado aleatoriamente (BA1) |
+| `x-forwarded-for` nos logs de auditoria | O exemplo de auditoria registra o valor cru, mas outra seção diz para só confiar nesse cabeçalho atrás de um proxy confiável | Em Workers use `cf-connecting-ip` (BA9); o log registra o IP que o Better Auth já resolve |
+| `await` do envio de e-mail | A skill de e-mail e senha aguarda o e-mail de verificação em um exemplo e usa `void` no de recuperação; a documentação manda **não aguardar** (ataque de temporização) | Não aguardar (BA8) |
+| Cloudflare | A skill só cita `ctx.waitUntil`; a documentação tem um guia da Cloudflare com mais pontos (IP, KV, `waitUntil`, conexões) | Vale o guia oficial |
+| Caminho de importação de plugins | A skill manda caminhos dedicados; a documentação mostra os dois estilos | Caminho dedicado (BA11), que existe nos tipos |
+
+## O que a documentação **não diz**
+
+Estas lacunas são o motivo de várias regras do projeto serem marcadas **[Projeto]**:
+
+1. **Uma instância por requisição ou uma por processo em Workers.** O guia de Hono mostra uma instância de módulo; o guia da Cloudflare não trata disso.
+2. **Custo de CPU do scrypt em Workers.** Nenhum limite nem alternativa documentados.
+3. **`SameSite=None` entre sites.** A página de cookies não menciona; só aponta `advanced.defaultCookieAttributes`.
+4. **Comportamento do limitador em memória entre isolates de Workers.** A documentação só diz que memória "reinicia" e que não serve em serverless.
+5. **Aplicar migrações do Drizzle ao D1** pelo Better Auth: remete ao guia do Drizzle para D1. `getMigrations` não vale para Drizzle.
+6. **Quais endpoints exigem sessão fresca**: a página de sessão diz "alguns", sem listar.
+7. **Padrão de proteção de rotas e de ações no TanStack Start entre origens diferentes**: a página do TanStack cobre só a mesma origem.
+8. **Ligação de serviço** (service binding) entre Workers: fora do escopo da documentação do Better Auth.
+9. **"Fechar o cadastro depois do primeiro usuário"** como opção nativa: não existe; a solução é `disableSignUp` mais um hook.
+
+## O que **não li**
+
+- Páginas de provedores sociais individuais (não usamos login social).
+- `plugins/api-key` (existe; não lida).
+- Páginas de guia de Next.js, Nuxt, Expo e afins.
+- A página `reference/performance` **não existe** (404); li `guides/optimizing-for-performance` no lugar.
+- Os arquivos de código do próprio pacote (conferi apenas nomes de opção e exportações nos tipos).
+- A linha **1.8 beta** da documentação: não foi lida e **não** é a versão instalada.
+
+## Versão
+
+O projeto usa a linha **1.7**. A documentação lista uma **1.8 em beta**: nada daqui vale automaticamente para ela. Antes de atualizar para qualquer versão nova, siga o [ADR 0019](/docs/decisoes/produto-e-stack/0019-versoes-pre-1-0-e-skills): ler as notas, atualizar uma por vez, procurar `@deprecated` nos tipos e **repetir esta auditoria**.

@@ -1,0 +1,60 @@
+---
+title: "Performance da API"
+description: "Contexto barato, lotes, paginação, cache HTTP, tamanho do pacote e custo de tipos, com o que medir."
+icon: Gauge
+---
+
+<Callout type="info" title="Nada aqui foi medido">
+  Esta página lista **hipóteses fundamentadas** na documentação e no código, e o que medir para confirmar. Não há números do projeto, e as fontes não dão metas para Workers. A primeira medição define a linha de base.
+</Callout>
+
+## PA1. Contexto barato
+
+`createContext` roda uma vez por requisição HTTP e o lote compartilha. Hoje ele **cria o cliente do banco, cria a instância do Better Auth e consulta o D1** em toda requisição, até para `healthCheck`, que é público e não usa sessão ([auditoria AA5](/docs/padroes/api/auditoria)).
+
+- **Instância única** de auth e de banco por isolate ([ADR 0022](/docs/decisoes/auth/0022-instancia-unica-do-auth)).
+- **Sessão sob demanda:** só procedimentos que a exigem a leem. Uma forma: o contexto expõe uma função memorizada `getSession()` e `protectedProcedure` a chama; público não paga. **[Projeto]**
+- **Cache de sessão** do Better Auth ([ADR 0023](/docs/decisoes/auth/0023-politica-de-sessao)) tira a ida ao D1 na maioria dos pedidos.
+- **Medir:** tempo de `createContext` e quantas consultas ao D1 por requisição.
+
+## PA2. Lotes
+
+- O lote junta as chamadas do mesmo instante em **uma** requisição, o que reduz idas e voltas. **[Oficial]**
+- Em `GET`, as entradas vão na URL: sem `maxURLLength`, um lote grande estoura o limite de URL (erros 413, 414 ou 404). O exemplo oficial usa `2083`. **[Oficial]**
+- Teto dos dois lados: `maxBatchSize` e `maxItems` ([RPC12](/docs/padroes/api/regras#rpc12-lotes-e-corpos)). **[Projeto]**
+- Lote **bloqueia pela chamada mais lenta**: a resposta só volta quando todas terminam (com `httpBatchLink`). Uma query lenta no meio atrasa as rápidas. **Medir** antes de adotar o link em fluxo.
+
+## PA3. Evitar cascatas no web
+
+- Loaders chamam as queries em **paralelo** (`Promise.all`) e aquecem o cache; o componente lê do cache ([ADR 0013](/docs/decisoes/frontend/0013-loaders-aquecem-o-cache)).
+- Procedimento que serve uma **tela** inteira (por exemplo, a caixa de entrada com contagens) evita três idas para montar uma tela. **[Projeto]**
+
+## PA4. Saída enxuta e paginação
+
+- Selecione **só as colunas** da tela; o `.output()` também remove campos. **[Oficial, Projeto]**
+- Listas paginadas por **cursor** (seguro com inserções) e **teto** de itens por página no `input`. Posts em Markdown podem ser grandes: a lista **não** carrega o corpo; só o detalhe. **[Projeto]**
+- **Medir:** tamanho da resposta de `posts.list`.
+
+## PA5. Cache HTTP de queries públicas
+
+- A documentação mostra `s-maxage` com `stale-while-revalidate` em `responseMeta` ([RPC11](/docs/padroes/api/regras#rpc11-cache-http)). **[Oficial]**
+- **Lacuna:** as fontes não dizem se a borda da Cloudflare **honra** esses cabeçalhos para respostas de um Worker; o `Cache` do Hono cita que, em Workers, o cache de API exige domínio próprio. **Verifique antes de contar com isso.**
+- A primeira camada é o cache do cliente (`staleTime` do Query). Cache HTTP só depois de medir. **[Projeto]**
+
+## PA6. Tamanho do pacote e partida a frio
+
+- O preset `hono` (padrão) é o indicado para Workers: o registro é mais lento, mas isolates persistem. `hono/quick` serve a ambientes que iniciam o app a cada requisição. **[Oficial]**
+- `lazy(() => import(...))` para routers grandes é possível. **[Oficial]**
+- **Medir:** tamanho do bundle do servidor (cópias duplicadas de `better-auth` incham, [AB8](/docs/padroes/auth/auditoria)) e o tempo da primeira requisição depois de implantar. **Sem metas inventadas.**
+
+## PA7. Custo de tipos
+
+- Um objeto grande no contexto (cliente de ORM) aumenta o custo de checagem de tipos. **[Oficial]**
+- Com um `AppRouter` grande, a IDE e o `tsc` ficam mais lentos; routers por recurso e tipos de saída explícitos ajudam. **[Projeto]**
+- **Medir:** `tsc` de `apps/web` antes e depois de cada recurso novo.
+
+## PA8. O que não fazer por performance
+
+- **Não** trocar para `httpBatchStreamLink` sem necessidade: exige flag no Workers e perde cabeçalhos depois do início do fluxo. **[Oficial]**
+- **Não** adicionar transformador para ganhar tipos de data: custa bytes e dependência ([ADR 0028](/docs/decisoes/api/0028-serializacao-json-sem-transformador)).
+- **Não** otimizar o procedimento antes de medir; a fila costuma ser o banco e a sessão.

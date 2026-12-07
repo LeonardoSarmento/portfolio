@@ -1,0 +1,71 @@
+---
+title: "Cliente e integração"
+description: "Links do cliente tRPC, cookies, integração com TanStack Query, tipos e tratamento de erros no web."
+icon: Cable
+---
+
+Esta página trata do lado do `apps/web`. As regras gerais estão em [RPC15](/docs/padroes/api/regras#rpc15-cliente-e-integração-com-query); os padrões de Query, loaders e mutações em [TanStack](/docs/padroes/tanstack).
+
+## Como está montado hoje
+
+`apps/web/src/router.tsx` cria um `trpcClient` no escopo do módulo, com um único `httpBatchLink` apontando para `VITE_SERVER_URL` mais `/trpc` e `fetch` com `credentials: "include"`. A cada chamada de `getRouter` nasce um `QueryClient` novo e um `createTRPCOptionsProxy({ client, queryClient })`, entregue ao roteador no contexto (`trpc` e `queryClient`). O `TRPCProvider` envolve a árvore. `utils/trpc.ts` exporta `useTRPC` a partir de `createTRPCContext<AppRouter>()`.
+
+É a forma oficial do template: **proxy de opções no contexto do roteador** para os loaders e **`useTRPC()`** para os componentes.
+
+## Links
+
+| Link | Quando | Observação |
+| --- | --- | --- |
+| `httpBatchLink` | Padrão. Chamadas do mesmo instante viram uma requisição | Opções: `url`, `fetch`, `headers`, `maxURLLength`, `maxItems`. `headers` recebe `{ opList }`, **não** `op` |
+| `httpLink` | Uma requisição por chamada | Necessário para cache HTTP isolado e para `FormData` |
+| `httpBatchStreamLink` | Respostas em fluxo | No Workers exige `streams_enable_constructors`; não se pode definir cabeçalho nem cookie depois que o fluxo começa |
+| `splitLink` | Separar por condição (por exemplo, queries públicas) | `true` e `false` são obrigatórios; cada ramo termina em um link terminal |
+| `loggerLink` | Depuração | Fique **antes** do link terminal; ligue só em desenvolvimento |
+
+Regras do desenho de links **[Oficial, Skill]**:
+
+- Toda cadeia termina em um **link terminal**; sem ele, "No more links to execute".
+- Links de HTTP lançam erro em subscriptions; só `httpSubscriptionLink` ou `wsLink` as atendem.
+- `maxItems` do cliente deve ser **igual ou menor** que `maxBatchSize` do servidor ([RPC12](/docs/padroes/api/regras#rpc12-lotes-e-corpos)).
+- `createTRPCProxyClient` é um apelido obsoleto do v10; use `createTRPCClient`.
+
+## Cookies e origem
+
+O web e o servidor são **origens diferentes**. O cookie da sessão só vai com `credentials: "include"` no `fetch` do link e só volta se o CORS do servidor responder com a origem **exata** e `credentials: true` (já é assim). O desenho de domínios está em [ADR 0021](/docs/decisoes/auth/0021-cookies-e-dominios).
+
+<Callout type="warn" title="Chamadas feitas no servidor do web não levam o cookie do visitante">
+  Em SSR, o `fetch` do link roda dentro do Worker do web e **não tem** o cookie do navegador. Hoje isso não aparece porque as rotas protegidas usam `ssr: false` e os dados públicos não dependem de cookie. Se uma rota renderizada no servidor precisar de dado privado, será preciso **encaminhar o cabeçalho `cookie`** na criação do cliente. As skills de tRPC não cobrem este caso ([fontes e limites](/docs/padroes/api/fontes-e-limites)).
+</Callout>
+
+## Integração com TanStack Query
+
+- **Loaders** usam o proxy do contexto: `queryClient.query(trpc.posts.list.queryOptions())` ou o equivalente que o projeto adotar ([ADR 0013](/docs/decisoes/frontend/0013-loaders-aquecem-o-cache)).
+- **Componentes** usam `useQuery(trpc.posts.list.queryOptions())` e `useMutation(trpc.posts.save.mutationOptions())`.
+- **Chaves e filtros** sempre pelos construtores: `trpc.posts.bySlug.queryKey({ slug })`, `queryFilter()` para um procedimento, `pathFilter()` para um router. Para invalidar tudo, `trpc.pathFilter()`. **[Oficial]**
+- Desligar uma query: `skipToken` no lugar do input. **[Oficial]**
+- Mutação: invalide pelo filtro **depois** do sucesso, como em [ADR 0015](/docs/decisoes/frontend/0015-mutacoes-invalidacao-e-erros).
+- `abortOnUnmount` é **por query** (`queryOptions(input, { trpc: { abortOnUnmount: true } })`) e só vale para queries. **[Oficial, Skill]**
+- `QueryClient` por requisição no servidor, singleton no navegador, com `staleTime` maior que zero para SSR. **[Oficial]**
+- Duas instâncias de tRPC compartilhando um `QueryClient` exigem `keyPrefix: true` em `createTRPCContext`. Não é o caso aqui. **[Oficial]**
+
+## Tipos
+
+- `inferRouterInputs<AppRouter>` e `inferRouterOutputs<AppRouter>` para tipar formulários e componentes. Para um procedimento, `inferProcedureInput` e `inferProcedureOutput`. **[Oficial]**
+- Esquemas Zod compartilhados com os formulários vêm de `@portfolio/api/schemas/*` (sem dependência do servidor), para validar no cliente com a mesma regra do servidor. **[Projeto]**
+- `import type` sempre. Um import de valor leva o servidor para o bundle do web.
+
+## Erros no cliente
+
+- Falhas rejeitam com `TRPCClientError<AppRouter>`; `instanceof` (de `@trpc/client`) estreita o tipo no `catch`. **[Oficial]**
+- Com o `errorFormatter` do projeto, `error.data.zodError` traz os erros por campo para o formulário; `error.data.code` traz o código (`UNAUTHORIZED`, `CONFLICT`, ...). **[Oficial, Projeto]**
+- O `onError` global do `QueryCache` hoje faz toast em **todo** erro, inclusive `UNAUTHORIZED`. Trate por código: `UNAUTHORIZED` redireciona ao login; `BAD_REQUEST` vai para o formulário; só o resto vira toast ([auditoria do TanStack](/docs/padroes/tanstack/auditoria)). **[Projeto]**
+- Cancelamento: `client.x.query(input, { signal })`. **[Oficial, Skill]**
+
+## Lista de verificação ao criar um procedimento
+
+- [ ] Parte de `publicProcedure`, `protectedProcedure` ou `authorProcedure`.
+- [ ] `.input()` com limites e, se sair dado sensível, `.output()`.
+- [ ] A lógica está em `services/`, com teste usando `createCaller`.
+- [ ] Teste de segurança: sem sessão, outra sessão, autor.
+- [ ] No web, `queryOptions` do proxy; nenhuma chave à mão; nenhum `import` de valor do servidor.
+- [ ] Erros esperados têm código próprio e tratamento no cliente.

@@ -1,0 +1,102 @@
+---
+title: "Arquitetura da autenticação"
+description: "Fluxos, o que roda onde, origens e cookies, e as fronteiras de confiança."
+icon: Network
+---
+
+## Visão
+
+```mermaid
+flowchart TD
+  nav([Navegador]) -- "cookie de sessão (httpOnly)" --> web
+  subgraph web ["apps/web (Worker, TanStack Start)"]
+    client["authClient (better-auth/react)"]
+    guard["_auth: beforeLoad, ssr:false"]
+    mw["authMiddleware (server fn)"]
+  end
+  subgraph server ["apps/server (Worker, Hono)"]
+    auth["/api/auth/* → auth.handler"]
+    trpc["/trpc/* → tRPC + contexto<br/>createContext: getSession"]
+  end
+  client -- "HTTPS, cookies" --> auth
+  mw -- "HTTPS, cookies" --> trpc
+  auth & trpc -- Drizzle --> d1[("D1: user, session, account, verification")]
+```
+
+Dois Workers com responsabilidades separadas: **o web não tem uma instância do Better Auth**, só o cliente. Toda decisão sobre sessão é do servidor.
+
+## O que roda onde
+
+| Peça | Roda em | Observação |
+| --- | --- | --- |
+| `createAuth` (`packages/auth`) | `apps/server` | Única instância do Better Auth |
+| Handler `/api/auth/*` | `apps/server` | `app.on(["POST", "GET"], "/api/auth/*")` |
+| `getSession` do contexto tRPC | `apps/server` | `auth.api.getSession({ headers })`, direto, sem rede |
+| `authClient` | `apps/web`, no navegador e no SSR | `better-auth/react`, com `baseURL` do servidor |
+| Guarda `_auth` | `apps/web`, só no navegador (`ssr: false`) | Conforto de navegação, **não** segurança |
+| `authMiddleware` (server function) | `apps/web`, servidor | Chama o servidor de auth por HTTP, repassando os cabeçalhos |
+
+## Fluxos
+
+### Entrar
+
+1. O formulário chama `authClient.signIn.email({ email, password })`.
+2. O servidor valida a origem (`Origin` contra `trustedOrigins`), aplica o limite de taxa e confere a senha (scrypt).
+3. Cria a linha em `session` e responde com `Set-Cookie` do token.
+4. O cliente recebe `{ data, error }`; em sucesso, navega para a área do autor.
+
+### Chamar a API autenticada
+
+1. O navegador faz o pedido tRPC com `credentials: "include"` (já configurado em `router.tsx`).
+2. `createContext` chama `auth.api.getSession({ headers })` e põe `session` no contexto.
+3. `protectedProcedure` recusa com `UNAUTHORIZED` sem sessão; o procedimento de escrita confere ainda **se é o autor** ([ADR 0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao), [ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao)).
+
+### Entrar em uma rota protegida (guarda)
+
+1. `beforeLoad` de `_auth` chama `authClient.getSession()` (no navegador).
+2. Sem sessão, `redirect` para `/login`, **guardando o destino** de volta.
+3. Isso evita telas vazias; **não protege dados**. Os dados continuam atrás de `protectedProcedure`.
+
+### Server function do web que precisa da sessão
+
+O `authMiddleware` chama o servidor de autenticação por HTTP com os cabeçalhos do pedido. Funciona e é correto, mas acrescenta **um salto de rede** por chamada (ver [Performance](/docs/padroes/auth/performance#p5-salto-entre-workers)). O Better Auth recomenda `auth.api.getSession` dentro do mesmo processo **quando há uma instância no processo**; aqui o web não tem uma.
+
+### Sair
+
+`authClient.signOut()` remove a sessão e o cookie. Se uma server function do web precisar escrever o cookie (caso a instância do Better Auth passe a viver no web), é preciso o plugin `tanstackStartCookies()`, **sempre por último** na lista de plugins. Com a arquitetura atual (instância só no servidor Hono), não é necessário.
+
+## Origens e cookies
+
+Hoje web e servidor são **origens diferentes** (cada Worker tem seu endereço). Consequências, todas da documentação oficial:
+
+| Tema | Regra |
+| --- | --- |
+| CORS | Registrar o `cors` do Hono **antes** da rota de auth, com origem **explícita** e `credentials: true`. Nunca `*` |
+| `trustedOrigins` | Deve conter a origem do web. Sem isso, a validação de origem recusa os pedidos de auth |
+| Atributos do cookie | O padrão do Better Auth é `SameSite=Lax`. Entre sites diferentes, o navegador **não envia** esse cookie; por isso o projeto força `sameSite: "none"`, que exige `secure` e HTTPS |
+| Safari (ITP) | Bloqueia cookies de terceiros. A documentação recomenda **colocar a API no mesmo site** (proxy reverso no domínio do front) ou **compartilhar um domínio pai** |
+
+**Decisão de arquitetura:** não depender de `SameSite=None` entre domínios `workers.dev` em produção. O caminho recomendado é usar **um domínio próprio com subdomínios** (`app.` e `api.`) e `crossSubDomainCookies` com o domínio mais específico possível, voltando ao `SameSite=Lax` padrão. Detalhes e alternativas: [ADR 0021](/docs/decisoes/auth/0021-cookies-e-dominios).
+
+<Callout type="warn" title="O que a documentação não mostra">
+  A documentação do Better Auth não traz um exemplo de `SameSite=None` entre sites, só indica `advanced.defaultCookieAttributes` como o ponto de ajuste. Teste o login em Safari e em Chrome com cookies de terceiros bloqueados antes de confiar nessa configuração.
+</Callout>
+
+## Fronteiras de confiança
+
+| Fronteira | Não confiar em | Confiar em |
+| --- | --- | --- |
+| Navegador para servidor | Corpo, cabeçalhos, campos de formulário, parâmetros de URL | O cookie de sessão, **validado no servidor** |
+| Web para servidor (server function) | O contexto enviado pelo cliente | A sessão lida do cookie no servidor |
+| Servidor para banco | Nada vindo de fora sem validação (Zod) | O esquema e as restrições do D1 |
+| Hooks e e-mail | `await` que expõe tempo de resposta | Hooks `after` e tarefas em segundo plano |
+
+## Princípios
+
+1. **Segurança no servidor.** Nada do que o navegador manda decide quem é o usuário.
+2. **Uma instância, um dono.** `packages/auth` cria; `apps/server` executa; ninguém mais importa o Better Auth do servidor.
+3. **Pequena superfície.** Só o método de login em uso (e-mail e senha), só os plugins necessários, `openAPI` e `bearer` fora de produção.
+4. **Cadastro é bootstrap.** Aceita só o e-mail do autor, e fica fechado depois.
+5. **Mesmo site para cookies.** O que não for possível hoje vira pendência com prazo.
+6. **Defaults seguros, desvios documentados.** Cada opção que muda um padrão de segurança tem um motivo escrito (regras BA, ADRs).
+7. **Medir antes de otimizar.** Cache de sessão, instância única e pacote menor são hipóteses até haver números ([Performance](/docs/padroes/auth/performance)).

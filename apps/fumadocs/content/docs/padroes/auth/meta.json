@@ -1,0 +1,13 @@
+{
+  "title": "Better Auth",
+  "pages": [
+    "index",
+    "arquitetura",
+    "organizacao",
+    "regras",
+    "performance",
+    "seguranca-e-operacao",
+    "fontes-e-limites",
+    "auditoria"
+  ]
+}

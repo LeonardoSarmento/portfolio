@@ -1,0 +1,40 @@
+---
+title: "Padrões"
+description: "Como escrever código, UI, commits, provas de entrega e documentação neste projeto."
+icon: Ruler
+---
+
+Padrões existem para que o próximo desenvolvimento pareça ter sido escrito pela mesma pessoa. Quando um padrão atrapalhar, mude-o aqui (e, se for grande, em um [ADR](/docs/decisoes)), não só no seu código.
+
+<Cards>
+  <Card title="Código" href="/docs/padroes/codigo">
+    TypeScript, nomes, imports, dados, erros, lint e formatação.
+  </Card>
+  <Card title="UI" href="/docs/padroes/ui">
+    Regras do shadcn na base ui-sdk, cores, texto longo, acessibilidade e mobile.
+  </Card>
+  <Card title="TanStack" href="/docs/padroes/tanstack">
+    Query, Router, Start, Table e Hotkeys: regras, comparação das fontes e auditoria do código.
+  </Card>
+  <Card title="Better Auth" href="/docs/padroes/auth">
+    Autenticação: arquitetura, pastas, regras BA, performance e operação.
+  </Card>
+  <Card title="API (tRPC)" href="/docs/padroes/api">
+    Procedimentos, contexto, erros, cliente, performance e auditoria da camada de API.
+  </Card>
+  <Card title="Banco (Drizzle e D1)" href="/docs/padroes/db">
+    Esquema, migrações, consultas, limites do D1, performance e auditoria da camada de dados.
+  </Card>
+  <Card title="Git e entrega" href="/docs/padroes/git-e-entrega">
+    Branches, commits, o que é “pronto” e como provar.
+  </Card>
+  <Card title="Escrita de docs" href="/docs/padroes/escrita-de-docs">
+    Como escrever páginas, ADRs e posts.
+  </Card>
+</Cards>
+
+## Três regras que valem para tudo
+
+1. **Verifique antes de afirmar.** “Funciona” significa que você rodou e viu. Tipos passando não provam que a tela está certa.
+2. **Mude a causa, não o sintoma.** Não afrouxe um teste, um tipo ou uma regra de lint para a verificação passar.
+3. **Deixe o rastro.** Decisão nova vira ADR, padrão novo vira linha aqui, pendência vira item em [Decisões em aberto](/docs/decisoes/em-aberto).

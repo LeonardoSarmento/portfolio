@@ -1,0 +1,44 @@
+---
+title: "0006 · Conteúdo em Markdown"
+description: "Posts em Markdown com frontmatter; arquivos hoje, banco com editor depois."
+icon: Boxes
+---
+
+**Status:** Proposta (a parte “hoje” já está implementada; a parte “banco” depende de confirmação) · **Data:** 2026-12-06
+
+## Contexto
+
+O autor quer escrever posts com texto rico e detalhes (capa, callouts, tabelas, código, imagens), sem fazer deploy a cada correção. Ao mesmo tempo, o runtime é Cloudflare Workers, sem sistema de arquivos, e o site precisa ser rápido e bom de SEO.
+
+## Decisão
+
+1. **O formato guardado é sempre Markdown com frontmatter**, nunca HTML. O editor de texto rico lê e grava Markdown.
+2. **Hoje:** posts são arquivos `.md` em `apps/web/src/content/posts/`, embutidos no build. Já funciona e serve de base para desenvolver as telas (F1).
+3. **Depois (F2):** posts passam para o D1, editados pelo editor, publicados sem deploy. Os componentes não mudam, só a fonte de `postsQueryOptions`.
+
+## Alternativas
+
+| Opção | Vantagem | Desvantagem |
+| --- | --- | --- |
+| **A. Só arquivos no repositório** | Simples, versionado no Git, sem banco | Cada correção exige commit e deploy; não há editor |
+| **B. D1 + editor** (escolhida para F2) | Publica sem deploy, rascunhos privados, histórico de versões | Mais peças: esquema, rotas, auth estrito, sanitização |
+| **C. CMS externo** | Editor pronto | Dependência de terceiro, custo, identidade visual fora do controle |
+
+## Consequências
+
+- **Importar e exportar é trivial**: o formato guardado é o mesmo dos arquivos de hoje. Dá para migrar os `.md` existentes para o banco com um script.
+- O editor precisa de um componente de texto rico que converta de e para Markdown. A opção em avaliação é o Tiptap. Ver [decisões em aberto](/docs/decisoes/em-aberto).
+- O corpo do post é **entrada não confiável**: a renderização não deve aceitar HTML cru sem sanitização.
+- Anexos e imagens precisam de um lugar (R2 ou repositório). Em aberto.
+- Antes de F2, o cadastro aberto do Better Auth precisa ser fechado.
+
+## Esquema proposto
+
+Não implementado. Será confirmado quando F2 começar.
+
+| Tabela | Colunas principais |
+| --- | --- |
+| `post` | `id`, `slug` (único), `subject`, `body` (Markdown), `status` (`draft`, `scheduled`, `published`), `published_at`, `cover`, `preview`, `author_id`, `updated_at` |
+| `label` | `id`, `name` (único), `color` |
+| `post_label` | `post_id`, `label_id` |
+| `post_version` | `id`, `post_id`, `body`, `created_at` (histórico, F3) |

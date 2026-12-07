@@ -1,0 +1,45 @@
+---
+title: "0013 · Loaders aquecem o cache"
+description: "O loader dispara a busca com queryClient.query; o componente lê com useSuspenseQuery."
+icon: Layout
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [Router R3 e R4](/docs/padroes/tanstack/router), [Query Q6](/docs/padroes/tanstack/query)
+
+## Contexto
+
+O TanStack Router resolve **quando** buscar; o Query guarda **o que** foi buscado. Há dois erros comuns: o componente iniciar a própria busca (cascata de requisições) e ler os dados pelo `useLoaderData` (sem observador, sem refetch). Além disso, a versão instalada do Query marca `ensureQueryData`, `fetchQuery` e `prefetchQuery` como obsoletos.
+
+## Decisão
+
+1. **O loader aquece o cache; o componente lê o cache.**
+2. **Dados que o HTML precisa** (conteúdo do post, lista da caixa de entrada): o loader faz `await context.queryClient.query({ ...opcoes, staleTime: 'static' })`.
+3. **Dados secundários**: `void context.queryClient.query(opcoes).catch(noop)`, sem `await` e sem retornar.
+4. **O componente lê com `useSuspenseQuery`** (bloqueante) ou `useQuery` (diferido). **Nunca `useLoaderData`** para dados do Query.
+5. **Mesma fábrica `queryOptions`** no loader e no componente ([ADR 0012](/docs/decisoes/frontend/0012-query-como-fonte-do-estado-do-servidor)).
+6. **Configuração global do roteador:** `defaultPreloadStaleTime: 0`, `defaultPreload: 'intent'` e fronteiras globais (`defaultPendingComponent`, `defaultErrorComponent`, `defaultNotFoundComponent`).
+7. **Dependências do loader** declaradas em `loaderDeps` só com as chaves que o loader usa.
+
+## Por que `staleTime: 'static'` na chamada do loader
+
+No `query()` do loader ele significa "só busque se não houver cache". A frescura da consulta continua a cargo do `staleTime` da própria consulta, que o observador do componente respeita. Sem isso, **cada navegação** refaria a busca no loader mesmo com dados frescos. Esta é a recomendação da documentação oficial de prefetch e da skill de integração Router + Query.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| `ensureQueryData` no loader (padrão do TkDodo em 2022 e do nosso código de hoje) | Obsoleto na versão instalada; será removido |
+| O loader devolver os dados e o componente usar `useLoaderData` | Sem observador: a consulta não atualiza no foco, não reage à invalidação e pode ser coletada. O TkDodo e o Intent desaconselham |
+| Cada componente buscar o que precisa | Cascata de requisições e novo suspense a cada parâmetro. O TkDodo diz: o componente "provavelmente não deve iniciar a própria busca" |
+| Carregar tudo no cliente sem loader | Perde o SSR dos dados críticos |
+
+## Consequências
+
+- Navegar para uma rota já visitada com dados frescos **não** gera requisição.
+- Dados críticos bloqueiam a navegação até chegarem; isso é desejado para conteúdo, e a fronteira de pendência cobre o intervalo.
+- Os dois loaders atuais (`routes/index.tsx`, `routes/posts.$slug.tsx`) precisam migrar ([auditoria A2](/docs/padroes/tanstack/auditoria)).
+- Se uma consulta lida no loader mudar de chave, o componente precisa mudar junto (por isso a fábrica única).
+
+## Quando revisitar
+
+Se os dados críticos ficarem lentos a ponto de segurar a navegação: passar parte deles a "secundários" e deixar o componente suspender.

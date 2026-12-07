@@ -1,0 +1,13 @@
+{
+  "title": "Architecture",
+  "description": "Monorepo, data, auth and infrastructure",
+  "icon": "Blocks",
+  "root": true,
+  "pages": [
+    "index",
+    "apps-e-pacotes",
+    "dados-e-auth",
+    "infraestrutura",
+    "conteudo"
+  ]
+}

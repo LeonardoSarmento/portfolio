@@ -1,0 +1,78 @@
+---
+title: "Organização de pastas do banco"
+description: "Estrutura de packages/db, o que é gerado, regras de dependência e migração para o alvo."
+icon: FolderTree
+---
+
+## Hoje
+
+```text
+packages/db/
+  drizzle.config.ts     dialect sqlite, driver d1-http, sem dbCredentials
+  src/
+    index.ts            reexporta createDb, Database, DatabaseConfig
+    client/
+      config.ts         tipo DatabaseConfig ({ DB: D1Database })
+      create-db.ts      createDb(env) e tipo Database
+    schema/
+      index.ts          reexporta ./auth
+      auth.ts           user, session, account, verification, rate_limit
+      relations.ts      defineRelations(schema) + authRelations
+    migrations/
+      20261207114909_unusual_magneto/   primeira migração (migration.sql e snapshot.json)
+    env.ts              GERADO pelo varlock (não editar)
+```
+
+## Alvo
+
+```text
+packages/db/
+  drizzle.config.ts     schema, out; sem credenciais para produção
+  src/
+    index.ts            createDb(env), tipo Database, reexporta o que os consumidores usam
+    config.ts
+    relations.ts        junta as partes de relação de cada arquivo de esquema
+    schema/
+      index.ts          reexporta tudo (o drizzle-kit exige que todo modelo seja exportado)
+      _columns.ts       colunas compartilhadas (id, timestamps)
+      auth.ts           tabelas do Better Auth (GERADO: ver regra abaixo)
+      posts.ts          posts, tags, post_tags
+      messages.ts       mensagens do contato
+    migrations/
+      20261207120000_nome/migration.sql    uma pasta por migração (drizzle-kit v1)
+      20261207120000_nome/snapshot.json
+    testing/            banco local de teste (D1 local) e fábrica de dados
+```
+
+### Regras de organização
+
+- **Um arquivo de esquema por assunto** (`auth`, `posts`, `messages`), todos reexportados por `schema/index.ts`. O `schema` do config pode apontar para a pasta (lida recursivamente). **[Oficial]**
+- **`auth.ts` é o esquema do Better Auth.** Mudou a configuração do Better Auth (plugin novo, campo novo)? Regenere com a CLI do Better Auth e **revise o diff**; não edite à mão sem registrar o motivo. **[Projeto]**
+- **Colunas compartilhadas em um objeto** espalhado nas tabelas (`...timestamps`). **[Oficial]**
+- **`relations.ts` junta** `defineRelations(schema)` com cada `defineRelationsPart`. **[Oficial]**
+- **`migrations/` é código:** vai no Git, é revisada no PR, nunca editada depois de aplicada. **[Skill]**
+- **`env.ts` é gerado** pelo `varlock`; não se edita.
+
+## Regras de dependência
+
+| Quem | Pode importar | Não pode importar |
+| --- | --- | --- |
+| `schema/*` | `drizzle-orm`, `_columns.ts` | `index.ts`, auth, api, qualquer app |
+| `relations.ts` | `schema` | consumidores |
+| `index.ts` | esquema, relações, `drizzle-orm/d1` | `@libsql/client`, `libsql` (não usamos) |
+| `packages/auth`, `packages/api` | `@portfolio/db` (`Database`, esquema) | `drizzle(...)` próprio: **recebem** o `Database` |
+| `apps/web` | **nada** de `@portfolio/db` | tudo |
+
+## Nomes
+
+- **Tabelas** no singular em `snake_case` no SQL (`user`, `post`, `post_tag`). Variáveis no TypeScript com o mesmo nome (`post`). **[Projeto]**
+- **Colunas** em `snake_case` no SQL e `camelCase` no TypeScript. Em tabelas novas, os construtores `snakeCase.table(...)` de `drizzle-orm/sqlite-core` fazem a conversão; hoje `auth.ts` escreve os nomes à mão. **[Oficial, Código]**
+- **Índices:** `<tabela>_<colunas>_idx`; únicos `<tabela>_<colunas>_uidx`. O Cloudflare sugere `idx_TABELA_COLUNAS`; o padrão do projeto segue o que o `auth.ts` já usa (`session_userId_idx`). **[Projeto]**
+- **Migrações:** nome descritivo (`criar-tabela-posts`), não `update` nem `fix`. **[Oficial]**
+
+## Migração para o alvo
+
+1. Gerar a **primeira migração** do esquema atual ([ADR 0032](/docs/decisoes/banco/0032-migracoes-gerar-e-aplicar)).
+2. Criar `_columns.ts` e mover os `createdAt` e `updatedAt` repetidos quando o primeiro esquema novo entrar.
+3. Remover `@libsql/client`, `libsql` e `zod` se continuarem sem uso.
+4. Criar `testing/` com um D1 local antes da primeira tabela de domínio.

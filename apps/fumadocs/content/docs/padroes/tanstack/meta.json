@@ -1,0 +1,12 @@
+{
+  "title": "TanStack",
+  "pages": [
+    "index",
+    "query",
+    "router",
+    "start",
+    "table-e-hotkeys",
+    "comparacao",
+    "auditoria"
+  ]
+}

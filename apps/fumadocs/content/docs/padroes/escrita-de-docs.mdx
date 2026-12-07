@@ -1,0 +1,79 @@
+---
+title: "Escrita de docs"
+description: "Como escrever páginas, ADRs e posts, e como manter a documentação viva."
+icon: PenLine
+---
+
+## Onde ficam as coisas
+
+| Tipo | Pasta |
+| --- | --- |
+| Páginas desta documentação | `apps/fumadocs/content/docs/` |
+| Ordem das páginas | `meta.json` de cada pasta |
+| Posts do site | `apps/web/src/content/posts/` |
+
+## Uma página de documentação
+
+```md
+---
+title: Título da página
+description: Uma frase que resume a página.
+icon: NomeDoIconeLucide
+---
+
+Primeira frase: o ponto da página.
+
+## Seção
+```
+
+- `icon` é o nome de um ícone do Lucide (por exemplo `Database`).
+- A página **começa pelo ponto**: a primeira frase é a resposta ou a decisão.
+- Parágrafos curtos, no máximo três frases. Frases abaixo de 25 palavras.
+- Em português do Brasil, direto, sem enfeite.
+- Tabela para itens com atributos (comparações, listas de tarefas, referência). Lista para passos e itens paralelos.
+- Link interno com caminho absoluto: `/docs/decisoes/produto-e-stack/0006-conteudo-em-markdown`.
+
+### Componentes disponíveis
+
+```mdx
+<Callout type="info" title="Título opcional">Texto.</Callout>
+<Callout type="warn">Cuidado.</Callout>
+<Callout type="error">Bloqueio.</Callout>
+
+<Cards>
+  <Card title="Título" href="/docs/produto">Descrição.</Card>
+</Cards>
+```
+
+### Armadilhas do MDX
+
+- `{` e `<` soltos no texto quebram a compilação. Coloque em crase (`` `{}` ``) ou dentro de bloco de código.
+- Títulos viram âncoras em minúsculas, com hífen no lugar de espaços e **mantendo os acentos** (`## Variáveis de ambiente` vira `#variáveis-de-ambiente`).
+- Blocos de código levam a linguagem (`` ```ts ``, `` ```bash ``, `` ```text ``).
+
+## Ordem no `meta.json`
+
+```json
+{
+  "title": "Decisões",
+  "pages": ["index", "0001-stack-better-t-stack", "em-aberto"]
+}
+```
+
+Página nova que não está em `pages` não aparece na barra lateral. Separadores: `"---Título---"`.
+
+## ADRs
+
+Veja [Registro de decisões](/docs/decisoes#como-escrever-um-adr). Resumo: um ADR por decisão, não se reescreve um aceito, registre o que foi descartado e o que a decisão custa.
+
+## Mantendo viva
+
+- **Mudou o comportamento, mudou a doc, no mesmo pull request.**
+- Afirmou um número, uma versão ou um comando? Confirme rodando. Metas que não foram medidas dizem que são metas.
+- Pendência vira linha em [Decisões em aberto](/docs/decisoes/em-aberto), com recomendação.
+- Apague o que ficou errado em vez de deixar “obsoleto” espalhado.
+- Rode `pnpm --filter fumadocs build` para pegar erro de MDX antes do pull request.
+
+## Posts do site
+
+Formato e campos em [Como o conteúdo flui](/docs/arquitetura/conteudo). Resumo: um arquivo `.md` por post, com `subject`, `from`, `date` e `labels`. O nome do arquivo vira o endereço.

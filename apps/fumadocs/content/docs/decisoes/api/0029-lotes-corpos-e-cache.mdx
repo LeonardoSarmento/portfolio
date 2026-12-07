@@ -1,0 +1,38 @@
+---
+title: "0029 · Lotes, corpos e cache"
+description: "Tetos de lote e de corpo, e a política de cache HTTP das respostas da API."
+icon: Plug
+---
+
+**Status:** Aceita, com medição pendente · **Data:** 2026-12-07 · **Regras:** [RPC11, RPC12](/docs/padroes/api/regras)
+
+## Contexto
+
+O tRPC aceita lotes e corpos **sem limite** por padrão (`maxBatchSize`, `maxItems` e `maxURLLength` infinitos; o adaptador de `fetch` não limita o corpo). O servidor roda em Workers e recebe o formulário de contato e, depois, o editor de posts. Queries são `GET`, e o cache HTTP é possível por `responseMeta`, mas as fontes não dizem se a borda da Cloudflare o honra para respostas de um Worker.
+
+## Decisão
+
+1. **Teto de lote nos dois lados:** `maxBatchSize` no `trpcServer` e `maxItems` no `httpBatchLink`, com o do cliente **igual ou menor**. O valor inicial é pequeno (a calibrar pela maior tela do web) e vive em uma constante compartilhada.
+2. **`maxURLLength`** no cliente, para queries em lote não estourarem a URL (a documentação usa `2083` como exemplo).
+3. **`bodyLimit`** do Hono nas rotas de escrita, com `maxSize` por rota (contato pequeno; editor maior). A resposta de erro é definida por nós (`413`), pois a página não dá um padrão.
+4. **Cache HTTP:** nenhum por padrão. `responseMeta` só marca cache quando **todas** as chamadas do lote são públicas, são `query` e não há erro. Respostas que dependem de cookie são `private` ou `no-store`.
+5. **Queries públicas cacheáveis** (lista e detalhe de posts) só ganham `s-maxage` **depois** de confirmar, em um deploy real, que a borda honra o cabeçalho.
+6. **`httpBatchStreamLink` não entra** (exige a flag `streams_enable_constructors` e perde cabeçalhos depois do início do fluxo).
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Sem tetos (padrão) | Um lote ou corpo enorme custa CPU e memória em um Worker |
+| Cache público já nas queries de posts | Não verificado na borda; um erro vaza dado privado ou serve conteúdo velho |
+| Desligar lotes (`allowBatching: false`) | Perde a redução de idas e voltas; os tetos bastam |
+
+## Consequências
+
+- Valores iniciais são **chutes educados**; calibrar com a medição de [Performance](/docs/padroes/api/performance).
+- Um lote acima do teto responde `400`; o cliente precisa tratar (o teto compartilhado evita na prática).
+- A lista de posts passa a pedir cache só com evidência.
+
+## Quando revisitar
+
+Depois do primeiro deploy: medir o tamanho típico de lote e de corpo, e testar o cabeçalho de cache na borda.

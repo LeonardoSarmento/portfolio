@@ -1,0 +1,17 @@
+{
+  "title": "Produto e stack",
+  "icon": "Boxes",
+  "pages": [
+    "index",
+    "0001-stack-better-t-stack",
+    "0002-branches-legacy-e-v2",
+    "0003-metafora-caixa-de-email",
+    "0004-shadcn-base-ui-sdk",
+    "0005-typeset-e-fontes",
+    "0006-conteudo-em-markdown",
+    "0009-avatar-open-bot-avatar",
+    "0010-docs-e-prototipos",
+    "0011-fases-de-entrega",
+    "0019-versoes-pre-1-0-e-skills"
+  ]
+}

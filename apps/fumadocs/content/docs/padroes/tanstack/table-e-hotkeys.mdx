@@ -1,0 +1,147 @@
+---
+title: "Table e Hotkeys"
+description: "TanStack Table v9 (features, estado, dados estáveis) e Hotkeys (escopos, acessibilidade, WCAG 2.1.4)."
+icon: Keyboard
+---
+
+Versões instaladas: `@tanstack/react-table` 9.3.1, `@tanstack/react-hotkeys` 0.33 sobre `@tanstack/hotkeys` 0.45. Fonte: skills do Intent em `@tanstack/react-table/skills/`, `@tanstack/table-core/skills/`, `@tanstack/react-hotkeys/skills/` e `@tanstack/hotkeys/skills/`.
+
+<Callout type="warn" title="Versões das skills">
+  As skills de Hotkeys declaram `0.15` e `0.16` no cabeçalho, mas o pacote instalado é 0.45. Trate as regras como direção e confirme nomes de API nos tipos antes de copiar.
+</Callout>
+
+## Table v9
+
+A v9 **não é** a v8 com outro nome. As funções `getCoreRowModel`, `getSortedRowModel` e o hook `useReactTable` **não existem**. **[Intent: migrate-v8-to-v9]**
+
+### T1. Dados, colunas e features estáveis
+
+- `features`, `columns` e `data` precisam ter **identidade estável**: no escopo do módulo, em estado ou em `useMemo`. Um `.map()` ou `.filter()` inline, uma fábrica de colunas ou um `[]` de reserva novo a cada render **invalida os modelos de linha** e pode causar laço de renderizações. **[Intent: getting-started, core]**
+
+```tsx
+// Errado: novo array a cada render quando há filtro
+const data = label ? posts.filter((p) => p.labels.includes(label)) : posts;
+
+// Certo
+const data = useMemo(
+  () => (label ? posts.filter((p) => p.labels.includes(label)) : posts),
+  [posts, label],
+);
+```
+
+- Fallback de dados no módulo (`const EMPTY: Post[] = []`), não `response.data ?? []` dentro do componente.
+
+### T2. Registro de features
+
+```ts
+const features = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(), // sem argumentos
+  sortFns,
+});
+const col = createColumnHelper<typeof features, Post>();
+const columns = col.columns([col.accessor("date", { header: "Data" })]);
+
+const table = useTable<typeof features, Post>({
+  features,
+  columns,
+  data,
+  initialState: { sorting: [{ id: "date", desc: true }] },
+});
+```
+
+- **Registre o pré-requisito antes** do slot que depende dele, na mesma chamada. Uma fábrica de modelo de linha sozinha **não** instala a feature. **[Intent: table-features]**
+- Fábricas de modelo de linha **não recebem** registros de funções.
+- `filterFns` exige `columnFilteringFeature`; `sortFns`, `rowSortingFeature`; `aggregationFns`, `rowAggregationFeature`.
+- `globalFilteringFeature` exige `columnFilteringFeature`; `columnResizingFeature` exige `columnSizingFeature`.
+- API de feature ausente? A causa é registro faltando; **não** use cast.
+- Sem `columnVisibilityFeature`, use `row.getAllCells()`, não `getVisibleCells()`.
+- Use `col.columns([...])` e passe os genéricos explícitos a `useTable`, para a inferência funcionar.
+
+### T3. Estado
+
+- **Padrão: a tabela é dona do estado.** Omita `state`, `atoms` e `on<Slice>Change`; `initialState` só define o valor inicial. **[Intent: table-state]**
+- **Controlado**: forneça o par `state: { sorting }` **e** `onSortingChange: setSorting`. Um sem o outro não funciona (sem valor atual, ou sem caminho de atualização). Use `functionalUpdate` em callbacks próprios.
+- **Átomo externo**: `useCreateAtom` e passe como `atoms.<slice>`; ele vence um `state` simultâneo.
+- `useTable` assina **todo** o estado registrado por padrão. Para reduzir renderizações, passe um seletor ou use `table.Subscribe`.
+- `table.atoms.<slice>.get()` e `table.store.state` são **instantâneos**, não assinaturas.
+- `initialState` é lido na construção; mudar depois **não** reinicia.
+- Prefira os setters da feature a escrever nos `baseAtoms`.
+
+### T4. Renderização
+
+A tabela é dona dos **modelos e do estado**; **o app é dono do HTML, do CSS e da acessibilidade**. Itere `table.getRowModel().rows`. A tabela da caixa de entrada é uma **lista** (links), não um `<table>`: renderize o que é semanticamente certo. **[Intent: getting-started]**
+
+### T5. Atenção na migração
+
+Não basta renomear `useReactTable` para `useTable`. Remova `useLegacyTable`, `stockFeatures` e `getCoreRowModel()`; troque `get*RowModel()` por `create*RowModel()` nos slots; remova `getState` e `onStateChange` do topo.
+
+---
+
+## Hotkeys
+
+### H1. Declare onde a ação mora
+
+Registre o atalho **no componente dono da ação**, com `useHotkey(tecla, callback, opções)`. A biblioteca é dona do teclado: não escreva `keydown` à mão, mapas `isMac` nem `aria-keyshortcuts` manuais. **[Intent: hotkeys-core]**
+
+```tsx
+useHotkey("J", () => openNext(), { meta: { name: "Próximo e-mail" } });
+```
+
+- **Sem `useCallback` e sem array de dependências**: o hook lê os valores atuais a cada render.
+- Nomes de tecla **diferenciam maiúsculas** (`Escape`, não `escape`).
+- Escreva símbolos **sem Shift**: `?`, não `Shift+/`.
+- Modificadores casam **exatamente**: `ArrowDown` não dispara com Shift pressionado.
+- Em chords que repetem ao segurar, use `requireReset: true` nos que alternam estado.
+- Para `target`, passe o **ref**, não `ref.current` (um alvo nulo não registra nada). Elementos que montam depois: guarde em `useState` com ref de callback; elementos não focáveis precisam de `tabindex="0"`.
+- `Mod` é Ctrl no Windows/Linux e Cmd no Mac. Para teclas diferentes por plataforma use `{ default, mac }`, sem ramificar `detectPlatform()` no componente.
+- Várias teclas por ação: `{ default, alternates: [...] }`. Como atalho principal, `['G','P']` é uma **sequência**. Dentro de `alternates`, `['G','P']` são **duas alternativas** e `[['G','P']]` é **uma sequência**.
+- Não misture com `react-hotkeys-hook`: nomes iguais, APIs diferentes. Instale só o adaptador; uma segunda cópia de `@tanstack/hotkeys` quebra o compartilhamento de escopos.
+
+### H2. Campos de texto
+
+`ignoreInputs` decide se o atalho dispara dentro de campos. Por padrão, **teclas isoladas** (J, K, N) e combinações com Shift ou Alt **não** disparam enquanto a pessoa digita; Ctrl/Meta mais tecla, `Escape` e teclas de função **disparam**. É o desejado para Ctrl K e Esc. Ajuste `ignoreInputs` por atalho quando precisar do contrário.
+
+### H3. Escopos e Escape
+
+- Cada diálogo aberto é um **escopo exclusivo** com nome único (veja o exemplo abaixo). Um escopo exclusivo **suspende todos os outros**, inclusive o global.
+
+```tsx
+function Dialog({ children }) {
+  const id = useId();
+  return (
+    <HotkeysProvider scope={`dialog-${id}`} exclusive>
+      {children}
+    </HotkeysProvider>
+  );
+}
+```
+- **Escape vai para o overlay mais interno.** Construa diálogos sobre `<dialog>` com `showModal()`, e **não** deixe o Escape em escopos de seção de página. O `Esc` "voltar à lista" da caixa de entrada precisa ficar desligado enquanto qualquer sheet, busca ou ajuda estiver aberto. **[Intent: hotkeys-core]**
+- Para teclas que bibliotecas de componentes já tratam com `preventDefault`, use `ignoreDefaultPrevented: true`.
+- Desligar um atalho, em ordem de preferência: ciclo de vida (não registrar), `enabled`, `scope`, `target`. `enabled: false` não bloqueia a ação do navegador; use `preventDefault: 'always'` se precisar. **Não** mantenha ativo e saia cedo.
+
+### H4. Acessibilidade (WCAG 2.1.4)
+
+- **Todo atalho de um caractere** (J, K, N, `?`, `G` depois `P`) precisa de **um interruptor para desligar** (WCAG 2.1.4 "Character Key Shortcuts"). Use `suspendCharacterKeys` no `HotkeysProvider` raiz, ligado a uma preferência do usuário ("Atalhos de uma tecla"). **[Intent: hotkeys-core, react-hotkeys]**
+- **`aria-keyshortcuts`** em todo controle que tem atalho, com `useFormatForAria()`. Ele devolve `undefined` quando o atalho é uma sequência ou não pode disparar; trate.
+- **Rótulos visíveis** com `useFormatForDisplay()`, chamado no topo do componente. Em páginas RTL, coloque `dir="ltr"` no `<kbd>`.
+- As funções soltas `formatForDisplay` e `formatForAria` estão obsoletas em favor dos hooks.
+
+### H5. Catálogo, remapeamento e paleta de comandos
+
+Quando há mais de uns poucos atalhos, **declare todos uma vez** com `defineAppHotkeys({ 'post.next': { hotkey, meta, scope } })` e registre `appHotkeys['post.next']` (**não** `.hotkey`, que ignora remapeamento do usuário). Isso habilita remapeamento, detecção de conflito e uma paleta de comandos (Ctrl K) que chama `trigger()` nos registros. **[Intent: app-hotkeys]**
+
+- Os ids são um contrato de armazenamento: ids desconhecidos são descartados em silêncio.
+- Persista **apenas** o que chega em `onCustomHotkeysChange`.
+- Atalhos que compartilham teclas precisam de `scope`; sem escopo (ou `'global'`) conflitam com tudo.
+- `setCustomHotkey` devolve os conflitos e **não muda nada** se houver algum.
+
+### H6. SSR e testes
+
+- Hooks em componentes de cliente. Rótulos no SSR: defina `defaultOptions.platform` com `detectPlatform(userAgent)` para não divergir na hidratação.
+- Em testes, fixe `defaultOptions={{ platform: 'mac' }}` (ou windows).
+- Em automação, **espere a hidratação** antes de pressionar teclas.
+
+## Decisões relacionadas
+
+[ADR 0017](/docs/decisoes/frontend/0017-politica-de-atalhos), [0018](/docs/decisoes/frontend/0018-table-v9-dados-estaveis), [ADR 0007](/docs/decisoes/frontend/0007-bibliotecas-tanstack).

@@ -1,0 +1,36 @@
+---
+title: "0028 · Serialização: JSON sem transformador"
+description: "Sem superjson por enquanto: datas como texto ISO e dados serializáveis nas respostas."
+icon: Plug
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [RPC13](/docs/padroes/api/regras#rpc13-transformador)
+
+## Contexto
+
+Sem transformador, o tRPC usa `JSON.stringify`: datas viram texto, `Map` e `Set` viram objeto vazio, `undefined` some. Um transformador (por exemplo, `superjson`) devolve esses tipos, mas exige o **mesmo** transformador no servidor e em **todo** link terminal, inclusive os dois ramos de um `splitLink`, não vai em `createTRPCClient`, e obriga a configurar `serializeData` e `deserializeData` se o cache do Query for hidratado à mão. O conteúdo do projeto é texto e datas de publicação.
+
+## Decisão
+
+1. **Sem transformador** agora.
+2. **Datas trafegam como texto ISO** (`z.iso.datetime()` ou equivalente na saída), convertidas **na borda do componente** que as formata.
+3. **Respostas só com dados serializáveis em JSON:** objetos, listas, texto, números, booleanos, `null`. Sem `Date`, `Map`, `Set` nem `BigInt` no `output`.
+4. **Se adotar um transformador depois**, vira um ADR novo e muda de uma vez: servidor, cada link terminal, `serializeData` e `deserializeData` na hidratação.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| `superjson` desde já | Dependência e configuração em vários pontos para um ganho que o conteúdo atual não precisa |
+| `devalue` | Mesma observação; só vale se houver tipos que JSON não cobre |
+| Decidir por procedimento | O transformador é global à instância; não há escolha por procedimento |
+
+## Consequências
+
+- Esquemas de saída documentam o formato de data; formatar é trabalho do componente.
+- Comparar datas no cliente exige converter o texto; use uma função utilitária única.
+- Trocar depois é uma migração coordenada, não um ajuste.
+
+## Quando revisitar
+
+Se a API passar a devolver `Date`, `Map` ou `BigInt` em muitos lugares, ou se a conversão de datas virar fonte de erros.

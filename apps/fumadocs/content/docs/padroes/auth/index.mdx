@@ -1,0 +1,66 @@
+---
+title: "Padrões Better Auth"
+description: "Arquitetura, pastas, regras, performance e operação da autenticação em packages/auth."
+icon: ShieldCheck
+---
+
+Este é o conjunto de padrões para a autenticação do projeto. Ele vem da **documentação oficial do Better Auth** (versão 1.7, a instalada), das três skills de Better Auth do projeto e da leitura do código atual, tudo conferido contra os **tipos instalados** (`better-auth` e `@better-auth/core` 1.7.29).
+
+## O que é este sistema de autenticação
+
+Um portfólio de **um único autor**. O visitante não cria conta: só lê e envia mensagens. Quem faz login é o autor, para escrever posts, ver rascunhos e ler as mensagens. Isso muda o desenho: **o cadastro é uma operação de bootstrap, não um recurso do produto**.
+
+| Camada | Onde fica | Responsabilidade |
+| --- | --- | --- |
+| Configuração e políticas | `packages/auth` | Cria a instância do Better Auth: opções, hooks, plugins |
+| Execução (HTTP) | `apps/server` (Hono em Workers) | Atende `/api/auth/*` e injeta a sessão no tRPC |
+| Persistência | `packages/db` (Drizzle e D1) | Tabelas `user`, `session`, `account`, `verification` |
+| Cliente | `apps/web` | `authClient`, formulários e guarda de rota |
+| Fronteira de dados | `packages/api` | `protectedProcedure` e a regra "é o autor" |
+
+## Leia nesta ordem
+
+<Cards>
+  <Card title="Arquitetura" href="/docs/padroes/auth/arquitetura">
+    Fluxos de login e de sessão, origens e cookies, o que roda onde.
+  </Card>
+  <Card title="Organização de pastas" href="/docs/padroes/auth/organizacao">
+    Como estruturar packages/auth, o servidor e o web; regras de dependência.
+  </Card>
+  <Card title="Regras" href="/docs/padroes/auth/regras">
+    Dezessete regras (BA1 a BA17): segredos, cookies, sessão, senha, cadastro, limite de taxa.
+  </Card>
+  <Card title="Performance" href="/docs/padroes/auth/performance">
+    Cache de sessão, instância única, tamanho do pacote, D1, salto entre Workers.
+  </Card>
+  <Card title="Segurança e operação" href="/docs/padroes/auth/seguranca-e-operacao">
+    Criar o autor, recuperar acesso, 2FA, rotação de segredo e checklist de deploy.
+  </Card>
+  <Card title="Fontes e limites" href="/docs/padroes/auth/fontes-e-limites">
+    Onde as fontes divergem, o que a documentação não diz e o que não li.
+  </Card>
+  <Card title="Auditoria do código atual" href="/docs/padroes/auth/auditoria">
+    O que o código de hoje faz diferente das regras, com correção e prioridade.
+  </Card>
+</Cards>
+
+## As dez regras que resumem tudo
+
+1. **Autenticação é a configuração do `packages/auth`; autorização é do `packages/api`.** Estar logado não significa ser o autor.
+2. **Cadastro desligado por padrão** em produção. O autor nasce por um caminho controlado e **só o e-mail dele** é aceito.
+3. **Segredo gerado, com 32 caracteres ou mais**, em segredo do Worker; rotacionável.
+4. **Prefira cookies do mesmo site** (domínio próprio) a `SameSite=None` entre domínios diferentes.
+5. **Uma instância do Better Auth por isolate**, criada de forma preguiçosa e reaproveitada.
+6. **Cache de sessão ligado** (cinco minutos) e ações sensíveis que o ignoram.
+7. **Limite de taxa fora da memória**: banco, e o IP vindo de `cf-connecting-ip`.
+8. **Nunca desligue** a checagem de CSRF nem de origem.
+9. **Efeitos colaterais depois da gravação**: e-mail e auditoria em hooks `after`, sem `await` no que vaza tempo.
+10. **Versões do Better Auth em sincronia e em uma só cópia** (`better-auth`, `@better-auth/core`, adaptador).
+
+## Marcações usadas nas regras
+
+Cada regra tem um código (`BA3`) e a origem entre colchetes: **[Oficial]** documentação oficial, **[Skill]** skills de Better Auth do projeto, **[Projeto]** decisão nossa, **[Tipos]** conferido nos tipos instalados.
+
+## Decisões relacionadas
+
+[0020 Autor único](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao), [0021 Cookies e domínios](/docs/decisoes/auth/0021-cookies-e-dominios), [0022 Instância única](/docs/decisoes/auth/0022-instancia-unica-do-auth), [0023 Política de sessão](/docs/decisoes/auth/0023-politica-de-sessao), [0024 Limite de taxa](/docs/decisoes/auth/0024-limite-de-taxa-em-workers), [0025 2FA do autor](/docs/decisoes/auth/0025-segundo-fator-do-autor). A fronteira de dados já está em [0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao).

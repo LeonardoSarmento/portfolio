@@ -1,0 +1,51 @@
+@import "tailwindcss";
+@import "fumadocs-ui/css/generated/spacious.css";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+@import "bpmn-js/dist/assets/diagram-js.css";
+@import "@fontsource-variable/inter";
+
+/* Product accent (see /docs/produto/design): one green for selection and primary action. */
+:root {
+  --color-fd-primary: oklch(0.527 0.154 150.069);
+  --color-fd-primary-foreground: oklch(0.982 0.018 155.826);
+  --color-fd-ring: oklch(0.527 0.154 150.069);
+}
+
+.dark {
+  --color-fd-primary: oklch(0.723 0.219 149.579);
+  --color-fd-primary-foreground: oklch(0.2 0.05 150);
+  --color-fd-ring: oklch(0.723 0.219 149.579);
+}
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+/* BPMN diagrams are drawn dark-on-light: invert them in the dark theme. */
+.dark .bpmn-frame svg {
+  filter: invert(0.92) hue-rotate(180deg);
+}
+
+/* Subtle entrance for page content; skipped when the user prefers reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes docs-page-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  #nd-page {
+    animation: docs-page-in 160ms ease-out;
+  }
+}

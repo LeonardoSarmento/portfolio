@@ -1,0 +1,34 @@
+---
+title: "Front-end e TanStack"
+description: "Estado do servidor, loaders, URL, mutações, tabelas, movimento e atalhos."
+icon: Layout
+---
+
+Decisões deste tema. O registro completo, com status, está em [Registro de decisões](/docs/decisoes).
+
+<Cards>
+  <Card title="0007 · Bibliotecas TanStack" href="/docs/decisoes/frontend/0007-bibliotecas-tanstack">
+    Router, Query, Table e Hotkeys, e as pegadinhas de cada uma.
+  </Card>
+  <Card title="0008 · Movimento e teclado" href="/docs/decisoes/frontend/0008-movimento-e-teclado">
+    Por que ações de teclado nunca animam e o que mais ficou decidido sobre movimento.
+  </Card>
+  <Card title="0012 · Query como fonte do estado do servidor" href="/docs/decisoes/frontend/0012-query-como-fonte-do-estado-do-servidor">
+    Todo dado do servidor passa pelo TanStack Query, definido por queryOptions em um arquivo por feature.
+  </Card>
+  <Card title="0013 · Loaders aquecem o cache" href="/docs/decisoes/frontend/0013-loaders-aquecem-o-cache">
+    O loader dispara a busca com queryClient.query; o componente lê com useSuspenseQuery.
+  </Card>
+  <Card title="0014 · Estado na URL e sem store global" href="/docs/decisoes/frontend/0014-estado-na-url">
+    Estado compartilhável vive nos parâmetros de busca, validado por schema; não há store global.
+  </Card>
+  <Card title="0015 · Mutações, invalidação e erros" href="/docs/decisoes/frontend/0015-mutacoes-invalidacao-e-erros">
+    Como o projeto muda dados, atualiza o cache e mostra falhas.
+  </Card>
+  <Card title="0017 · Política de atalhos de teclado" href="/docs/decisoes/frontend/0017-politica-de-atalhos">
+    Escopos, interruptor de teclas de um caractere, acessibilidade e quando declarar um catálogo.
+  </Card>
+  <Card title="0018 · Table v9 e dados estáveis" href="/docs/decisoes/frontend/0018-table-v9-dados-estaveis">
+    Por que a lista usa TanStack Table v9, como mantê-la estável e quando abrir mão dela.
+  </Card>
+</Cards>

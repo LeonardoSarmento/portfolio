@@ -1,0 +1,57 @@
+---
+title: "Arquitetura do banco"
+description: "Como o D1 funciona, o ciclo de uma consulta, quem toca no banco e as fronteiras."
+icon: Workflow
+---
+
+## Visão
+
+```mermaid
+flowchart TD
+  db["packages/db<br/>esquema, relações, createDb"] -- "tipos e cliente" --> server
+  server["apps/server (Worker)<br/>getDb(): drizzle(env.DB, { relations })<br/>binding DB (D1Database)"]
+  server --> auth["packages/auth<br/>Better Auth lê e grava user, session, account, verification"]
+  server --> api["packages/api<br/>serviços e procedimentos (futuro: posts, mensagens)"]
+  auth & api --> d1[("Cloudflare D1<br/>SQLite atrás de um Durable Object")]
+  deploy["Deploy: drizzle-kit generate → SQL em src/migrations → Alchemy aplica"]:::aside
+  classDef aside stroke-dasharray: 4 4
+```
+
+Só o **Worker do servidor** tem o binding. O `apps/web` nunca fala com o banco.
+
+## Como o D1 se comporta (fatos que moldam o desenho)
+
+| Fato | Consequência |
+| --- | --- |
+| Cada banco é **single-thread** e processa **uma consulta por vez**; a vazão é cerca de 1 sobre a duração média (1 ms dá cerca de 1000 consultas por segundo; 100 ms dá cerca de 10) **[Oficial]** | Consultas lentas travam as outras; mantenha cada uma curta e indexada |
+| Cada banco é um **Durable Object**; réplicas de leitura são outros **[Oficial]** | Leituras distribuídas só pela API de sessões (`withSession`) |
+| **`BEGIN`, `COMMIT`, `SAVEPOINT` e afins são rejeitados** no binding e na API REST; `batch()` roda em uma transação gerenciada pelo D1 **[Oficial]** | Atomicidade vem de `batch` ([DB11](/docs/padroes/db/regras#db11-transações-no-d1)) |
+| **Chaves estrangeiras são impostas por padrão** **[Oficial]** | `ON DELETE CASCADE` funciona; ordem de criação e remoção importa |
+| Cobrança por **linhas lidas e escritas**, contando linhas varridas e cada índice atualizado **[Oficial]** | Índices e `LIMIT` são também controle de custo |
+| Binding sem tempo limite por consulta nem `AbortSignal` **[Oficial]** | Proteja por desenho (índices, paginação), não por cancelamento |
+| Leituras são reexecutadas até 2 vezes em erro transitório; escritas não **[Oficial]** | Escrita repetível precisa ser idempotente ([DB12](/docs/padroes/db/regras#db12-idempotência-e-repetição)) |
+
+## O ciclo de uma consulta
+
+1. O servidor obtém o `Database` (`createDb(env)`), um invólucro leve sobre o binding.
+2. O Drizzle monta o SQL **parametrizado** e o executa pelo binding (`prepare`, `bind`, `all`).
+3. O D1 devolve `results` e `meta` (`rows_read`, `rows_written`, `duration`, `served_by_region`...).
+4. O Drizzle mapeia as linhas para os tipos do esquema (datas, booleanos, JSON).
+5. Quem consumiu (serviço, Better Auth) valida o que sai pela borda ([RPC6](/docs/padroes/api/regras#rpc6-validação-com-limites)).
+
+## Fronteiras
+
+| Fronteira | Regra |
+| --- | --- |
+| `packages/db` → consumidores | Exporta `Database`, o esquema e as relações; **não** conhece tRPC nem Better Auth |
+| Esquema → migração | Migração nasce do esquema por `drizzle-kit generate`, nunca à mão |
+| Migração → banco | Só o Alchemy aplica em ambientes reais ([ADR 0032](/docs/decisoes/banco/0032-migracoes-gerar-e-aplicar)) |
+| Banco → API | Linhas das tabelas de autenticação **nunca** saem pela API (há hash de senha e tokens) |
+
+## Princípios
+
+1. **O banco impõe as regras**, não só o código.
+2. **Esquema pequeno e explícito**, com índices que respondem às telas.
+3. **Escrita atômica por lote, idempotente quando repetível.**
+4. **Custo medido em linhas**, não em impressão.
+5. **O que não está na documentação é marcado** como **[Projeto]** com motivo.

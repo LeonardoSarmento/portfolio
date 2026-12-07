@@ -1,0 +1,59 @@
+---
+title: "0007 · Bibliotecas TanStack"
+description: "Router, Query, Table e Hotkeys, e as pegadinhas de cada uma."
+icon: Layout
+---
+
+**Status:** Aceita · **Data:** 2026-12-06
+
+> Regras detalhadas de cada biblioteca: [Padrões TanStack](/docs/padroes/tanstack). Decisões derivadas: [0012](/docs/decisoes/frontend/0012-query-como-fonte-do-estado-do-servidor) a [0019](/docs/decisoes/produto-e-stack/0019-versoes-pre-1-0-e-skills).
+
+## Contexto
+
+O front é TanStack Start. Queremos aproveitar o ecossistema em vez de misturar bibliotecas de origens diferentes para as mesmas funções.
+
+## Decisão
+
+| Necessidade | Biblioteca | Onde |
+| --- | --- | --- |
+| Rotas, loaders, filtros na URL | TanStack Router (via Start) | `apps/web/src/routes/` |
+| Dados e cache | TanStack Query | `postsQueryOptions`, `useTRPC` |
+| Lista com ordenação | TanStack Table **v9** | `components/inbox.tsx` |
+| Atalhos de teclado | TanStack Hotkeys (`@tanstack/react-hotkeys`) | `components/inbox.tsx` |
+
+## Consequências e pegadinhas
+
+### Router
+
+- O filtro por label vive na URL (`?label=`), validado em `validateSearch`. Assim, o link é compartilhável e o botão voltar funciona.
+- O loader chama `queryClient.query({ ...opcoes, staleTime: 'static' })` (`ensureQueryData` está obsoleto; ver [ADR 0013](/docs/decisoes/frontend/0013-loaders-aquecem-o-cache)), e o componente lê com `useSuspenseQuery`. Siga esse par em rotas novas.
+
+### Table v9
+
+A versão instalada (9.x) é diferente da v8 que aparece na maioria dos exemplos. Funções como `getCoreRowModel` e `useReactTable` **não existem**. O padrão atual:
+
+```ts
+const _features = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns,
+});
+const col = createColumnHelper<typeof _features, Post>();
+const columns = col.columns([col.accessor("subject", { header: "Assunto" })]);
+
+const table = useTable<typeof _features, Post>({
+  features: _features,
+  columns,
+  data,
+  initialState: { sorting: [{ id: "date", desc: true }] },
+});
+```
+
+Use `col.columns([...])` para a inferência de tipos funcionar, passe os genéricos explícitos a `useTable`, e `row.getAllCells()` no lugar de `getVisibleCells()` (que exige a feature de visibilidade de colunas).
+
+### Hotkeys
+
+- Pacote ainda abaixo da 1.0 (0.33). Fixe a versão e leia as notas ao atualizar.
+- Os atalhos só funcionam **depois da hidratação**. Em testes automatizados, espere a página hidratar antes de pressionar teclas.
+- Campos de texto: por padrão (`ignoreInputs`), teclas isoladas como J, K e N **não disparam** enquanto a pessoa digita. Já Ctrl ou Meta mais tecla (Ctrl K), Esc e teclas de função **disparam mesmo dentro de um campo**. Isso é o desejado para Ctrl K e Esc; se um atalho de letra precisar funcionar dentro de um campo, ou o contrário, ajuste `ignoreInputs` nele.
+- Veja a lista oficial em [Telas](/docs/produto/telas) e a regra de movimento em [ADR 0008](/docs/decisoes/frontend/0008-movimento-e-teclado).

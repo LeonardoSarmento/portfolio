@@ -1,0 +1,31 @@
+---
+title: "Autenticação e autorização"
+description: "Autor único, cookies, sessão, limite de taxa e segundo fator."
+icon: ShieldCheck
+---
+
+Decisões deste tema. O registro completo, com status, está em [Registro de decisões](/docs/decisoes).
+
+<Cards>
+  <Card title="0016 · Fronteira de autorização" href="/docs/decisoes/auth/0016-fronteira-de-autorizacao">
+    Guarda de rota é conforto de navegação; a segurança está no servidor.
+  </Card>
+  <Card title="0020 · Autor único: cadastro, bootstrap e recuperação" href="/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao">
+    O cadastro é uma operação de bootstrap restrita ao e-mail do autor; recuperação é operacional.
+  </Card>
+  <Card title="0021 · Cookies e domínios" href="/docs/decisoes/auth/0021-cookies-e-dominios">
+    Cookies do mesmo site, com domínio próprio, em vez de SameSite=None entre domínios diferentes.
+  </Card>
+  <Card title="0022 · Instância única do Better Auth" href="/docs/decisoes/auth/0022-instancia-unica-do-auth">
+    Uma instância por isolate, criada de forma preguiçosa, e o contrato do packages/auth.
+  </Card>
+  <Card title="0023 · Política de sessão" href="/docs/decisoes/auth/0023-politica-de-sessao">
+    Duração, renovação, cache e revogação da sessão do autor.
+  </Card>
+  <Card title="0024 · Limite de taxa em Workers" href="/docs/decisoes/auth/0024-limite-de-taxa-em-workers">
+    Armazenamento do contador, identificação do cliente e custo no D1.
+  </Card>
+  <Card title="0025 · Segundo fator do autor" href="/docs/decisoes/auth/0025-segundo-fator-do-autor">
+    Proposta: TOTP, ou passkey, para a única conta de alto valor.
+  </Card>
+</Cards>

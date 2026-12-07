@@ -1,0 +1,65 @@
+---
+title: "Avatar do bot"
+description: "Como usar o open-bot-avatar: estados, onde aparece e como implementar."
+icon: Bot
+---
+
+O site tem um mascote: um bot de uma silhueta e dois olhos, sem boca. Ele vem do pacote [open-bot-avatar](https://github.com/DominikScholz/open-bot-avatar) (licença MIT). A expressão vem dos olhos (`mood`) e do movimento de cada `state`.
+
+## Estados
+
+| `state` | O que faz | Onde usamos |
+| --- | --- | --- |
+| `idle` | Calmo: respira, balança e pisca | Identidade na sidebar, no autor dos posts, na assinatura. Sobre (completo) |
+| `thinking` | O corpo dá lugar a três pontos que pulam | Carregando a lista, buscando |
+| `working` | Curvado sobre o trabalho, balanço rápido | Salvando rascunho, publicando, enviando mensagem |
+| `waiting` | Encosta de lado, olhos em fenda, suspira | Lista vazia, sem resultados, aviso ao sair |
+| `blocked` | Ponto de exclamação que pula e treme | Erro de envio, 404, sem permissão |
+| `done` | Comemora dentro de uma gaiola de fitas | Mensagem enviada, post publicado |
+
+`mood` aceita `neutral` (padrão) e `happy`.
+
+## Regras de movimento do avatar
+
+- **Telas densas** (sidebar, listas, cabeçalhos): o avatar só pisca. Primeira vez depois de 2,5 s, depois a cada 6 s. Nada de respirar e balançar o tempo todo.
+- **Telas raras** (Sobre, estados vazios e de erro): animação completa.
+- **Estados de atividade** (`thinking`, `working`) repetem, porque indicam trabalho em curso.
+- **Movimento reduzido:** o pacote respeita `prefers-reduced-motion` com `reducedMotion: "system"`.
+- **Listas e miniaturas:** use `still: true` (uma pose fixa), para não criar um canvas por linha.
+
+## No app
+
+O componente é `apps/web/src/components/bot-avatar.tsx`:
+
+```tsx
+import { BotAvatar } from "@/components/bot-avatar";
+
+<BotAvatar size={40} mood="happy" />            // decorativo, ao lado do nome
+<BotAvatar size={28} state="working" />          // salvando
+<BotAvatar size={20} still />                    // miniatura em lista
+<BotAvatar size={96} state="blocked" label="Erro ao enviar" />
+```
+
+| Prop | Padrão | Observação |
+| --- | --- | --- |
+| `size` | `40` | Lado em px. O elemento tem tamanho fixo desde o servidor, sem salto de layout |
+| `state` | `idle` | Um dos seis estados |
+| `mood` | `neutral` | `neutral` ou `happy` |
+| `still` | `false` | Pose fixa, sem animação |
+| `color` | `#4ade80` | Cor do corpo (aceita qualquer cor CSS) |
+| `label` | `""` | Vazio marca como decorativo. Dê um nome quando o avatar for a única informação |
+
+Como funciona por dentro:
+
+- O pacote desenha em **canvas**, então só monta no cliente (`useEffect`). No servidor sai um espaço vazio do mesmo tamanho.
+- Monta uma vez e usa `update()` quando as props mudam. `destroy()` na limpeza.
+- `followPointer` fica desligado: o avatar é decorativo.
+- O desenho usa o exemplo `chat` do pacote. Os exemplos disponíveis na versão 0.5.2 são `controller`, `barbell`, `mug`, `lightbulb`, `chat`, `sprout` e `watering-can`.
+
+<Callout type="info" title="Protótipo versus app">
+  No canvas, o avatar é um SVG com CSS que imita os seis estados, já que o pacote desenha em canvas com JavaScript. A silhueta do protótipo é um quadrado arredondado; no app é a bolha de chat. Se quiser alinhar, troque o exemplo em `bot-avatar.tsx` ou redesenhe o SVG.
+</Callout>
+
+## Acessibilidade
+
+O avatar é um `role="img"` com nome. Ao lado de um texto que já diz o mesmo (o nome do autor), ele é decorativo. Quando for a única indicação de estado (erro, sucesso), dê um `label` e repita a informação em texto.

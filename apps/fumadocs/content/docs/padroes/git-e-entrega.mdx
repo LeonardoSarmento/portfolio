@@ -1,0 +1,72 @@
+---
+title: "Git e entrega"
+description: "Branches, commits, o que significa “pronto” e como provar."
+icon: GitBranch
+---
+
+## Branches
+
+| Branch | Papel |
+| --- | --- |
+| `main` | Versão publicada. Hoje ainda é o portfólio antigo |
+| `legacy` | Cópia preservada do portfólio antigo ([ADR 0002](/docs/decisoes/produto-e-stack/0002-branches-legacy-e-v2)) |
+| `v2` | Desenvolvimento da nova versão. Entra na `main` por pull request |
+| `feat/…`, `fix/…`, `docs/…` | Trabalho curto, aberto a partir da `v2` e devolvido a ela |
+
+## Commits
+
+Seguem o formato já usado no histórico do projeto (Conventional Commits):
+
+```text
+tipo(escopo): descrição curta no imperativo, minúscula, sem ponto
+```
+
+| Tipo | Quando |
+| --- | --- |
+| `feat` | Funcionalidade nova |
+| `fix` | Correção de defeito |
+| `refactor` | Muda a estrutura sem mudar o comportamento |
+| `docs` | Só documentação |
+| `chore` | Dependências, configuração, tarefas de manutenção |
+
+Exemplos do histórico: `feat(games): turned games side menu to carrousel`, `fix(pwa): adjust link paths and adding serviceworker`.
+
+- Escopo é a área tocada: `web`, `server`, `ui`, `db`, `docs`, `inbox`, `editor`.
+- **Um assunto por commit.** Se a descrição pede “e”, provavelmente são dois commits.
+- **Nunca commite** `.env`, segredos, `dist`, `.alchemy` ou `.wrangler`. Confira o `git status` antes.
+- Não use `--no-verify` para pular hooks; conserte o que o hook apontou.
+
+## Pull requests
+
+- Título no mesmo formato dos commits.
+- Descrição com: o que mudou, por quê, como testar e **a prova** (capturas, saída de comando).
+- Mudança que afeta uma decisão: link para o ADR (novo ou atualizado).
+- Mudança de comportamento: atualize a documentação no mesmo pull request.
+
+## Definição de pronto
+
+Uma tarefa só está pronta quando **cada item** abaixo tem evidência:
+
+- [ ] `pnpm check-types` passa.
+- [ ] `pnpm check` passa (lint e formatação).
+- [ ] O build do app tocado passa.
+- [ ] O comportamento foi **visto funcionando no app rodando**, não só nos testes.
+- [ ] Estados de vazio, carregando e erro foram vistos (quando a tela tem dados).
+- [ ] Teclado e foco funcionam (quando há interação).
+- [ ] Documentação e ADR atualizados, se a mudança os afeta.
+- [ ] Nenhuma verificação foi afrouxada para passar: testes, tipos e regras de lint continuam como estavam.
+
+## Como provar
+
+Prova é **gerada por script**, não feita à mão:
+
+1. Suba o app (`pnpm --filter web dev:bare`, porta 3001) e rode um script de Playwright que percorre o fluxo.
+2. O script tira capturas de tela (e vídeo, quando o fluxo tem várias telas) e imprime o que verificou (URL final, contagem de elementos, erros de console).
+3. **Abra cada captura** e confira se mostra o que a legenda diz: página certa, sem spinner, sem erro. Uma captura de carregamento **não é prova**.
+4. Para lógica só de servidor, a prova é um teste que exercita o passo.
+
+Dicas que já custaram tempo:
+
+- Espere a hidratação antes de pressionar teclas (ver [ADR 0007](/docs/decisoes/frontend/0007-bibliotecas-tanstack)).
+- Ao capturar o avatar, espere um pouco: ele desenha em canvas depois da montagem.
+- Erros de rede esperados em desenvolvimento (servidor desligado, Axiom sem chave) não devem ser confundidos com defeitos; filtre-os e diga que filtrou.

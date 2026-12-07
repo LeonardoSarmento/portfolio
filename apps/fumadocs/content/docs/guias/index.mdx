@@ -1,0 +1,82 @@
+---
+title: "Rodar o projeto"
+description: "Instalar, subir os apps, gerar tipos de ambiente, trabalhar com o banco e implantar."
+icon: Terminal
+---
+
+## Requisitos
+
+- **Node.js** recente (o projeto foi montado com Node 26) e **pnpm 10.33.2** (campo `packageManager`).
+- Conta na Cloudflare e, para os logs, no Axiom. Só necessárias para implantar.
+
+## Instalar
+
+```bash
+pnpm install
+```
+
+O `postinstall` gera os tipos de ambiente (`varlock codegen`) para web, server e db.
+
+## Subir
+
+| Comando | O que sobe | Porta |
+| --- | --- | --- |
+| `pnpm dev` | Tudo, via `vp run -r dev`: `alchemy dev` (servidor e web; exige o perfil do Alchemy configurado) e a documentação | 3000, 3001, 4000 |
+| `pnpm --filter web dev:bare` | Só o web, sem o Alchemy | 3001 |
+| `pnpm --filter fumadocs dev` | Só esta documentação | 4000 |
+
+<Callout type="info">
+  Com `dev:bare`, o web não tem o servidor ao lado: chamadas à API falham. Serve para desenvolver telas de leitura, que hoje não dependem da API.
+</Callout>
+
+## Variáveis de ambiente
+
+1. Veja o `.env.schema` de cada workspace para saber o que é exigido.
+2. Crie o `.env` correspondente (não vai para o Git).
+3. `pnpm env:generate` regera os tipos.
+
+Tabela das variáveis em [Infraestrutura](/docs/arquitetura/infraestrutura#variáveis-de-ambiente).
+
+## Verificar
+
+```bash
+pnpm check          # lint e formatação
+pnpm check-types    # tipos (no web, inclui o build)
+pnpm build          # build de todos os workspaces
+```
+
+## Banco
+
+```bash
+pnpm db:generate    # gera a migração a partir do esquema em packages/db/src/schema
+```
+
+Fluxo para mudar o esquema:
+
+1. Edite `packages/db/src/schema/…`.
+2. `pnpm db:generate` e **revise o SQL gerado**.
+3. Faça commit do esquema e da migração juntos.
+4. A migração é aplicada pelo Alchemy no deploy. Nunca edite uma migração já aplicada; crie outra.
+
+## Adicionar componentes de UI
+
+Veja [Padrões de UI](/docs/padroes/ui#adicionar-um-componente).
+
+## Implantar
+
+```bash
+cd packages/infra && pnpm exec alchemy profile edit   # uma vez, configura as contas
+pnpm deploy
+```
+
+Depois do **primeiro** deploy, defina `CORS_ORIGIN` em `apps/server/.env` com a origem do web e implante de novo. Para desmontar: `pnpm destroy`. Detalhes e ressalvas em [Infraestrutura](/docs/arquitetura/infraestrutura#primeiro-deploy).
+
+## Problemas comuns
+
+| Sintoma | Causa provável | Saída |
+| --- | --- | --- |
+| Atalhos não respondem em um teste automatizado | Teclas pressionadas antes da hidratação | Espere a página hidratar |
+| `getCoreRowModel` ou `useReactTable` “não existe” | Exemplo da v8 do TanStack Table; o projeto usa a v9 | Veja [ADR 0007](/docs/decisoes/frontend/0007-bibliotecas-tanstack) |
+| Popups com camada ou largura estranha | `@layer ui-sdk;` fora do topo do `globals.css`, ou seletor de filhos atingindo o popup | Veja [Padrões de UI](/docs/padroes/ui) |
+| Aviso “Missing dataset or apiKey” no servidor | Sem chaves do Axiom em desenvolvimento | Esperado; os logs só não são enviados |
+| `localStorage` ou canvas indefinidos no servidor | Código de cliente rodando no SSR | Monte no cliente (`useEffect`), como em `BotAvatar` |

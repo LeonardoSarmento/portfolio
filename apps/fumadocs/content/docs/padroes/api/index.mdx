@@ -1,0 +1,66 @@
+---
+title: "Padrões da API (tRPC)"
+description: "Arquitetura, pastas, regras, cliente, performance e auditoria da API em packages/api."
+icon: Plug
+---
+
+Este é o conjunto de padrões para a camada de API do projeto. Ele vem da **documentação oficial do tRPC v11** (lida pelo índice `llms.txt` do site), das **skills que os próprios pacotes `@trpc/*` distribuem** (versão 11.36.6, a instalada), da **documentação do Hono** e do pacote `@hono/trpc-server`, e da leitura do código atual.
+
+## O que é a API deste projeto
+
+Um contrato tipado entre o `apps/web` e o servidor, **sem geração de código**: o tipo `AppRouter` viaja do servidor para o cliente só em tempo de compilação. O servidor é um Worker com Hono; o tRPC entra como um middleware em `/trpc/*`.
+
+| Camada | Onde fica | Responsabilidade |
+| --- | --- | --- |
+| Contrato e regras de acesso | `packages/api` | Procedimentos, entradas e saídas validadas, middlewares de autorização, tipo `AppRouter` |
+| Transporte e preocupações HTTP | `apps/server` (Hono) | CORS, logs, limites de corpo, `fetchRequestHandler` via `@hono/trpc-server`, criação do contexto |
+| Dados | `packages/db` | Drizzle e D1 |
+| Sessão | `packages/auth` | Quem é o usuário (ver [Better Auth](/docs/padroes/auth)) |
+| Consumo | `apps/web` | Cliente tRPC, integração com TanStack Query |
+
+## Leia nesta ordem
+
+<Cards>
+  <Card title="Arquitetura" href="/docs/padroes/api/arquitetura">
+    O ciclo de uma chamada, o que roda onde e as fronteiras de confiança.
+  </Card>
+  <Card title="Organização de pastas" href="/docs/padroes/api/organizacao">
+    Como dividir routers, serviços e esquemas; regras de dependência.
+  </Card>
+  <Card title="Regras" href="/docs/padroes/api/regras">
+    Dezoito regras (RPC1 a RPC18): procedimentos, contexto, entrada, erros, cache, lotes, testes.
+  </Card>
+  <Card title="Cliente e integração" href="/docs/padroes/api/cliente">
+    Links, cookies, integração com TanStack Query, tipos e erros no cliente.
+  </Card>
+  <Card title="Performance" href="/docs/padroes/api/performance">
+    Contexto barato, lotes, paginação, cache HTTP, tamanho do pacote e custo de tipos.
+  </Card>
+  <Card title="Fontes e limites" href="/docs/padroes/api/fontes-e-limites">
+    Onde as fontes divergem, o que a documentação não diz e o que não li.
+  </Card>
+  <Card title="Auditoria do código atual" href="/docs/padroes/api/auditoria">
+    O que o código de hoje faz diferente das regras, com correção e prioridade.
+  </Card>
+</Cards>
+
+## As dez regras que resumem tudo
+
+1. **Uma só instância do `initTRPC`**, em um arquivo, exportando só `router` e os procedimentos base.
+2. **Três procedimentos base:** público, protegido (tem sessão) e do autor (é o autor). Todo procedimento nasce de um deles.
+3. **A segurança está no procedimento**, nunca na rota do web. Escrita e dado privado só por `protectedProcedure` ou `authorProcedure`.
+4. **Todo `input` é validado com Zod e tem limites** (tamanho máximo de texto e de lista).
+5. **Procedimento fino:** a lógica vive em funções de serviço, que o procedimento chama. Procedimento não chama procedimento.
+6. **Erros têm contrato:** `TRPCError` com o código certo, mensagem genérica para falhas internas e `onError` registrando tudo no log.
+7. **Nunca `Cache-Control: public`** em resposta que dependa de identidade.
+8. **Lotes e corpos têm teto** dos dois lados (`maxBatchSize` e `maxItems`).
+9. **Sem transformador** por enquanto: JSON puro, datas como texto ISO ([ADR 0028](/docs/decisoes/api/0028-serializacao-json-sem-transformador)).
+10. **O cliente importa só tipos** do servidor e nunca escreve chaves de query à mão.
+
+## Marcações usadas nas regras
+
+Cada regra tem um código (`RPC3`) e a origem entre colchetes: **[Oficial]** documentação do tRPC ou do Hono, **[Skill]** skills distribuídas nos pacotes, **[Tipos]** conferido nos tipos instalados, **[Projeto]** decisão nossa.
+
+## Decisões relacionadas
+
+[0026 Procedimentos base e contexto](/docs/decisoes/api/0026-procedimentos-base-e-contexto), [0027 Contrato de erros](/docs/decisoes/api/0027-contrato-de-erros), [0028 Serialização](/docs/decisoes/api/0028-serializacao-json-sem-transformador), [0029 Lotes, corpos e cache](/docs/decisoes/api/0029-lotes-corpos-e-cache), [0030 Camada de serviços](/docs/decisoes/api/0030-camada-de-servicos-e-testes). A fronteira de autorização está em [0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao) e o consumo no web em [0012](/docs/decisoes/frontend/0012-query-como-fonte-do-estado-do-servidor) e [0013](/docs/decisoes/frontend/0013-loaders-aquecem-o-cache).

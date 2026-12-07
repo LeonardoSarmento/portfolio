@@ -1,0 +1,185 @@
+---
+title: "Regras da API"
+description: "RPC1 a RPC18: instância, procedimentos base, contexto, entrada, erros, cache, lotes, cliente, testes e versões."
+icon: ListChecks
+---
+
+Versões instaladas: `@trpc/server`, `@trpc/client` e `@trpc/tanstack-react-query` 11.36.6; `@hono/trpc-server` 0.4.2; `hono` 4.13.23; `zod` 4.6.7. Fontes: [documentação do tRPC](https://trpc.io/docs), skills em `node_modules/@trpc/*/skills`, [documentação do Hono](https://hono.dev/docs) e os tipos instalados.
+
+<Callout type="info" title="Valores padrão relevantes (documentação oficial)">
+  `allowBatching` verdadeiro · `allowMethodOverride` falso · `maxBatchSize` e `maxBodySize` **sem limite** declarado · cliente: `maxURLLength` e `maxItems` **infinitos** · `isDev` igual a `process.env.NODE_ENV !== 'production'` (controla o `stack` na resposta) · sem transformador, tRPC usa `JSON.stringify` (datas viram texto, `Map` e `Set` viram objeto vazio) · `httpBatchStreamLink` no Workers exige a flag `streams_enable_constructors`.
+</Callout>
+
+## Instância e procedimentos
+
+### RPC1. Uma instância, um arquivo
+
+- Chame `initTRPC.context<Context>().create(...)` **uma vez**, em `trpc.ts`. Exporte `router` e os procedimentos base. **[Oficial, Skill]**
+- Duas instâncias com transformador ou formatador diferentes fazem `mergeRouters` lançar erro. **[Oficial]**
+- Exporte do cliente **só o tipo**: `export type AppRouter = typeof appRouter` e `import type` no web. **[Oficial]**
+- Não exporte `t` inteiro. **[Projeto]**
+
+### RPC2. Três procedimentos base
+
+```ts title="packages/api/src/trpc.ts"
+export const publicProcedure = t.procedure;
+
+export const protectedProcedure = t.procedure.use(({ ctx, next }) => {
+  if (!ctx.session) throw new TRPCError({ code: "UNAUTHORIZED" });
+  return next({ ctx: { session: ctx.session } });
+});
+
+export const authorProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (!isAuthor(ctx.session.user)) throw new TRPCError({ code: "FORBIDDEN" });
+  return next();
+});
+```
+
+- `UNAUTHORIZED` (401): não está logado. `FORBIDDEN` (403): está logado e não pode. **[Oficial]**
+- Cada papel é construído **sobre** o anterior, para o estreitamento de tipo se acumular. **[Oficial]**
+- Todo procedimento do projeto parte de um desses três. Nunca `t.procedure` direto em um router. **[Projeto]**
+- Ver [ADR 0026](/docs/decisoes/api/0026-procedimentos-base-e-contexto) e [ADR 0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao).
+
+### RPC3. Router por recurso, procedimento fino
+
+- Aninhe com `router({ posts: postsRouter })`; o caminho é `posts.list`. Para fundir routers planos, `mergeRouters` (lança erro em caminho duplicado). **[Oficial]**
+- Routers grandes podem ser carregados sob demanda com `lazy(() => import("./posts"))`. Meça antes de adotar. **[Oficial]**
+- O resolver **valida, autoriza, chama o serviço e devolve**. Regra de negócio fica em `services/`. **[Projeto]**
+- **Nunca chame um procedimento de dentro de outro** (nem com `createCaller`). Extraia uma função compartilhada. **[Oficial, Skill]**
+
+## Contexto
+
+### RPC4. Contexto pequeno e sem requisição
+
+- Declare o tipo com `initTRPC.context<Context>()`. Derive `Context` do retorno da fábrica quando possível. **[Oficial]**
+- Separe o **contexto interno** (o que não depende de requisição: `db`, `session`) do **externo** (`req`, `resHeaders`). Testes e chamadas no servidor usam o interno. **[Oficial]**
+- **Não lance erro** em `createContext` por token ausente ou inválido: isso derruba também os procedimentos públicos da mesma requisição. Devolva `session: null`. **[Oficial, Skill]**
+- `createContext` roda **uma vez por requisição HTTP**; o lote compartilha. Não guarde nele dados que mudam de chamada para chamada. **[Oficial]**
+- Um objeto muito grande no contexto (um cliente de ORM inteiro) aumenta o custo de checagem de tipos. Meça o `tsc`. **[Oficial]**
+- No `@hono/trpc-server`, `createContext` recebe `(opts, c)` e o resultado é **mesclado** com `env: c.env`; **não use a chave `env`** nem outra que colida. **[Tipos, leitura da fonte do pacote]**
+
+### RPC5. Middlewares
+
+- Todo middleware **retorna** `opts.next(...)`. Esquecer o retorno gera `INTERNAL_SERVER_ERROR`. **[Oficial, Skill]**
+- Para estender o contexto, passe **só as chaves novas ou trocadas** em `opts.next({ ctx })`; o resto se mescla. **[Oficial]**
+- **Não envolva `opts.next()` em `try/catch`**: ele não lança, resolve com `{ ok: false, error }`. Confira `result.ok`. **[Oficial, Skill]**
+- Antes de `.input()`, `opts.input` é `undefined`; use `await opts.getRawInput()`. **[Oficial]**
+- Para middleware reutilizável de terceiros, `.concat()`. `experimental_standaloneMiddleware` está obsoleto; `unstable_pipe` exige contextos compatíveis. **[Oficial]**
+
+## Entrada e saída
+
+### RPC6. Validação com limites
+
+- Todo procedimento com argumentos usa `.input(schema)` (Zod; qualquer biblioteca Standard Schema serve). Falha de entrada vira `BAD_REQUEST` com o erro do validador em `cause`. **[Oficial]**
+- **Coloque limites**: `z.string().max(...)`, `z.array(...).max(...)`, números com `min` e `max`, paginação com teto. Zod sozinho não limita o tamanho. **[Projeto]**
+- `z.object()` **remove chaves desconhecidas**; isso vale também para `.output()`. Use `.output()` quando a linha do banco tiver campos que não podem sair (hash, e-mail de terceiros). Falha de saída vira `INTERNAL_SERVER_ERROR`. **[Oficial]**
+- `.input()` encadeados só se fundem para objetos; a chave posterior vence. Uma entrada opcional só pode ser encadeada depois de outra opcional. **[Oficial]**
+- Validador escrito à mão só com motivo claro. **[Skill]**
+- **Identidade nunca vem da entrada.** O autor de um post é `ctx.session.user.id`, não um campo do corpo. **[Projeto]**
+
+### RPC7. Autorização por recurso
+
+- Para um recurso identificado por parâmetro, confira que ele **pertence** ao usuário da sessão. Um `id` válido prova formato, não posse. **[Projeto, ADR 0016]**
+- Quando negar acesso a um recurso alheio, prefira `NOT_FOUND` a `FORBIDDEN` se a existência dele for sensível. **[Projeto]**
+
+## Erros
+
+### RPC8. Códigos de erro
+
+Use `new TRPCError({ code, message })`. Tabela oficial (código e status HTTP): `BAD_REQUEST` 400 (também `PARSE_ERROR`), `UNAUTHORIZED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404, `METHOD_NOT_SUPPORTED` 405, `TIMEOUT` 408, `CONFLICT` 409, `PRECONDITION_FAILED` 412, `PAYLOAD_TOO_LARGE` 413, `UNSUPPORTED_MEDIA_TYPE` 415, `UNPROCESSABLE_CONTENT` 422, `PRECONDITION_REQUIRED` 428, `TOO_MANY_REQUESTS` 429, `CLIENT_CLOSED_REQUEST` 499, `INTERNAL_SERVER_ERROR` 500, `NOT_IMPLEMENTED` 501, `BAD_GATEWAY` 502, `SERVICE_UNAVAILABLE` 503, `GATEWAY_TIMEOUT` 504. **[Oficial]**
+
+No projeto: `UNAUTHORIZED` e `FORBIDDEN` como em RPC2; `NOT_FOUND` para recurso inexistente; `CONFLICT` para duplicidade (por exemplo, slug repetido); `TOO_MANY_REQUESTS` para limite de envio do contato; `BAD_REQUEST` só pela validação. **[Projeto]**
+
+### RPC9. Contrato de erro (`errorFormatter` e `isDev`)
+
+- Defina `isDev` **explicitamente** em `initTRPC.create`. O padrão depende de `process.env.NODE_ENV`, e **não verifiquei** o valor disso em Workers. O `stack` só vai na resposta quando `isDev` é verdadeiro. **[Oficial, lacuna]**
+- Qualquer erro que **não** seja `TRPCError` vira `INTERNAL_SERVER_ERROR` com a **mensagem original ainda enviada ao cliente**. Troque a mensagem no `errorFormatter`. **[Oficial]**
+- Exponha os problemas do Zod só em `BAD_REQUEST`, via `error.cause.flatten()` em `data.zodError`. **[Oficial]**
+
+```ts
+errorFormatter({ shape, error }) {
+  return {
+    ...shape,
+    message:
+      error.code === "INTERNAL_SERVER_ERROR" ? "Erro interno" : shape.message,
+    data: {
+      ...shape.data,
+      zodError:
+        error.code === "BAD_REQUEST" && error.cause instanceof ZodError
+          ? error.cause.flatten()
+          : null,
+    },
+  };
+}
+```
+
+- Ver [ADR 0027](/docs/decisoes/api/0027-contrato-de-erros).
+
+### RPC10. Registrar erros (`onError`)
+
+- O `onError` do adaptador recebe `{ error, type, path, input, ctx, req }` para **todos** os erros; é o lugar de registrar. No `@hono/trpc-server` as opções restantes passam para o `fetchRequestHandler`. **[Oficial, Tipos]**
+- Registre com o `evlog` do projeto: caminho, tipo, código, usuário. **Nunca** o `input` inteiro (pode ter texto privado). **[Projeto]**
+- Erros 5xx são falha do sistema (alerta); 4xx são do cliente (contagem). **[Projeto]**
+- Falha dentro do `onError` não pode derrubar a resposta. **[Projeto]**
+
+## Transporte
+
+### RPC11. Cache HTTP
+
+- Queries são `GET`; cabeçalhos de cache entram por `responseMeta` do adaptador, que roda **uma vez por resposta HTTP** (com lote, vale para o lote inteiro). **[Oficial]**
+- Só marque cache quando **todas** as chamadas do lote forem públicas, o tipo for `query` e não houver erros. Para respostas em fluxo, use `!eagerGeneration && errors.length === 0`. **[Oficial, Skill]**
+- **Nunca** `public` em resposta que dependa de cookie ou de sessão. Use `private` ou `no-store`. **[Oficial, ADR 0016]**
+- Para cachear queries públicas, separe-as do lote com `splitLink` e `httpLink`. **[Oficial]**
+- Se a resposta de um procedimento público varia por cookie (por exemplo, mostra "rascunho" ao autor), ela **não é pública**. **[Projeto]**
+
+### RPC12. Lotes e corpos
+
+- `maxBatchSize` no servidor rejeita lotes maiores com `400`; o `maxItems` do cliente deve ser **igual ou menor**. `maxURLLength` no cliente evita erros `413`, `414` ou `404` por URL longa. Os padrões são sem limite. **[Oficial]**
+- O corpo de `POST` não tem teto no tRPC com o adaptador de `fetch`; no Hono use o middleware `bodyLimit({ maxSize })`. **[Oficial, lacuna: o padrão da resposta de erro do `bodyLimit` não consta na página]**
+- Procedimentos que aceitam arquivos precisam de `httpLink` (os links em lote enviam `FormData` como objeto vazio) e de `splitLink`. Fora do escopo agora. **[Skill]**
+
+### RPC13. Transformador
+
+- Sem transformador, datas chegam como **texto**. Se adotar um, use o **mesmo** no servidor e em **todo** link terminal (os dois ramos de um `splitLink`), e **nunca** em `createTRPCClient`. **[Oficial]**
+- Se hidratar o cache do Query à mão, configure também `serializeData` e `deserializeData`. **[Oficial]**
+- Decisão atual: sem transformador ([ADR 0028](/docs/decisoes/api/0028-serializacao-json-sem-transformador)). **[Projeto]**
+
+### RPC14. Subscriptions
+
+- O tRPC recomenda SSE (`httpSubscriptionLink`) em vez de WebSocket, e `observable()` está obsoleto (sai na v12). **[Oficial]**
+- **Nenhuma fonte lida diz** se subscriptions funcionam em Workers com este adaptador. Não use até testar em um deploy real. **[Lacuna]**
+- O caso de uso do projeto (atualizar a caixa de entrada) se resolve com Query e `staleTime`. **[Projeto]**
+
+## Cliente
+
+### RPC15. Cliente e integração com Query
+
+- Importe o roteador **só como tipo**. `createTRPCClient<AppRouter>` (ou `routerType`) mantém os procedimentos tipados. **[Oficial, Skill]**
+- Use `trpc.x.queryOptions()`, `mutationOptions()`, `queryKey()`, `queryFilter()` e `pathFilter()`. **Não escreva chaves à mão**: não casam com os filtros. **[Oficial, Skill]**
+- Não use os hooks clássicos (`trpc.x.useQuery`, `useUtils`) neste pacote. **[Oficial]**
+- Crie o `QueryClient` **por requisição no servidor** e reaproveite no navegador; um cliente de módulo sob SSR vaza cache entre usuários. **[Oficial, Skill]**
+- `credentials: "include"` no `fetch` do link é o que envia o cookie entre origens. **[Projeto]**
+- Detalhes em [Cliente e integração](/docs/padroes/api/cliente).
+
+## Testes e versões
+
+### RPC16. Testes sem HTTP
+
+- `t.createCallerFactory(appRouter)` e `createCaller(ctx)`: chamam procedimentos sem HTTP. O caller **não executa** o `createContext` do adaptador: passe um contexto interno completo. **[Oficial]**
+- Um contexto vazio `{}` falha nos procedimentos protegidos com `UNAUTHORIZED`; use `{ session: { user: ... } }`. **[Skill]**
+- Teste de segurança obrigatório para cada escrita: **sem sessão** (nega), **com sessão de quem não é o autor** (nega) e **com o autor** (aceita). **[Projeto, ADR 0016]**
+- Teste de contrato de erro: `BAD_REQUEST` traz `zodError`; falha interna traz mensagem genérica. **[Projeto]**
+
+### RPC17. Versões
+
+- `@trpc/server`, `@trpc/client` e `@trpc/tanstack-react-query` **na mesma versão**, todos pelo `catalog`. **[Projeto]**
+- `@hono/trpc-server` é uma biblioteca separada, pré-1.0: fixe a versão exata ([ADR 0019](/docs/decisoes/produto-e-stack/0019-versoes-pre-1-0-e-skills)). **[Projeto]**
+- APIs marcadas `unstable_` ou `experimental_` pela documentação (handles de prefetch, `unstable_pipe`, streaming de queries) **não entram** sem ADR. **[Oficial, Projeto]**
+
+### RPC18. Hono ao redor do tRPC
+
+- Ordem dos middlewares: **log → CORS → limites → rotas**. A ordem é a de registro. **[Oficial]**
+- Defina `app.onError` e `app.notFound` para uma resposta previsível fora do tRPC. Para erro HTTP use `HTTPException`; `getResponse()` não inclui cabeçalhos já definidos com `c.header`. **[Oficial]**
+- Declare `endpoint` explicitamente no `trpcServer`; se omitido, é derivado do caminho montado, com `/trpc` como último recurso. **[Tipos, leitura da fonte do pacote]**
+- Use `secureHeaders()` e `requestId()` do Hono se não houver equivalente. **[Oficial]**
+- O preset padrão `hono` é o indicado para Workers (os isolates persistem depois de iniciar). **[Oficial]**

@@ -1,0 +1,57 @@
+---
+title: "0016 · Fronteira de autorização"
+description: "Guarda de rota é conforto de navegação; a segurança está no servidor."
+icon: ShieldCheck
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [Router R8](/docs/padroes/tanstack/router), [Start S1, S3, S4, S5](/docs/padroes/tanstack/start)
+
+## Contexto
+
+O editor, os rascunhos e a caixa de mensagens são só do autor. O template traz uma guarda de rota (`_auth`, com `ssr: false`) que redireciona quem não está logado. Isso protege a **navegação**, não os **dados**: server functions e procedimentos tRPC são alcançáveis sem passar por nenhuma rota. As skills do TanStack tratam isto como um erro **crítico**.
+
+## Decisão
+
+Há duas camadas, com papéis diferentes:
+
+| Camada | Papel | Onde |
+| --- | --- | --- |
+| **Guarda de rota** | Conforto: evita ver telas vazias ou com clarão de conteúdo protegido | `beforeLoad` do layout `_auth` |
+| **Fronteira de dados** | **Segurança:** é aqui que se nega acesso | `protectedProcedure` (tRPC) e middleware em toda server function |
+
+Regras:
+
+1. **Toda escrita e todo dado privado passam por `protectedProcedure` ou por server function com middleware de autenticação.** Sem exceção para "rota que já é protegida".
+2. **Autorização, não só autenticação:** estar logado não basta. Para um recurso identificado por parâmetro, confira que ele **pertence a** `ctx.session.user` (ou que o usuário é o autor). Um UUID ou slug válido prova **formato**, não posse.
+3. **Este site tem um único autor.** Além de "logado", exija "é o autor" (por exemplo, uma lista de e-mails permitidos ou um papel no banco) em tudo que escreve. Fechar o cadastro aberto é pré-requisito de qualquer deploy ([decisões em aberto, item 10](/docs/decisoes/em-aberto)).
+4. **Nunca confie em dados enviados pelo cliente como identidade** (`sendContext`, cabeçalhos, campos de formulário). A sessão vem do cookie, lida no servidor.
+5. **A página pública de login** não vaza dado protegido por título, texto, parâmetros ou estado serializado do loader.
+6. **Redirecionamento seguro:** o destino de retorno (`redirect`) só é aceito se começar com `/` e **não** com `//`.
+7. **Cookies:** `httpOnly`, `secure`, com `sameSite: 'none'` por causa das origens separadas (web e servidor), o que **exige HTTPS** e `CORS_ORIGIN` exato. O Better Auth define os atributos.
+8. **CSRF:** em requisições que não são GET, comparar o `Origin` completo (esquema, host e porta) em middleware global.
+9. **Limite de taxa** em login, cadastro, recuperação de senha e no formulário de contato.
+10. **Respostas por identidade nunca são `Cache-Control: public`.** Use `private` com `Vary: Cookie, Authorization`, ou `no-store`.
+11. **Login:** revogar as sessões existentes e emitir uma nova (rotação). **Reset de senha:** mesma resposta e mesmo trabalho com ou sem usuário existente.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Confiar na guarda de rota | Qualquer pessoa pode chamar a server function ou o procedimento diretamente |
+| Checar autenticação no componente | Causa um clarão de conteúdo protegido e continua sem proteger os dados |
+| Cadastro aberto com revisão manual | O site tem um autor; contas extras só ampliam a superfície |
+
+## Consequências
+
+- Todo novo procedimento de escrita nasce `protectedProcedure` **e** com checagem de "é o autor".
+- Testes de segurança chamam o procedimento **sem cookie** e confirmam que nada privado volta, e **com a sessão de outra pessoa** e confirmam a negação.
+- Este ADR cobre a fronteira entre guarda de rota e dados. Sessões, limites, cookies, plugins e a operação do Better Auth estão em [Padrões Better Auth](/docs/padroes/auth).
+- A guarda de rota continua útil: mantém o autor fora de telas vazias e preserva o destino de retorno.
+
+## Desdobramento
+
+O padrão completo de autenticação (arquitetura, regras, performance e operação) está em [Padrões Better Auth](/docs/padroes/auth). O cadastro e a identificação do autor estão no [ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao); cookies e domínios no [ADR 0021](/docs/decisoes/auth/0021-cookies-e-dominios).
+
+## Quando revisitar
+
+Se o site ganhar mais de um papel (por exemplo, colaboradores): trocar "é o autor" por permissões (`hasRole`, `hasPermission`) e documentar o modelo.

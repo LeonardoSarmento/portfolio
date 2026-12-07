@@ -1,0 +1,66 @@
+---
+title: "Padrões do banco (Drizzle e D1)"
+description: "Esquema, migrações, acesso a dados, limites do D1, performance e auditoria de packages/db."
+icon: Database
+---
+
+Este é o conjunto de padrões para a camada de dados. Ele vem da **documentação oficial do Drizzle ORM** (linha 1.0 RC, a instalada), das **skills que o `drizzle-kit` distribui**, da **documentação do Cloudflare D1** e da leitura do código atual, conferida com os tipos e o código instalados de `drizzle-orm` 1.0.0-rc.6.
+
+## O que é a camada de dados deste projeto
+
+Um banco **SQLite no Cloudflare D1**, acessado só pelo Worker do servidor, com o Drizzle como ORM. Hoje guarda as tabelas do Better Auth (`user`, `session`, `account`, `verification`); depois guardará posts e mensagens ([ADR 0006](/docs/decisoes/produto-e-stack/0006-conteudo-em-markdown)).
+
+| Peça | Onde fica | Responsabilidade |
+| --- | --- | --- |
+| Esquema e relações | `packages/db/src/schema`, `relations.ts` | Tabelas, índices, chaves, relações v2 |
+| Cliente | `packages/db/src/index.ts` (`createDb`) | `drizzle(env.DB, { relations })` |
+| Migrações | `packages/db/src/migrations` | SQL gerado pelo `drizzle-kit`, aplicado pelo Alchemy no deploy |
+| Aplicação das migrações | `packages/infra` (Alchemy) | `Cloudflare.D1.Database` com `migrations` |
+| Consumo | `packages/auth`, `packages/api`, `apps/server` | Recebem o `Database`; nunca criam o próprio cliente |
+
+## Leia nesta ordem
+
+<Cards>
+  <Card title="Arquitetura" href="/docs/padroes/db/arquitetura">
+    Como o D1 funciona, o ciclo de uma consulta e as fronteiras.
+  </Card>
+  <Card title="Organização de pastas" href="/docs/padroes/db/organizacao">
+    Estrutura de packages/db, o que é gerado e regras de dependência.
+  </Card>
+  <Card title="Regras" href="/docs/padroes/db/regras">
+    Dezoito regras (DB1 a DB18): esquema, tipos, restrições, índices, consultas, escrita, limites.
+  </Card>
+  <Card title="Migrações" href="/docs/padroes/db/migracoes">
+    drizzle-kit gera, o Alchemy aplica: fluxo, o que nunca fazer e recuperação.
+  </Card>
+  <Card title="Performance" href="/docs/padroes/db/performance">
+    Linhas lidas e escritas, índices, lotes, réplicas e o que medir.
+  </Card>
+  <Card title="Fontes e limites" href="/docs/padroes/db/fontes-e-limites">
+    Onde as fontes divergem, o que a documentação não diz e o que não li.
+  </Card>
+  <Card title="Auditoria do código atual" href="/docs/padroes/db/auditoria">
+    O que o código de hoje faz diferente das regras, com correção e prioridade.
+  </Card>
+</Cards>
+
+## As dez regras que resumem tudo
+
+1. **O D1 não aceita `BEGIN` nem `COMMIT`.** Escritas que precisam ser atômicas usam `db.batch([...])`, não `db.transaction`.
+2. **Migração é SQL gerado, versionado, linear e imutável.** Nunca editar uma migração aplicada.
+3. **Quem aplica migração é o Alchemy**, no deploy. `drizzle-kit push` só em banco local descartável.
+4. **A restrição mora no banco:** `NOT NULL`, `UNIQUE`, chave estrangeira com `onDelete` explícito, `CHECK`.
+5. **Todo filtro e toda chave estrangeira tem índice**, e o plano de consulta é conferido.
+6. **Custo é linha lida**, não linha devolvida: consulta sem índice lê a tabela inteira e é cobrada.
+7. **Limites do D1 são desenho:** 100 parâmetros por consulta, 100 KB por comando, 2 MB por linha, 30 s por consulta.
+8. **Tempo em milissegundos UTC** (`integer` com `timestamp_ms`); JSON como `text`, não `blob`.
+9. **Nunca montar SQL com texto vindo de fora.** Valores sempre parametrizados.
+10. **Uma só versão do `drizzle-orm` e do `drizzle-kit`**, fixa, e uma só cópia física.
+
+## Marcações usadas nas regras
+
+Cada regra tem um código (`DB3`) e a origem entre colchetes: **[Oficial]** documentação do Drizzle ou do Cloudflare, **[Skill]** skills do `drizzle-kit`, **[Código]** conferido no código instalado, **[Projeto]** decisão nossa.
+
+## Decisões relacionadas
+
+[0031 Convenções do esquema](/docs/decisoes/banco/0031-convencoes-do-esquema), [0032 Migrações](/docs/decisoes/banco/0032-migracoes-gerar-e-aplicar), [0033 Escritas atômicas no D1](/docs/decisoes/banco/0033-escritas-atomicas-no-d1), [0034 Acesso a dados](/docs/decisoes/banco/0034-acesso-a-dados), [0035 Ambientes, backup e recuperação](/docs/decisoes/banco/0035-ambientes-backup-e-recuperacao).

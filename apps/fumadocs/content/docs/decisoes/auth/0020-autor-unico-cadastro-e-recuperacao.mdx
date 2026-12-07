@@ -1,0 +1,42 @@
+---
+title: "0020 · Autor único: cadastro, bootstrap e recuperação"
+description: "O cadastro é uma operação de bootstrap restrita ao e-mail do autor; recuperação é operacional."
+icon: ShieldCheck
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [BA7, BA8](/docs/padroes/auth/regras) · **Relacionado:** [ADR 0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao)
+
+## Contexto
+
+O site tem **um único autor**; visitantes não têm conta. Hoje o cadastro está aberto e a tela de login abre no cadastro: qualquer pessoa cria uma conta e entra nas rotas protegidas. O Better Auth não tem uma opção nativa de "fechar o cadastro depois do primeiro usuário"; oferece `emailAndPassword.disableSignUp`, `disabledPaths` e `databaseHooks.user.create.before`. A CLI `create-admin` exige o plugin `admin` e um banco acessível pela CLI, e **a documentação não a descreve com D1**.
+
+## Decisão
+
+1. **Cadastro fechado por padrão:** `emailAndPassword.disableSignUp: true`, e `disabledPaths` para `/sign-up/email` quando o bootstrap terminar.
+2. **Trava por e-mail:** `databaseHooks.user.create.before` lança `APIError` para qualquer e-mail diferente de `AUTHOR_EMAIL`. É **determinística**: não depende de contar usuários, que poderia correr com cadastros simultâneos.
+3. **Bootstrap controlado:** uma variável `ALLOW_SIGNUP=true` abre o cadastro **temporariamente**; o autor cria a conta com o e-mail certo; a variável é removida e o site reimplantado. Passo a passo em [Segurança e operação](/docs/padroes/auth/seguranca-e-operacao#criar-o-autor-bootstrap).
+4. **Quem é o autor** é decidido pelo e-mail da conta (e, no `packages/api`, por um procedimento `authorProcedure` que confere a identidade, **além** de `protectedProcedure`). Não adotamos o plugin `admin` porque há um papel só.
+5. **Recuperação por operação, não por e-mail:** sem provedor de e-mail, "esqueci a senha" não existe. Se a senha se perder, apaga-se o usuário no D1 e refaz-se o bootstrap.
+6. **Sem verificação de e-mail** (`requireEmailVerification` desligado): não há provedor, e o e-mail é o do próprio dono.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Deixar o cadastro aberto e checar o papel nos procedimentos | Qualquer pessoa teria conta, sessão e superfície de ataque; e a tela de cadastro é um convite |
+| Trava por contagem ("só se não houver usuários") | Pode correr com pedidos simultâneos; a documentação a descreve como inferência frágil |
+| Plugin `admin` com papéis | Útil com vários papéis; aqui acrescenta tabelas, endpoints e superfície sem necessidade |
+| Provedor de e-mail com recuperação de senha | Resolve o esquecimento, mas introduz dependência, custo e novos fluxos; fica como evolução |
+| `create-admin` da CLI | Não descrita com D1 na documentação; não contamos com ela |
+
+## Consequências
+
+- Perder a senha exige mexer no banco (aceitável para um autor; registrado como custo).
+- O e-mail do autor é configuração, não código: `AUTHOR_EMAIL` vai para o `.env.schema` e para o Alchemy.
+- A janela de bootstrap é curta e planejada, e a trava por e-mail a protege.
+- A tela de login deixa de abrir no cadastro; o cadastro só aparece enquanto `ALLOW_SIGNUP` estiver ligado.
+- Testes: cadastro com e-mail alheio **falha**; cadastro com o e-mail do autor **passa** com `ALLOW_SIGNUP=true`; sem a variável, **todos** falham.
+
+## Quando revisitar
+
+Se entrar mais de uma pessoa (colaboradores): papéis com o plugin `admin` ou permissões próprias. Se a recuperação por operação virar incômodo: provedor de e-mail, `sendResetPassword` e `revokeSessionsOnPasswordReset`.

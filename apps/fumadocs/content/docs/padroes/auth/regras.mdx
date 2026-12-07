@@ -1,0 +1,183 @@
+---
+title: "Regras do Better Auth"
+description: "BA1 a BA17: segredos, origens, cookies, sessão, senha, cadastro, limite de taxa, hooks, plugins e versões."
+icon: ListChecks
+---
+
+Versão instalada: `better-auth` 1.7.29, `@better-auth/core` 1.7.29 e `@better-auth/drizzle-adapter` 1.7.29. Fontes: [documentação oficial](https://www.better-auth.com/docs), skills `better-auth-best-practices`, `better-auth-security-best-practices` e `email-and-password-best-practices`, e os tipos instalados. Valores padrão seguem a página de opções da documentação.
+
+<Callout type="info" title="Valores padrão relevantes (documentação oficial)">
+  `session.expiresIn` 7 dias · `session.updateAge` 1 dia · `session.freshAge` 1 dia · `session.cookieCache.enabled` desligado · `rateLimit` ligado só em produção, janela de 10 s e máximo de 100 · `/sign-in/email` limitado a 3 por 10 s · `emailAndPassword.minPasswordLength` 8 e `maxPasswordLength` 128 · `resetPasswordTokenExpiresIn` 3600 s · `advanced.disableCSRFCheck` e `disableOriginCheck` falsos · cookies `httpOnly`, `Secure` em produção, `SameSite=Lax` · `account.accountLinking.enabled` verdadeiro.
+</Callout>
+
+## Segredo, URL e origens
+
+### BA1. Segredo
+
+- Defina `BETTER_AUTH_SECRET` com **no mínimo 32 caracteres**, gerado: `openssl rand -base64 32`. **[Oficial, Skill]**
+- Em produção o servidor **lança erro** se o segredo faltar ou for o valor padrão; um segredo curto ou de pouca entropia gera aviso. Use um valor gerado de verdade. **[Oficial, Skill]**
+- **Rotação sem invalidar dados:** `secrets` (lista versionada, a primeira entrada é a atual) ou a variável `BETTER_AUTH_SECRETS`. **[Oficial]**
+- Nunca no repositório. Aqui o segredo vem do `Config.Redacted` do Alchemy e é validado pelo `varlock` (`minLength=32`). **[Projeto]**
+- Para trocar o segredo **e** derrubar todas as sessões: incremente `session.cookieCache.version` e/ou chame `revokeSessions`. **[Oficial]**
+
+### BA2. URL base e origens confiáveis
+
+- **`baseURL` explícito** (via `BETTER_AUTH_URL`); não dependa da inferência pela requisição. **[Oficial]**
+- `basePath` padrão é `/api/auth`; a rota do Hono **tem de coincidir**. **[Oficial]**
+- `trustedOrigins` contém **só origens reais**. Nunca `localhost` em produção. Curingas (`*.exemplo.com`) só com domínios sob controle. **[Oficial]**
+- Se for uma função `(request) => string[]`, ela também roda sem requisição (na inicialização); devolva os padrões quando `request` for `undefined`. **[Oficial]**
+- Origens podem vir de `BETTER_AUTH_TRUSTED_ORIGINS` (separadas por vírgula). **[Skill]**
+- Verifique a instalação com `GET /api/auth/ok`, que responde `{ status: "ok" }`. **[Skill]**
+- `callbackURL`, `redirectTo`, `errorCallbackURL` e `newUserCallbackURL` são validados contra as origens confiáveis; URL inválida recebe 403. **[Skill]**
+
+### BA3. Cookies
+
+- Padrões: `httpOnly`, `Secure` em produção, `SameSite=Lax`, prefixo `better-auth`. **[Oficial]**
+- **Prefira o mesmo site** (domínio próprio, front e API como subdomínios) a `SameSite=None`: `advanced.crossSubDomainCookies: { enabled: true, domain: "exemplo.com" }` com o **domínio mais específico** possível, e as origens em `trustedOrigins`. **[Oficial, ADR 0021]**
+- Safari (ITP) bloqueia cookies de terceiros: se a API ficar em outro domínio, use proxy reverso no domínio do front ou domínio pai compartilhado. **[Oficial]**
+- Ajuste fino de atributos: `advanced.defaultCookieAttributes` (a documentação não traz exemplo de uso entre sites). **[Oficial, Tipos]**
+- `advanced.useSecureCookies: true` força `Secure` sempre. **[Oficial]**
+- `advanced.cookiePrefix` com nome do projeto (`"portfolio"`) evita colisão. **[Projeto]**
+- `crossSubDomainCookies` só se **todos** os subdomínios forem de confiança. **[Skill]**
+
+### BA4. CSRF e origem
+
+- **Mantenha `advanced.disableCSRFCheck` e `advanced.disableOriginCheck` em `false`.** **[Oficial, Skill]**
+- A proteção tem várias camadas: validação do cabeçalho `Origin`, Fetch Metadata e proteção de primeiro login. **[Skill]**
+- **Rotas próprias que chamam `auth.api` pulam essas verificações.** Se uma rota muda estado a partir de um pedido autenticado por cookie, valide a origem você mesmo (`isTrustedOrigin(origin)`). **[Oficial]**
+- Clientes que não são navegador e enviam `Origin` ou `Referer` precisam estar em `trustedOrigins`. **[Oficial]**
+- CORS do Hono: `cors` **antes** da rota de auth, origem explícita, `credentials: true`, nunca `*`. **[Oficial]** (já é assim em `apps/server/src/index.ts`)
+
+## Sessão e senha
+
+### BA5. Sessão
+
+- `session.expiresIn` padrão de 7 dias; cada atualização move a expiração para "agora mais `expiresIn`". **[Oficial]**
+- `session.updateAge` (padrão de 1 dia) define de quanto em quanto tempo a sessão é renovada na leitura. **[Oficial]**
+- `session.freshAge` (padrão de 1 dia) mede a **frescura** pela criação da sessão; `0` desliga a checagem. Para ações sensíveis, use sessão fresca. **[Oficial]**
+- **Cache de sessão** (`session.cookieCache`) é desligado por padrão: ligue com `maxAge` curto (cinco minutos). Estratégias: `compact` (padrão), `jwt`, `jwe`. Use `jwe` se a sessão tiver dado sensível. **[Oficial, Skill, ADR 0023]**
+- Com o cache ligado, **uma sessão revogada continua válida em outros dispositivos até o `maxAge` expirar.** Em ações sensíveis, ignore o cache (`disableCookieCache: true` em `getSession`). **[Oficial]**
+- Passkey, 2FA, vinculação social e troca de telefone **sempre** consultam o banco. **[Oficial]**
+- Revogação: `revokeSession({ token })`, `revokeOtherSessions()`, `revokeSessions()`; `changePassword({ ..., revokeOtherSessions: true })`. **[Oficial]**
+- Para invalidar todas as sessões em cache: incremente `session.cookieCache.version`. **[Oficial]**
+- Leitura no servidor: `auth.api.getSession({ headers })`. `authClient.getSession` no servidor **não lê cookies sozinho**; é preciso repassar os cabeçalhos. **[Oficial]**
+
+### BA6. Senha
+
+- Hash padrão: **scrypt**. Trocar o algoritmo em um sistema com usuários **bloqueia quem tem o hash antigo**: decida antes do primeiro usuário. `password: { hash, verify }`. **[Oficial, Skill]**
+- `emailAndPassword.minPasswordLength` padrão 8; o projeto adota **12**, e `maxPasswordLength` fica no padrão (128). **[Projeto]**
+- Plugin `haveIBeenPwned` (`better-auth/plugins/haveibeenpwned`): rejeita senhas vazadas; só os cinco primeiros caracteres do hash SHA-1 saem do servidor. **[Oficial, Tipos]**
+- `revokeSessionsOnPasswordReset: true` (padrão `false`): uma troca de senha derruba as outras sessões. **[Oficial, Skill]**
+- O limite de **CPU de Workers para scrypt** não está documentado: meça no primeiro deploy ([Performance P9](/docs/padroes/auth/performance#p9-custo-de-cpu-do-scrypt)). **[Projeto]**
+- O formulário e o servidor devem usar **a mesma** política (`policies.ts`). **[Projeto]**
+
+### BA7. Cadastro
+
+- **Cadastro fechado por padrão em produção:** `emailAndPassword.disableSignUp: true`. **[Oficial]**
+- Além disso, `disabledPaths: ["/sign-up/email"]` desliga o endpoint. **[Oficial, Tipos]**
+- **Trava por e-mail:** `databaseHooks.user.create.before` lança `APIError` para qualquer e-mail que não seja o do autor. É determinística. Uma checagem de contagem ("só se não houver usuários") **pode correr** com cadastros simultâneos. **[Oficial]**
+- Um hook `before` que devolve `false` aborta a operação; `APIError` rejeita com mensagem. **[Oficial]**
+- Plugins de login sem senha (`magicLink`, `emailOTP`) têm o **próprio** `disableSignUp` (padrão `false`); se usados, feche também. **[Oficial]**
+- Detalhes do bootstrap: [ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao) e [Segurança e operação](/docs/padroes/auth/seguranca-e-operacao).
+
+### BA8. E-mail
+
+- `emailVerification.sendVerificationEmail({ user, url, token }, request)` é obrigatório para verificação; `emailAndPassword.sendResetPassword` para recuperação. **[Oficial]**
+- `requireEmailVerification: true` bloqueia o login até a verificação e exige provedor de e-mail. **[Oficial, Skill]**
+- **Não faça `await` do envio**: o tempo de resposta denuncia se a conta existe. Em Workers, use `waitUntil`. **[Oficial]**
+- Se `sendVerificationEmail` lançar erro, o cadastro **continua** (o erro só é registrado). Para rejeitar o cadastro, use `databaseHooks.user.create.before`. **[Oficial]**
+- Com `requireEmailVerification` ou `autoSignIn: false`, o cadastro responde igual para e-mail novo e existente (proteção contra enumeração). **[Oficial]**
+- Mensagens de erro de login **genéricas** ("credenciais inválidas"). **[Skill]**
+- O projeto **não tem provedor de e-mail** ainda; por isso nem verificação nem recuperação por e-mail estão ativas ([ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao)). **[Projeto]**
+
+## Proteção contra abuso
+
+### BA9. Limite de taxa
+
+- Ligado por padrão **em produção**; janela de 10 s e máximo de 100. Rotas sensíveis já têm regra própria (`/sign-in/email`: 3 por 10 s). **[Oficial]**
+- **Armazenamento:** `rateLimit.storage` aceita `"memory"` (padrão), `"database"` e `"secondary-storage"`. **Memória não serve em serverless** (reinicia, e cada isolate teria seu contador). **[Skill, Oficial]**
+- **Workers KV não serve como `secondaryStorage`** (consistência eventual, expiração mínima de 60 s, sem operações atômicas). **[Oficial: guia da Cloudflare]**
+- Com `"database"`, o contador é uma tabela (`rateLimit`); rode a geração do esquema. `customStorage.consume` precisa checar e incrementar **de forma atômica**. **[Oficial]**
+- **IP do cliente:** `advanced.ipAddress.ipAddressHeaders: ["cf-connecting-ip"]`. Sem isso, o padrão é `x-forwarded-for`, que o cliente pode forjar e que em Workers pode agrupar todos em um balde só. **[Oficial: guia da Cloudflare]**
+- Liste **só** o cabeçalho que o proxy sobrescreve. `ipAddressHeaders: []` faz todos os clientes compartilharem um contador. `disableIpTracking: true` desliga o limitador para todo pedido HTTP. **[Oficial]**
+- `customRules` por caminho (`{ window, max }`, ou `false` para isentar). Chamadas de `auth.api` no servidor **não** são limitadas. **[Oficial]**
+- Resposta limitada traz o cabeçalho `X-Retry-After`. **[Oficial]**
+- Detalhes e custo em D1: [ADR 0024](/docs/decisoes/auth/0024-limite-de-taxa-em-workers), [Performance P7](/docs/padroes/auth/performance#p7-limite-de-taxa-e-leituras-de-sessão).
+
+## Hooks, banco e plugins
+
+### BA10. Hooks e banco
+
+- `hooks.before` e `hooks.after` são **uma função** cada (`createAuthMiddleware`), não listas; ramifique por `ctx.path`. `APIError` e `createAuthMiddleware` vêm de `better-auth/api`. **[Oficial]**
+- `databaseHooks.<user|session|account|verification>.<create|update|delete>.<before|after>`. Os `after` rodam depois da gravação quando o adaptador suporta transações. **[Oficial]**
+- Efeitos colaterais (e-mail, auditoria) **só em hooks `after`**. **[Oficial]**
+- Campos de propriedade do servidor (por exemplo um papel) levam `input: false`, para o cliente não conseguir gravá-los. **[Oficial]**
+- `advanced.database.generateId` aceita função, `false`, `"serial"` ou `"uuid"`; o padrão é UUID gerado pelo Better Auth. **[Oficial]**
+- Defina `modelName` com o nome do **modelo** do ORM, não o da tabela. **[Skill]**
+- O provedor do adaptador (`"sqlite"`) tem de combinar com o driver. **[Skill]**
+- Validação de esquema na primeira utilização: `advanced.database.validateSchema` (padrão `true` fora de produção). **[Oficial]**
+- Auditoria: `databaseHooks.session.create.after`, `account.create.after`, `user.update.after` (compare `oldData`). **[Skill]**
+
+### BA11. Plugins
+
+- Importe **do caminho dedicado**: `better-auth/plugins/two-factor`, `/admin`, `/captcha`, `/haveibeenpwned`, `/username`, `/open-api`. Os caminhos existem na versão instalada. **[Skill, Tipos]**
+- Depois de **adicionar ou mudar** um plugin, rode a geração do esquema de novo. **[Skill]**
+- Plugins de cliente vão em `createAuthClient({ plugins })`, espelhando os do servidor. **[Oficial]**
+- **`openAPI()` fora de produção:** expõe a lista completa de endpoints (`/api/auth/reference`). A própria página o descreve como "em estágio inicial". **[Oficial, Projeto]**
+- `bearer()` e `jwt()` **não são necessários** em um site com sessão por cookie. **[Oficial]**
+- Passkey vive no pacote separado `@better-auth/passkey`. **[Oficial]**
+- 2FA: só os endpoints de **credencial** (`/sign-in/email` e afins) passam pelo desafio. Magic link, passkey e OAuth **não** são protegidos pelo 2FA sem hooks adicionais. **[Oficial]**
+- `tanstackStartCookies()` (de `better-auth/tanstack-start`) é o **último** plugin quando a instância vive dentro do TanStack Start. **[Oficial]**
+
+## Servidor e cliente
+
+### BA12. Servidor (Hono)
+
+- `app.all("/api/auth/*", (c) => auth.handler(c.req.raw))`, registrado **antes** de qualquer rota "pega-tudo", e coerente com `basePath`. **[Oficial]**
+- Sessão em middleware: `auth.api.getSession({ headers: c.req.raw.headers })`. **[Oficial]**
+- Falhas de `auth.api` lançam `APIError`: cheque com `isAPIError` (de `better-auth/api`), **não** `instanceof` (pode haver cópias duplicadas de `better-call`). **[Oficial]**
+- `returnHeaders: true` devolve `{ headers, response }`; `asResponse: true` devolve a `Response` crua. **[Oficial]**
+- O contexto do tRPC chama `auth.api.getSession`, sem rede. **[Projeto]**
+
+### BA13. Cliente
+
+- `createAuthClient({ baseURL })` em **um único arquivo** (`lib/auth-client.ts`). Importe de `better-auth/react` no web e de `better-auth/client` em código que não é React. **[Oficial, Projeto]**
+- Cada chamada devolve `{ data, error }`; o erro tem `message`, `status`, `statusText` e `code`. Os códigos do servidor estão em `authClient.$ERROR_CODES`. **[Oficial]**
+- Com e-mail não verificado, o login devolve **403**. **[Oficial]**
+- `useSession` devolve `data`, `isPending`, `error` e `refetch`. `sessionOptions` padrão: `refetchInterval: 0`, `refetchOnWindowFocus: true`, `refetchWhenOffline: false`. **[Oficial]**
+- **Não chame métodos do cliente no servidor.** **[Oficial]**
+- SSR: `authClient.hydrateSession(initialSession)` com a sessão buscada no servidor evita o clarão de "carregando". **[Oficial]**
+- Em `fetchOptions`, `disableSignal: true` impede que os hooks re-renderizem depois da chamada. **[Oficial]**
+
+### BA14. Tipos
+
+- `"strict": true` no `tsconfig`; pelo menos `strictNullChecks`. `declaration` e `composite` ligados quebram a inferência ("inference exceeding maximum length"). **[Oficial]**
+- Sessão: `typeof auth.$Infer.Session` no servidor e `typeof authClient.$Infer.Session` no cliente. **[Oficial]**
+- Campos extras: `user.additionalFields` no servidor e `inferAdditionalFields<typeof auth>()` no cliente (de `better-auth/client/plugins`). Em projetos separados, `inferAdditionalFields({ user: { role: { type: "string" } } })`. **[Oficial]**
+- Campos extras **não** são totalmente inferidos nos hooks de banco. **[Oficial]**
+- Campos personalizados da sessão não entram no cache e são sempre relidos. **[Skill]**
+
+### BA15. Logs e erros
+
+- `logger.level` padrão `"warn"`; `logger.log` permite enviar ao `evlog`. **[Oficial]**
+- `onAPIError: { throw, onError, errorURL }`: `errorURL` padrão é `/api/auth/error`, que fica no **servidor**; aponte para uma tela de erro do **web**. **[Oficial, Projeto]**
+- O `evlog` já identifica o usuário nos logs com e-mail mascarado e **exclui** `/api/auth/**`. Mantenha. **[Projeto]**
+- Registros de auditoria: login, troca de senha, revogação. **Nunca** o corpo da senha, o token nem o segredo. **[Projeto]**
+- `telemetry.enabled` padrão é `false`; mantenha. **[Oficial]**
+
+### BA16. CLI e migrações
+
+- `npx auth@latest generate` com o adaptador Drizzle (`--adapter drizzle --dialect sqlite`) gera o esquema; depois `drizzle-kit generate` e a migração. **[Oficial, Skill]**
+- A CLI procura `auth.ts` em `./`, `./lib`, `./utils` e `./src`; use `--config` quando o arquivo estiver em `packages/auth/src`. **[Oficial]**
+- Em CI, passe `--yes`. **[Oficial]**
+- `migrate` e `getMigrations` só funcionam com o adaptador **Kysely**; não servem com Drizzle. **[Oficial]**
+- A CLI **não alcança o D1**: aplique migrações pelo Alchemy ou `wrangler`. **[Oficial]**
+
+### BA17. Versões
+
+- `better-auth`, `@better-auth/core` e `@better-auth/drizzle-adapter` **na mesma versão exata**. Hoje estão em 1.7.29. **[Projeto, Tipos]**
+- **Uma só cópia por pacote no bundle.** Cópias duplicadas de `better-auth` ou `@better-auth/core` causam o erro "No request state found", "especialmente em Cloudflare Workers". **[Oficial: FAQ]** Veja a [auditoria AB9](/docs/padroes/auth/auditoria).
+- `better-auth` em `dependencies`, não em `devDependencies`. **[Oficial]**
+- Existe uma linha **1.8 em beta** na documentação; **não** adotar antes de estável. **[Oficial, ADR 0019]**
+- Yarn v1 e pnpm v9 pedem `better-call` fixado na versão do `better-auth`. **[Oficial]**
+- Imports de plugin e de caminho podem mudar entre versões menores: ler as notas antes de atualizar ([ADR 0019](/docs/decisoes/produto-e-stack/0019-versoes-pre-1-0-e-skills)).

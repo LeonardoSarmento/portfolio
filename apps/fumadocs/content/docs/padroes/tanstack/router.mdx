@@ -1,0 +1,187 @@
+---
+title: "TanStack Router"
+description: "Rotas, loaders com Query, parâmetros de busca, contexto, guardas, erros e navegação."
+icon: Route
+---
+
+Versão instalada: `@tanstack/react-router` 1.171 e `@tanstack/router-core` 1.172. Fontes: skills do Intent em `@tanstack/router-core/skills/` e `@tanstack/react-router/skills/`, documentação oficial e os posts do TkDodo sobre Router.
+
+## Modelo mental
+
+- O Router resolve **quando** buscar dados; o Query guarda **o que** foi buscado. O Router **não é um cache**. **[TkDodo: React Query meets React Router]**
+- Loaders são **isomórficos**: rodam no servidor durante o SSR e no navegador durante a navegação. **[Intent: router-core]**
+- Os tipos fluem do arquivo da rota para `Link`, `useSearch`, `useParams` e `useLoaderData`. Por isso a regra mais importante é **não anotar nem fazer cast**.
+
+## Regras
+
+### R1. Tipos e geração de rotas
+
+- **Registre o roteador** uma vez (já feito em `router.tsx`):
+
+```ts
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: ReturnType<typeof getRouter>;
+  }
+}
+```
+
+- **Nunca anote nem faça cast** de valores inferidos: `useSearch()`, `useParams()`, `useLoaderData()`. Nem `useLoaderData<T>()`, nem `as { page: number }`. **[Intent: type-safety]**
+- Não edite `routeTree.gen.ts` nem a string do caminho em `createFileRoute('/...')`. Renomeou o arquivo? Deixe o plugin regenerar e rode um build de produção.
+- Importe sempre de `@tanstack/react-router`, nunca de `react-router-dom`.
+- Splat usa `$` (o alias `*` sai na v2).
+- Um typecheck verde **não prova** que o schema chega em tempo de execução. Teste o comportamento real.
+
+### R2. Plugin do Vite
+
+O plugin do Router vem **antes** de `react()`, e `autoCodeSplitting: true` ligado. A ordem errada falha em silêncio. **[Intent: router-plugin]** O `apps/web` usa o plugin embutido no TanStack Start; a ordem relevante lá é `tanstackStart()` antes de `viteReact()` (já assim).
+
+### R3. Dados no loader e no componente
+
+Este é o padrão de integração Router + Query. **[Intent: compositions/router-query, Oficial: integração Query, TkDodo: TanStack Router and Query]**
+
+1. **O loader aquece o cache; o componente lê o cache.** O loader é como um manipulador de evento: não precisa devolver dados.
+2. **Dados críticos** (o que o HTML do SSR precisa): `await` no loader.
+3. **Dados secundários**: dispare sem esperar: `void context.queryClient.query(...).catch(noop)`.
+4. **Leia no componente** com `useSuspenseQuery` (bloqueante) ou `useQuery` (diferido).
+5. **Não use `useLoaderData` com Query.** Sem observador, a consulta perde refetch no foco, invalidação e fica exposta à coleta de lixo. **[TkDodo]**
+6. **`queryOptions` em um lugar só.** Loader e componente têm de estar "100% em sincronia": se o componente adiciona um parâmetro à chave e o loader não, há uma segunda busca e um novo suspense. **[TkDodo: Reliable Query Prefetching]**
+
+```tsx
+export const Route = createFileRoute("/posts/$slug")({
+  loader: ({ context: { queryClient }, params }) =>
+    // crítico: aguardamos. 'static': só busca se não houver cache
+    queryClient.query({ ...postQueryOptions(params.slug), staleTime: "static" }),
+  component: PostPage,
+});
+
+function PostPage() {
+  const { slug } = Route.useParams();
+  const { data: post } = useSuspenseQuery(postQueryOptions(slug));
+  // ...
+}
+```
+
+**Por que `staleTime: 'static'` no loader?** Na chamada `query()` do loader ele significa "só busque se não houver cache". A frescura continua sob responsabilidade do `staleTime` da própria consulta, via o observador do componente. Assim o loader não dispara um refetch a cada navegação. **[Oficial: Prefetching, Intent: router-query]**
+
+`ensureQueryData` e `prefetchQuery` estão obsoletos na versão instalada. Veja a [tabela de substituição](/docs/padroes/tanstack/query#api-que-mudou-loaders).
+
+### R4. Configuração do roteador
+
+Configure **uma vez** no `createRouter`:
+
+| Opção | Valor | Por quê |
+| --- | --- | --- |
+| `defaultPreloadStaleTime` | `0` | O cache do roteador não compete com o do Query. **Já configurado** |
+| `defaultPreload` | `'intent'` | Pré-carrega ao passar o mouse ou focar um `Link` |
+| `defaultPendingComponent` | skeleton da tela | Fronteira de carregamento global |
+| `defaultErrorComponent` | tela de erro | Fronteira de erro global |
+| `defaultNotFoundComponent` | tela 404 | Substitui o texto cru atual |
+| `scrollRestoration` | `true` | **Já configurado** |
+
+Padrões da pesquisa: `staleTime` do roteador 0, `preloadStaleTime` 30 s, `gcTime` 30 min, `pendingMs` 1000 e `pendingMinMs` 500. **[Intent: data-loading]**
+
+### R5. Parâmetros de busca são estado
+
+Estado que deve sobreviver ao recarregar ou ser compartilhado (filtro por label, ordenação, aba) vive na **URL**. **[TkDodo: The Beauty of TanStack Router]**
+
+- **Valide com um schema** em `validateSearch`. O Router aceita Standard Schema (Zod 4 funciona direto):
+
+```ts
+const searchSchema = z.object({
+  label: z.string().optional().catch(undefined),
+});
+
+export const Route = createFileRoute("/")({
+  validateSearch: searchSchema,
+});
+```
+
+- **Zod 4**: use `.catch()`. **Zod 3 com `zodValidator()`**: use `fallback()` de `@tanstack/zod-adapter`; `.catch()` ali deixa o tipo `unknown`. O projeto usa Zod 4. **[Intent: search-params]**
+- **Schema compartilhado**: se duas rotas leem `label`, o schema mora em um módulo e os dois `validateSearch` o usam, em vez de repetir uma função manual (como hoje).
+- **Ordem das opções** da rota: `validateSearch`, `loaderDeps`, `beforeLoad`, `loader`. A ordem errada quebra a inferência de contexto. **[Intent]**
+- **`loaderDeps` só com as chaves que o loader usa**: `loaderDeps: ({ search }) => ({ label: search.label })`. Devolver a busca inteira refaz o loader a cada parâmetro. **[Intent, TkDodo]**
+- **Assine só o necessário**: `useSearch({ from: '/', select: (s) => s.label })`. Uma mudança qualquer na URL re-renderiza todos os assinantes do objeto inteiro.
+- **`stripSearchParams({ ... })`** (middleware de busca) mantém valores padrão fora da URL. `retainSearchParams` preserva parâmetros ao navegar.
+- **Datas**: sempre texto ISO (`toISOString()`), nunca `Date`.
+- **`Link`**: use a forma de função para atualizar: `search={(prev) => ({ ...prev, label })}`. A forma de objeto **substitui todos** os parâmetros.
+- Parâmetros do pai só chegam aos filhos se o pai declarar o `validateSearch`.
+- Estado derivado de dados do servidor se calcula na leitura (não com efeito). **[TkDodo: Deriving Client State from Server State]**
+
+### R6. Parâmetros de caminho
+
+- Leia com `useParams({ from: '/posts/$slug' })` ou `Route.useParams()`. `strict: false` **só** em componentes reutilizáveis. **[TkDodo]**
+- **Nunca interpole** parâmetros na string `to`:
+
+```tsx
+// Errado
+<Link to={`/posts/${slug}`}>…</Link>
+// Certo
+<Link to="/posts/$slug" params={{ slug }}>…</Link>
+```
+
+- Parâmetros são sempre **texto**. Converta com `params.parse` e `params.stringify`.
+- Em arquivos de componente separados do arquivo da rota, use `getRouteApi('/posts/$slug')`.
+- Para links relativos, passe `from={Route.fullPath}`.
+
+### R7. Contexto
+
+- Crie a raiz com **duas chamadas**: `createRootRouteWithContext<{ queryClient: QueryClient; trpc: ... }>()({ ... })`. **[Intent]**
+- `beforeLoad` **devolve** valores que passam a fazer parte do contexto dos filhos (`useRouteContext`). **[TkDodo: Context Inheritance]**
+- **Nenhum hook** de React em `loader` ou `beforeLoad`: não funcionam ali. Para estado vindo de hook (autenticação), injete pela prop `context` do `RouterProvider`. **[Intent]**
+- Valores derivados de parâmetros e `loaderDeps` podem ser expostos pela opção `context` da rota; ela só roda quando `params` ou `loaderDeps` mudam. **[TkDodo: Reliable Query Prefetching]**
+
+### R8. Guardas de autenticação
+
+- Use um **layout sem caminho** (`_auth`) com `beforeLoad` e `throw redirect(...)`. Rotas protegidas ficam sob `routes/_auth/`. **[Intent: auth-and-guards]**
+
+```ts
+beforeLoad: async ({ location }) => {
+  const session = await authClient.getSession();
+  if (!session.data) {
+    throw redirect({ to: "/login", search: { redirect: location.href } });
+  }
+  return { session };
+},
+```
+
+- **Sanitize o destino** de volta em `validateSearch` da rota de login: aceite só caminhos que começam com `/` e **não** com `//` (redirecionamento aberto).
+- Em `try/catch`, **relance** os redirects (`isRedirect(error)`).
+- Checar autenticação **no componente** causa um clarão de conteúdo protegido. Faça em `beforeLoad`.
+- Renderização condicional do componente raiz não protege nada.
+- **Guarda de rota não é fronteira de dados.** A proteção real está no servidor: `protectedProcedure` e middleware em server function. **[Intent, ADR 0016]**
+- A página pública de login não pode vazar dado protegido por título, texto ou parâmetros.
+
+### R9. Erros e 404
+
+- `throw notFound()` no `loader` ou `beforeLoad`. `notFound({ routeId })` mira um pai; com `rootRouteId`, a raiz. **[Intent: not-found-and-errors]**
+- `notFoundComponent` na rota e `defaultNotFoundComponent` no roteador. **`NotFoundRoute` está obsoleto** e bloqueia o resto.
+- `errorComponent` recebe `error`, `info` e `reset`. **`reset()` sozinho não refaz o loader**: para erro de loader use `router.invalidate()` (com `QueryErrorResetBoundary` quando houver Query).
+- Em `notFoundComponent`, `useLoaderData` pode ser `undefined`; use `useParams`, `useSearch` ou `useRouteContext`.
+- Mascaramento de URL (`mask`) vive em `location.state` e **não sobrevive** a um link compartilhado.
+
+### R10. Divisão de código
+
+- `autoCodeSplitting: true`. Os componentes **não são exportados** do arquivo da rota; o plugin os separa.
+- **Não divida o loader** (ele precisa estar no pacote principal; dividir dobra o custo assíncrono).
+- Arquivo separado precisa de `getRouteApi`, **não** importa o `Route`.
+- Sem `lazyRouteComponent` manual quando o `autoCodeSplitting` está ligado, e sem `__root.lazy.tsx`.
+- `createLazyFileRoute` aceita só `component`, `errorComponent`, `pendingComponent`, `notFoundComponent`.
+
+### R11. Navegação
+
+- **`Link` para tudo que é clicável.** `useNavigate` só para efeito colateral depois de uma ação (por exemplo, depois de salvar). **[Intent: navigation]**
+- Para **alterações não salvas** no editor: `useBlocker({ shouldBlockFn, withResolver, enableBeforeUnload })`.
+- `linkOptions({...})` para objetos de opções reutilizáveis; `createLink()` para componentes de link customizados.
+- Depois de uma mutação que precisa de dados novos do loader: `await router.invalidate({ sync: true })`.
+- Dados não críticos: devolva a promessa sem `await` e renderize com `<Await>` dentro de um `<Suspense>`.
+
+### R12. SSR
+
+- Sem `fs`, banco ou segredo dentro de loader: ele **também roda no navegador**. Código de servidor vai em server function. **[Intent: ssr, data-loading]**
+- Navegador apenas: proteja com `typeof window`. Conteúdo renderizado no servidor **não** deve depender de `window.location.hash` (diverge na hidratação): use parâmetros de busca.
+- `defaultSsr` global e `ssr: true | false | 'data-only'` por rota; um filho só pode ser **mais restritivo** que o pai. As rotas `_auth` usam `ssr: false`.
+
+## Decisões relacionadas
+
+[ADR 0013](/docs/decisoes/frontend/0013-loaders-aquecem-o-cache), [0014](/docs/decisoes/frontend/0014-estado-na-url), [0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao).

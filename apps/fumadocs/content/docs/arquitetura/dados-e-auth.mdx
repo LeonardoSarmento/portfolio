@@ -1,0 +1,75 @@
+---
+title: "Dados e autenticação"
+description: "Banco, esquema, migrações, tRPC e Better Auth."
+icon: Database
+---
+
+## Banco
+
+SQLite no **Cloudflare D1**, acessado com **Drizzle**. `createDb(env)` em `packages/db/src/index.ts` recebe o binding `DB` do Worker e devolve a instância com as relações.
+
+### Esquema atual
+
+Só as tabelas do Better Auth (`packages/db/src/schema/auth.ts`):
+
+| Tabela | Para quê |
+| --- | --- |
+| `user` | Contas (hoje, o autor) |
+| `session` | Sessões ativas |
+| `account` | Credenciais e provedores |
+| `verification` | Tokens de verificação |
+
+Não há tabelas de conteúdo ainda. Quando posts forem para o banco, o esquema proposto está no [ADR 0006](/docs/decisoes/produto-e-stack/0006-conteudo-em-markdown).
+
+### Migrações
+
+```bash
+pnpm db:generate     # gera SQL em packages/db/src/migrations
+```
+
+O Alchemy aplica as migrações ao criar ou atualizar o D1 (`migrations: "../../packages/db/src/migrations"`). **Nunca edite uma migração já aplicada**; crie outra.
+
+<Callout type="warn">
+  `drizzle.config.ts` usa `driver: "d1-http"` e não declara credenciais. `db:generate` funciona sem elas porque só lê o esquema. Comandos que falam com o D1 remoto (aplicar migração, abrir o Studio) vão exigir `dbCredentials` com conta, banco e token da Cloudflare; declare-os no `.env.schema` quando precisar.
+</Callout>
+
+## tRPC
+
+Definido em `packages/api/src/index.ts`:
+
+- `router`: cria roteadores.
+- `publicProcedure`: sem exigência de login.
+- `protectedProcedure`: exige `ctx.session`. Sem sessão lança `TRPCError` com código `UNAUTHORIZED`.
+
+O `Context` tem `{ session, db }`. O roteador raiz fica em `packages/api/src/routers/index.ts` e exporta `AppRouter`.
+
+### Convenções para novos procedimentos
+
+1. Um arquivo por domínio em `routers/` (por exemplo `posts.ts`), registrado no roteador raiz.
+2. Entrada sempre validada com Zod (`.input(z.object(...))`).
+3. Leitura pública: `publicProcedure`. Qualquer escrita (criar, editar, publicar post): `protectedProcedure`.
+4. O procedimento fala com o banco pelo `ctx.db`. Nada de importar o D1 direto.
+5. Erros de negócio com `TRPCError` e código HTTP semântico (`NOT_FOUND`, `FORBIDDEN`).
+
+## Better Auth
+
+Configurado em `packages/auth/src/index.ts`:
+
+- Adaptador Drizzle para SQLite.
+- E-mail e senha habilitados.
+- `trustedOrigins` com `CORS_ORIGIN`.
+- Cookies `httpOnly`, `secure`, `sameSite: "none"`.
+
+Rotas atendidas pelo servidor em `/api/auth/*`.
+
+### Quem pode escrever
+
+Este é um portfólio de **um único autor**. O cadastro aberto do template precisa ser fechado antes de publicar: ou desativando `sign-up` depois de criar a conta do autor, ou checando o e-mail do autor numa lista permitida. Ver [decisões em aberto](/docs/decisoes/em-aberto).
+
+<Callout type="error" title="Antes de ir para produção">
+  Enquanto o cadastro estiver aberto, qualquer pessoa pode criar conta e acessar rotas `_auth`. Feche o cadastro e restrinja `protectedProcedure` ao autor.
+</Callout>
+
+### Páginas protegidas
+
+Rotas sob `apps/web/src/routes/_auth/` rodam só no cliente (`ssr: false`) e checam a sessão em `beforeLoad`. A proteção real fica **sempre no servidor**: a checagem do roteador é só conforto de navegação.

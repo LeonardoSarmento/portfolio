@@ -1,0 +1,97 @@
+---
+title: "Organização de pastas da API"
+description: "Estrutura de packages/api e do servidor, regras de dependência e o que mover de onde."
+icon: FolderTree
+---
+
+## Hoje
+
+```text
+packages/api/src/
+  index.ts            reexporta Context, appRouter e AppRouter
+  core/
+    trpc.ts           ÚNICO initTRPC; publicProcedure, protectedProcedure, authorProcedure
+    context.ts        tipo Context (session, db, isAuthor)
+    errors.ts         formatError (sem stack, mensagem genérica, zodError por campo)
+  routers/
+    index.ts          appRouter (healthCheck, privateData) e tipo AppRouter
+
+apps/server/src/
+  index.ts            Hono: evlog, cors, /api/auth/*, /trpc/*
+  context/create-context.ts   createContext (db, sessão, isAuthor)
+  services/{auth,db}.ts       getDb, createAuth
+```
+
+Funciona para dois procedimentos de exemplo. Com posts e mensagens, `routers/index.ts` viraria um arquivo único com tudo.
+
+## Alvo
+
+```text
+packages/api/src/
+  trpc.ts           ÚNICO lugar com initTRPC. Exporta router, publicProcedure,
+                    protectedProcedure, authorProcedure, middleware
+  context.ts        tipo Context (inner) e fábrica pura createInnerContext
+  index.ts          reexporta só o que o servidor precisa
+  errors.ts         formatador de erro e helpers de TRPCError
+  schemas/          esquemas Zod de entrada e saída, SEM importar o servidor
+    posts.ts
+    messages.ts
+  services/         funções de domínio: recebem db e dados, não conhecem tRPC
+    posts.ts
+    messages.ts
+  routers/
+    index.ts        appRouter: junta os routers por recurso
+    posts.ts        procedimentos finos
+    messages.ts
+    health.ts
+  testing/          createCaller com contexto falso
+
+apps/server/src/
+  index.ts          monta o Hono; ordem dos middlewares documentada
+  context.ts        createContext: sessão e db a partir do Hono
+  auth.ts           getAuth (instância única; ver Better Auth)
+```
+
+### Por que `trpc.ts` separado de `index.ts`
+
+A documentação pede **uma** chamada de `initTRPC` por aplicação, em um arquivo que exporta `router` e os procedimentos base. Duas instâncias com transformadores ou formatadores diferentes quebram `mergeRouters`. Manter o arquivo com um nome óbvio evita que alguém crie outra instância por engano. **[Oficial, Skill]** Não exporte o objeto `t` inteiro, só o que os routers usam. **[Projeto]**
+
+## Regras de dependência
+
+| Quem | Pode importar | Não pode importar |
+| --- | --- | --- |
+| `routers/*` | `trpc.ts`, `schemas/*`, `services/*` | `apps/server`, `apps/web` |
+| `services/*` | `@portfolio/db`, tipos de `schemas/*` | `trpc.ts`, qualquer coisa de tRPC |
+| `schemas/*` | `zod` | `trpc.ts`, `db`, `auth` (o web pode importar daqui) |
+| `apps/server` | `@portfolio/api` (routers, contexto) | nada de dentro do `apps/web` |
+| `apps/web` | **tipo** `AppRouter` (`import type`) e `@portfolio/api/schemas/*` | `routers/*` como valor, `services/*`, `trpc.ts` |
+
+<Callout type="warn" title="Import de valor puxa o servidor para o bundle do web">
+  O pacote exporta `./*` apontando para `src/*.ts`. Um `import` sem `type` de `routers/index` no web levaria o código do servidor junto. Use sempre `import type { AppRouter }`. Se um lint puder impor isso, melhor ([padrões de código](/docs/padroes/codigo)).
+</Callout>
+
+## Nomes
+
+- **Um router por recurso**, no plural: `posts`, `messages`. O caminho vira `posts.list`, `posts.bySlug`. **[Oficial]**
+- Verbos de leitura: `list`, `bySlug`, `byId`. Escrita: `create`, `save`, `publish`, `delete`. **[Projeto]**
+- **Query** para ler, **mutation** para escrever. Nunca uma query com efeito colateral.
+- Não nomeie procedimentos `then`, `call` nem `apply`: o `router()` lança erro. **[Oficial]**
+- Esquemas: `postInput`, `postOutput` (`z.object`), tipos derivados com `z.infer`.
+
+## Onde cada coisa nova entra
+
+| Quero... | Vai em |
+| --- | --- |
+| Novo recurso (por exemplo, comentários) | `routers/comentarios.ts` + `services/comentarios.ts` + `schemas/comentarios.ts`, e uma linha em `routers/index.ts` |
+| Regra de acesso nova (por exemplo, só o dono) | Middleware em `trpc.ts` ou `authorProcedure`; **não** dentro de cada resolver |
+| Mensagem de erro padronizada | `errors.ts` |
+| Preocupação HTTP (CORS, limite de corpo) | `apps/server/src/index.ts` |
+| Teste de um procedimento | `testing/` com `createCaller` e contexto interno falso |
+
+## Migração em passos
+
+1. Criar `trpc.ts` e mover `initTRPC`, `router` e procedimentos de `index.ts`.
+2. Adicionar `authorProcedure` (ver [ADR 0026](/docs/decisoes/api/0026-procedimentos-base-e-contexto)).
+3. Criar `errors.ts` com o `errorFormatter` e ligar `onError` no servidor ([ADR 0027](/docs/decisoes/api/0027-contrato-de-erros)).
+4. Quando o primeiro recurso real entrar (posts), seguir a estrutura de `schemas/`, `services/` e `routers/`.
+5. Só então tirar `healthCheck` e `privateData` de exemplo.

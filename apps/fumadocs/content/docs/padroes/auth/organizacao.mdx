@@ -1,0 +1,112 @@
+---
+title: "Organização de pastas"
+description: "Como estruturar packages/auth, o servidor e o web, e quem pode importar o quê."
+icon: FolderTree
+---
+
+## Hoje
+
+```text
+packages/auth/
+  src/
+    index.ts              reexporta createAuth, Session, AuthConfig, isAuthor
+    config/types.ts       AuthConfig
+    core/create-auth.ts   monta o betterAuth a partir da config e do Database
+    policies/
+      author.ts           isAuthor (única fonte de "quem é o autor")
+      signup.ts           cadastro fechado e trava por e-mail (ADR 0020)
+apps/server/src/
+  index.ts                Hono: log, CORS, /api/auth/*, /trpc/*
+  context/create-context.ts
+  services/{auth,db}.ts   getDb() e createAuth(db)  ← ainda cria instância por chamada (AB4)
+  env.server.ts           ENV de cloudflare:workers
+apps/web/src/
+  lib/auth-client.ts          createAuthClient({ baseURL })
+  routes/login.tsx            entra no login; cadastro só com ?cadastro
+  routes/_auth/route.tsx      guarda de rota
+```
+
+## Alvo
+
+Um arquivo por **responsabilidade**, para que cada política seja lida, testada e alterada isoladamente.
+
+```text
+packages/auth/
+  src/
+    index.ts          createAuth(env, db): monta a instância. Exporta o tipo Session
+    options.ts        buildAuthOptions(env): objeto de opções PURO (testável sem rede)
+    policies.ts       política de senha, e-mail do autor, constantes de segurança
+    hooks.ts          databaseHooks e hooks: trava de cadastro, auditoria
+    plugins.ts        lista de plugins, por ambiente (nunca openAPI em produção)
+    types.ts          AuthConfig, Session, tipos exportados
+  test/               testes de políticas e hooks
+apps/server/src/
+  auth.ts             getAuth(): instância única, preguiçosa (ver ADR 0022)
+  index.ts            monta o Hono; usa getAuth()
+  context.ts          createContext usa getAuth().api.getSession
+apps/web/src/
+  lib/auth-client.ts          ÚNICO ponto que cria o authClient
+  lib/auth-guard.ts           beforeLoad reutilizável (destino de retorno, redirect seguro)
+  middleware/auth.ts          authMiddleware
+  features/auth/              formulários, menu do usuário (quando houver features)
+  routes/login.tsx, routes/_auth/...
+```
+
+## Regras de dependência
+
+```text
+apps/server ─▶ packages/auth ─▶ packages/db
+apps/server ─▶ packages/api  ─▶ packages/auth (só o tipo Session)
+apps/web    ─▶ better-auth/react (cliente)   [NUNCA packages/auth em runtime]
+packages/auth ✗ apps/*
+```
+
+| Regra | Por quê |
+| --- | --- |
+| **O `apps/web` não importa runtime de `packages/auth`.** Só o `authClient` | O web não tem instância; importar traria código de servidor ao pacote do cliente |
+| Tipos do servidor chegam ao web por `import type` (por exemplo `inferAdditionalFields<typeof auth>()`) | Mesmo princípio das rotas tRPC |
+| **Só o `apps/server` chama `getAuth()`** | Instância única ([ADR 0022](/docs/decisoes/auth/0022-instancia-unica-do-auth)) |
+| `packages/api` recebe a `session` pelo contexto; **não** cria instância | A API não deve conhecer a configuração do Better Auth |
+| `packages/auth` não lê variáveis de ambiente por conta própria | Recebe `AuthConfig` pronto; facilita testes |
+| Nenhum `process.env` no escopo do módulo | Em Workers o ambiente vem de `cloudflare:workers` |
+
+## O que cada arquivo faz
+
+### `options.ts`
+
+Devolve o objeto de opções do `betterAuth`. É **puro**: recebe `AuthConfig` e devolve dados e funções, sem criar conexão. Assim dá para testar "o cadastro está fechado em produção?" sem Workers.
+
+Nele ficam, agrupados: `baseURL`, `secret`, `trustedOrigins`, `session`, `emailAndPassword`, `rateLimit`, `advanced`, `logger`, `onAPIError`.
+
+### `policies.ts`
+
+Constantes e funções de política: `PASSWORD_MIN_LENGTH`, `isAuthorEmail(email)`, a decisão `signUpAllowed(env)`. Políticas em um lugar só evitam o sintoma clássico de "o formulário aceita 8 e o servidor exige 12".
+
+### `hooks.ts`
+
+- `databaseHooks.user.create.before`: **rejeita** qualquer e-mail que não seja o do autor (`APIError`).
+- `databaseHooks.*.create.after`: registro de auditoria (login, troca de senha).
+- Efeitos colaterais (e-mail) **só em hooks `after`**.
+
+### `plugins.ts`
+
+Uma função `plugins(env)` devolve a lista. Todo plugin é importado do **caminho dedicado**, nunca de `better-auth/plugins`: `better-auth/plugins/two-factor`, `/admin`, `/haveibeenpwned`, `/captcha`. Plugins de cliente espelham os do servidor no `authClient`.
+
+## Nomes e convenções
+
+| Coisa | Convenção |
+| --- | --- |
+| Regra de política | Função pura, nome em inglês descrevendo a pergunta: `isAuthorEmail`, `signUpAllowed` |
+| Variável de ambiente | `BETTER_AUTH_*` para o que é do Better Auth; `AUTHOR_EMAIL` e `ALLOW_SIGNUP` para o projeto |
+| Prefixo de cookie | `advanced.cookiePrefix: "portfolio"` (evita colidir com outros apps no mesmo domínio) |
+| Erros | `APIError` do `better-auth/api` nos hooks; `isAPIError` (não `instanceof`) ao capturar |
+| Esquema | Gerado por `npx auth@latest generate` e **versionado** em `packages/db/src/schema/auth.ts`; nunca editado sem regerar |
+
+## Esquema e migrações
+
+1. Mudou o `betterAuth` (plugin, campo extra, `modelName`)? Rode `npx auth@latest generate` e **revise o diff**.
+2. Gere a migração do Drizzle (`pnpm db:generate`) e revise o SQL.
+3. O Alchemy aplica as migrações ao D1 no deploy.
+4. `getMigrations` do Better Auth **não serve aqui**: funciona só com o adaptador Kysely, não com Drizzle.
+
+A organização do esquema em si (colunas, índices, convenções) será tratada na documentação do `packages/db`.

@@ -1,0 +1,157 @@
+---
+title: "Regras do banco"
+description: "DB1 a DB18: esquema, tipos, restrições, índices, consultas, escrita, limites do D1, retenção e versões."
+icon: ListChecks
+---
+
+Versões instaladas: `drizzle-orm` 1.0.0-rc.6 (fixa no `catalog`), `drizzle-kit` 1.0.0-rc.6, `@better-auth/drizzle-adapter` 1.7.29. Fontes: [documentação do Drizzle](https://orm.drizzle.team/docs), skills em `node_modules/drizzle-kit/skills`, [documentação do D1](https://developers.cloudflare.com/d1/) e o código instalado.
+
+<Callout type="info" title="Limites do D1 (documentação oficial)">
+  Banco: 10 GB (pago) ou 500 MB (grátis) · linha, texto ou blob: 2 MB · comando SQL: 100 KB · **parâmetros por consulta: 100** · colunas por tabela e por resultado: 100 · termos de `UNION`: 5 · duração de uma consulta (e de um `batch` inteiro): 30 s · resultado: 50 MB · consultas por invocação do Worker: 1000 (pago) ou 50 (grátis) · conexões simultâneas por invocação: 6 · padrão `LIKE`: 50 bytes. **Não há número máximo de comandos por `batch` nas páginas lidas.**
+</Callout>
+
+## Esquema
+
+### DB1. Convenções de tabela
+
+- **Chave primária `text`** para entidades de domínio, gerada na aplicação (`$defaultFn`, por exemplo UUID); o Better Auth gera os próprios ids. `INTEGER PRIMARY KEY` não precisa de índice extra. **[Projeto, Oficial]**
+- **Colunas `NOT NULL` por padrão**; anulável só com motivo. **[Projeto]**
+- **Colunas compartilhadas** (`id`, `createdAt`, `updatedAt`) em um objeto reaproveitado (`...timestamps`). **[Oficial]**
+- **Nomes** em `snake_case` no SQL; tabelas no singular ([Organização](/docs/padroes/db/organizacao)). **[Projeto]**
+- Ver [ADR 0031](/docs/decisoes/banco/0031-convencoes-do-esquema).
+
+### DB2. Tipos de coluna no SQLite
+
+- **Tempo:** `integer({ mode: "timestamp_ms" })` (milissegundos UTC), como no `auth.ts`. Padrão no banco com `sql` entre parênteses; atualização com `$onUpdate`. **[Oficial, Projeto]**
+- **Booleano:** `integer({ mode: "boolean" })` (0 e 1); SQLite não tem tipo booleano. **[Oficial]**
+- **JSON:** `text({ mode: "json" }).$type<T>()`, **não** `blob({ mode: "json" })`: as funções JSON do SQLite falham com BLOB. **[Oficial]**
+- **`$type<T>()` e `text({ enum: [...] })` só valem na compilação**; o banco aceita qualquer valor. Valide na borda com Zod e proteja com `CHECK` quando a regra for crítica. **[Oficial]**
+- **Inteiros grandes:** o JavaScript só tem precisão de 52 bits; ids int64 podem chegar imprecisos. Use `text` para identificadores. **[Oficial]**
+- **`$defaultFn` e `$onUpdate` rodam na aplicação**, não no banco; o `drizzle-kit` não os vê. Para inserções por fora do código, use `default(sql...)`. **[Oficial]**
+
+### DB3. Restrições no banco
+
+- **`NOT NULL`, `UNIQUE`, chave estrangeira e `CHECK` são do esquema**, não só de validações do código. **[Projeto]**
+- **Toda chave estrangeira declara `onDelete`** (`cascade`, `restrict` ou `set null`) conforme o significado. **[Projeto]**
+- **O D1 impõe chaves estrangeiras por padrão**, em consultas e migrações. Em migrações que violem temporariamente a ordem, use `PRAGMA defer_foreign_keys = true`. As duas páginas do Cloudflare divergem sobre poder desligar a imposição; **não conte com desligar**. **[Oficial]**
+- `ON DELETE CASCADE` continua valendo com a verificação adiada; `RESTRICT` falha na hora. **[Oficial]**
+- Chave estrangeira autorreferente precisa de tipo de retorno explícito (`(): AnySQLiteColumn => ...`). **[Oficial]**
+- **Mudança de nome de chave estrangeira** no esquema pode recriar a tabela na v1 (os nomes agora vão para o SQL). Não renomeie sem necessidade. **[Oficial]**
+
+### DB4. Índices
+
+- **Toda chave estrangeira e toda coluna de filtro, junção ou ordenação** tem índice. `UNIQUE` já cria um. **[Oficial, Projeto]**
+- **Índice composto só vale com as colunas à esquerda** na consulta: `(a, b)` ajuda `WHERE a` e `WHERE a AND b`, não `WHERE b`. **[Oficial]**
+- **Índice parcial** (`.where(sql...)`) para subconjuntos (por exemplo, posts publicados). **[Oficial]**
+- **Confira com `EXPLAIN QUERY PLAN`**: espere `SEARCH ... USING INDEX`, não `SCAN`. Depois de criar um índice, rode `PRAGMA optimize` (a forma `optimize(-1)` não é suportada). **[Oficial]**
+- **Índice custa escrita:** cada índice sobre uma coluna escrita conta como uma linha escrita a mais; a economia de leitura costuma compensar. **[Oficial]**
+- Índices **não se alteram**: remova e recrie, por migração. **[Oficial]**
+- Evite `LIKE '%termo%'` (varredura) e `ORDER BY RANDOM()` em tabelas grandes; para busca de texto, avalie FTS5 e meça. **[Oficial]**
+- Nome: `<tabela>_<colunas>_idx`. **[Projeto]**
+
+### DB5. Relações
+
+- Relações v2: `defineRelations(schema, (r) => ...)` e, para repartir, `defineRelationsPart`, mescladas em `relations.ts` (como já está). Não há opção `mode`. **[Oficial]**
+- `from` e `to` aceitam uma coluna ou lista; `relationName` virou `alias`. **[Oficial]**
+- **`optional: false` não cria restrição no banco**; só tira `null` do tipo. Use apenas quando a linha sempre existir. **[Oficial]**
+- Muitos-para-muitos com `through`. **[Oficial]**
+- **Filtro relacional com `undefined` explícito lança erro** a partir da `1.0.0-rc.5` (fonte secundária; confirme na migração). **[Oficial, resumo]**
+
+## Consultas
+
+### DB6. Ler e escrever
+
+- **Ler com consultas relacionais v2** (`db.query.tabela.findMany` e `findFirst`) quando houver relações; `db.select()` para agregações e junções específicas. **[Oficial, Projeto]**
+- **`where` é objeto** (`{ id: 1 }`, `{ id: { in: [...] } }`, `AND`, `OR`, `NOT`, `RAW`). Dentro de callbacks (`RAW`, `orderBy`, `extras`) use o parâmetro `t`, **não** a tabela importada. **[Oficial]**
+- **`columns`** para selecionar só o que a tela usa; `limit` sempre em listas. **[Oficial, Projeto]**
+- `extras` não faz agregação (não adiciona `GROUP BY`); para contar use `db.$count(...)`. **[Oficial]**
+- **Escrever com os construtores** (`insert`, `update`, `delete`) e `returning()` quando precisar do resultado. **[Oficial]**
+- **Upsert:** `onConflictDoNothing({ target })` e `onConflictDoUpdate({ target, set })`. Em `insert ... select` com upsert, o `SELECT` precisa de `WHERE` (pode ser `WHERE true`). **[Oficial]**
+
+### DB7. Segurança de consultas
+
+- **Valores sempre parametrizados:** os construtores e o `sql` com `${valor}` parametrizam. **Nunca** monte SQL concatenando texto vindo de fora. **[Oficial, Projeto]**
+- **`sql.raw()` só com texto fixo do código.** A página do operador `sql` não foi lida; a regra é nossa. **[Projeto]**
+- **Ordenação e colunas escolhidas pelo usuário** passam por uma lista permitida (um mapa de nome para coluna), nunca direto no SQL. **[Projeto]**
+- **Pesquisa por `LIKE`** com entrada do usuário: escape `%` e `_`, e limite o tamanho (padrão de até 50 bytes). **[Oficial, Projeto]**
+
+### DB8. Limites por consulta
+
+- **No máximo 100 parâmetros.** Um `inArray` com mais de 100 ids **falha**. Divida em blocos ou passe uma lista JSON e expanda com `json_each(?)` (a lista conta como um parâmetro). **[Oficial]**
+- **Comando de até 100 KB** (cada comando dentro de um `batch` também). `INSERT` de muitas linhas: dividir em grupos (o exemplo oficial usa 250 linhas). **[Oficial]**
+- **Linha de até 2 MB**: conteúdo de post longo em Markdown cabe, mas imagens e anexos **não** vão no banco (R2 depois). **[Oficial, Projeto]**
+- **`UPDATE` e `DELETE` grandes** em blocos (o exemplo oficial usa 1000 linhas por bloco). **[Oficial]**
+- **Resultado de até 50 MB**; liste com paginação. **[Oficial]**
+- **Até 6 conexões simultâneas por invocação** do Worker: não dispare dezenas de consultas em paralelo; agrupe. **[Oficial]**
+
+### DB9. Paginação
+
+- **Cursor** (`WHERE (created_at, id) < (?, ?) ORDER BY ... LIMIT n`) com **teto de itens** definido no servidor; `offset` só para listas pequenas e estáveis. **[Projeto]**
+- O índice acompanha a ordem usada (`created_at`, `id`). **[Projeto]**
+
+## Escrita
+
+### DB10. Cliente
+
+- **`createDb(env)` é um invólucro leve** sobre o binding; crie **uma vez por isolate** e reaproveite ([ADR 0022](/docs/decisoes/auth/0022-instancia-unica-do-auth)). **[Projeto]**
+- **Sempre `drizzle-orm/d1`** com `relations`. Não use `@libsql/client` nem `libsql` aqui. **[Oficial, Projeto]**
+- **Quem consome recebe o `Database`**; nada de `drizzle(...)` em `packages/auth` ou `packages/api`. **[Projeto]**
+- Nunca guarde entre requisições resultados que dependem de usuário.
+
+### DB11. Transações no D1
+
+- **O D1 rejeita `BEGIN`, `COMMIT`, `END`, `ROLLBACK`, `SAVEPOINT`, `RELEASE` e `ROLLBACK TO`** no binding (inclusive dentro de `batch` e de `exec`). **[Oficial]**
+- **`db.transaction()` do Drizzle em D1 emite `begin` e `commit` como SQL** (lido em `drizzle-orm/d1/session.js`). Pela regra acima, ele **deve falhar** no D1. **Não o use.** Não executei isso num D1 real: confirme em teste antes de depender. **[Código, Oficial]**
+- **Escrita atômica: `db.batch([...])`.** Os comandos rodam em ordem, em uma transação gerenciada pelo D1; se um falhar, nenhum se aplica. Aceita `insert`, `update`, `delete`, `select` e `db.query.*`. **[Oficial]**
+- **Um `UPDATE` que não casa nenhuma linha não falha** e não desfaz o lote. Para atualização condicional, use **um** comando com `WHERE ... RETURNING` e confira o retorno. **[Oficial]**
+- **Sem leitura-decisão-escrita em chamadas separadas** (condição de corrida): ponha a condição no `WHERE`. **[Projeto]**
+- O lote inteiro é limitado a **30 s** e conta como **uma** consulta na invocação. Sem máximo de comandos declarado: divida lotes grandes. **[Oficial]**
+- **Better Auth em SQLite não usa transação** por padrão (`transaction` falso; o adaptador só chama `db.transaction` para MySQL). Não ligue `transaction: true` aqui. **[Código]**
+- Ver [ADR 0033](/docs/decisoes/banco/0033-escritas-atomicas-no-d1).
+
+### DB12. Idempotência e repetição
+
+- **O D1 repete leituras** até 2 vezes. **Não repita escrita** a menos que seja segura de repetir: o D1 pode confirmar a escrita mesmo que o cliente receba falha ou tempo esgotado. **[Oficial]**
+- **Escrita repetível = idempotente:** coluna `idempotency_key` `UNIQUE` e `onConflictDoNothing` junto de um `select`, em um `batch`. **[Oficial]**
+- Para somas (contadores, saldos), insira linhas com chave única em vez de `UPDATE x = x + 1` repetível. **[Oficial]**
+- O formulário de contato (futuro) usa uma chave de envio para não duplicar mensagem em tentativa repetida. **[Projeto]**
+
+### DB13. Dados que saem pela API
+
+- **As tabelas de autenticação nunca saem inteiras**: `account.password`, tokens e `ipAddress` são sensíveis. A API devolve um objeto escolhido (id, nome). **[Projeto]**
+- **Esquemas Zod a partir do esquema:** `createSelectSchema`, `createInsertSchema`, `createUpdateSchema` de `drizzle-orm/zod` (substituem o pacote antigo `drizzle-zod`). Refine campos (`s.max(...)`); passar um schema do Zod **substitui** o campo, inclusive a nulabilidade. **[Oficial]**
+- **O esquema de seleção falha** se a consulta não trouxe todas as colunas; use `.pick` ou um esquema de saída próprio para projeções. **[Oficial]**
+- Esquemas de entrada da API (`packages/api/src/schemas`) **não são** o mesmo que o do banco: o banco tem `id`, tempos e colunas internas. Derive e restrinja. **[Projeto]**
+
+## Operação
+
+### DB14. Réplicas de leitura e sessões
+
+- **Réplicas só valem pela API de sessões** (`env.DB.withSession(...)`); sem ela, tudo vai ao primário. Escritas sempre vão ao primário; réplicas podem ter atraso, e a sessão garante leitura-do-que-escrevi. **[Oficial]**
+- Pontos de partida: `first-unconstrained` (padrão), `first-primary`, ou um bookmark. **[Oficial]**
+- **Fora do escopo agora** (um banco, um autor, tráfego baixo). Não verifiquei se o Drizzle 1.0 RC aceita a sessão como cliente; teste antes. **[Lacuna]**
+
+### DB15. Retenção e limpeza
+
+- **Tabelas que só crescem precisam de limpeza:** `session` e `verification` expiradas, mensagens antigas. **Não encontrei** rotina de limpeza no código nem confirmei que o Better Auth limpe sozinho; planeje um Cron Trigger. **[Projeto, lacuna]**
+- O banco tem teto de **10 GB** (não aumentável pela documentação). **[Oficial]**
+- Apagar muitas linhas segue DB8 (em blocos). **[Oficial]**
+
+### DB16. Backup e recuperação
+
+- **Time Travel** sempre ligado: qualquer minuto dos últimos 30 dias (pago) ou 7 (grátis); `wrangler d1 time-travel restore`. **A restauração sobrescreve o banco e cancela consultas em andamento**; limite de 10 por 10 minutos. **[Oficial]**
+- Para retenção maior: `wrangler d1 export` (não suporta tabelas virtuais FTS5 e bloqueia outras requisições enquanto roda). **[Oficial]**
+- Ver [ADR 0035](/docs/decisoes/banco/0035-ambientes-backup-e-recuperacao).
+
+## Versões
+
+### DB17. Migrações
+
+Regras completas em [Migrações](/docs/padroes/db/migracoes).
+
+### DB18. Versões e cópias
+
+- **`drizzle-orm` e `drizzle-kit` na mesma versão exata** (hoje `1.0.0-rc.6`), pelo `catalog`. Hoje o `drizzle-kit` está fixo à mão no pacote e o `drizzle-orm` no `catalog`: ponha os dois no `catalog`. **[Projeto]**
+- **Uma só cópia física** de `drizzle-orm`: `defineRelations` e os tipos precisam vir da mesma. Hoje há **duas cópias** de `drizzle-orm`, de `drizzle-kit` e do adaptador do Better Auth no armazenamento do pnpm ([auditoria AD4](/docs/padroes/db/auditoria)). **[Projeto]**
+- **É um release candidate.** O site oficial cita a linha `rc` e um aviso aponta a `1.0.0-beta.2`: leia as notas de versão a cada atualização e não aceite `^` ([ADR 0019](/docs/decisoes/produto-e-stack/0019-versoes-pre-1-0-e-skills)). **[Oficial, Projeto]**
+- Mudanças da v1 que valem aqui: `getTableColumns` está obsoleto (use `getColumns`); `drizzle({ casing })` foi substituído por `snakeCase.table` e `camelCase.table`; `DrizzleQueryError` omite parâmetros por padrão (`paramsInErrors: true` os inclui; **não ligue em produção**). **[Oficial]**

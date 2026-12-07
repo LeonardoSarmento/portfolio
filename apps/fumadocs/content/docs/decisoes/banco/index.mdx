@@ -1,0 +1,25 @@
+---
+title: "Banco (Drizzle e D1)"
+description: "Esquema, migrações, escritas atômicas, acesso a dados e backup."
+icon: Database
+---
+
+Decisões deste tema. O registro completo, com status, está em [Registro de decisões](/docs/decisoes).
+
+<Cards>
+  <Card title="0031 · Convenções do esquema" href="/docs/decisoes/banco/0031-convencoes-do-esquema">
+    Nomes, chaves, tempo, tipos, restrições e índices das tabelas do D1.
+  </Card>
+  <Card title="0032 · Migrações: gerar e aplicar" href="/docs/decisoes/banco/0032-migracoes-gerar-e-aplicar">
+    drizzle-kit gera o SQL; o Alchemy aplica no deploy; migração é imutável e linear.
+  </Card>
+  <Card title="0033 · Escritas atômicas no D1" href="/docs/decisoes/banco/0033-escritas-atomicas-no-d1">
+    Sem db.transaction: db.batch, atualizações condicionais em um comando e escritas idempotentes.
+  </Card>
+  <Card title="0034 · Acesso a dados" href="/docs/decisoes/banco/0034-acesso-a-dados">
+    Consultas relacionais v2 para ler, construtores para escrever, parâmetros sempre, limites do D1 e cliente por isolate.
+  </Card>
+  <Card title="0035 · Ambientes, backup e recuperação" href="/docs/decisoes/banco/0035-ambientes-backup-e-recuperacao">
+    D1 local para desenvolvimento e teste, Time Travel como rede de segurança e exportação como cópia fria.
+  </Card>
+</Cards>

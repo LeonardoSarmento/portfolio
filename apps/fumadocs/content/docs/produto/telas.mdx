@@ -1,0 +1,78 @@
+---
+title: "O que cada tela mostra"
+description: "Para cada tela, o necessário, o interessante e como desenhar."
+icon: LayoutPanelLeft
+---
+
+Para cada tela: o **necessário** (sem isso a tela falha), o **interessante** (o que diferencia) e **como desenhar**. Todos os estados de erro, vazio e carregamento fazem parte do necessário.
+
+## Estrutura geral
+
+Três colunas no desktop, baseadas no bloco `sidebar-09` do shadcn:
+
+```text
+┌──────────────┬───────────────┬──────────────────────────────┐
+│ Barra lateral│ Lista         │ Leitura                      │
+│ 272 px       │ 340 px        │ resto                        │
+│ (64 px       │ posts,        │ post, projeto, sobre,        │
+│  recolhida)  │ projetos...   │ editor                       │
+└──────────────┴───────────────┴──────────────────────────────┘
+```
+
+No mobile: lista e leitura viram telas separadas, o menu vira gaveta e a navegação inferior tem Posts, Projetos, Sobre e Contato. O Arquivo fica na gaveta.
+
+## Barra lateral
+
+- **Necessário:** navegação entre pastas, botão para recolher, busca, item ativo marcado, contagens, foco visível por teclado.
+- **Interessante:** rascunhos e “Escrever post” só para o autor, labels com cor, tooltip com o atalho quando recolhida, “Entrar” para o visitante no lugar da conta.
+- **Como desenhar:** 272 px aberta e 64 px recolhida, com troca instantânea (largura não anima). Títulos de seção pequenos em caixa alta, conta no rodapé.
+
+## Lista de posts
+
+- **Necessário:** assunto, remetente, data, prévia de uma ou duas linhas, labels, estado lido ou não lido, filtro por label, busca simples, ordenação por data.
+- **Interessante:** ponto verde nos não lidos, interruptor “Não lidos”, contador de anexos, prévia escrita pelo autor em vez de repetir o título.
+- **Como desenhar:** três linhas por item (remetente e data, assunto em negrito, prévia em cinza), item selecionado com barra verde e fundo sutil, labels como chips pequenos. Texto longo: reticências no assunto, no máximo duas linhas na prévia.
+
+## Leitura de um post
+
+- **Necessário:** assunto, autor, data, tempo de leitura, corpo em texto rico, labels, voltar, anterior e próximo, link copiável, hierarquia de títulos correta.
+- **Interessante:** capa, sumário lateral que acompanha a rolagem, callouts, código com nome de arquivo e botão copiar, figuras com legenda, cartão de post relacionado, anexos, botão Responder que abre o contato.
+- **Como desenhar:** cabeçalho de e-mail (“para: você”), tipografia editorial (títulos em Nunito Sans, corpo em Merriweather) numa coluna de cerca de 42 em, ações discretas na barra superior, sumário que some em telas estreitas.
+
+## Projetos
+
+- **Necessário:** nome, ano, papel, problema, solução, resultado, stack, links para demonstração e código, imagens.
+- **Interessante:** anexos como cartões (capturas, vídeo curto, links), “o que aprendi”, projetos relacionados, métricas somente quando forem reais.
+- **Como desenhar:** cada projeto como uma conversa de e-mail, anexos com miniatura e nome de arquivo, chips para a stack, “Ver o código” como botão principal. A ficha rápida abre num painel lateral sem sair da leitura.
+
+## Sobre
+
+- **Necessário:** quem é, o que faz, foco atual, tecnologias, disponibilidade, formas de contato, link para o currículo.
+- **Interessante:** apresentação como e-mail de boas-vindas assinado, assinatura com links, linha do tempo curta, indicador de disponibilidade.
+- **Como desenhar:** a assinatura de e-mail como elemento gráfico, avatar do bot em tamanho grande, bloco de disponibilidade com ponto verde. É a única tela com entrada escalonada.
+
+## Contato (nova mensagem)
+
+- **Necessário:** nome ou e-mail do remetente, assunto, mensagem, validação ao lado do campo, confirmação de envio, estado de erro que preserva o texto, proteção contra spam.
+- **Interessante:** janela “Nova mensagem” sobre a tela atual, Markdown opcional, atalho C, “Copiar e-mail”, prazo de resposta (`[PRAZO]` a definir).
+- **Como desenhar:** composer ancorado no canto como nos clientes de e-mail, campos com linha inferior e foco verde, Enviar com Ctrl+Enter, tela de sucesso com o avatar comemorando e uma sugestão de próximo passo.
+
+## Busca global (Ctrl K)
+
+- **Necessário:** busca em posts, projetos e labels, termo destacado, navegação por teclado, estado sem resultados, fechar com Esc.
+- **Interessante:** abas com contagem, trecho do texto onde o termo aparece, painel de prévia, ações rápidas (escrever post, recolher barra), buscas recentes.
+- **Como desenhar:** painel central de 920 px sobre fundo escurecido, item selecionado com barra verde, prévia à direita, rodapé com os atalhos. Abre e fecha **sem animação**.
+
+## Editor de posts (só o autor)
+
+- **Necessário:** assunto, corpo em texto rico, salvar rascunho, publicar, prévia, labels, slug, status, salvamento automático, aviso ao sair com alterações não salvas, acesso restrito ao autor logado.
+- **Interessante:** menu `/` de blocos, barra flutuante na seleção, alternar Editar, Markdown e Prévia, arrastar imagens, checklist “pronto para publicar”, agendamento, anexos, histórico de versões.
+- **Como desenhar:** página de escrita limpa e centralizada, painel de detalhes à direita, barra de formatação fixa e translúcida, indicador discreto de “Salvo há 2 s”.
+
+## Estados
+
+Cada tela precisa desenhar: **vazio**, **carregando** (skeleton com a forma real), **sem resultados**, **erro** (sem perder o que o usuário digitou), **aviso ao sair** e **404**. No protótipo estão todos reunidos em uma tela, cada um com o avatar no estado certo.
+
+## Pior caso
+
+Toda lista e todo cabeçalho foi pensado para dados extremos: nomes enormes, texto sem espaços, japonês e emoji, campos ausentes, contagens acima de 99. As regras estão em [Padrões de UI](/docs/padroes/ui).

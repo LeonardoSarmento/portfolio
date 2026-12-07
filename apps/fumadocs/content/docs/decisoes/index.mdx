@@ -1,0 +1,102 @@
+---
+title: "Registro de decisões"
+description: "Todas as decisões de arquitetura e produto, com contexto e consequências."
+icon: Scale
+---
+
+Cada decisão importante vira um **ADR** (registro de decisão de arquitetura): um arquivo curto com o contexto, o que foi decidido, as alternativas descartadas e as consequências. Assim, quem chegar depois entende o motivo e sabe quando vale revisitar.
+
+## Por tema
+
+<Cards>
+  <Card title="Produto e stack" href="/docs/decisoes/produto-e-stack">
+    Stack, branches, metáfora do produto, conteúdo, docs e fases de entrega.
+  </Card>
+  <Card title="Front-end e TanStack" href="/docs/decisoes/frontend">
+    Estado do servidor, loaders, URL, mutações, tabelas, movimento e atalhos.
+  </Card>
+  <Card title="Autenticação e autorização" href="/docs/decisoes/auth">
+    Autor único, cookies, sessão, limite de taxa e segundo fator.
+  </Card>
+  <Card title="API (tRPC)" href="/docs/decisoes/api">
+    Procedimentos base, erros, serialização, lotes e camada de serviços.
+  </Card>
+  <Card title="Banco (Drizzle e D1)" href="/docs/decisoes/banco">
+    Esquema, migrações, escritas atômicas, acesso a dados e backup.
+  </Card>
+</Cards>
+
+## Todas as decisões
+
+### Produto e stack
+
+| ADR | Decisão | Status |
+| --- | --- | --- |
+| [0001](/docs/decisoes/produto-e-stack/0001-stack-better-t-stack) | Stack gerada com Better-T-Stack | <Status>Aceita</Status> |
+| [0002](/docs/decisoes/produto-e-stack/0002-branches-legacy-e-v2) | Branches `legacy` e `v2` | <Status>Aceita</Status> |
+| [0003](/docs/decisoes/produto-e-stack/0003-metafora-caixa-de-email) | Metáfora de caixa de e-mail | <Status>Aceita</Status> |
+| [0004](/docs/decisoes/produto-e-stack/0004-shadcn-base-ui-sdk) | shadcn na base `ui-sdk` | <Status>Aceita, com risco</Status> |
+| [0005](/docs/decisoes/produto-e-stack/0005-typeset-e-fontes) | `typeset` e fontes do conteúdo | <Status>Aceita</Status> |
+| [0006](/docs/decisoes/produto-e-stack/0006-conteudo-em-markdown) | Conteúdo em Markdown; arquivos hoje, banco depois | <Status>Proposta</Status> |
+| [0009](/docs/decisoes/produto-e-stack/0009-avatar-open-bot-avatar) | Avatar open-bot-avatar | <Status>Aceita</Status> |
+| [0010](/docs/decisoes/produto-e-stack/0010-docs-e-prototipos) | Documentação aqui, protótipos no canvas | <Status>Aceita</Status> |
+| [0011](/docs/decisoes/produto-e-stack/0011-fases-de-entrega) | Entrega em três fases | <Status>Aceita</Status> |
+| [0019](/docs/decisoes/produto-e-stack/0019-versoes-pre-1-0-e-skills) | Versões pré-1.0 e skills do Intent | <Status>Aceita</Status> |
+
+### Front-end e TanStack
+
+| ADR | Decisão | Status |
+| --- | --- | --- |
+| [0007](/docs/decisoes/frontend/0007-bibliotecas-tanstack) | Bibliotecas TanStack | <Status>Aceita</Status> |
+| [0008](/docs/decisoes/frontend/0008-movimento-e-teclado) | Movimento e teclado | <Status>Aceita</Status> |
+| [0012](/docs/decisoes/frontend/0012-query-como-fonte-do-estado-do-servidor) | Query como fonte do estado do servidor | <Status>Aceita</Status> |
+| [0013](/docs/decisoes/frontend/0013-loaders-aquecem-o-cache) | Loaders aquecem o cache | <Status>Aceita</Status> |
+| [0014](/docs/decisoes/frontend/0014-estado-na-url) | Estado na URL e sem store global | <Status>Aceita</Status> |
+| [0015](/docs/decisoes/frontend/0015-mutacoes-invalidacao-e-erros) | Mutações, invalidação e erros | <Status>Aceita</Status> |
+| [0017](/docs/decisoes/frontend/0017-politica-de-atalhos) | Política de atalhos de teclado | <Status>Aceita</Status> |
+| [0018](/docs/decisoes/frontend/0018-table-v9-dados-estaveis) | Table v9 e dados estáveis | <Status>Aceita</Status> |
+
+### Autenticação e autorização
+
+| ADR | Decisão | Status |
+| --- | --- | --- |
+| [0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao) | Fronteira de autorização | <Status>Aceita</Status> |
+| [0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao) | Autor único: cadastro, bootstrap e recuperação | <Status>Aceita</Status> |
+| [0021](/docs/decisoes/auth/0021-cookies-e-dominios) | Cookies e domínios | <Status>Aceita, com domínio a definir</Status> |
+| [0022](/docs/decisoes/auth/0022-instancia-unica-do-auth) | Instância única do Better Auth | <Status>Aceita</Status> |
+| [0023](/docs/decisoes/auth/0023-politica-de-sessao) | Política de sessão | <Status>Aceita</Status> |
+| [0024](/docs/decisoes/auth/0024-limite-de-taxa-em-workers) | Limite de taxa em Workers | <Status>Aceita, com medição pendente</Status> |
+| [0025](/docs/decisoes/auth/0025-segundo-fator-do-autor) | Segundo fator do autor | <Status>Proposta</Status> |
+
+### API (tRPC)
+
+| ADR | Decisão | Status |
+| --- | --- | --- |
+| [0026](/docs/decisoes/api/0026-procedimentos-base-e-contexto) | Procedimentos base e contexto | <Status>Aceita</Status> |
+| [0027](/docs/decisoes/api/0027-contrato-de-erros) | Contrato de erros | <Status>Aceita</Status> |
+| [0028](/docs/decisoes/api/0028-serializacao-json-sem-transformador) | Serialização: JSON sem transformador | <Status>Aceita</Status> |
+| [0029](/docs/decisoes/api/0029-lotes-corpos-e-cache) | Lotes, corpos e cache | <Status>Aceita, com medição pendente</Status> |
+| [0030](/docs/decisoes/api/0030-camada-de-servicos-e-testes) | Camada de serviços e testes | <Status>Aceita</Status> |
+
+### Banco (Drizzle e D1)
+
+| ADR | Decisão | Status |
+| --- | --- | --- |
+| [0031](/docs/decisoes/banco/0031-convencoes-do-esquema) | Convenções do esquema | <Status>Aceita</Status> |
+| [0032](/docs/decisoes/banco/0032-migracoes-gerar-e-aplicar) | Migrações: gerar e aplicar | <Status>Aceita</Status> |
+| [0033](/docs/decisoes/banco/0033-escritas-atomicas-no-d1) | Escritas atômicas no D1 | <Status>Aceita, com teste pendente</Status> |
+| [0034](/docs/decisoes/banco/0034-acesso-a-dados) | Acesso a dados | <Status>Aceita</Status> |
+| [0035](/docs/decisoes/banco/0035-ambientes-backup-e-recuperacao) | Ambientes, backup e recuperação | <Status>Aceita</Status> |
+
+Ainda sem decisão: [decisões em aberto](/docs/decisoes/em-aberto).
+
+## Como escrever um ADR
+
+1. Copie a estrutura de um ADR existente. Numere em sequência (`0012-...`).
+2. Preencha: **Status** (Proposta, Aceita, Substituída por ADR N), **Data**, **Contexto**, **Decisão**, **Alternativas**, **Consequências**.
+3. Escreva o contexto de modo que alguém sem esta conversa entenda o problema.
+4. Registre o que você **abriu mão** de fazer. Toda decisão custa algo.
+5. Coloque o arquivo na pasta do tema (`produto-e-stack`, `frontend`, `auth`, `api` ou `banco`), e adicione a linha na tabela acima e no `meta.json` da pasta.
+6. **Não reescreva** um ADR aceito. Se mudar de ideia, crie um novo que o substitui e marque o antigo como substituído.
+
+Use um ADR quando a decisão: for cara de desfazer, afetar mais de uma pasta, escolher uma biblioteca, ou já tiver gerado discussão. Detalhes de implementação do dia a dia não precisam de ADR.

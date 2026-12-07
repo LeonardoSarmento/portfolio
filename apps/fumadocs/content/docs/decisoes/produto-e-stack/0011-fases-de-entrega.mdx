@@ -1,0 +1,34 @@
+---
+title: "0011 · Entrega em três fases"
+description: "Por que o caminho do visitante vem antes do editor."
+icon: Boxes
+---
+
+**Status:** Aceita · **Data:** 2026-12-07
+
+## Contexto
+
+O escopo total é grande: leitura, projetos, contato, editor, busca global, atalhos, anexos, histórico. Entregar tudo de uma vez adia o primeiro portfólio utilizável e esconde problemas de design até tarde.
+
+## Decisão
+
+| Fase | Tema | Resultado |
+| --- | --- | --- |
+| **F1** | Leitura | Visitante lê posts e projetos e envia mensagem, no desktop e no celular |
+| **F2** | Autor | Autor escreve, revisa e publica sem tocar no código |
+| **F3** | Polimento | Busca global, atalhos completos, sumário, anexos, histórico, página Sobre |
+
+A ordem prioriza o **Avaliador**, o visitante com menos tempo. O conteúdo inicial vem de arquivos Markdown (ver [ADR 0006](/docs/decisoes/produto-e-stack/0006-conteudo-em-markdown)), e o editor vem na F2.
+
+Cada tela do protótipo traz a fase no título (F1, F2, F3). Critérios de pronto e a lista de histórias por fase estão em [Requisitos](/docs/produto/requisitos).
+
+## Alternativas
+
+- **Editor primeiro:** o autor ganha conforto cedo, mas o site fica sem nada para mostrar a quem avalia.
+- **Tudo junto:** um marco só, risco alto de atraso.
+
+## Consequências
+
+- Na F1, a busca é o campo simples da lista; a busca global (Ctrl K) é da F3, embora a barra lateral já a mostre no desenho final.
+- Itens do desenho final que pertencem a fases futuras (Escrever post, Rascunhos, Ctrl K) devem aparecer **desligados ou ocultos** até a fase deles.
+- Antes da F2 é obrigatório fechar o cadastro aberto de contas (ver [Dados e autenticação](/docs/arquitetura/dados-e-auth)).
