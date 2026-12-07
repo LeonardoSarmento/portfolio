@@ -12,7 +12,7 @@ import {
 } from "@tanstack/react-table";
 import type { ReactNode } from "react";
 
-import { BotAvatar } from "@/components/bot-avatar";
+import { SideNav } from "@/components/side-nav";
 import { postsQueryOptions } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
 
@@ -61,14 +61,7 @@ export function Inbox({
 
   return (
     <div className="grid h-full grid-cols-[12rem_22rem_1fr] overflow-hidden">
-      <nav className="border-r p-3 text-sm">
-        <div className="mb-3 flex items-center gap-2 px-2">
-          <BotAvatar size={28} />
-          <span className="font-heading font-semibold">Leonardo</span>
-        </div>
-        <Link to="/" search={{}} className="block rounded px-2 py-1.5 font-medium">
-          Caixa de entrada
-        </Link>
+      <SideNav>
         <p className="text-muted-foreground mt-4 px-2 text-xs uppercase">Labels</p>
         {labels.map((l) => (
           <Link
@@ -80,7 +73,7 @@ export function Inbox({
             {l}
           </Link>
         ))}
-      </nav>
+      </SideNav>
       <ul className="overflow-y-auto border-r">
         <li className="text-muted-foreground flex gap-3 border-b px-3 py-2 text-xs">
           {table.getHeaderGroups()[0]?.headers
