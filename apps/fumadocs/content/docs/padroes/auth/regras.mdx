@@ -74,7 +74,7 @@ Versão instalada: `better-auth` 1.7.29, `@better-auth/core` 1.7.29 e `@better-a
 ### BA7. Cadastro
 
 - **Cadastro fechado por padrão em produção:** `emailAndPassword.disableSignUp: true`. **[Oficial]**
-- Além disso, `disabledPaths: ["/sign-up/email"]` desliga o endpoint. **[Oficial, Tipos]**
+- `disabledPaths: ["/sign-up/email"]` desligaria o endpoint por inteiro, mas é redundante aqui: `disableSignUp` já é checado dentro dele ([ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao)). **[Oficial, Tipos]**
 - **Trava por e-mail:** `databaseHooks.user.create.before` lança `APIError` para qualquer e-mail que não seja o do autor. É determinística. Uma checagem de contagem ("só se não houver usuários") **pode correr** com cadastros simultâneos. **[Oficial]**
 - Um hook `before` que devolve `false` aborta a operação; `APIError` rejeita com mensagem. **[Oficial]**
 - Plugins de login sem senha (`magicLink`, `emailOTP`) têm o **próprio** `disableSignUp` (padrão `false`); se usados, feche também. **[Oficial]**

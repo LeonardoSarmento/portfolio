@@ -12,7 +12,7 @@ O site tem **um único autor**; visitantes não têm conta. Hoje o cadastro est�
 
 ## Decisão
 
-1. **Cadastro fechado por padrão:** `emailAndPassword.disableSignUp: true`, e `disabledPaths` para `/sign-up/email` quando o bootstrap terminar.
+1. **Cadastro fechado por padrão:** `emailAndPassword.disableSignUp: true`. A opção é checada dentro do próprio endpoint de cadastro, então `disabledPaths` seria redundante e não foi adotado.
 2. **Trava por e-mail:** `databaseHooks.user.create.before` lança `APIError` para qualquer e-mail diferente de `AUTHOR_EMAIL`. É **determinística**: não depende de contar usuários, que poderia correr com cadastros simultâneos.
 3. **Bootstrap controlado:** uma variável `ALLOW_SIGNUP=true` abre o cadastro **temporariamente**; o autor cria a conta com o e-mail certo; a variável é removida e o site reimplantado. Passo a passo em [Segurança e operação](/docs/padroes/auth/seguranca-e-operacao#criar-o-autor-bootstrap).
 4. **Quem é o autor** é decidido pelo e-mail da conta (e, no `packages/api`, por um procedimento `authorProcedure` que confere a identidade, **além** de `protectedProcedure`). Não adotamos o plugin `admin` porque há um papel só.
@@ -34,8 +34,8 @@ O site tem **um único autor**; visitantes não têm conta. Hoje o cadastro est�
 - Perder a senha exige mexer no banco (aceitável para um autor; registrado como custo).
 - O e-mail do autor é configuração, não código: `AUTHOR_EMAIL` vai para o `.env.schema` e para o Alchemy.
 - A janela de bootstrap é curta e planejada, e a trava por e-mail a protege.
-- A tela de login deixa de abrir no cadastro; o cadastro só aparece enquanto `ALLOW_SIGNUP` estiver ligado.
-- Testes: cadastro com e-mail alheio **falha**; cadastro com o e-mail do autor **passa** com `ALLOW_SIGNUP=true`; sem a variável, **todos** falham.
+- A tela de login deixa de abrir no cadastro: o formulário só abre com `/login?cadastro`, durante o bootstrap. O cliente não conhece `ALLOW_SIGNUP`, então quem decide é o servidor, que recusa o cadastro quando a variável está desligada.
+- Testes (`packages/auth/src/policies/signup.test.ts`): pelo handler HTTP do Better Auth, cadastro com e-mail alheio **falha**; cadastro com o e-mail do autor **passa** com `ALLOW_SIGNUP=true`; sem a variável, **todos** falham, inclusive com valores como `TRUE` ou `1`. Um teste unitário confirma que só `"true"` abre o cadastro.
 
 ## Quando revisitar
 

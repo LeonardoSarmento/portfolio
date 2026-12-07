@@ -4,7 +4,7 @@ description: "O que ainda precisa ser decidido, com a recomendação atual e o q
 icon: CircleHelp
 ---
 
-Cada item tem uma **recomendação** e o que ela destrava. Quando decidir, mova o item para um ADR e apague daqui.
+Cada item tem uma **recomendação** e o que ela destrava. Quando decidir, mova o item para um ADR e apague daqui. Os números não são reaproveitados: as lacunas (10 e 17) são decisões já tomadas no [ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao).
 
 | # | Pergunta | Recomendação atual | Bloqueia |
 | --- | --- | --- | --- |
@@ -17,14 +17,12 @@ Cada item tem uma **recomendação** e o que ela destrava. Quando decidir, mova 
 | 7 | Contato por formulário com e-mail transacional, ou só um link de e-mail? | Formulário, com limite de envios e anti-spam | F1 |
 | 8 | Quais labels existem no lançamento? | Poucas (3 a 5), criadas a partir dos posts reais | Lista e filtros |
 | 9 | Segundo idioma (inglês) para avaliadores de fora do Brasil? | Preparar a estrutura, traduzir só o essencial | Textos fixos |
-| 10 | Como fechar o cadastro de contas (autor único)? | Desativar o `sign-up` após criar a conta do autor, e restringir `protectedProcedure` ao autor | **Qualquer deploy público** |
 | 11 | Onde guardar imagens e anexos? | R2 da Cloudflare | Editor, Projetos |
 | 12 | Onde hospedar esta documentação? O build do `apps/fumadocs` usa hoje o preset do Nitro para a Vercel | Como terceiro Worker no Alchemy (trocando o preset para Cloudflare), ou manter na Vercel | Compartilhar docs |
 | 13 | O que fazer com o deploy antigo da Vercel quando a v2 entrar na `main`? | Manter em endereço secundário por um período | Merge da `v2` |
 | 14 | Silhueta do avatar: bolha de chat do app ou quadrado do protótipo? | Ficar com a do pacote e redesenhar o SVG do protótipo | Alinhamento visual |
 | 15 | `verbatimModuleSyntax: true` no tsconfig base vaza código de servidor para o cliente? A skill do Start manda desligar | Verificar no build do web ([auditoria A1](/docs/padroes/tanstack/auditoria)) | Segurança do bundle |
 | 16 | Manter a TanStack Table ou trocar por `sort` se a lista só ordenar por data? | Decidir ao fim da F1 ([ADR 0018](/docs/decisoes/frontend/0018-table-v9-dados-estaveis)) | Dependência |
-| 17 | Como o autor é identificado (lista de e-mails permitidos ou papel no banco)? | Papel no banco, definido na criação da conta | Todo procedimento de escrita |
 | 18 | Pastas verticais por feature ou `queries/` plano? | `queries/` plano até haver três features ([ADR 0012](/docs/decisoes/frontend/0012-query-como-fonte-do-estado-do-servidor)) | Organização do web |
 | 19 | Qual domínio próprio usar, e subdomínios (`app.` e `api.`) ou proxy reverso do `/api`? | Domínio próprio com subdomínios e `crossSubDomainCookies` ([ADR 0021](/docs/decisoes/auth/0021-cookies-e-dominios)) | Cookies de sessão, CORS, deploy |
 | 20 | TOTP ou passkey para o segundo fator do autor? | TOTP primeiro; passkey depois do domínio ([ADR 0025](/docs/decisoes/auth/0025-segundo-fator-do-autor)) | Antes do primeiro deploy público |
@@ -40,7 +38,3 @@ Cada item tem uma **recomendação** e o que ela destrava. Quando decidir, mova 
 | 30 | Há uma só cópia física de `drizzle-orm` e do adaptador do Better Auth? | Verificar e unificar ([auditoria AD4](/docs/padroes/db/auditoria)) | Tipos das relações |
 | 31 | Onde guardar a cópia fria do banco (R2, outro) e com que frequência? | Decidir quando houver conteúdo que importe ([ADR 0035](/docs/decisoes/banco/0035-ambientes-backup-e-recuperacao)) | Backup |
 | 32 | Haverá ambiente de homologação? | Não por enquanto: local e produção ([ADR 0035](/docs/decisoes/banco/0035-ambientes-backup-e-recuperacao)) | Deploy automático |
-
-<Callout type="error" title="Item 10 é bloqueio de segurança">
-  Enquanto o cadastro estiver aberto, qualquer pessoa cria conta. Resolva antes de qualquer deploy público.
-</Callout>

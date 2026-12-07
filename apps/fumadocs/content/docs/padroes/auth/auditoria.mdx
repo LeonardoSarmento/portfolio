@@ -24,7 +24,7 @@ Comparação do código de hoje com as [regras BA](/docs/padroes/auth/regras). A
 | AB12 | <Status>Baixa</Status> | `plugins: []` vazio; sem `haveIBeenPwned` nem 2FA do autor | BA11 | `packages/auth/src/index.ts` |
 | AB13 | <Status>Baixa</Status> | Importa `better-auth` e não `better-auth/minimal` (com ORM) | P3 | `packages/auth/src/index.ts` |
 | AB14 | <Status>Baixa</Status> | Guarda `_auth` sem destino de retorno e sem sanitização de `redirect` | R8 | `apps/web/src/routes/_auth/route.tsx` |
-| AB15 | <Status>Baixa</Status> | Sem testes de política (cadastro, senha, hooks) | — | `packages/auth` |
+| AB15 | <Status>Corrigido</Status> | Sem testes de política. Cadastro coberto em `packages/auth/src/policies/signup.test.ts` (handler HTTP, banco em memória); **senha e hooks de sessão seguem sem teste** | — | `packages/auth` |
 | AB16 | <Status>Baixa</Status> | Estrutura de um arquivo só; políticas, hooks e plugins misturados | — | [Organização](/docs/padroes/auth/organizacao) |
 
 ## O que já está certo

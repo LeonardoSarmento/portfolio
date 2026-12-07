@@ -31,4 +31,4 @@ Cada tela do protótipo traz a fase no título (F1, F2, F3). Critérios de pront
 
 - Na F1, a busca é o campo simples da lista; a busca global (Ctrl K) é da F3, embora a barra lateral já a mostre no desenho final.
 - Itens do desenho final que pertencem a fases futuras (Escrever post, Rascunhos, Ctrl K) devem aparecer **desligados ou ocultos** até a fase deles.
-- Antes da F2 é obrigatório fechar o cadastro aberto de contas (ver [Dados e autenticação](/docs/arquitetura/dados-e-auth)).
+- O cadastro aberto de contas já foi fechado ([ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao)); antes de um deploy público falta criar a conta do autor e remover `ALLOW_SIGNUP` (ver [Dados e autenticação](/docs/arquitetura/dados-e-auth)).

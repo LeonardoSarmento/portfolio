@@ -64,10 +64,15 @@ Rotas atendidas pelo servidor em `/api/auth/*`.
 
 ### Quem pode escrever
 
-Este é um portfólio de **um único autor**. O cadastro aberto do template precisa ser fechado antes de publicar: ou desativando `sign-up` depois de criar a conta do autor, ou checando o e-mail do autor numa lista permitida. Ver [decisões em aberto](/docs/decisoes/em-aberto).
+Este é um portfólio de **um único autor**, e o cadastro está **fechado por padrão** ([ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao)):
 
-<Callout type="error" title="Antes de ir para produção">
-  Enquanto o cadastro estiver aberto, qualquer pessoa pode criar conta e acessar rotas `_auth`. Feche o cadastro e restrinja `protectedProcedure` ao autor.
+- `emailAndPassword.disableSignUp` fica ligado a menos que `ALLOW_SIGNUP=true`.
+- Mesmo com a janela de bootstrap aberta, o hook `user.create.before` só aceita o e-mail `AUTHOR_EMAIL`.
+- Procedimentos exclusivos do autor usam `authorProcedure`, que exige ser o autor além de ter sessão. O formulário de contato é público de propósito (`publicProcedure`, com limite de envios).
+- Testes em `packages/auth/src/policies/signup.test.ts` cobrem os quatro casos pelo handler HTTP do Better Auth.
+
+<Callout type="info" title="Antes de ir para produção">
+  Crie a conta do autor na janela de bootstrap e remova `ALLOW_SIGNUP` ([passo a passo](/docs/padroes/auth/seguranca-e-operacao#criar-o-autor-bootstrap)).
 </Callout>
 
 ### Páginas protegidas

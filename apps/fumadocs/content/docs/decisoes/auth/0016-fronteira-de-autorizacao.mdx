@@ -23,7 +23,7 @@ Regras:
 
 1. **Toda escrita e todo dado privado passam por `protectedProcedure` ou por server function com middleware de autenticação.** Sem exceção para "rota que já é protegida".
 2. **Autorização, não só autenticação:** estar logado não basta. Para um recurso identificado por parâmetro, confira que ele **pertence a** `ctx.session.user` (ou que o usuário é o autor). Um UUID ou slug válido prova **formato**, não posse.
-3. **Este site tem um único autor.** Além de "logado", exija "é o autor" (por exemplo, uma lista de e-mails permitidos ou um papel no banco) em tudo que escreve. Fechar o cadastro aberto é pré-requisito de qualquer deploy ([decisões em aberto, item 10](/docs/decisoes/em-aberto)).
+3. **Este site tem um único autor.** Além de "logado", exija "é o autor" (aqui, o e-mail do autor, ver [ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao)) em tudo que escreve. O cadastro fica fechado por padrão ([ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao)) e o autor é identificado pelo e-mail.
 4. **Nunca confie em dados enviados pelo cliente como identidade** (`sendContext`, cabeçalhos, campos de formulário). A sessão vem do cookie, lida no servidor.
 5. **A página pública de login** não vaza dado protegido por título, texto, parâmetros ou estado serializado do loader.
 6. **Redirecionamento seguro:** o destino de retorno (`redirect`) só é aceito se começar com `/` e **não** com `//`.
