@@ -1,0 +1,30 @@
+---
+title: "0038 · Formulários com Form Composition do TanStack Form"
+description: "O pacote @portfolio/form: campos compostos sobre o UI SDK, entrada pública enxuta e o formulário de contato recriado sobre ele."
+icon: Layout
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Relacionado:** [ADR 0007](/docs/decisoes/frontend/0007-bibliotecas-tanstack), [ADR 0036](/docs/decisoes/frontend/0036-editor-de-texto-rico)
+
+## Contexto
+
+Cada formulário do site (contato, entrar, cadastrar, post) montava seus campos à mão: rótulo, controle, lista de erros e `aria-invalid`, repetidos. A TanStack Form tem um mecanismo para isso, a **Form Composition** (`createFormHookContexts`, `createFormHook`, `withForm`), e o projeto de referência (`portal-tias`, pacote `form`) já resolveu o mesmo problema com `react-hook-form`: um registro tipo → componente, uma moldura que decora cada campo e uma versão pública sem os controles que exigem login.
+
+## Decisão
+
+1. **Pacote `@portfolio/form`**, com um só `createFormHook`: os campos (`TextField`, `TextareaField`, `PasswordField`, `NumberField`, `SelectField`, `CheckboxField`, `SwitchField`, `RadioField`, `DateField`, `FileField`, `RatingField`) e o `SubmitButton` ficam ligados ao formulário, então a página escreve `<form.AppField name="email">{(field) => <field.TextField label="Seu e-mail" />}</form.AppField>` e o nome do campo é checado pelo tipo.
+2. **`FieldFrame` decora todo controle** com rótulo, descrição e erros, e entrega `id`, `name`, `aria-invalid` e `aria-describedby`. O id do controle é o nome do campo. `hideLabel` esconde o rótulo só da tela (continua para leitor de tela e agente) e `hideError` omite os erros. Checkbox e switch têm o rótulo ao lado e montam a própria moldura.
+3. **Entrada pública `@portfolio/form/public`** só importa texto, área de texto, senha, seleção e caixa de marcação. Data, arquivo, nota, número e rádio ficam fora, então uma página aberta a qualquer visitante não baixa esses controles. Um teste lê os imports da entrada e falha se um deles aparecer.
+4. **`DynamicForm` + `FIELD_COMPONENTS`**: a configuração é dado (`{ name, type, label, options, mask }`) e a tabela é o único lugar que sabe qual componente desenha cada tipo. Validação, valores iniciais e envio continuam com quem chama `useAppForm`.
+5. **Máscaras como funções puras** (`maskCpf`, `maskCnpj`, `maskCep`, `maskPhone`, `maskCurrency`, `unmask`), sem hook: digitar dígito a dígito e colar o valor já formatado dão o mesmo texto.
+6. **Controles que o registro do shadcn não tem** foram escritos sobre as peças do UI SDK, seguindo o projeto de referência: `password-input`, `number-input`, `date-picker`, `file-input` e `rating`. Os demais (`field`, `select`, `radio-group`, `combobox`, `slider`, `calendar`, `input-otp`, `native-select`) vieram do registro `ui-sdk-mira`; o `form` do registro foi ignorado por ser do `react-hook-form`.
+7. **Número vazio é `undefined`, nunca 0**; data é texto ISO (`"2026-10-16"`), sem hora nem fuso.
+
+## Consequências
+
+- O formulário de **Contato** foi recriado sobre a entrada pública sem mudar comportamento: mesmos ids, rótulos, atalho Ctrl+Enter, erros por campo, texto preservado quando o servidor recusa, campo isca invisível e o botão que pede confirmação a um agente. A prova real do Contato continua com as mesmas 25 verificações.
+- Os controles novos são visíveis a agentes (`createAgent`): todos têm nome e aceitam `setValue`, o que os testes conferem.
+- `FieldConfig` é uma união por tipo (um `select` exige `options`, uma máscara só existe em texto), checada por `@ts-expect-error` nos testes. `DynamicForm` ainda usa um cast para falar com qualquer formulário de `useAppForm`: o nome do campo não é conferido contra os valores do formulário na configuração.
+- Rótulo, descrição e erro ficam ligados ao controle por `id` e `aria-describedby`; no arquivo o alvo do rótulo é o botão de escolher, e em nota e rádio o nome vem de `aria-label`, porque um rótulo não aponta para um grupo.
+- **Limite conhecido:** o popup de um `Select` não abre no jsdom; os testes escolhem a opção pela ponte de agentes, e a abertura real fica coberta pelas provas no navegador.
+- Entrar, cadastrar e o formulário do post ainda usam os campos antigos; migrá-los é trabalho separado.

@@ -12,6 +12,7 @@
     "0017-politica-de-atalhos",
     "0018-table-v9-dados-estaveis",
     "0036-editor-de-texto-rico",
-    "0037-renderizador-de-markdown-tanstack"
+    "0037-renderizador-de-markdown-tanstack",
+    "0038-formularios-com-form-composition"
   ]
 }
