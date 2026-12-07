@@ -1,5 +1,5 @@
 import type { Context } from "../core/context";
-import { createTestDb } from "./d1";
+import { createTestDb } from "@portfolio/db/testing/d1";
 
 const AUTHOR_EMAIL = "autor@example.com";
 

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-import { createDb } from "@portfolio/db";
+import { createDb } from "../client/create-db";
 
 type Row = Record<string, unknown>;
 
@@ -61,7 +61,7 @@ function migrate(sqlite: DatabaseSync, migrationsDir: string) {
 /** A fresh in-memory database with the real schema and migrations (ADR 0030). */
 export function createTestDb() {
   const sqlite = new DatabaseSync(":memory:");
-  migrate(sqlite, join(import.meta.dirname, "../../../db/src/migrations"));
+  migrate(sqlite, join(import.meta.dirname, "../migrations"));
   const shim = createD1Shim(sqlite);
   return createDb({ DB: shim as unknown as D1Database });
 }

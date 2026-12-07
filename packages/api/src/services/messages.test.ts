@@ -1,7 +1,7 @@
 import { message } from "@portfolio/db/schema/message";
 import { describe, expect, it } from "vite-plus/test";
 
-import { createTestDb } from "../testing/d1";
+import { createTestDb } from "@portfolio/db/testing/d1";
 import { MESSAGE_LIMIT, sendMessage } from "./messages";
 
 const input = {
