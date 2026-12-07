@@ -48,6 +48,8 @@ O servidor usa **evlog**: um evento estruturado por requisição, enviado ao Axi
 
 Sem `AXIOM_API_KEY` e `AXIOM_DATASET` o dreno avisa e segue sem enviar (comportamento visto em desenvolvimento local).
 
+Em stages de desenvolvimento (`alchemy dev`, nome começando com `dev`) a infraestrutura **não cria** dataset nem token do Axiom e liga as três variáveis a string vazia; assim `pnpm dev` não exige credenciais do Axiom. Os demais stages continuam criando o dataset `portfolio-<stage>-logs`.
+
 ## Primeiro deploy
 
 1. Configure as contas dos provedores: `cd packages/infra && pnpm exec alchemy profile edit`.

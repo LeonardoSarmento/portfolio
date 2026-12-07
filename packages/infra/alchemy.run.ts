@@ -10,8 +10,19 @@ export const db = Cloudflare.D1.Database("database", {
   migrations: "../../packages/db/src/migrations",
 });
 
+/** `alchemy dev` stages (`dev_<user>`) log locally; only other stages ship logs to Axiom. */
+const isDevStage = (stage: string) => stage.startsWith("dev");
+
 export const observability = Effect.gen(function* () {
   const { stage } = yield* Alchemy.Stack;
+  if (isDevStage(stage)) {
+    // No dataset or token, so no Axiom credentials are needed to run `pnpm dev`. Empty values
+    // read as "not configured": the drain warns and keeps going without sending.
+    return {
+      dataset: undefined,
+      runtimeEnv: { AXIOM_API_KEY: "", AXIOM_DATASET: "", AXIOM_EDGE_URL: "" },
+    };
+  }
   const datasetName = `portfolio-${stage}-logs`;
 
   const dataset = yield* Axiom.Dataset("logs", {
@@ -93,7 +104,7 @@ export default Alchemy.Stack(
     return {
       web: webWorker.url,
       server: serverWorker.url,
-      axiomDataset: observabilityResources.dataset.name,
+      axiomDataset: observabilityResources.dataset?.name,
     };
   }),
 );
