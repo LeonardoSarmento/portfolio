@@ -56,16 +56,24 @@ Para excluir um componente embutido do estilo, use a classe `not-typeset` ou o a
   `react-markdown` não renderiza HTML cru por padrão, o que é o desejável. **Não** adicione `rehype-raw` sem também adicionar `rehype-sanitize`. Quando o autor passar a escrever pelo editor, o corpo deve ser tratado como entrada não confiável.
 </Callout>
 
-## Amanhã: posts no banco
+## Posts no banco (servidor pronto, web ainda em arquivos)
 
-Proposta (ver [ADR 0006](/docs/decisoes/produto-e-stack/0006-conteudo-em-markdown)):
+O servidor já guarda e serve posts ([ADR 0006](/docs/decisoes/produto-e-stack/0006-conteudo-em-markdown)); o site continua lendo os arquivos `.md` até a fatia seguinte trocar a fonte.
 
-- Tabela `post` em D1 com `id`, `slug` (único), `subject`, `body` (Markdown), `status`, `published_at`, `cover`, `preview`, `author_id`, e `updated_at`.
-- Tabela `label` e relação muitos-para-muitos com `post`.
-- Tabela `post_version` para o histórico de versões (F3).
-- Procedimentos tRPC: `posts.list` e `posts.bySlug` públicos (só `published`); `posts.save`, `posts.publish`, `posts.delete` protegidos.
-- `postsQueryOptions` troca a fonte (arquivos) por `trpc.posts.list`, **sem mudar os componentes**. É por isso que `loadPosts` já é assíncrona.
-- O editor de texto rico grava **Markdown**, não HTML. O formato guardado é sempre o mesmo dos arquivos de hoje, então importar e exportar é trivial.
+- Tabela `post` (`packages/db/src/schema/post.ts`): `id`, `slug` (único), `subject`, `body` (Markdown), `labels` (lista em JSON), `status` (`draft` ou `published`, com `CHECK`), `published_at`, `created_at`, `updated_at`. Publicado exige data de publicação; a primeira data é mantida se o post voltar a rascunho e for publicado de novo.
+- Procedimentos do roteador `post` (`packages/api/src/routers/post.ts`):
+
+| Procedimento | Quem | O que faz |
+| --- | --- | --- |
+| `post.list`, `post.bySlug` | público | só `published`. A lista é **paginada por cursor** (`{ limit, cursor }`, teto de 50 por página definido no servidor) e traz um trecho de 200 caracteres do **Markdown cru**, cortado no SQL, nunca o corpo inteiro. Rascunho é indistinguível de post inexistente (`NOT_FOUND`) |
+| `post.adminList`, `post.adminById` | autor | todos os posts, rascunhos incluídos; a lista tem a mesma paginação, ordenada pela última edição |
+| `post.create`, `post.update`, `post.publish`, `post.unpublish`, `post.delete` | autor | escrita; `create` e `update` respondem `CONFLICT` para slug já usado |
+
+- A checagem de slug repetido está **no próprio `INSERT`/`UPDATE`** (`ON CONFLICT DO NOTHING` e `NOT EXISTS`), então duas gravações simultâneas não disputam o mesmo endereço ([ADR 0033](/docs/decisoes/banco/0033-escritas-atomicas-no-d1)).
+- Diferenças da proposta original: `labels` ficou como JSON na própria linha (a tabela `label` com relação muitos-para-muitos não se justifica com poucas labels por post); `author_id`, `cover` e `preview` ficam para quando houver mais de um autor, imagens de capa e prévia escrita à mão.
+- A troca da fonte no site **não é transparente**: `loadPosts` já é assíncrona, mas `post.list` não traz `body` nem `from`, e devolve `publishedAt` como data, não `date` em texto. A página do post passa a usar `post.bySlug`, a lista precisa seguir o cursor, e a prévia (hoje sem marcação) é gerada a partir do trecho em Markdown. Isso é a próxima fatia.
+- Ficam para depois: esquemas Zod de **saída** ([ADR 0034](/docs/decisoes/banco/0034-acesso-a-dados), item 8) e a tabela `post_version` do histórico (F3).
+- Texto: `subject` e `body` passam pelo mesmo filtro de caracteres perigosos do formulário de contato (controles, marcas de direção e sobreposição bidirecional). O corpo aceita tabulação e quebras de linha; recusar NUL importa porque o `length()` do SQLite para nele e anularia o `CHECK` de tamanho.
 
 ## Anexos e imagens
 
