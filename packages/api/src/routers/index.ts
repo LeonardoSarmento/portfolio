@@ -1,6 +1,8 @@
-import { publicProcedure, authorProcedure, router } from "../core/trpc";
+import { authorProcedure, publicProcedure, router } from "../core/trpc";
+import { contactRouter } from "./contact";
 
 export const appRouter = router({
+  contact: contactRouter,
   healthCheck: publicProcedure.query(() => "OK"),
   privateData: authorProcedure.query(({ ctx }) => ({
     message: "This is private",
