@@ -1,0 +1,48 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "vp run -r dev",
+    "dev:infra": "pnpm --filter @portfolio/infra dev",
+    "docs:dev": "pnpm --filter fumadocs dev",
+    "docs:build": "pnpm --filter fumadocs build",
+    "docs:preview": "pnpm --filter fumadocs preview",
+    "docs:types": "pnpm --filter fumadocs types:check",
+    "web:dev": "pnpm --filter web dev:bare",
+    "web:build": "pnpm --filter web build",
+    "server:build": "pnpm --filter server build",
+    "build": "vp run -r build",
+    "check-types": "vp run -r check-types",
+    "check": "oxlint && oxfmt --write",
+    "lint": "vp lint",
+    "format": "vp fmt",
+    "staged": "vp staged",
+    "hooks:setup": "vp config",
+    "db:generate": "vp run --filter @portfolio/db db:generate",
+    "deploy": "vp run --filter @portfolio/infra deploy",
+    "destroy": "vp run --filter @portfolio/infra destroy",
+    "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
+    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/oxlint-config": "^0.2.0",
+    "@cloudflare/workers-types": "catalog:",
+    "@portfolio/config": "workspace:*",
+    "@types/node": "catalog:",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.93.0",
+    "rolldown": "1.4.0",
+    "typescript": "catalog:",
+    "varlock": "catalog:",
+    "vite-plus": "1.9.0"
+  },
+  "packageManager": "pnpm@10.33.2"
+}
