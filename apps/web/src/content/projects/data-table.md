@@ -30,13 +30,13 @@ Para construir o **DataTable**, utilizei as seguintes ferramentas e bibliotecas:
 
 ## Benefícios de Usar Essas Ferramentas
 
-1. **Gerenciamento Completo de Dados**:  
+1. **Gerenciamento Completo de Dados**:\
    **@tanstack/react-table** facilita o gerenciamento e a manipulação de grandes conjuntos de dados com recursos avançados como ordenação, filtragem e paginação.
-2. **Gerenciamento Eficiente de Estado**:  
+2. **Gerenciamento Eficiente de Estado**:\
    **react-query** simplifica o gerenciamento de estado assíncrono, mantendo os dados sincronizados entre o cliente e o servidor e minimizando a necessidade de código repetitivo.
-3. **Validação Segura de Tipos**:  
+3. **Validação Segura de Tipos**:\
    **Zod** garante que todas as validações de dados sejam seguras em termos de tipos, reduzindo erros em tempo de execução e melhorando a confiabilidade do código.
-4. **UI Responsiva**:  
+4. **UI Responsiva**:\
    **Tailwind CSS** permite um desenvolvimento rápido de UI com sua abordagem utilitária, garantindo que a tabela fique ótima em todos os tamanhos de tela.
 
 ## Principais Recursos do DataTable

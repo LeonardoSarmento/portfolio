@@ -39,7 +39,7 @@ export default defineConfig({
       },
       {
         // Test doubles (a fake D1, a fake session) cast on purpose.
-        files: ["packages/*/src/testing/**", "**/*.test.ts"],
+        files: ["packages/*/src/testing/**", "packages/*/src/test/**", "**/*.test.ts", "**/*.test.tsx"],
         rules: {
           "quality/no-chained-type-assertions": "off",
           "quality/no-unsafe-dictionary-type": "off",

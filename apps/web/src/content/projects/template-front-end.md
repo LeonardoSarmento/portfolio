@@ -37,15 +37,15 @@ Para construir o template, utilizei as seguintes ferramentas e bibliotecas:
 
 ## Benefícios de Usar Essas Ferramentas
 
-1. **Desenvolvimento Rápido e Eficiente**:  
+1. **Desenvolvimento Rápido e Eficiente**:\
    **Vite** proporciona uma experiência de desenvolvimento extremamente rápida, com recarga instantânea e suporte integrado para TypeScript.
-2. **Gerenciamento de Estado Simples e Eficiente**:  
+2. **Gerenciamento de Estado Simples e Eficiente**:\
    **@tanstack/query** facilita o gerenciamento de estado assíncrono, com dados automaticamente atualizados e sincronizados entre o cliente e o servidor.
 
-3. **Validação de Dados de Forma Segura**:  
+3. **Validação de Dados de Forma Segura**:\
    **Zod** garante validações seguras e robustas de dados, evitando erros em tempo de execução.
 
-4. **Interface Responsiva e Personalizável**:  
+4. **Interface Responsiva e Personalizável**:\
    **TailwindCSS** permite que você crie designs rápidos e responsivos com um mínimo de esforço, mantendo o código limpo e fácil de manter.
 
 ## Principais Recursos do Template

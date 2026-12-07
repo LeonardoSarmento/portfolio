@@ -31,13 +31,13 @@ Para desenvolver a plataforma de Jogos, utilizei as seguintes ferramentas e bibl
 
 ## Benefícios de Utilizar Essas Ferramentas
 
-1. **Roteamento Dinâmico**:  
+1. **Roteamento Dinâmico**:\
    Com o **TanStack Router**, cada jogo possui sua própria rota dedicada, tornando a navegação intuitiva e fluida.
-2. **Experiência do Usuário Aprimorada**:  
+2. **Experiência do Usuário Aprimorada**:\
    **motion** possibilita transições e animações suaves, criando uma experiência encantadora.
-3. **UI Limpa**:  
+3. **UI Limpa**:\
    **shadcn/ui** e **Tailwind CSS** simplificam a construção de um design consistente e responsivo.
-4. **Código Escalável**:  
+4. **Código Escalável**:\
    **TypeScript** garante que o código seja manutenível e menos suscetível a erros.
 
 ## Principais Funcionalidades da Plataforma

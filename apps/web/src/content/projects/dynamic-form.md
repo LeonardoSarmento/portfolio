@@ -30,13 +30,13 @@ Para desenvolver o **DynamicForm**, utilizei as seguintes ferramentas e bibliote
 
 ## Benefícios de Utilizar Essas Ferramentas
 
-1. **Validação Completa**:  
+1. **Validação Completa**:\
    Com **Zod**, a validação é feita de forma clara e tipo-segura, evitando erros comuns de validação em tempo de execução.
-2. **Gerenciamento de Estado de Formulário Eficiente**:  
+2. **Gerenciamento de Estado de Formulário Eficiente**:\
    **react-hook-form** permite um gerenciamento de estado simples e eficiente, sem a sobrecarga de re-renderizações desnecessárias.
-3. **UI Clean e Responsiva**:  
+3. **UI Clean e Responsiva**:\
    **Tailwind CSS** facilita a criação de interfaces modernas e adaptáveis a diferentes dispositivos.
-4. **Tipagem Segura e Intuitiva**:  
+4. **Tipagem Segura e Intuitiva**:\
    **TypeScript** e **Zod** garantem que os dados do formulário sejam tratados corretamente, evitando bugs e erros no processo de desenvolvimento.
 
 ## Principais Funcionalidades do DynamicForm

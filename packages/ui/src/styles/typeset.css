@@ -128,10 +128,10 @@
 
     /* Inline semantics. */
     &:where(strong, b) {
-      font-weight: 600;
+      font-weight: 700;
     }
     &:where(:is(h1, h2, h3, h4) :is(strong, b)) {
-      font-weight: 600;
+      font-weight: 700;
     }
     &:where(mark) {
       background-color: color-mix(in oklab, oklch(0.86 0.17 95) 40%, transparent);
