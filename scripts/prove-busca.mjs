@@ -21,10 +21,10 @@ try {
     const response = await fetch(url);
     return { status: response.status, body: (await response.json())[0] };
   };
-  const isOpen = () => evaluate(`!!document.querySelector('dialog[aria-label=Busca]')?.open`);
+  const isOpen = () => evaluate(`!!document.querySelector('dialog[aria-label="Busca global"]')?.open`);
   const hits = () => evaluate(`[...document.querySelectorAll('#search-results [role=option]')].map((x) => x.innerText.split('\\n')[0])`);
   const type = async (value) => {
-    await evaluate(`(() => { const i = document.querySelector('dialog input'); i.focus(); })()`);
+    await evaluate(`(() => { const i = document.querySelector('dialog[aria-label="Busca global"] input'); i.focus(); })()`);
     await b.send("Input.dispatchKeyEvent", { type: "keyDown", key: "a", code: "KeyA", modifiers: 2, windowsVirtualKeyCode: 65 });
     await b.send("Input.dispatchKeyEvent", { type: "keyUp", key: "a", code: "KeyA", modifiers: 2, windowsVirtualKeyCode: 65 });
     await insertText(value);
@@ -52,7 +52,7 @@ try {
   check("a busca começa fechada", !(await isOpen()));
   await ctrlK();
   check("Ctrl K abre a busca", await isOpen());
-  check("o campo recebe o foco", await evaluate(`document.activeElement === document.querySelector('dialog input')`));
+  check("o campo recebe o foco", await evaluate(`document.activeElement === document.querySelector('dialog[aria-label="Busca global"] input')`));
   check("sem termo, pede ao menos 2 caracteres", (await text()).includes("ao menos 2 caracteres"));
   await shot("1-aberta-vazia");
 
@@ -78,11 +78,13 @@ try {
   await b.send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowDown", code: "ArrowDown", windowsVirtualKeyCode: 40 });
   await b.send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowDown", code: "ArrowDown", windowsVirtualKeyCode: 40 });
   check("seta para baixo move a seleção", await evaluate(`document.querySelectorAll('#search-results [role=option]')[1].getAttribute('aria-selected') === 'true'`));
-  const second = await evaluate(`document.querySelectorAll('#search-results [role=option]')[1].id.replace('search-hit-', '')`);
+  const secondKey = await evaluate(`document.querySelectorAll('#search-results [role=option]')[1].id.replace('search-hit-', '')`);
+  // Entry keys are "p-<slug>" for a post and "j-<slug>" for a project.
+  const second = `${secondKey.startsWith("p-") ? "/posts/" : "/projetos/"}${secondKey.slice(2)}`;
   await shot("4-selecao-descida");
   await press("Enter", "Enter");
   await sleep(1200);
-  check("Enter abre o post selecionado e fecha a busca", (await evaluate(`location.pathname`)) === `/posts/${second}` && !(await isOpen()));
+  check("Enter abre o post selecionado e fecha a busca", (await evaluate(`location.pathname`)) === second && !(await isOpen()));
 
   console.log("Esc fecha sem mandar para o início");
   await ctrlK();
@@ -91,7 +93,7 @@ try {
   await b.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
   await sleep(700);
   check("Esc fecha a busca", !(await isOpen()));
-  check("e o leitor continua no mesmo post", (await evaluate(`location.pathname`)) === `/posts/${second}`);
+  check("e o leitor continua no mesmo post", (await evaluate(`location.pathname`)) === second);
 
   console.log("Erro: servidor fora do ar");
   await ctrlK();
@@ -99,7 +101,7 @@ try {
   await b.send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await type("sudoku");
   await sleep(1500);
-  check("mostra erro em português, sem detalhe interno", (await text()).includes("Não foi possível buscar agora") && !/Failed to fetch|ECONNREFUSED/.test(await evaluate(`document.querySelector('dialog').innerText`)));
+  check("mostra erro em português, sem detalhe interno", (await text()).includes("Não foi possível buscar agora") && !/Failed to fetch|ECONNREFUSED/.test(await evaluate(`document.querySelector('dialog[aria-label="Busca global"]').innerText`)));
   await shot("5-erro-de-rede");
   await b.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await b.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });

@@ -10,6 +10,7 @@ import { check, hasText, openBrowser } from "./lib/browser.mjs";
 import { removeDraft, seedDraft } from "./lib/seed-posts.mjs";
 import { startStack } from "./lib/stack.mjs";
 
+const BACK = `() => !!document.querySelector('a[aria-label="Voltar para a caixa de entrada"]')`;
 const stack = await startStack();
 console.log(`pilha real: web ${stack.webUrl}, servidor ${stack.serverUrl} (${stack.seeded} post(s) semeados)`);
 let b;
@@ -56,13 +57,14 @@ try {
   await go("/", hasText("Por que escolhi"));
   check("mostra a lista de posts", (await text()).includes("Wordle"));
   check("a leitura não aparece junto da lista", await mainHidden());
-  check("chips de label visíveis", await evaluate(`!!document.querySelector('nav[aria-label=Labels]')?.offsetParent`));
+  const chips = `[...document.querySelectorAll('section[aria-label="Lista de posts"] a')].filter((a) => a.href.includes('label=') && a.offsetParent)`;
+  check("chips de label visíveis", await evaluate(`${chips}.length > 0`));
   check("sem rolagem horizontal", await noHScroll());
   check("nenhum texto cortado à direita", await textFits());
   await shot("1-lista-celular");
 
   console.log("Celular: filtro por label");
-  await evaluate(`[...document.querySelectorAll('nav[aria-label=Labels] a')].find((a) => a.textContent === 'games').click()`);
+  await evaluate(`${chips}.find((a) => a.textContent === 'games').click()`);
   await sleep(800);
   check("URL com label=games", (await evaluate(`location.search`)).includes("label=games"));
   check("só posts de games", !(await text()).includes("Por que escolhi") && (await text()).includes("Wordle"));
@@ -73,16 +75,16 @@ try {
   check(
     "só o chip games está ativo (não o Todos)",
     await evaluate(`(() => {
-      const on = [...document.querySelectorAll('nav[aria-label=Labels] a')].filter((a) => a.dataset.status === 'active').map((a) => a.textContent);
+      const on = [...document.querySelectorAll('section[aria-label="Lista de posts"] a')].filter((a) => a.offsetParent && a.className.includes('border-signal') && !a.className.includes('border-l-signal')).map((a) => a.textContent);
       return on.length === 1 && on[0] === 'games';
     })()`),
   );
   await shot("2b-chip-ativo");
 
   console.log("Celular: leitura (corpo vem da API)");
-  await go("/posts/wordle", hasText("← Caixa de entrada"));
+  await go("/posts/wordle", BACK);
   const reading = await text();
-  check("só a leitura aparece, com voltar", reading.includes("← Caixa de entrada") && !reading.includes("Por que escolhi"));
+  check("só a leitura aparece, com voltar", (await evaluate(BACK + '()')) && !reading.includes("Por que escolhi"));
   check("o corpo do post foi renderizado", reading.length > 1500);
   check("lista oculta", !(await listVisible()));
   check("sem rolagem horizontal", await noHScroll());
@@ -90,13 +92,13 @@ try {
   await shot("3-leitura-celular");
 
   console.log("Celular: post longo com código");
-  await go("/posts/configurando-i18n", hasText("← Caixa de entrada"));
+  await go("/posts/configurando-i18n", BACK);
   check("sem rolagem horizontal no post longo", await noHScroll());
   check("nenhum texto do post cortado à direita", await textFits());
   await shot("4-post-longo-celular");
 
   console.log("Realce de sintaxe (@tanstack/highlight) e texto");
-  await go("/posts/wordle", hasText("← Caixa de entrada"));
+  await go("/posts/wordle", BACK);
   await evaluate(`document.querySelector('main pre.tm-code').scrollIntoView({ block: 'center' })`);
   await sleep(400);
   await shot("0-codigo-realcado");
@@ -105,14 +107,14 @@ try {
   check("um '&' do texto aparece como '&', não como '&amp;'", (await text()).includes("isGameOver & isGameWon") && !(await text()).includes("&amp;"));
 
   console.log("Comentário HTML num post não aparece como texto");
-  await go("/posts/configurando-i18n", hasText("← Caixa de entrada"));
+  await go("/posts/configurando-i18n", BACK);
   const i18n = await text();
   check("o trecho comentado do post de i18n fica escondido", !i18n.includes("<!--") && !i18n.includes("Carregamento Assíncrono de Traduções"));
   check("o resto do post continua lá", i18n.includes("Configurando o Ambiente"));
 
   console.log("Celular estreito (320 px)");
   await viewport(320, 640, true);
-  await go("/posts/configurando-i18n", hasText("← Caixa de entrada"));
+  await go("/posts/configurando-i18n", BACK);
   check("sem rolagem horizontal a 320 px", await noHScroll());
   check("nenhum texto cortado a 320 px", await textFits());
   await shot("4b-post-320px");
@@ -126,7 +128,7 @@ try {
   await go("/posts/Wordle", hasText("Post não encontrado"));
   check("slug malformado mostra o 404 em português", (await text()).includes("Post não encontrado"));
   await go("/posts/nao-existe", hasText("Post não encontrado"));
-  check("404 em português com voltar", (await text()).includes("← Caixa de entrada"));
+  check("404 em português com caminho de volta", (await text()).includes("Caixa de entrada"));
   await shot("5-nao-encontrado-celular");
   await go(`/posts/${draft}`, hasText("Post não encontrado"));
   check("o rascunho abre como 404, sem revelar o conteúdo", !(await text()).includes("ninguem pode ver"));
@@ -136,7 +138,7 @@ try {
   console.log("Desktop: três colunas e atalhos");
   await go("/posts/wordle", hasText("Wordle"));
   check("lista e leitura juntas", (await listVisible()) && !(await mainHidden()));
-  check("sem link de voltar visível", !(await evaluate(`[...document.querySelectorAll('a')].some((a) => a.textContent.includes('← Caixa') && a.offsetParent)`)));
+  check("sem link de voltar visível", !(await evaluate(`[...document.querySelectorAll('a[aria-label="Voltar para a caixa de entrada"]')].some((a) => a.offsetParent)`)));
   await shot("6-leitura-desktop");
   await go("/posts/bem-vindo-ao-portfolio", hasText("Bem-vindo"));
   for (const type of ["keyDown", "keyUp"]) {
@@ -148,8 +150,8 @@ try {
   check("K abre o post mais novo da lista", afterK !== "/posts/bem-vindo-ao-portfolio" && afterK.startsWith("/posts/"));
 
   console.log("Desktop: label sem posts");
-  await go("/?label=inexistente", hasText("Nenhum e-mail aqui"));
-  check("estado vazio com 'Ver todos'", (await text()).includes("Ver todos"));
+  await go("/?label=inexistente", hasText("Nenhum e-mail com essa label"));
+  check("estado vazio com o botão de limpar o filtro", (await text()).includes("Limpar filtro"));
   await shot("7-vazio-desktop");
 
   console.log("Desktop: 404 mantém a lista");
@@ -188,6 +190,7 @@ try {
   await shot("10-recuperado");
 
   check("sem avisos de hidratação nem de propriedades inválidas do React", !b.consoleMessages.some((message) => /hydrat|did not match|invalid|empty string was passed/i.test(message)));
+  console.log("  erros:", b.consoleErrors.slice(0, 4));
   check("sem exceções não tratadas no console", b.consoleErrors.filter((e) => !/Failed to fetch|NetworkError|fetch failed/i.test(e)).length === 0);
 } finally {
   b?.close();

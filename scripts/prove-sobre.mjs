@@ -27,7 +27,7 @@ try {
   check("as ferramentas do site aparecem", ["TanStack", "TypeScript", "Hono", "Cloudflare"].every((t) => page.includes(t)));
   check("o que falta aparece como [PLACEHOLDER], não inventado", (await evaluate(`document.querySelectorAll('[data-placeholder]').length`)) >= 5);
   check("link sem endereço não vira link", await evaluate(`![...document.querySelectorAll('main a')].some((a) => /GitHub|LinkedIn|currículo/i.test(a.textContent))`));
-  check("o avatar monta (canvas)", await evaluate(`!!document.querySelector('main canvas')`));
+  check("o avatar grande (112 px) está na página", await evaluate(`[...document.querySelectorAll('main article div')].some((d) => d.getBoundingClientRect().width === 112 && d.getBoundingClientRect().height === 112 && d.childElementCount > 0)`));
   check("a assinatura está presente", page.includes("Leonardo Sarmento"));
   check("o título da página é Sobre", (await evaluate(`document.title`)) === "Sobre");
   await shot("1-sobre-desktop");

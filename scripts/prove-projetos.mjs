@@ -24,8 +24,8 @@ try {
       console.log("Celular: o cabeçalho leva a Projetos");
       await go("/", hasText("Olá, mundo"));
       check(
-        "link Projetos no cabeçalho",
-        await evaluate(`!!document.querySelector('nav[aria-label="Principal"] a[href="/projetos"]')`),
+        "link Projetos na barra inferior",
+        await evaluate(`!!document.querySelector('nav[aria-label="Navegação inferior"] a[href="/projetos"]')`),
       );
     }
 
@@ -34,7 +34,7 @@ try {
     const list = await text();
     check("lista mostra os projetos importados", list.includes("Um DataTable") && list.includes("Vários jogos"));
     check("lista com 7 projetos", (await evaluate(`document.querySelectorAll('a[href^="/projetos/"]').length`)) >= 7);
-    check("mostra a stack", list.includes("Tanstack"));
+    check("cada projeto aparece como estudo de caso com anexos", list.includes("Estudo de caso") && list.includes("3 anexos"));
     check("sem link javascript:", !(await evaluate(`!!document.querySelector('a[href^="javascript:"]')`)));
     if (mobile) {
       check("a leitura não aparece junto da lista", await evaluate(`document.querySelector('main').offsetParent === null`));
@@ -49,13 +49,14 @@ try {
     check("corpo do projeto renderizado", detail.includes("Bibliotecas Usadas") && detail.includes("DataTable"));
     check("as quebras de linha do texto aparecem (<br>)", (await evaluate(`document.querySelectorAll('main .typeset li br').length`)) >= 1);
     check("os blocos de código têm realce de sintaxe", (await evaluate(`document.querySelectorAll('main pre.tm-code span[class]').length`)) > 0);
-    check("botões Ver o código e Ver a demonstração", detail.includes("Ver o código") && detail.includes("Ver a demonstração"));
+    check("mostra a stack", ["Router", "Table"].every((t) => detail.includes(t)));
+    check("botões Ver o código e Ver demonstração", detail.includes("Ver o código") && detail.includes("Ver demonstração"));
     check(
       "links externos seguros",
       await evaluate(`[...document.querySelectorAll('a[target=_blank]')].every((a) => a.rel.includes('noreferrer'))`),
     );
     if (mobile) {
-      check("só a leitura aparece, com voltar", detail.includes("← Projetos") && !detail.includes("Vários jogos"));
+      check("só a leitura aparece, com voltar", detail.includes("← Projetos") && (await evaluate(`document.querySelector('section[aria-label="Lista de projetos"]').offsetParent === null`)));
       check("sem rolagem horizontal no detalhe", await noHScroll());
       check("nenhum texto cortado à direita no detalhe", await textFits());
     }

@@ -30,7 +30,7 @@ try {
   };
   const path = () => evaluate(`location.pathname`);
   const helpOpen = () => evaluate(`!!document.querySelector('dialog[aria-label="Atalhos de teclado"]')?.open`);
-  const railWidth = () => evaluate(`Math.round(document.querySelector('nav[aria-label=Pastas]').getBoundingClientRect().width)`);
+  const railWidth = () => evaluate(`Math.round(document.querySelector('aside[aria-label="Barra lateral"]').getBoundingClientRect().width)`);
 
   await viewport(1280, 800, false);
 
@@ -79,7 +79,7 @@ try {
   await key("c");
   await key("b");
   await sleep(500);
-  check("C e B não agem por trás da ajuda", (await path()) === "/posts/wordle" && (await railWidth()) >= 180);
+  check("C e B não agem por trás da ajuda", (await path()) === "/posts/wordle" && (await railWidth()) >= 260);
   await b.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
   await b.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
   await sleep(700);
@@ -87,20 +87,20 @@ try {
 
   console.log("Recolher a barra lateral (B)");
   await go("/", hasText("Wordle"));
-  check("a barra começa aberta (192 px)", (await railWidth()) >= 180);
+  check("a barra começa aberta (272 px)", (await railWidth()) >= 260);
   await shot("2-barra-aberta");
   await key("b");
   await sleep(300);
   const narrow = await railWidth();
   console.log("  largura recolhida:", narrow);
   check("B recolhe a barra para o trilho de 64 px", narrow >= 56 && narrow <= 72);
-  check("os links continuam acessíveis pelo nome", await evaluate(`['Caixa de entrada', 'Projetos', 'Sobre'].every((n) => document.querySelector('nav[aria-label=Pastas] a[aria-label="' + n + '"]'))`));
-  check("o texto dos links e as labels somem", !(await evaluate(`document.querySelector('nav[aria-label=Pastas]').innerText`)).includes("Projetos"));
+  check("os links continuam acessíveis pelo nome", await evaluate(`['Posts', 'Projetos', 'Sobre'].every((n) => document.querySelector('nav[aria-label=Pastas] a[aria-label="' + n + '"]'))`));
+  check("o texto dos links e as labels somem", !(await evaluate(`document.querySelector('aside[aria-label="Barra lateral"]').innerText`)).includes("Projetos"));
   check("a lista de posts segue visível", (await text()).includes("Wordle"));
   await shot("3-barra-recolhida");
   await key("b");
   await sleep(300);
-  check("B de novo abre a barra", (await railWidth()) >= 180);
+  check("B de novo abre a barra", (await railWidth()) >= 260);
 
   console.log("Escrever post (N) só com sessão");
   await go("/", hasText("Wordle"));

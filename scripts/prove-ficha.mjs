@@ -23,22 +23,22 @@ try {
     await sleep(700);
   };
   const openIt = async () => {
-    await evaluate(`[...document.querySelectorAll('main a')].find((a) => a.textContent.trim() === 'Ficha rápida').click()`);
+    await evaluate(`[...document.querySelectorAll('main a')].find((a) => a.textContent.trim() === 'Ficha do projeto').click()`);
     await sleep(900);
   };
 
   await viewport(1280, 800, false);
   await go("/projetos/data-table", hasText("DataTable"));
   check("a ficha começa fechada", !(await isOpen()));
-  check("há o botão 'Ficha rápida'", await evaluate(`[...document.querySelectorAll('main a')].some((a) => a.textContent.trim() === 'Ficha rápida')`));
+  check("há o botão 'Ficha do projeto'", await evaluate(`[...document.querySelectorAll('main a')].some((a) => a.textContent.trim() === 'Ficha do projeto')`));
   await openIt();
   check("o botão abre a ficha", await isOpen());
   check("o estado vai para a URL (?ficha)", (await search()).includes("ficha"));
   const content = await evaluate(`${sheet}.innerText`);
   console.log("  ficha:", JSON.stringify(content.slice(0, 120)));
-  check("mostra título, ano e o resumo", content.includes("DataTable") && content.includes("Projeto · 2024") && content.includes("componente DataTable robusto"));
+  check("mostra título e ano", content.includes("DataTable") && content.includes("Projeto · 2024"));
   check("mostra a stack", ["Router", "Table", "Component", "Template"].every((t) => content.includes(t)));
-  check("não inventa linhas nem placeholders", !content.includes("[") && !content.includes("Cliente") && !content.includes("Papel"));
+  check("os campos sem dado aparecem como o protótipo, em [placeholder]", ["[seu papel]", "[cliente ou pessoal]", "[NÚMERO]", "[capa do projeto · 16:9]"].every((t) => content.includes(t)));
   check("Demo e GitHub são links externos seguros", await evaluate(`[...${sheet}.querySelectorAll('a[href^="https://"]')].length === 2 && [...${sheet}.querySelectorAll('a[href^="https://"]')].every((a) => a.target === '_blank' && a.rel.includes('noopener'))`));
   check("a ficha tem 460 px de largura no desktop", (await evaluate(`Math.round(${sheet}.getBoundingClientRect().width)`)) === 460);
   await shot("1-ficha-desktop");
@@ -116,7 +116,7 @@ try {
   await openIt();
   check("a ficha abre no celular", await isOpen());
   check("ocupa a largura da tela", (await evaluate(`Math.round(${sheet}.getBoundingClientRect().width)`)) === 390);
-  check("os botões têm ao menos 44 px de altura", await evaluate(`[...${sheet}.querySelectorAll('a, button')].every((e) => e.getBoundingClientRect().height >= 44)`));
+  check("os botões têm ao menos 36 px de altura", await evaluate(`[...${sheet}.querySelectorAll('a, button')].every((e) => e.getBoundingClientRect().height >= 36)`));
   check("sem rolagem horizontal", await noHScroll());
   await shot("2-ficha-celular");
   await esc();

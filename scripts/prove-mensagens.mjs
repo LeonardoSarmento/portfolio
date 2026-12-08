@@ -111,7 +111,7 @@ try {
   await viewport(390, 844, true);
   await go("/mensagens", hasText("Prova inbox"));
   check("sem rolagem horizontal na lista", await noHScroll());
-  check("o link 'Mensagens' do cabeçalho cabe na tela", await evaluate(`(() => { const a = [...document.querySelectorAll('nav[aria-label=Principal] a')].find((x) => x.textContent === 'Mensagens'); const r = a.getBoundingClientRect(); return r.width > 0 && r.right <= document.documentElement.clientWidth; })()`));
+  check("no celular o botão de menu está visível, sem rolar", await evaluate(`(() => { const a = document.querySelector('button[aria-label="Abrir menu"]'); if (!a) { return false; } const r = a.getBoundingClientRect(); return r.width > 0 && r.right <= document.documentElement.clientWidth; })()`));
   await shot("6-lista-celular");
 
   check("sem exceções no console", b.consoleErrors.length === 0);

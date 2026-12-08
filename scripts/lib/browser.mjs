@@ -71,7 +71,7 @@ export async function openBrowser({ baseUrl, outDir, name }) {
     } else if (message.method === "Runtime.consoleAPICalled" && ["error", "warning"].includes(message.params.type)) {
       // React reports hydration mismatches and invalid props here, not as exceptions.
       consoleMessages.push(
-        `${message.params.type}: ${message.params.args.map((arg) => arg.value ?? arg.description ?? "").join(" ").slice(0, 300)}`,
+        `${message.params.type}: ${message.params.args.map((arg) => arg.value ?? arg.description ?? "").join(" ").slice(0, 2500)}`,
       );
     } else if (message.method === "Runtime.exceptionThrown") {
       const details = message.params.exceptionDetails;

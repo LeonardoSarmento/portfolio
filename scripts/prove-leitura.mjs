@@ -10,6 +10,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { check, hasText, openBrowser } from "./lib/browser.mjs";
 import { startStack } from "./lib/stack.mjs";
 
+const BACK = `() => !!document.querySelector('a[aria-label="Voltar para a caixa de entrada"]')`;
 const stack = await startStack();
 console.log(`pilha real: web ${stack.webUrl}, servidor ${stack.serverUrl} (${stack.seeded} post(s) semeados)`);
 let b;
@@ -25,27 +26,27 @@ try {
   await go("/posts/configurando-i18n", hasText("Configurando"));
   const minutes = await evaluate(`document.querySelector('[data-testid=reading-time]')?.innerText`);
   console.log("  tempo mostrado:", minutes);
-  check("o cabeçalho mostra 'N min de leitura'", /^\d+ min de leitura$/.test(minutes ?? ""));
-  const long = Number.parseInt(minutes, 10);
+  check("o cabeçalho mostra 'N min de leitura'", /\d+ min de leitura/.test(minutes ?? ""));
+  const long = Number.parseInt(/(\d+) min/.exec(minutes)[1], 10);
   await go("/posts/por-que-tanstack", hasText("Por que escolhi"));
-  const short = Number.parseInt(await evaluate(`document.querySelector('[data-testid=reading-time]').innerText`), 10);
+  const short = Number.parseInt(/(\d+) min/.exec(await evaluate(`document.querySelector('[data-testid=reading-time]').innerText`))[1], 10);
   check("um post longo leva mais tempo que um curto", long > short && short >= 1);
 
   console.log("Sumário");
   await go("/posts/configurando-i18n", hasText("Configurando"));
-  const links = await evaluate(`[...document.querySelectorAll('nav[aria-label=Sumário] a')].map((a) => a.getAttribute('href'))`);
+  const links = await evaluate(`[...document.querySelectorAll('aside[aria-label="Neste e-mail"] a[href^="#"]')].map((a) => a.getAttribute('href'))`);
   console.log("  itens do sumário:", links.length);
   check("o post longo tem sumário com vários itens", links.length >= 5);
-  check("cada item aponta para um título que existe", await evaluate(`[...document.querySelectorAll('nav[aria-label=Sumário] a')].every((a) => document.getElementById(a.getAttribute('href').slice(1)))`));
-  check("um post com muitas subseções lista só as seções (h2)", await evaluate(`document.querySelectorAll('nav[aria-label=Sumário] a').length === document.querySelectorAll('main h2').length`));
+  check("cada item aponta para um título que existe", await evaluate(`[...document.querySelectorAll('aside[aria-label="Neste e-mail"] a[href^="#"]')].every((a) => document.getElementById(a.getAttribute('href').slice(1)))`));
+  check("um post com muitas subseções lista só as seções (h2)", await evaluate(`document.querySelectorAll('aside[aria-label="Neste e-mail"] a[href^="#"]').length === document.querySelectorAll('main h2').length`));
   await shot("1-sumario-desktop");
   const target = links[Math.floor(links.length / 2)].slice(1);
-  await evaluate(`document.querySelector('nav[aria-label=Sumário] a[href="#${target}"]').click()`);
+  await evaluate(`document.querySelector('aside[aria-label="Neste e-mail"] a[href^="#"][href="#${target}"]').click()`);
   await sleep(600);
   check("clicar num item leva ao título (hash e posição)", (await evaluate(`location.hash`)) === `#${target}` && (await evaluate(`(() => { const t = document.getElementById(${JSON.stringify(target)}).getBoundingClientRect().top; return t > 0 && t < 400; })()`)));
   await shot("2-sumario-salto");
   await go("/posts/por-que-tanstack", hasText("Por que escolhi"));
-  check("um post sem seções não mostra sumário", (await evaluate(`!!document.querySelector('nav[aria-label=Sumário]')`)) === false);
+  check("um post sem seções não mostra sumário", (await evaluate(`!!document.querySelector('aside[aria-label="Neste e-mail"] a[href^="#"]')`)) === false);
 
   console.log("Copiar código");
   await go("/posts/wordle", hasText("Wordle"));
@@ -70,7 +71,7 @@ try {
 
   console.log("Celular");
   await viewport(390, 844, true);
-  await go("/posts/configurando-i18n", hasText("← Caixa de entrada"));
+  await go("/posts/configurando-i18n", BACK);
   check("sem rolagem horizontal", await noHScroll());
   check("nenhum texto cortado à direita", await textFits());
   check("o botão de copiar está visível sem passar o mouse", await evaluate(`(() => { const x = document.querySelector('[data-testid=code-block] button'); return !!x && x.offsetParent !== null && Number(getComputedStyle(x).opacity) >= 0.6; })()`));

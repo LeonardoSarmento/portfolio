@@ -40,9 +40,10 @@ try {
     })()`);
   const submit = () => evaluate(`document.querySelector('button[type=submit]').click()`);
   const fillValid = async () => {
-    for (const [id, value] of Object.entries(valid)) {
-      await fill(id, value);
-    }
+    // The design has one "De" field: name and e-mail go in together.
+    await fill("from", `${valid.name} <${valid.email}>`);
+    await fill("subject", valid.subject);
+    await fill("body", valid.body);
   };
   const waitText = async (t, ms = 15_000) => {
     const end = Date.now() + ms;
@@ -88,16 +89,15 @@ try {
   await openForm();
   await waitFor(`!!window.__uiAgent`);
   const names = JSON.parse(await evaluate(`JSON.stringify(window.__uiAgent.snapshot().filter((e) => !e.offPage).map((e) => e.label))`));
-  check("o agente enxerga os quatro campos e o botão de envio", ["Seu nome", "Seu e-mail", "Assunto", "Mensagem", "Enviar (Ctrl+Enter)"].every((label) => names.includes(label)));
+  check("o agente enxerga os campos e o botão de envio", ["De", "Assunto", "Mensagem", "Enviar"].every((label) => names.includes(label)));
   b.dialog.accept = false;
   b.dialog.messages.length = 0;
   const sentBefore = messages().length;
   const refused = JSON.parse(await evaluate(`window.__uiAgent.act({ steps: [
-    { ref: "Seu nome", action: "setValue", args: ["Agente"] },
-    { ref: "Seu e-mail", action: "setValue", args: ["agente@example.com"] },
+    { ref: "De", action: "setValue", args: ["Agente <agente@example.com>"] },
     { ref: "Assunto", action: "setValue", args: ["Teste de agente"] },
     { ref: "Mensagem", action: "setValue", args: ["Mensagem escrita por um agente, que não deve ser enviada sem permissão."] },
-    { ref: "Enviar (Ctrl+Enter)", action: "press" },
+    { ref: "Enviar", action: "press" },
   ] }).then((r) => JSON.stringify({ ok: r.ok, error: r.error?.message }))`));
   check("sem permissão, o envio é recusado", !refused.ok);
   check("a pergunta disse o que o botão faz", b.dialog.messages.some((message) => message.includes("Envia esta mensagem ao autor do site")));
@@ -105,7 +105,7 @@ try {
 
   b.dialog.accept = true;
   b.dialog.messages.length = 0;
-  const allowed = JSON.parse(await evaluate(`window.__uiAgent.act({ steps: [{ ref: "Enviar (Ctrl+Enter)", action: "press" }] }).then((r) => JSON.stringify({ ok: r.ok, error: r.error?.message }))`));
+  const allowed = JSON.parse(await evaluate(`window.__uiAgent.act({ steps: [{ ref: "Enviar", action: "press" }] }).then((r) => JSON.stringify({ ok: r.ok, error: r.error?.message }))`));
   check("com a permissão da pessoa, o envio acontece", allowed.ok);
   check("a tela mostra a mensagem enviada", await waitText("Mensagem enviada"));
   const sentByAgent = messages().at(-1);

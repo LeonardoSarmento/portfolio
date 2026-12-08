@@ -27,7 +27,7 @@ try {
   await viewport(390, 844, true);
   await go("/", hasText("Wordle"));
   check("o botão de menu aparece", await visible('button[aria-label="Abrir menu"]'));
-  check("os links do cabeçalho de desktop somem", !(await visible('nav[aria-label=Principal]')));
+  check("a barra lateral de desktop some no celular", !(await visible('aside[aria-label="Barra lateral"]')));
   check("a barra inferior tem as quatro pastas", await evaluate(`[...document.querySelectorAll('nav[aria-label="Navegação inferior"] a')].map((a) => a.innerText.trim()).join() === 'Posts,Projetos,Sobre,Contato'`));
   check("os alvos da barra inferior têm ao menos 48 px", await evaluate(`[...document.querySelectorAll('nav[aria-label="Navegação inferior"] a')].every((a) => a.getBoundingClientRect().height >= 48)`));
   check("o item da pasta atual está marcado", await evaluate(`document.querySelector('nav[aria-label="Navegação inferior"] a[data-status=active]')?.innerText.trim() === 'Posts'`));
@@ -64,7 +64,7 @@ try {
   await sleep(1200);
   check("um link leva à página", (await path()) === "/sobre");
   check("e a gaveta fecha sozinha, sem cobrir a nova página", !(await drawerOpen()));
-  check("a barra inferior marca Sobre", await evaluate(`document.querySelector('nav[aria-label="Navegação inferior"] a[data-status=active]')?.innerText.trim() === 'Sobre'`));
+  check("a página Sobre traz o próprio botão de menu", await visible('button[aria-label="Abrir menu"]'));
   await shot("3-sobre-com-barra-inferior");
 
   console.log("Toque no mesmo caminho");
@@ -90,10 +90,11 @@ try {
   await sleep(500);
   await evaluate(`[...document.querySelectorAll('dialog[aria-label=Menu] button')].find((x) => x.innerText.includes('Buscar em tudo')).click()`);
   await sleep(600);
-  check("a busca abre e a gaveta fecha", (await evaluate(`!!document.querySelector('dialog[aria-label=Busca]')?.open`)) && !(await drawerOpen()));
+  check("a busca abre e a gaveta fecha", (await evaluate(`!!document.querySelector('dialog[aria-label="Busca global"]')?.open`)) && !(await drawerOpen()));
   await esc();
 
   console.log("Barra inferior");
+  await go("/", hasText("Caixa de entrada"));
   await evaluate(`[...document.querySelectorAll('nav[aria-label="Navegação inferior"] a')].find((a) => a.innerText.trim() === 'Contato').click()`);
   await sleep(1200);
   check("a barra inferior navega", (await path()) === "/contato");
@@ -115,7 +116,7 @@ try {
   await viewport(1280, 800, false);
   await go("/", hasText("Wordle"));
   check("sem botão de menu nem barra inferior no desktop", !(await visible('button[aria-label="Abrir menu"]')) && !(await visible('nav[aria-label="Navegação inferior"]')));
-  check("os links do cabeçalho voltam", await visible('nav[aria-label=Principal]'));
+  check("a barra lateral volta", await visible('aside[aria-label="Barra lateral"]'));
   await shot("6-desktop");
 
   check("sem avisos de hidratação nem de propriedades inválidas do React", !b.consoleMessages.some((message) => /hydrat|did not match|invalid|empty string was passed/i.test(message)));

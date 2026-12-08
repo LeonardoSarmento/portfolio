@@ -40,7 +40,7 @@ try {
   const pressed = (label) => evaluate(`document.querySelector('[aria-label="${label}"]')?.getAttribute('aria-pressed')`);
 
   console.log("Editor visual: escrever de verdade");
-  await go("/escrever", hasText("Visual"));
+  await go("/escrever", hasText("Editar"));
   await waitFor(`!!document.querySelector('[role=toolbar]') && !!document.getElementById('body')`);
   check("abre no modo visual, com a barra de formatação", await evaluate(`document.querySelector('[role=toolbar]')?.getAttribute('aria-label') === 'Formatação do texto'`));
   check("a área de escrita tem nome e é multilinha", await evaluate(`(() => { const e = document.getElementById('body'); return e.getAttribute('aria-label') === 'Texto do post' && e.getAttribute('aria-multiline') === 'true' && e.isContentEditable; })()`));
@@ -66,10 +66,13 @@ try {
   check("o negrito virou **…**", markdown.includes("**em negrito**"));
   check("a lista virou '- …'", /^- Segunda linha de lista/m.test(markdown));
   check("& < > foram gravados como digitados, não como &amp; &lt; &gt;", markdown.includes("5 > 3 & 2 < 4") && !/&(amp|lt|gt);/.test(markdown));
+  await clickText("Prévia");
+  await waitFor(`!!document.querySelector('[data-testid=preview]')`);
   check("a prévia mostra o mesmo texto renderizado", await evaluate(`!!document.querySelector('[data-testid=preview] strong') && !!document.querySelector('[data-testid=preview] li')`));
+  await clickText("Markdown");
   await sleep(400); // the toggles animate their colour: capture once they are still
   await shot("2-markdown-da-edicao");
-  await clickText("Visual");
+  await clickText("Editar");
   check("de volta ao visual, o texto continua lá", await waitFor(`document.getElementById('body')?.innerText.includes('em negrito')`));
 
   console.log("Salvamento automático (rascunho)");
@@ -89,11 +92,11 @@ try {
 
   console.log("Um post no ar nunca é salvo sozinho");
   const id = row("visual-de-verdade").id;
-  await go(`/escrever/${id}`, hasText("Editar post"));
+  await go(`/escrever/${id}`, hasText("Detalhes do e-mail"));
   await clickText("Publicar");
   check("publicado pelo botão", await waitFor(`location.pathname === '/posts/visual-de-verdade'`));
   check("o site mostra '5 > 3 & 2 < 4', sem '&amp;'", await waitFor(`document.querySelector('main').innerText.includes('5 > 3 & 2 < 4')`) && !(await text()).includes("&amp;"));
-  await go(`/escrever/${id}`, hasText("Editar post"));
+  await go(`/escrever/${id}`, hasText("Detalhes do e-mail"));
   const live = row("visual-de-verdade").subject;
   await fill("subject", "Assunto editado e ainda não salvo");
   await sleep(4000);
@@ -102,14 +105,14 @@ try {
   await shot("4-no-ar-nao-salva-sozinho");
 
   console.log("Aviso antes de descartar alterações");
-  await clickText("Meus posts");
+  await clickText("Rascunhos");
   check("pergunta antes de sair", await waitText("Sair sem salvar?"));
   check("continua na mesma página", (await evaluate(`location.pathname`)) === `/escrever/${id}`);
   await shot("5-sair-sem-salvar");
   await clickText("Continuar editando");
   await sleep(500);
   check("'Continuar editando' fecha o aviso e mantém o texto", !(await text()).includes("Sair sem salvar?") && (await evaluate(`document.getElementById('subject').value`)) === "Assunto editado e ainda não salvo");
-  await clickText("Meus posts");
+  await clickText("Rascunhos");
   await waitText("Sair sem salvar?");
   await clickText("Sair sem salvar");
   check("'Sair sem salvar' deixa a página", await waitFor(`location.pathname === '/rascunhos'`));
@@ -117,7 +120,7 @@ try {
 
   console.log("Regra de fidelidade: um texto que o visual não guarda");
   const lossy = "Antes.\n\n<!-- trecho comentado que o modo visual não preserva -->\n\nDepois.";
-  await go("/escrever", hasText("Visual"));
+  await go("/escrever", hasText("Editar"));
   await fill("subject", "Com comentário");
   await clickText("Markdown");
   await waitFor(`document.getElementById('body')?.tagName === 'TEXTAREA'`);
@@ -126,10 +129,10 @@ try {
   check("salva o rascunho com HTML", await waitFor(`location.pathname.startsWith('/escrever/')`));
   check("D1: o texto está byte a byte como foi escrito", row("com-comentario")?.body === lossy);
   const lossyId = row("com-comentario").id;
-  await go(`/escrever/${lossyId}`, hasText("Editar post"));
+  await go(`/escrever/${lossyId}`, hasText("Detalhes do e-mail"));
   check("reaberto, o editor abre em Markdown e explica por quê", await waitFor(`document.getElementById('body')?.tagName === 'TEXTAREA'`) && (await text()).includes("não preserva"));
   check("o texto mostrado é o original", (await evaluate(`document.getElementById('body').value`)) === lossy);
-  await clickText("Visual");
+  await clickText("Editar");
   await sleep(500);
   check("pedir o modo visual é recusado, com a razão na tela", (await text()).includes("Continue em Markdown") && (await evaluate(`document.getElementById('body')?.tagName === 'TEXTAREA'`)));
   await shot("6-regra-de-fidelidade");
@@ -137,20 +140,20 @@ try {
 
   console.log("Um post real do repositório que a regra mantém em Markdown");
   const real = withD1((db) => db.prepare("select id, body from post where slug = 'duas-chaves-ssh-github'").get());
-  await go(`/escrever/${real.id}`, hasText("Editar post"));
+  await go(`/escrever/${real.id}`, hasText("Detalhes do e-mail"));
   check("o post de SSH abre em Markdown (o visual quebraria um bloco de código)", await waitFor(`document.getElementById('body')?.tagName === 'TEXTAREA'`) && (await text()).includes("não preserva"));
   const visualReal = withD1((db) => db.prepare("select id from post where slug = 'sudoku'").get());
-  await go(`/escrever/${visualReal.id}`, hasText("Editar post"));
+  await go(`/escrever/${visualReal.id}`, hasText("Detalhes do e-mail"));
   check("um post real sem perda (sudoku) abre no visual", await waitFor(`!!document.querySelector('[role=toolbar]')`));
   await shot("7-post-real-no-visual");
 
   console.log("Agente: a ponte do ui-sdk lê e opera o formulário");
-  await go("/escrever", hasText("Visual"));
+  await go("/escrever", hasText("Editar"));
   await waitFor(`!!window.__uiAgent && !!document.querySelector('[role=toolbar]')`);
   const snapshot = await evaluate(`JSON.stringify(window.__uiAgent.snapshot().filter((e) => !e.offPage).map((e) => ({ c: e.component, l: e.label })))`);
   const entries = JSON.parse(snapshot);
   const labels = new Set(entries.map((entry) => entry.l));
-  for (const label of ["Assunto", "Endereço (/posts/…)", "Labels (separadas por vírgula)", "Modo de edição", "Negrito", "Tipo de bloco", "Link", "Salvar rascunho", "Publicar"]) {
+  for (const label of ["Assunto", "Endereço (slug)", "Labels (separadas por vírgula)", "Modo de edição", "Negrito", "Tipo de bloco", "Link", "Salvar rascunho", "Publicar"]) {
     check(`o agente enxerga '${label}'`, labels.has(label));
   }
   check("todo controle visível ao agente tem nome", entries.every((entry) => Boolean(entry.l)));
@@ -164,14 +167,15 @@ try {
   await waitFor(`document.getElementById('body')?.tagName === 'TEXTAREA'`);
   const wrote = await act([{ ref: "Texto em Markdown", action: "setValue", args: ["# Escrito por um agente\n\nCom **ênfase**, pela ponte do ui-sdk."] }]);
   check("o agente escreve o texto pelo campo Markdown", wrote.ok);
-  check("a prévia mostra o que o agente escreveu", await waitFor(`document.querySelector('[data-testid=preview] h1')?.innerText === 'Escrito por um agente'`));
+  await clickText("Prévia");
+  check("a prévia mostra o que o agente escreveu", await waitFor(`[...document.querySelectorAll('[data-testid=preview] h1')].some((h) => h.innerText === 'Escrito por um agente')`));
   const saved = await act([{ ref: "Salvar rascunho", action: "press" }]);
   check("o agente salva o rascunho", saved.ok);
   check("D1: o rascunho existe com o texto do agente", await waitFor(`location.pathname.startsWith('/escrever/')`) && row("feito-por-agente")?.status === "draft" && String(row("feito-por-agente").body).includes("pela ponte do ui-sdk"));
   await shot("8-agente-escreveu");
 
   console.log("Agente: o que precisa de uma pessoa, pede a uma pessoa");
-  await go(`/escrever/${row("feito-por-agente").id}`, hasText("Editar post"));
+  await go(`/escrever/${row("feito-por-agente").id}`, hasText("Detalhes do e-mail"));
   await waitFor(`!!window.__uiAgent`);
   dialog.accept = false;
   dialog.messages.length = 0;
@@ -186,7 +190,7 @@ try {
   check("D1: publicado", await waitFor(`location.pathname === '/posts/feito-por-agente'`) && row("feito-por-agente").status === "published");
 
   console.log("Agente: atualizar um post que está no ar também pede permissão");
-  await go(`/escrever/${row("feito-por-agente").id}`, hasText("Editar post"));
+  await go(`/escrever/${row("feito-por-agente").id}`, hasText("Detalhes do e-mail"));
   await waitFor(`!!window.__uiAgent`);
   const liveSubject = row("feito-por-agente").subject;
   dialog.accept = false;
@@ -200,7 +204,7 @@ try {
 
   console.log("Celular estreito (320 px)");
   await viewport(320, 640, true);
-  await go("/escrever", hasText("Visual"));
+  await go("/escrever", hasText("Editar"));
   await waitFor(`!!document.querySelector('[role=toolbar]')`);
   check("o editor cabe em 320 px, sem rolagem horizontal", await b.noHScroll());
   check("a barra de formatação cabe na tela", await evaluate(`document.querySelector('[role=toolbar]').getBoundingClientRect().right <= document.documentElement.clientWidth`));

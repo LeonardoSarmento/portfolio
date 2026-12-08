@@ -63,11 +63,11 @@ try {
   await fill("password", author.password);
   await evaluate(`document.querySelector('button[type=submit]').click()`);
   check("depois de entrar, abre o painel", await waitText("Welcome Autor"));
-  check("o cabeçalho mostra 'Meus posts'", (await text()).includes("Meus posts"));
+  check("a barra lateral mostra 'Rascunhos' ao autor", (await text()).includes("Rascunhos"));
   await shot("1-painel-logado");
 
   console.log("Meus posts");
-  await clickText("Meus posts");
+  await clickText("Rascunhos");
   check("lista os posts existentes com o status", await waitText("Publicado"));
   check("há o botão 'Novo post'", (await text()).includes("Novo post"));
   await shot("2-meus-posts");
@@ -92,12 +92,14 @@ try {
   check("o modo Markdown mostra a área de texto", await waitFor(`document.getElementById('body')?.tagName === 'TEXTAREA'`));
   await fill("body", "## Um título\n\nTexto com **negrito**, `código` e uma lista:\n\n- um\n- dois\n\n| a | b |\n| - | - |\n| 1 | 2 |\n");
   await sleep(500);
+  await clickText("Prévia");
+  await waitFor(`!!document.querySelector('[data-testid=preview]')`);
   check("a prévia renderiza título, negrito, código, lista e tabela", await evaluate(`(() => { const p = document.querySelector('[data-testid=preview]'); return !!p.querySelector('h2') && !!p.querySelector('strong') && !!p.querySelector('code') && p.querySelectorAll('li').length === 2 && !!p.querySelector('table'); })()`));
   await shot("3-editor-com-previa");
 
   console.log("Salvar rascunho");
   await clickText("Salvar rascunho");
-  check("vai para a edição do post salvo", await waitText("Editar post"));
+  check("vai para a edição do post salvo", await waitFor(`location.pathname.startsWith('/escrever/')`));
   check("o status é Rascunho", await evaluate(`document.querySelector('[data-testid=status]').innerText === 'Rascunho'`));
   const draft = row("meu-primeiro-rascunho-real");
   check("gravado no D1 como rascunho, sem data de publicação", draft?.status === "draft" && draft?.published_at === null);
@@ -107,7 +109,7 @@ try {
   await shot("4-rascunho-salvo");
 
   console.log("Endereço repetido");
-  await clickText("Meus posts");
+  await clickText("Rascunhos");
   await waitText("Novo post");
   await clickText("Novo post");
   await waitFor(`!!document.getElementById('subject')`);
@@ -123,7 +125,8 @@ try {
   console.log("Publicar");
   await go("/rascunhos", hasText("Meu primeiro rascunho real"));
   await clickText("Meu primeiro rascunho real");
-  await waitText("Editar post");
+  await waitFor(`location.pathname.startsWith('/escrever/')`);
+  await waitFor(`!!document.getElementById('subject')`);
   await clickText("Publicar");
   check("depois de publicar, abre o post para o leitor em /posts/<endereço>", await waitFor(`location.pathname === '/posts/meu-primeiro-rascunho-real'`));
   check("a página do leitor mostra o texto publicado", await waitFor(`!!document.querySelector('main h1') && document.querySelector('main h1').innerText === 'Meu primeiro rascunho real'`));
@@ -136,7 +139,7 @@ try {
 
   console.log("Editar um post publicado");
   const id = published.id;
-  await go(`/escrever/${id}`, hasText("Editar post"));
+  await go(`/escrever/${id}`, hasText("Salvar alterações"));
   check("o status é Publicado e o botão é 'Salvar alterações'", (await evaluate(`document.querySelector('[data-testid=status]').innerText`)) === "Publicado" && (await text()).includes("Salvar alterações"));
   await fill("slug", "outro-endereco");
   check("trocar o endereço de um post publicado avisa que os links quebram", await waitText("quebra os links já compartilhados"));
@@ -158,7 +161,7 @@ try {
   check("a insígnia de status mudou sem sair da página", await evaluate(`document.querySelector('[data-testid=status]').innerText === 'Rascunho'`));
 
   console.log("Excluir (duas etapas)");
-  await clickText("Excluir");
+  await clickText("Excluir post");
   check("pede confirmação antes de apagar", (await text()).includes("Confirmar exclusão"));
   check("nada foi apagado ainda", row("meu-primeiro-rascunho-real") !== undefined);
   await shot("8-confirmar-exclusao");
@@ -183,15 +186,17 @@ try {
   console.log("Celular");
   await viewport(390, 844, true);
   await go("/escrever", hasText("Markdown"));
-  check("no celular há o seletor de modo Visual e Markdown", await evaluate(`!!document.querySelector('[role=group][aria-label="Modo de edição"]')?.offsetParent`));
-  check("o link 'Meus posts' do cabeçalho está visível, sem rolar", await evaluate(`(() => { const a = [...document.querySelectorAll('nav[aria-label=Principal] a')].find((x) => x.textContent === 'Meus posts'); if (!a) { return false; } const r = a.getBoundingClientRect(); return r.right <= document.documentElement.clientWidth && r.width > 0; })()`));
+  check("no celular há o seletor de modo Editar, Markdown e Prévia", await evaluate(`!!document.querySelector('[role=group][aria-label="Modo de edição"]')?.offsetParent`));
+  check("no celular o botão de menu está visível, sem rolar", await evaluate(`(() => { const a = document.querySelector('button[aria-label="Abrir menu"]'); if (!a) { return false; } const r = a.getBoundingClientRect(); return r.right <= document.documentElement.clientWidth && r.width > 0; })()`));
   check("sem rolagem horizontal", await noHScroll());
   await clickText("Markdown");
   await waitFor(`document.getElementById('body')?.tagName === 'TEXTAREA'`);
   await fill("body", "# Olá celular\n\nTexto.");
   await sleep(400);
-  check("no celular a prévia aparece abaixo do texto", await evaluate(`!!document.querySelector('[data-testid=preview] h1')?.offsetParent`));
-  await clickText("Visual");
+  await clickText("Prévia");
+  await sleep(400);
+  check("no celular a prévia aparece no modo Prévia", await evaluate(`!!document.querySelector('[data-testid=preview] h1')?.offsetParent`));
+  await clickText("Editar");
   await waitFor(`!!document.querySelector('[role=toolbar]')`);
   check("a barra de formatação cabe na tela no modo visual", await evaluate(`document.querySelector('[role=toolbar]').getBoundingClientRect().right <= document.documentElement.clientWidth`));
   check("sem rolagem horizontal na prévia", await noHScroll());
