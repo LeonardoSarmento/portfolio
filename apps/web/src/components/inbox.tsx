@@ -1,32 +1,60 @@
-import { Link, useNavigate } from "@tanstack/react-router";
 import { useHotkey } from "@tanstack/react-hotkeys";
-import {
-  createColumnHelper,
-  createSortedRowModel,
-  flexRender,
-  rowSortingFeature,
-  sortFns,
-  tableFeatures,
-  useTable,
-} from "@tanstack/react-table";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { SideNav } from "@/components/side-nav";
-import { useSearchOpen } from "@/lib/search-panel";
+import { BottomNav, MenuButton } from "@/components/mobile-nav";
+import { FilterSheet } from "@/components/mobile-sheets";
+import type { Sort } from "@/components/mobile-sheets";
+import { ICON, PathIcon } from "@/components/path-icon";
+import { mockAttachments } from "@/lib/mock";
 import { usePosts } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
+import { useReadSlugs } from "@/lib/read-state";
+import { openSearch, useSearchOpen } from "@/lib/search-panel";
+import { shortDay } from "@/lib/dates";
 
-const _features = tableFeatures({
-  rowSortingFeature,
-  sortedRowModel: createSortedRowModel(),
-  sortFns,
-});
-const col = createColumnHelper<typeof _features, Post>();
-const columns = col.columns([
-  col.accessor("from", { header: "De" }),
-  col.accessor("subject", { header: "Assunto" }),
-  col.accessor("date", { header: "Data" }),
-]);
+const chip = "border-line-3 text-soft rounded-full border px-2 py-px text-[11px] whitespace-nowrap";
+
+/** One row of the list (design 01 / 07): sender and date, subject, preview, labels and attachments. */
+function Row({ post, selected, unread, label, bottomNav }: { post: Post; selected: boolean; unread: boolean; label?: string; bottomNav?: boolean }) {
+  const attachments = mockAttachments(post.slug).length;
+  return (
+    <Link
+      to="/posts/$slug"
+      params={{ slug: post.slug }}
+      search={{ label }}
+      aria-current={selected ? "page" : undefined}
+      data-unread={unread || undefined}
+      className={`border-line flex flex-col gap-1 border-b px-4 py-4 md:py-3.5 ${
+        selected ? "bg-selected border-l-signal border-l-[3px]" : "hover:[@media(hover:hover)]:bg-row-hover"
+      }`}
+    >
+      <div className="flex items-center gap-2">
+        {unread ? <span aria-label="Não lido" className="bg-signal size-2 shrink-0 rounded-full" /> : null}
+        <b className="min-w-0 flex-1 truncate font-semibold">{post.from}</b>
+        <span className="text-dim shrink-0 text-xs whitespace-nowrap tabular-nums">{shortDay(post.date)}</span>
+      </div>
+      <div className="min-w-0 truncate font-semibold">{post.subject}</div>
+      <div className={`text-dim line-clamp-2 leading-normal [overflow-wrap:anywhere] ${bottomNav ? "text-[13px]" : "text-xs"}`}>{post.preview}</div>
+      {post.labels.length > 0 || attachments > 0 ? (
+        <div className="mt-0.5 flex items-center gap-1.5 md:flex">
+          {post.labels.slice(0, 3).map((l) => (
+            <span key={l} className={`${chip} hidden md:inline`}>
+              {l}
+            </span>
+          ))}
+          {attachments > 0 ? (
+            <span className="text-dim hidden items-center gap-1 text-xs md:flex">
+              <PathIcon d={ICON.clip} size={13} strokeWidth={2} />
+              {attachments}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+    </Link>
+  );
+}
 
 export function Inbox({
   label,
@@ -38,18 +66,25 @@ export function Inbox({
   children: ReactNode;
 }) {
   const { data: posts } = usePosts();
+  const read = useReadSlugs();
   const labels = [...new Set(posts.flatMap((p) => p.labels))];
-  const data = label ? posts.filter((p) => p.labels.includes(label)) : posts;
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [term, setTerm] = useState("");
+  const [sort, setSort] = useState<Sort>("recent");
+  const [filters, setFilters] = useState(false);
+  const searchField = useRef<HTMLInputElement>(null);
+
+  const needle = term.trim().toLowerCase();
+  const data = posts
+    .filter((p) => (label ? p.labels.includes(label) : true))
+    .filter((p) => (unreadOnly ? !read.has(p.slug) : true))
+    .filter((p) => (needle ? `${p.subject} ${p.preview}`.toLowerCase().includes(needle) : true));
   const navigate = useNavigate();
 
-  const table = useTable<typeof _features, Post>({
-    features: _features,
-    columns,
-    data,
-    initialState: { sorting: [{ id: "date", desc: true }] },
-  });
-
-  const rows = table.getRowModel().rows;
+  // The list only sorts, so it is a plain sort, not a table (docs: decision 16, ADR 0018).
+  const rows = [...data]
+    .sort((a, b) => (sort === "old" ? a.date.localeCompare(b.date) : sort === "short" ? a.preview.length - b.preview.length : b.date.localeCompare(a.date)))
+    .map((original) => ({ id: original.slug, original }));
   // On phones the list and the reading pane are separate screens (H11).
   const reading = slug !== undefined;
   const index = rows.findIndex((r) => r.original.slug === slug);
@@ -57,112 +92,134 @@ export function Inbox({
     const row = rows[i];
     if (row) {void navigate({ to: "/posts/$slug", params: { slug: row.original.slug }, search: { label } });}
   };
-  useHotkey("J", () => open(index < 0 ? 0 : Math.min(index + 1, rows.length - 1)));
-  useHotkey("K", () => open(Math.max(index - 1, 0)));
-  // While the search panel is open, Esc closes it and must not also send the reader home.
+  useHotkey("J", () => open(index < 0 ? 0 : Math.min(index + 1, rows.length - 1)), { meta: { name: "Próximo e-mail" } });
+  useHotkey("K", () => open(Math.max(index - 1, 0)), { meta: { name: "E-mail anterior" } });
+  // While a modal (search, help, drawer) is open, Esc closes it and must not also send the reader home.
   const searching = useSearchOpen();
-  useHotkey("Escape", () => void navigate({ to: "/", search: { label } }), { enabled: !searching });
+  useHotkey("Escape", () => void navigate({ to: "/", search: { label } }), { enabled: !searching, meta: { name: "Voltar à lista" } });
+  useHotkey("/", () => searchField.current?.focus(), { preventDefault: true, meta: { name: "Buscar nesta lista" } });
+
+  const filterChip = (active: boolean, mobile: boolean) =>
+    `rounded-full border whitespace-nowrap ${mobile ? "px-3.5 py-1.5 text-[13px]" : "px-2.5 py-[3px] text-xs"} ${
+      active ? "border-signal text-signal-soft" : "border-line-3 text-soft"
+    }`;
 
   return (
-    <div className="grid h-full grid-cols-[minmax(0,1fr)] overflow-hidden md:grid-cols-[var(--side-w,12rem)_22rem_1fr]">
-      <div className="hidden md:block">
-      <SideNav>
-        <p className="text-muted-foreground mt-4 px-2 text-xs uppercase">Labels</p>
-        {labels.map((l) => (
-          <Link
-            key={l}
-            to="/"
-            search={{ label: l }}
-            className="block rounded px-2 py-1.5 data-[status=active]:bg-muted"
-          >
-            {l}
-          </Link>
-        ))}
-      </SideNav>
-      </div>
-      <div className={`flex min-h-0 flex-col border-r ${reading ? "hidden md:flex" : ""}`}>
-      <nav
-        aria-label="Labels"
-        className="flex gap-2 overflow-x-auto border-b px-3 py-2 text-xs md:hidden"
+    <div className="font-ui flex h-full min-h-0 text-sm">
+      <section
+        aria-label="Lista de posts"
+        className={`border-line min-w-0 flex-none flex-col border-r md:flex md:w-[340px] ${reading ? "hidden" : "flex w-full"}`}
       >
-        <Link
-          to="/"
-          search={{}}
-          activeOptions={{ exact: true, includeSearch: true }}
-          className="bg-muted data-[status=active]:bg-primary data-[status=active]:text-primary-foreground rounded px-2 py-1 whitespace-nowrap"
-        >
-          Todos
-        </Link>
-        {labels.map((l) => (
-          <Link
-            key={l}
-            to="/"
-            search={{ label: l }}
-            className="bg-muted data-[status=active]:bg-primary data-[status=active]:text-primary-foreground rounded px-2 py-1 whitespace-nowrap"
-          >
-            {l}
-          </Link>
-        ))}
-      </nav>
-      <ul className="overflow-y-auto">
-        <li className="text-muted-foreground flex gap-3 border-b px-3 py-2 text-xs">
-          {table.getHeaderGroups()[0]?.headers
-            .filter((h) => h.column.id === "date")
-            .map((h) => (
-              <button key={h.id} onClick={h.column.getToggleSortingHandler()}>
-                Ordenar por data {h.column.getIsSorted() === "asc" ? "↑" : "↓"}
-              </button>
-            ))}
-        </li>
-        {rows.length === 0 ? (
-          <li className="text-muted-foreground px-3 py-6 text-sm">
-            Nenhum e-mail aqui.{" "}
-            {label ? (
-              <Link to="/" search={{}} className="underline">
-                Ver todos
-              </Link>
-            ) : null}
-          </li>
-        ) : null}
-        {table.getRowModel().rows.map((row) => (
-          <li key={row.id} className="border-b">
-            <Link
-              to="/posts/$slug"
-              params={{ slug: row.original.slug }}
-              search={{ label }}
-              className="hover:bg-muted data-[status=active]:bg-muted block px-3 py-3"
+        {/* desktop header */}
+        <header className="border-line hidden items-center gap-2 border-b px-4 py-3.5 md:flex">
+          <h2 className="font-display m-0 flex-1 text-lg font-extrabold">Caixa de entrada</h2>
+          <label className="text-dim flex cursor-pointer items-center gap-2 text-xs">
+            Não lidos
+            <button
+              type="button"
+              role="switch"
+              aria-checked={unreadOnly}
+              aria-label="Mostrar só não lidos"
+              onClick={() => setUnreadOnly((v) => !v)}
+              className={`relative inline-block h-[18px] w-[30px] rounded-[9px] transition-colors ${unreadOnly ? "bg-cta" : "bg-line-3"}`}
             >
-              <div className="flex justify-between gap-2 text-sm">
-                {row.getAllCells().map((cell) =>
-                  cell.column.id === "subject" ? null : (
-                    <span
-                      key={cell.id}
-                      className={cell.column.id === "from" ? "font-semibold" : "text-muted-foreground text-xs"}
-                    >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </span>
-                  ),
-                )}
-              </div>
-              <div className="truncate text-sm">{row.original.subject}</div>
-              <div className="text-muted-foreground truncate text-xs">{row.original.preview}</div>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      </div>
-      <main className={`overflow-y-auto p-4 md:p-8 ${reading ? "" : "hidden md:block"}`}>
-        {reading ? (
-          <Link
-            to="/"
-            search={{ label }}
-            className="text-muted-foreground mb-4 block text-sm md:hidden"
+              <span className={`absolute top-0.5 left-0.5 size-3.5 rounded-full bg-foreground transition-transform duration-150 ${unreadOnly ? "translate-x-3" : ""}`} />
+            </button>
+          </label>
+        </header>
+        {/* phone header */}
+        <header className="flex items-center gap-2 px-3 pt-3 pb-2 md:hidden">
+          <MenuButton />
+          <h1 className="font-display m-0 flex-1 text-[22px] font-extrabold">Caixa de entrada</h1>
+          <button
+            type="button"
+            onClick={() => setFilters(true)}
+            aria-label="Filtrar e ordenar"
+            aria-haspopup="dialog"
+            className="flex size-11 items-center justify-center rounded-xl"
           >
-            ← Caixa de entrada
+            <PathIcon d="M4 6h16M7 12h10M10 18h4" size={22} />
+          </button>
+        </header>
+
+        {/* search */}
+        <div className="hidden px-4 pt-2.5 md:block">
+          <label className="border-line-2 bg-field text-dim flex h-9 items-center gap-2 rounded-lg border px-2.5">
+            <PathIcon d={ICON.search} size={16} strokeWidth={2} />
+            <input
+              ref={searchField}
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+              placeholder="Buscar nesta lista"
+              aria-label="Buscar nesta lista"
+              className="placeholder:text-dim min-w-0 flex-1 bg-transparent text-[13px] text-foreground outline-none"
+            />
+            <kbd className="border-line-3 rounded-sm border px-1.5 py-px font-ui text-[11px]">/</kbd>
+          </label>
+        </div>
+        <div className="px-4 pb-2.5 md:hidden">
+          <button type="button" onClick={openSearch} className="border-line-2 bg-field text-dim flex h-11 w-full items-center gap-2 rounded-xl border px-3 text-left text-base">
+            <PathIcon d={ICON.search} strokeWidth={2} />
+            Buscar em tudo
+          </button>
+        </div>
+
+        {/* label chips */}
+        <div className="no-scrollbar border-line flex gap-1.5 overflow-x-auto border-b px-4 pb-3 md:py-2.5 max-md:gap-2 max-md:border-b-0 max-md:pt-1">
+          <Link to="/" search={{}} activeOptions={{ exact: true, includeSearch: true }} className={`${filterChip(!label, false)} hidden md:inline-block`}>
+            todos
           </Link>
-        ) : null}
-        {children}
-      </main>
+          <Link to="/" search={{}} activeOptions={{ exact: true, includeSearch: true }} className={`${filterChip(!label, true)} md:hidden`}>
+            todos
+          </Link>
+          {labels.map((l) => (
+            <Link key={l} to="/" search={{ label: l }} className={`${filterChip(label === l, false)} hidden md:inline-block`}>
+              {l}
+            </Link>
+          ))}
+          {labels.map((l) => (
+            <Link key={`m-${l}`} to="/" search={{ label: l }} className={`${filterChip(label === l, true)} md:hidden`}>
+              {l}
+            </Link>
+          ))}
+        </div>
+
+        <ul className="border-line max-md:border-t min-h-0 flex-1 overflow-y-auto">
+          {rows.length === 0 ? (
+            <li className="text-dim px-4 py-6 text-sm">
+              Nenhum e-mail aqui.{" "}
+              {label || unreadOnly || needle ? (
+                <Link to="/" search={{}} onClick={() => { setUnreadOnly(false); setTerm(""); }} className="text-signal-soft underline">
+                  Ver todos
+                </Link>
+              ) : null}
+            </li>
+          ) : null}
+          {rows.map((row) => (
+            <li key={row.id}>
+              <Row post={row.original} selected={row.original.slug === slug} unread={!read.has(row.original.slug)} label={label} bottomNav />
+            </li>
+          ))}
+        </ul>
+        <div className="md:hidden">
+          <BottomNav />
+        </div>
+      </section>
+      <FilterSheet
+        open={filters}
+        onClose={() => setFilters(false)}
+        labels={[...posts.flatMap((p) => p.labels).reduce((m, l) => m.set(l, (m.get(l) ?? 0) + 1), new Map<string, number>())]}
+        label={label}
+        onLabel={(l) => void navigate({ to: "/", search: { label: l } })}
+        sort={sort}
+        onSort={setSort}
+        unreadOnly={unreadOnly}
+        onUnreadOnly={setUnreadOnly}
+        count={rows.length}
+        onClear={() => { setSort("recent"); setUnreadOnly(false); void navigate({ to: "/", search: {} }); }}
+      />
+
+      <main className={`min-w-0 flex-1 flex-col overflow-y-auto md:flex ${reading ? "flex" : "hidden"}`}>{children}</main>
     </div>
   );
 }

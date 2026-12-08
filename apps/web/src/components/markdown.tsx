@@ -1,7 +1,5 @@
-import { Button } from "@portfolio/ui/components/button";
 import { stripHtmlComments } from "@portfolio/ui/lib/markdown-source";
 import { Markdown } from "@tanstack/markdown/react";
-import { CheckIcon, CopyIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 
@@ -29,24 +27,27 @@ function CodeBlock({ children, ...props }: ComponentProps<"pre">) {
     }
   };
 
+  const lang = (props as Record<string, string | undefined>)["data-lang"];
+  const file = (props as Record<string, string | undefined>)["data-filename"];
   return (
-    <div className="group/code relative" data-testid="code-block">
-      <pre ref={pre} {...props}>
+    <div className="border-line mb-[1.4em] overflow-hidden rounded-xl border font-ui" data-testid="code-block">
+      <div className="bg-field-2 border-line text-dim flex items-center gap-2 border-b px-3.5 py-2 text-xs">
+        <span className="min-w-0 flex-1 truncate">{file ?? lang ?? "código"}</span>
+        {file && lang ? <span>{lang}</span> : null}
+        <button
+          type="button"
+          onClick={copy}
+          aria-label="Copiar código"
+          className="border-line-3 text-soft rounded-md border px-2 py-0.5 text-xs active:scale-[0.97]"
+        >
+          <span aria-live="polite">
+            {state === "copied" ? "Copiado" : state === "failed" ? "Não foi possível" : "Copiar"}
+          </span>
+        </button>
+      </div>
+      <pre ref={pre} {...props} className={`${props.className ?? ""} !m-0 !rounded-none !border-0`}>
         {children}
       </pre>
-      <Button
-        type="button"
-        variant="secondary"
-        size="xs"
-        onClick={copy}
-        aria-label="Copiar código"
-        className="absolute top-2 right-2 opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100"
-      >
-        {state === "copied" ? <CheckIcon /> : <CopyIcon />}
-        <span aria-live="polite">
-          {state === "copied" ? "Copiado" : state === "failed" ? "Não foi possível" : "Copiar"}
-        </span>
-      </Button>
     </div>
   );
 }
@@ -54,9 +55,9 @@ function CodeBlock({ children, ...props }: ComponentProps<"pre">) {
 // @tanstack/markdown escapes raw HTML and removes unsafe URLs by default, and renders to React
 // elements (no HTML string, no dangerouslySetInnerHTML). Comments are dropped first: escaped, they
 // would show up as text.
-export function MarkdownBody({ children }: { children: string }) {
+export function MarkdownBody({ children, variant = "doc" }: { children: string; variant?: "doc" | "inbox" }) {
   return (
-    <div className="markdown-renderer typeset typeset-docs max-w-[42em]">
+    <div className={`markdown-renderer typeset typeset-docs ${variant === "inbox" ? "inbox-prose" : "max-w-[42em]"}`}>
       <style href="markdown-highlight" precedence="default">
         {markdownThemeCss}
       </style>

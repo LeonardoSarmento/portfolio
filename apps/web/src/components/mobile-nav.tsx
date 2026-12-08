@@ -1,8 +1,9 @@
-import { EnvelopeSimpleIcon, FolderOpenIcon, ListIcon, MagnifyingGlassIcon, TrayIcon, UserIcon, XIcon } from "@phosphor-icons/react";
+import { EnvelopeSimpleIcon, FolderOpenIcon, MagnifyingGlassIcon, TrayIcon, UserIcon, XIcon } from "@phosphor-icons/react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
 import { BotAvatar } from "@/components/bot-avatar";
+import { ICON, PathIcon } from "@/components/path-icon";
 import { authClient } from "@/lib/auth-client";
 import { closeDrawer, openDrawer, useDrawerOpen } from "@/lib/drawer";
 import { openSearch } from "@/lib/search-panel";
@@ -21,9 +22,9 @@ export function MenuButton() {
       type="button"
       onClick={openDrawer}
       aria-label="Abrir menu"
-      className="-ml-1 flex size-11 items-center justify-center rounded-lg active:scale-[0.97] md:hidden"
+      className="flex size-11 items-center justify-center rounded-xl active:scale-[0.97] md:hidden"
     >
-      <ListIcon size={22} aria-hidden="true" />
+      <PathIcon d={ICON.sidebar} size={22} />
     </button>
   );
 }
@@ -124,16 +125,16 @@ export function MobileDrawer() {
   );
 }
 
-/** The fixed bottom navigation on phones: the four folders, 56 px tall targets (telas: Mobile). */
+/** The bottom navigation of the phone list (design 07): four folders, 48 px targets, the current one in green. */
 export function BottomNav() {
   return (
-    <nav aria-label="Navegação inferior" className="bg-background grid grid-cols-4 border-t pb-[env(safe-area-inset-bottom,0px)] md:hidden">
+    <nav aria-label="Navegação inferior" className="bg-side border-line grid grid-cols-4 border-t px-1 pt-1.5 pb-[calc(0.875rem+env(safe-area-inset-bottom,0px))] md:hidden">
       {folders.map(({ to, label, icon: Icon }) => (
         <Link
           key={to}
           to={to}
           activeOptions={{ exact: to === "/" }}
-          className="text-muted-foreground data-[status=active]:text-foreground flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] active:scale-[0.97]"
+          className="text-dim data-[status=active]:text-signal-soft flex min-h-12 flex-col items-center justify-center gap-0.5 text-[11px] active:scale-[0.97]"
         >
           <Icon size={22} aria-hidden="true" />
           {label}

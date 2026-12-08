@@ -6,8 +6,8 @@ import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanst
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
-import Header from "../components/header";
-import { BottomNav, MobileDrawer } from "../components/mobile-nav";
+import { MobileDrawer } from "../components/mobile-nav";
+import { AppSidebar } from "../components/sidebar";
 import { GlobalShortcuts } from "../components/global-shortcuts";
 import { SearchPanel } from "../components/search-panel";
 
@@ -49,10 +49,11 @@ function RootDocument() {
         <HeadContent />
       </head>
       <body>
-        <div className="grid h-svh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto]">
-          <Header />
-          <Outlet />
-          <BottomNav />
+        <div className="font-ui flex h-svh text-sm">
+          <AppSidebar />
+          <div className="min-w-0 flex-1 overflow-hidden">
+            <Outlet />
+          </div>
         </div>
         <MobileDrawer />
         <GlobalShortcuts />

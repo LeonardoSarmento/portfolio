@@ -16,6 +16,27 @@
   --font-merriweather: "Merriweather Variable", serif;
   --font-nunito-sans: "Nunito Sans Variable", sans-serif;
   --font-noto-sans: "Noto Sans Variable", sans-serif;
+
+  /* The inbox design (prototype canvas). Dark only, like the site: one definition here, so no
+     component writes a hex. Names say the role, not the colour. */
+  --side: #0f0f0f;
+  --selected: #1c1c1c;
+  --row-hover: #171717;
+  --field: #111111;
+  --field-2: #141414;
+  --line: #262626;
+  --line-2: #333333;
+  --line-3: #404040;
+  --dim: #a3a3a3;
+  --faint: #8a8a8a;
+  --soft: #d4d4d4;
+  --body-text: #e5e5e5;
+  --signal: #4ade80;
+  --signal-soft: #86efac;
+  --signal-softer: #bbf7d0;
+  --cta: #2e7d32;
+  --callout: #0b1f12;
+  --callout-line: #14532d;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -126,6 +147,26 @@
   --radius-4xl: calc(var(--radius) + 16px);
   --font-serif: "Merriweather Variable", serif;
   --font-heading: "Noto Sans Variable", sans-serif;
+  --font-display: "Nunito Sans Variable", sans-serif;
+  --font-ui: "Noto Sans Variable", sans-serif;
+  --color-side: var(--side);
+  --color-selected: var(--selected);
+  --color-row-hover: var(--row-hover);
+  --color-field: var(--field);
+  --color-field-2: var(--field-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-line-3: var(--line-3);
+  --color-dim: var(--dim);
+  --color-faint: var(--faint);
+  --color-soft: var(--soft);
+  --color-body-text: var(--body-text);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+  --color-signal-softer: var(--signal-softer);
+  --color-cta: var(--cta);
+  --color-callout: var(--callout);
+  --color-callout-line: var(--callout-line);
 }
 
 @layer base {

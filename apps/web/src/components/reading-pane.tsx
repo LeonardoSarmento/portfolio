@@ -1,0 +1,208 @@
+import { toast } from "@portfolio/ui/components/toast";
+import { outlineOf, readingMinutes } from "@portfolio/ui/lib/markdown-outline";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+
+import { BotAvatar } from "@/components/bot-avatar";
+import { MarkdownBody } from "@/components/markdown";
+import { ICON, PathIcon } from "@/components/path-icon";
+import { authClient } from "@/lib/auth-client";
+import { longDay } from "@/lib/dates";
+import { mockAttachments, mockCoverText } from "@/lib/mock";
+import { markRead } from "@/lib/read-state";
+import { setViewAsAuthor, useViewAsAuthor } from "@/lib/view-as";
+import { ABOUT } from "@/lib/about";
+import { AUTHOR_NAME, dayOf } from "@/lib/posts";
+
+type Full = { id: string; slug: string; subject: string; body: string; labels: Array<string>; publishedAt: string | null };
+
+const iconButton =
+  "text-soft flex size-9 items-center justify-center rounded-lg hover:[@media(hover:hover)]:bg-selected active:scale-[0.97]";
+const chip = "border-line-3 text-soft rounded-full border px-2 py-px text-[11px] whitespace-nowrap";
+
+/** "Olá, mundo — bem-vindo ao meu portfólio" → "Olá, mundo": the breadcrumb keeps the short title. */
+const shortTitle = (subject: string) => subject.split(/\s[—:-]\s/)[0]?.slice(0, 32) ?? subject;
+
+/** The id of the heading nearest the top of the reading column, for the contents list. */
+function useActiveHeading(ids: Array<string>) {
+  const [active, setActive] = useState(ids[0]);
+  useEffect(() => {
+    const els = ids.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => Boolean(e));
+    if (els.length === 0) {return;}
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible) {setActive(visible.target.id);}
+      },
+      { rootMargin: "0px 0px -70% 0px" },
+    );
+    for (const el of els) {observer.observe(el);}
+    return () => observer.disconnect();
+  }, [ids.join("|")]);
+  return active;
+}
+
+/** The "Ver como" switch (Visitante / Autor): a 200 ms pill slides between two 72 px segments. */
+function ViewAs() {
+  const author = useViewAsAuthor();
+  const seg = (on: boolean) => `relative h-[26px] w-[72px] rounded-[7px] text-xs ${on ? "text-foreground" : "text-dim"}`;
+  return (
+    <div role="group" aria-label="Ver como" className="bg-field-2 border-line-2 ml-1 flex flex-none items-center rounded-[9px] border p-0.5 whitespace-nowrap">
+      <span className="text-faint px-2 text-[11px]">Ver como</span>
+      <div className="relative flex">
+        <span data-pill aria-hidden="true" className="bg-line absolute top-0 left-0 h-[26px] w-[72px] rounded-[7px] transition-transform duration-200 ease-[cubic-bezier(0.77,0,0.175,1)]" style={{ transform: `translateX(${author ? 72 : 0}px)` }} />
+        <button type="button" onClick={() => setViewAsAuthor(false)} aria-pressed={!author} className={seg(!author)}>
+          Visitante
+        </button>
+        <button type="button" onClick={() => setViewAsAuthor(true)} aria-pressed={author} className={seg(author)}>
+          Autor
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; prev?: string; next?: string; onAttachment: (name: string) => void }) {
+  const navigate = useNavigate();
+  const { data: session } = authClient.useSession();
+  const viewAsAuthor = useViewAsAuthor();
+  const isAuthor = Boolean(session) || viewAsAuthor;
+  const [starred, setStarred] = useState(false);
+  const day = dayOf(post.publishedAt);
+  const outline = outlineOf(post.body).filter((i) => i.depth === 2);
+  const active = useActiveHeading(outline.map((i) => i.id));
+  const attachments = mockAttachments(post.slug);
+
+  useEffect(() => markRead(post.slug), [post.slug]);
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success("Link copiado");
+    } catch {
+      toast.error("Não foi possível copiar o link");
+    }
+  };
+  const go = (slug?: string) => slug && void navigate({ to: "/posts/$slug", params: { slug }, search: {} });
+
+  return (
+    <>
+      {/* desktop toolbar */}
+      <div className="border-line text-dim hidden items-center gap-1.5 border-b px-5 py-2 text-[13px] md:flex">
+        <span className="flex min-w-0 flex-1 items-center gap-1.5">
+          <Link to="/" search={{}} className="hover:underline">Posts</Link>
+          <span aria-hidden="true">/</span>
+          <span className="text-foreground truncate">{shortTitle(post.subject)}</span>
+        </span>
+        <button type="button" aria-label="Favoritar" aria-pressed={starred} onClick={() => setStarred((v) => !v)} className={iconButton}>
+          <PathIcon d={ICON.star} fill={starred ? "currentColor" : "none"} className={starred ? "text-signal" : ""} />
+        </button>
+        <button type="button" aria-label="Copiar link" onClick={copyLink} className={iconButton}>
+          <PathIcon d={ICON.link} />
+        </button>
+        <button type="button" aria-label="Arquivar" onClick={() => toast.success("Arquivado (simulado)")} className={iconButton}>
+          <PathIcon d={ICON.archive} />
+        </button>
+        {isAuthor ? (
+          <Link to="/escrever/$id" params={{ id: post.id }} data-press className="border-line-3 text-foreground inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[13px] active:scale-[0.97]">
+            Editar<span className="text-dim text-[11px]">só autor</span>
+          </Link>
+        ) : null}
+        <ViewAs />
+        <span aria-hidden="true" className="bg-line mx-1.5 h-5 w-px" />
+        <span className="flex-none text-xs whitespace-nowrap">J ↓ &nbsp; K ↑ &nbsp; Esc</span>
+      </div>
+
+      {/* phone header */}
+      <header className="border-line flex items-center gap-1 border-b px-2 py-2.5 md:hidden">
+        <Link to="/" search={{}} aria-label="Voltar para a caixa de entrada" className="flex size-11 items-center justify-center">
+          <PathIcon d="M15 5l-7 7 7 7" size={22} strokeWidth={2} />
+        </Link>
+        <span className="text-dim flex-1 text-[13px]">Posts</span>
+        <button type="button" aria-label="Post anterior" disabled={!prev} onClick={() => go(prev)} className="flex size-11 items-center justify-center disabled:opacity-40">
+          <PathIcon d="M6 15l6-6 6 6" size={20} strokeWidth={2} />
+        </button>
+        <button type="button" aria-label="Próximo post" disabled={!next} onClick={() => go(next)} className="flex size-11 items-center justify-center disabled:opacity-40">
+          <PathIcon d="M6 9l6 6 6-6" size={20} strokeWidth={2} />
+        </button>
+        <Link to="." search={{ acoes: true }} aria-label="Mais ações" className="flex size-11 items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
+        </Link>
+      </header>
+
+      <div className="flex items-start gap-10 px-[18px] py-5 md:px-10 md:pt-6 md:pb-10">
+        <article className="min-w-0 max-w-[700px] flex-1">
+          {/* cover (simulated) */}
+          <figure className="mb-7 hidden md:block">
+            <div className="border-line relative aspect-[700/190] overflow-hidden rounded-[14px] border bg-[linear-gradient(135deg,#14532d_0%,#0a2e18_45%,#0a0a0a_100%)]">
+              <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] bg-[length:32px_32px]" />
+              <div className="font-display absolute bottom-5 left-6 text-[44px] leading-none font-extrabold text-white/90">{mockCoverText(post.subject)}</div>
+            </div>
+            <figcaption className="text-dim mt-2 text-xs">Capa do post · 16:6 · enviada no editor</figcaption>
+          </figure>
+
+          <h1 className="font-display m-0 mb-4 text-2xl leading-tight font-extrabold tracking-tight text-balance md:text-[32px] md:leading-[1.15]">{post.subject}</h1>
+          <div className="border-line mb-5 flex items-center gap-3 md:mb-7 md:border-b md:pb-5">
+            <BotAvatar size={40} mood="happy" still />
+            <div className="min-w-0 flex-1">
+              <div className="font-semibold">{AUTHOR_NAME}</div>
+              <div className="text-dim text-xs tabular-nums">
+                para: você · {longDay(day)} <span className="hidden md:inline" data-testid="reading-time">· {readingMinutes(post.body)} min de leitura</span>
+              </div>
+            </div>
+            <span className="hidden gap-1.5 md:flex">
+              {post.labels.slice(0, 3).map((l) => (
+                <Link key={l} to="/" search={{ label: l }} className={chip}>{l}</Link>
+              ))}
+            </span>
+          </div>
+
+          <MarkdownBody variant="inbox">{post.body}</MarkdownBody>
+
+          <div className="border-line mt-8 hidden items-center gap-3.5 rounded-[14px] border p-[18px] md:flex">
+            <BotAvatar size={48} mood="happy" still />
+            <div className="flex-1">
+              <div className="font-semibold">{AUTHOR_NAME}</div>
+              <div className="text-dim text-[13px]">{ABOUT.tagline ?? "[Uma linha sobre você]"}</div>
+            </div>
+            <Link to="/contato" data-press className="bg-cta inline-flex h-10 items-center rounded-lg px-[18px] font-semibold text-white active:scale-[0.97]">Responder</Link>
+          </div>
+        </article>
+
+        <aside aria-label="Neste e-mail" className="sticky top-6 hidden w-[190px] flex-none text-[13px] xl:block">
+          {outline.length > 0 ? (
+            <>
+              <div className="text-faint mb-2.5 text-[11px] tracking-[0.06em] uppercase">Neste e-mail</div>
+              <div className="border-line flex flex-col gap-0.5 border-l">
+                {outline.map((item) => (
+                  <a key={item.id} href={`#${item.id}`} aria-current={active === item.id ? "location" : undefined} className={`-ml-px px-3 py-[5px] ${active === item.id ? "border-l-signal text-foreground border-l-2" : "text-dim"}`}>
+                    {item.text}
+                  </a>
+                ))}
+              </div>
+            </>
+          ) : null}
+          {attachments.length > 0 ? (
+            <>
+              <div className="text-faint mt-[22px] mb-2 text-[11px] tracking-[0.06em] uppercase">Anexos</div>
+              <div className="flex flex-col gap-1.5">
+                {attachments.map((a) => (
+                  <button key={a.name} type="button" onClick={() => onAttachment(a.name)} className="border-line text-foreground flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs">
+                    <span className="flex-1 truncate">{a.name}</span>
+                    <span className="text-dim">{a.size}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : null}
+        </aside>
+      </div>
+
+      {/* phone footer */}
+      <footer className="border-line bg-side mt-auto flex gap-2.5 border-t px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:hidden">
+        <Link to="/contato" data-press className="bg-cta flex h-12 flex-1 items-center justify-center rounded-[10px] font-semibold text-white active:scale-[0.97]">Responder</Link>
+        <button type="button" onClick={() => toast.success("Arquivado (simulado)")} className="border-line-3 text-foreground flex h-12 flex-1 items-center justify-center rounded-[10px] border active:scale-[0.97]">Arquivar</button>
+      </footer>
+    </>
+  );
+}

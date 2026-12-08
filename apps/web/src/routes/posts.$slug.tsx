@@ -1,17 +1,21 @@
 import { postSlug } from "@portfolio/api/schemas/post";
-import { readingMinutes } from "@portfolio/ui/lib/markdown-outline";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 
-import { BotAvatar } from "@/components/bot-avatar";
+import { AttachmentSheet } from "@/components/attachment-sheet";
 import { Inbox } from "@/components/inbox";
-import { MarkdownBody } from "@/components/markdown";
+import { ActionsSheet } from "@/components/mobile-sheets";
 import { NotFound } from "@/components/not-found";
-import { PostOutline } from "@/components/post-outline";
-import { AUTHOR_NAME, dayOf, isNotFound, listPostsOptions, postOptions, usePost } from "@/lib/posts";
+import { ReadingPane } from "@/components/reading-pane";
+import { mockAttachments } from "@/lib/mock";
+import { isNotFound, listPostsOptions, postOptions, usePost, usePosts } from "@/lib/posts";
+
+type Search = { label?: string; anexo?: string; acoes?: true };
 
 export const Route = createFileRoute("/posts/$slug")({
-  validateSearch: (s: Record<string, unknown>): { label?: string } => ({
+  validateSearch: (s: Record<string, unknown>): Search => ({
     label: typeof s.label === "string" ? s.label : undefined,
+    anexo: typeof s.anexo === "string" ? s.anexo : undefined,
+    acoes: s.acoes === true || s.acoes === "true" ? true : undefined,
   }),
   loader: async ({ context, params }) => {
     const { queryClient, trpc } = context;
@@ -44,25 +48,26 @@ function PostNotFound() {
 
 function PostPage() {
   const { slug } = Route.useParams();
-  const { label } = Route.useSearch();
+  const { label, anexo, acoes } = Route.useSearch();
+  const navigate = useNavigate();
   const { data: post } = usePost(slug);
+  const { data: list } = usePosts();
+  // Newest first, like the list: "previous" is the one above, "next" the one below.
+  const order = [...list].sort((a, b) => b.date.localeCompare(a.date)).map((p) => p.slug);
+  const at = order.indexOf(slug);
+  const prev = at > 0 ? order[at - 1] : undefined;
+  const next = at >= 0 && at < order.length - 1 ? order[at + 1] : undefined;
+  const close = () => void navigate({ to: ".", search: { label }, replace: true });
   return (
     <Inbox label={label} slug={slug}>
-      <h1 className="font-heading text-2xl font-semibold tracking-tight text-balance">
-        {post.subject}
-      </h1>
-      <div className="mb-6 mt-4 flex items-center gap-3">
-        <BotAvatar size={40} mood="happy" />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{AUTHOR_NAME}</p>
-          <p className="text-muted-foreground text-xs tabular-nums">
-            para: você · {dayOf(post.publishedAt)} ·{" "}
-            <span data-testid="reading-time">{readingMinutes(post.body)} min de leitura</span>
-          </p>
-        </div>
-      </div>
-      <PostOutline body={post.body} />
-      <MarkdownBody>{post.body}</MarkdownBody>
+      <ReadingPane
+        post={post}
+        prev={prev}
+        next={next}
+        onAttachment={(name) => void navigate({ to: ".", search: { label, anexo: name } })}
+      />
+      <AttachmentSheet slug={slug} name={anexo} onClose={close} onSelect={(name) => void navigate({ to: ".", search: { label, anexo: name }, replace: true })} />
+      <ActionsSheet open={acoes === true} onClose={close} post={post} onAttachments={() => { const first = mockAttachments(slug)[0]; if (first) {void navigate({ to: ".", search: { label, anexo: first.name } });} }} />
     </Inbox>
   );
 }
