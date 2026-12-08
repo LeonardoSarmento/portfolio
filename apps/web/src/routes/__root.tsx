@@ -52,9 +52,11 @@ function RootDocument() {
         <div className="font-ui flex h-svh text-sm">
           <AppSidebar />
           {/* The screens of the inbox scroll inside their own columns; every other page scrolls here. */}
-          <div className="min-w-0 flex-1 overflow-y-auto">
+          <div className="flex min-w-0 flex-1 flex-col">
             <MobileTopBar />
-            <Outlet />
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <Outlet />
+            </div>
           </div>
         </div>
         <MobileDrawer />

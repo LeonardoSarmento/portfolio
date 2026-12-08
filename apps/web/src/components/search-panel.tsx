@@ -107,6 +107,10 @@ export function SearchPanel() {
   const current = shown[Math.min(active, Math.max(shown.length - 1, 0))];
 
   useEffect(() => setActive(0), [term, tab]);
+  // The fallback becomes the real tab, so the old one does not silently come back with a later term.
+  useEffect(() => {
+    if (tab !== activeTab) {setTab(activeTab);}
+  }, [tab, activeTab]);
   useEffect(() => {
     if (current) {document.getElementById(`search-hit-${current.key}`)?.scrollIntoView({ block: "nearest" });}
   }, [current?.key]);

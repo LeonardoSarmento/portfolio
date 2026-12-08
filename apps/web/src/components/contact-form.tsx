@@ -37,7 +37,7 @@ const plainField =
 // The design's fields: a line under the text, green on focus. The shared controls carry their own
 // frame, so it is stripped from the wrapper.
 const underline =
-  "[&_input]:h-auto [&_input]:rounded-none [&_input]:border-0 [&_input]:border-b [&_input]:border-line [&_input]:bg-transparent [&_input]:px-0 [&_input]:py-2.5 [&_input]:text-sm [&_input]:shadow-none [&_input]:ring-0 [&_input:focus]:border-b-signal [&_textarea]:resize-none [&_textarea]:rounded-none [&_textarea]:border-0 [&_textarea]:border-b [&_textarea]:border-line [&_textarea]:bg-transparent [&_textarea]:px-0 [&_textarea]:py-2.5 [&_textarea]:text-sm [&_textarea]:leading-relaxed [&_textarea]:shadow-none [&_textarea]:ring-0 [&_textarea:focus]:border-b-signal";
+  "[&_input]:h-auto! [&_input]:rounded-none! [&_input]:border-0! [&_input]:border-b! [&_input]:border-line! [&_input]:bg-transparent! [&_input]:px-0! [&_input]:py-2.5! [&_input]:text-sm! [&_input]:shadow-none! [&_input]:ring-0! [&_input:focus]:border-b-signal! [&_textarea]:min-h-[220px]! [&_textarea]:resize-none! [&_textarea]:rounded-none! [&_textarea]:border-0! [&_textarea]:border-b! [&_textarea]:border-line! [&_textarea]:bg-transparent! [&_textarea]:px-0! [&_textarea]:py-2.5! [&_textarea]:text-sm! [&_textarea]:leading-relaxed! [&_textarea]:shadow-none! [&_textarea]:ring-0! [&_textarea:focus]:border-b-signal!";
 
 /**
  * Design 05: "Nova mensagem", a compose window docked at the bottom right over the inbox, public and

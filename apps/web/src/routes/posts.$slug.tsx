@@ -63,7 +63,7 @@ function PostPage() {
   const next = at >= 0 && at < order.length - 1 ? order[at + 1] : undefined;
   const close = () => void navigate({ to: ".", search: { label }, replace: true });
   return (
-    <Inbox label={label} slug={slug}>
+    <Inbox label={label} slug={slug} panelOpen={Boolean(anexo) || acoes === true}>
       <ReadingPane
         post={post}
         prev={prev}

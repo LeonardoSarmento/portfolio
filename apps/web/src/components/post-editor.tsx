@@ -273,7 +273,7 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
       }
     });
 
-  const barButton = "h-9 rounded-lg px-3.5 text-[13px] active:scale-[0.97]";
+  const barButton = "h-9 shrink-0 rounded-lg px-3.5 text-[13px] active:scale-[0.97]";
   const labelList = splitLabels(labels);
   const subjectBlock = (
     <div className="mx-auto w-full max-w-[660px] px-5 pt-9 md:px-0">
@@ -293,13 +293,13 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
             clearError("slug");
           }
         }}
-        className="font-display border-line placeholder:text-faint h-auto w-full rounded-none border-0 border-b bg-transparent px-0 pt-0 pb-4 text-[34px] leading-tight font-extrabold text-foreground shadow-none ring-0 outline-none focus-visible:ring-0 md:text-[34px]"
+        className="font-display border-line placeholder:text-faint h-auto w-full rounded-none border-0 border-b bg-transparent px-0 pt-0 pb-4 text-[34px] dark:bg-transparent leading-tight font-extrabold text-foreground shadow-none ring-0 outline-none focus-visible:ring-0 md:text-[34px]"
       />
       {errors.subject ? <p id="subject-error" role="alert" className="text-destructive pt-1 text-sm">{errors.subject}</p> : null}
     </div>
   );
   const modes: Array<[Mode, string]> = [["visual", "Editar"], ["markdown", "Markdown"], ["preview", "Prévia"]];
-  const fld = "bg-field-2 border-line-2 text-foreground h-auto w-full rounded-lg border px-2.5 py-2 text-[13px] outline-none focus-visible:border-signal md:text-[13px]";
+  const fld = "bg-field-2 dark:bg-field-2 border-line-2 text-foreground h-auto w-full rounded-lg border px-2.5 py-2 text-[13px] outline-none focus-visible:border-signal md:text-[13px]";
   const lbl = "text-faint mb-1.5 block text-[11px] tracking-[0.06em] uppercase";
   const saveText =
     saveState.kind === "saving"
@@ -321,14 +321,14 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
       }}
       className="font-ui flex h-full min-h-0 flex-col text-sm"
     >
-      <header className="border-line flex flex-wrap items-center gap-2.5 border-b px-5 py-2.5">
+      <header className="border-line flex flex-wrap items-center gap-2.5 border-b px-5 py-2.5 xl:flex-nowrap">
         <Link to="/rascunhos" className="text-dim text-[13px] hover:underline">Rascunhos</Link>
         <span aria-hidden="true" className="text-dim">/</span>
-        <span className="max-w-[16rem] truncate text-[13px]">{subject || (post ? "Sem título" : "Novo post")}</span>
+        <span className="max-w-[9rem] min-w-0 truncate text-[13px]">{subject || (post ? "Sem título" : "Novo post")}</span>
         <span title="Só o autor logado vê o editor e os rascunhos" className="border-line-2 text-dim ml-1.5 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px]">
           <PathIcon d="M5 11h14v9H5zM8 11V8a4 4 0 018 0v3" size={11} strokeWidth={2} />só autor
         </span>
-        <span className="border-line-2 text-dim ml-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-xs">
+        <span className="border-line-2 text-dim ml-2 inline-flex min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-xs whitespace-nowrap">
           <BotAvatar size={18} still />
           <span role="status" aria-live="polite" data-testid="save-status">{saveText}</span>
           <button type="button" onClick={() => setVersions(true)} title="Ver histórico de versões" className="hover:text-foreground">· Histórico</button>
@@ -366,7 +366,7 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
         <section aria-label="Documento" className="flex min-w-0 flex-none flex-col lg:flex-1 lg:overflow-y-auto">
           {/* The subject is part of the post in every mode; in the visual mode the editor places it under its toolbar. */}
           {mode === "visual" ? null : subjectBlock}
-          <Suspense fallback={<>{subjectBlock}<p className="text-dim px-5 py-6 text-sm">Carregando o editor…</p></>}>
+          <Suspense fallback={<>{mode === "visual" ? subjectBlock : null}<p className="text-dim px-5 py-6 text-sm">Carregando o editor…</p></>}>
             <RichTextEditor
               design
               mode={mode}

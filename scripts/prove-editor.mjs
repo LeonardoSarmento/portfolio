@@ -75,6 +75,15 @@ try {
   await clickText("Editar");
   check("de volta ao visual, o texto continua lá", await waitFor(`document.getElementById('body')?.innerText.includes('em negrito')`));
 
+  console.log("Markdown escrito no modo Markdown não se perde ao voltar para Editar");
+  await clickText("Markdown");
+  await waitFor(`document.getElementById('body')?.tagName === 'TEXTAREA'`);
+  const current = await evaluate(`document.getElementById('body').value`);
+  await fill("body", `${current}\n\nParágrafo escrito direto no Markdown.`);
+  await sleep(300);
+  await clickText("Editar");
+  check("ao voltar para Editar, o parágrafo do Markdown está no editor visual", await waitFor(`document.getElementById('body')?.innerText.includes('Parágrafo escrito direto no Markdown.')`));
+
   console.log("Salvamento automático (rascunho)");
   const before = Date.now();
   check("antes de qualquer clique, nada foi gravado", row("visual-de-verdade") === undefined);

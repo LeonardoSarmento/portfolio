@@ -49,6 +49,7 @@ export function AppSidebar() {
     : pathname.startsWith("/contato") ? "contato"
     : pathname.startsWith("/rascunhos") || pathname.startsWith("/escrever") ? "rascunhos"
     : pathname.startsWith("/mensagens") ? "mensagens"
+    : pathname.startsWith("/dashboard") ? "painel"
     : undefined;
 
   const row = (id: string) =>
@@ -159,7 +160,7 @@ export function AppSidebar() {
             <PathIcon d={ICON.contact} className="shrink-0" />
             {collapsed ? null : <span className="flex-1 text-sm">Mensagens</span>}
           </Link>
-          <Link to="/dashboard" aria-label="Painel" data-tip={collapsed ? "Painel" : undefined} className={row("painel")}>
+          <Link to="/dashboard" aria-label="Painel" aria-current={current === "painel" ? "page" : undefined} data-tip={collapsed ? "Painel" : undefined} className={row("painel")}>
             <PathIcon d={ICON.info} className="shrink-0" />
             {collapsed ? null : <span className="flex-1 text-sm">Painel</span>}
           </Link>

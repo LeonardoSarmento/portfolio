@@ -63,12 +63,15 @@ export function Inbox({
   label,
   slug,
   shortcuts = true,
+  panelOpen = false,
   children,
 }: {
   label?: string;
   slug?: string;
-  /** Off while something sits over the list and owns the keyboard (the compose window). */
+  /** Off while something sits over the list and owns the keyboard but not Esc (the compose window). */
   shortcuts?: boolean;
+  /** A sheet is open over the page (attachment, actions): it owns every key, Esc included. */
+  panelOpen?: boolean;
   children: ReactNode;
 }) {
   const { data: posts } = usePosts();
@@ -104,11 +107,12 @@ export function Inbox({
   const searchOpen = useSearchOpen();
   const helpOpen = useHelpOpen();
   const drawerOpen = useDrawerOpen();
-  const covered = searchOpen || helpOpen || drawerOpen || !shortcuts;
+  const owned = searchOpen || helpOpen || drawerOpen || panelOpen || filters;
+  const covered = owned || !shortcuts;
   useHotkey("J", () => open(index < 0 ? 0 : Math.min(index + 1, rows.length - 1)), { enabled: !covered, meta: { name: "Próximo e-mail" } });
   useHotkey("K", () => open(Math.max(index - 1, 0)), { enabled: !covered, meta: { name: "E-mail anterior" } });
   // Esc stays on while the compose window is open (it closes by going home); a panel owns it otherwise.
-  useHotkey("Escape", () => void navigate({ to: "/", search: { label } }), { enabled: !(searchOpen || helpOpen || drawerOpen), meta: { name: "Voltar à lista" } });
+  useHotkey("Escape", () => void navigate({ to: "/", search: { label } }), { enabled: !owned, meta: { name: "Voltar à lista" } });
   useHotkey("/", () => searchField.current?.focus(), { enabled: !covered, preventDefault: true, meta: { name: "Buscar nesta lista" } });
 
   const filterChip = (active: boolean, mobile: boolean) =>

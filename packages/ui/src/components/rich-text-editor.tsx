@@ -244,7 +244,7 @@ export function RichTextEditor({
       )}
 
       {notice ? (
-        <p role="status" className="text-sm text-amber-500">
+        <p role="status" className={cn("text-sm text-amber-500", design && "px-5 pt-3 md:px-10")}>
           {notice}
         </p>
       ) : null}
