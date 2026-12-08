@@ -1,0 +1,133 @@
+---
+title: "Protótipo e plano por tela"
+description: "O canvas de telas, uma prancha por tela, e o que implementar em cada uma seguindo os padrões do projeto."
+icon: PenTool
+---
+
+O protótipo é o canvas **[Portfólio — telas e protótipos (inbox)](https://claude.ai/artifact/JPWTuBYvmQ64tcoMNMoS41)** (Artifact do Claude, privado até o autor compartilhar). Ele mostra **como a tela deve parecer e se comportar**; este documento diz **o que construir** e **com quais padrões**. Em conflito, [o texto vence](/docs/decisoes/produto-e-stack/0010-docs-e-prototipos). O protótipo usa hex aproximados: ao implementar, use os [tokens](/docs/produto/design#cores).
+
+Cada prancha tem um link direto no formato `…/JPWTuBYvmQ64tcoMNMoS41#artboard-<Nome>` (o nome do arquivo sem `.dc.html`). O canvas ainda não tem páginas; as pranchas estão em ordem de 01 a 19, mais dois componentes (Sidebar e Avatar).
+
+<Callout type="info" title="Como ler a coluna Estado">
+  **Feito** foi conferido no código e tem prova em `proof/`. **Parcial** existe, mas falta o que está escrito. **Falta** não há rota nem componente. A coluna reflete o repositório em 2026-12-07.
+</Callout>
+
+## Regras que valem para toda tela
+
+Antes de implementar qualquer prancha, aplique o que já está decidido:
+
+| Regra | Onde está |
+| --- | --- |
+| Dados do servidor só por TanStack Query, com `queryOptions` no loader e `useSuspenseQuery` no componente | [Query](/docs/padroes/tanstack/query), [ADR 0012](/docs/decisoes/frontend/0012-query-como-fonte-do-estado-do-servidor) |
+| Rotas, `validateSearch`, 404 e erro por rota | [Router](/docs/padroes/tanstack/router) |
+| Listas com TanStack Table; atalhos com `useHotkey` | [Table e Hotkeys](/docs/padroes/tanstack/table-e-hotkeys) |
+| Formulários só com `@portfolio/form` | [ADR 0038](/docs/decisoes/frontend/0038-formularios-com-form-composition) |
+| Componentes de `@portfolio/ui`; cores só por variável semântica | [Padrões de UI](/docs/padroes/ui), [Design](/docs/produto/design) |
+| Movimento: teclado nunca anima, só `transform` e `opacity` | [Design: Movimento](/docs/produto/design#movimento) |
+| Pior caso: nome enorme, texto sem espaço, japonês, emoji, contagem acima de 99 | prancha 19, [Padrões de UI](/docs/padroes/ui) |
+| Todo estado (vazio, carregando, erro, 404) desenhado | prancha 15 |
+| Autorização no servidor (`authorProcedure`), nunca só no cliente | [ADR 0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao) |
+| Toda fatia fecha com prova real (`scripts/prove-*.mjs`, capturas abertas e conferidas) | [Git e entrega](/docs/padroes/git-e-entrega) |
+
+## Pranchas de tela inteira
+
+### 01 · Desktop, post aberto (F1) · `#artboard-Main`
+
+**Estado:** Parcial. Inbox em três colunas, leitura, filtro por label, ordenação por data e J/K/Esc estão feitos (`Inbox`, `posts.$slug`). Tempo de leitura, sumário e botão de copiar código foram feitos em 2026-12-07 (`proof/leitura/`).
+
+**Implementar:**
+
+- Anterior e próximo na barra superior da leitura (extra além de J e K), com a dica do atalho no botão.
+- Link copiável do post e labels clicáveis no cabeçalho.
+- Alternância Visitante/Autor da prancha **não** vira tela: o autor vê Rascunhos e Escrever pela sessão ([ADR 0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao)).
+- Marca de lido e não lido na lista, com ponto verde (hoje só existe na caixa do autor).
+- Sumário que acompanha a rolagem em telas largas (hoje é um bloco no topo).
+
+### 02 · Busca global, Ctrl K (F3) · `#artboard-Search`
+
+**Estado:** Parcial. Feita em 2026-12-07 só para **posts**: Ctrl K (e o botão Buscar do cabeçalho) abre um painel de até 920 px sem animação, com busca no assunto, no corpo e nas labels, termo destacado, trecho do corpo, setas e Enter, Esc fecha, estados de vazio, sem resultado e erro. O servidor é `post.search` (público, termo de 2 a 60 caracteres, no máximo 20 resultados, `%` e `_` literais, rascunho nunca aparece). Prova: `node scripts/prove-busca.mjs`, capturas em `proof/busca/`.
+
+**Falta:**
+
+- Busca em projetos e abas com contagem (hoje só posts).
+- Painel de prévia à direita e buscas recentes.
+- Ações rápidas (escrever post, recolher barra).
+- Limite do `LIKE` do SQLite: a comparação ignora maiúsculas só em ASCII, então “açao” não acha “AÇÃO”; resolver com coluna normalizada ou FTS quando houver volume.
+
+### 03 · Escrever post, editor (F2) · `#artboard-Editor`
+
+**Estado:** Parcial. Editor rich text sobre Markdown, prévia, autosave com aviso ao sair, publicar, editar e excluir estão feitos ([ADR 0036](/docs/decisoes/frontend/0036-editor-de-texto-rico)).
+
+**Implementar (H15):**
+
+- Painel de detalhes à direita: labels, slug, capa, resumo e agendamento (campos do `@portfolio/form`, data com o `DatePicker` de `@portfolio/ui`).
+- Servidor: colunas de capa, resumo e `scheduledAt`; publicação agendada precisa de um gatilho (cron do Worker) e de uma decisão em ADR.
+- Indicador “Salvo há 2 s” e checklist “pronto para publicar”.
+
+### 04 · Projetos, estudo de caso (F1) · `#artboard-Projects`
+
+**Estado:** Parcial. Lista e detalhe existem (`projetos.index`, `projetos.$slug`, `proof/projetos/`).
+
+**Implementar:** problema, solução, resultado e stack como seções fixas; “Ver o código” como botão principal; anexos como cartões com miniatura (depende de armazenamento de imagens, [decisão 11](/docs/decisoes/em-aberto)); ficha rápida na prancha 10.
+
+### 05 · Contato, nova mensagem (F1) · `#artboard-Compose`
+
+**Estado:** Feito no essencial: formulário no `@portfolio/form`, Ctrl+Enter envia, limite de envios, erro que preserva o texto, `proof/contato/`.
+
+**Implementar:** composer como janela sobre a tela atual; atalho C abre; “Copiar e-mail”; tela de sucesso com o avatar comemorando. Prazo de resposta fica `[PRAZO]` até a [decisão 6](/docs/decisoes/em-aberto).
+
+### 06 · Atalhos de teclado (F3) · `#artboard-Shortcuts`
+
+**Estado:** Parcial. J, K e Esc estão feitos.
+
+**Implementar:** B recolhe a barra, N novo post (só autor), C contato, `?` abre a lista, G depois I ou P navega. Tudo por `useHotkey` com `meta.name` para alimentar a lista de ajuda; nenhum atalho dispara dentro de campo de texto.
+
+### 14 · Sobre (F3) · `#artboard-About`
+
+**Estado:** Falta. Texto como e-mail de boas-vindas assinado, avatar grande, bloco de disponibilidade com ponto verde, linha do tempo curta, link do currículo. Conteúdo real ou `[PLACEHOLDER]`, nunca métrica inventada. É a única tela com entrada escalonada.
+
+### 15 · Estados (F1) · `#artboard-States`
+
+**Estado:** Parcial. 404 em português, erro de rede com “Tentar de novo”, lista vazia e aviso de saída do editor existem.
+
+**Implementar:** skeleton com a forma real da lista e da leitura (hoje há `Loader` genérico) e avatar no estado certo em cada um (idle, working, blocked, done).
+
+## Mobile
+
+| Prancha | Estado | O que implementar |
+| --- | --- | --- |
+| 07 · Lista (F1) · `#artboard-MobileList` | Feito | Lista e leitura em telas separadas (H11) com prova de 390 px e 320 px |
+| 08 · Leitura (F1) · `#artboard-MobileMessage` | Parcial | Voltar existe; falta a barra de ações (⋯) da prancha 13 |
+| 12 · Bottom sheet de filtros · `#artboard-MobileFilterSheet` | Falta | Chips de label hoje são uma linha rolável; o sheet reúne labels e “Não lidos” |
+| 13 · Bottom sheet de ações · `#artboard-MobileActionsSheet` | Falta | Copiar link, anterior, próximo; ações com no mínimo 48 px |
+| 16 · Menu em gaveta (F1) · `#artboard-MobileDrawer` | Falta | Gaveta com pastas e labels; navegação inferior com Posts, Projetos, Sobre e Contato |
+
+## Sheets no desktop
+
+Sheet é para **detalhe rápido sem sair do contexto**: lateral direita de 460 a 560 px, Esc fecha, clicar no fundo fecha, ação principal fixa no rodapé. Use `@portfolio/ui/components/sheet`.
+
+| Prancha | Estado | O que implementar |
+| --- | --- | --- |
+| 09 · Anexo do post (F3) · `#artboard-MainSheet` | Falta | Anexos do post em cartões; depende de armazenamento de arquivos |
+| 10 · Ficha do projeto · `#artboard-ProjectsSheet` | Falta | Ficha rápida aberta pela lista de projetos, sem trocar de rota |
+| 11 · Histórico de versões (F3) · `#artboard-EditorSheet` | Falta | Versões salvas do post com restaurar; exige tabela de versões e ADR |
+
+## Componentes e especificações
+
+| Prancha | Uso na implementação |
+| --- | --- |
+| Sidebar · `#artboard-Sidebar` | 272 px aberta e 64 px recolhida, troca sem animar; Rascunhos e Escrever só com sessão; contagens por pasta e label |
+| 17 · Avatar, estados e humor · `#artboard-BotStates` | Seis estados (idle, thinking, working, waiting, blocked, done) e humor; em lista use `still: true`; só monta no cliente ([ADR 0009](/docs/decisoes/produto-e-stack/0009-avatar-open-bot-avatar)) |
+| 18 · Movimento · `#artboard-Motion` | Valores de duração e curva; botões com `scale(.97)` no `:active`; movimento reduzido troca por opacidade |
+| 19 · Pior caso · `#artboard-WorstCase` | Roteiro de teste: cada tela abre com os dados extremos do alternador e passa em `noHScroll` e `textFits` |
+
+## Ordem sugerida das próximas fatias
+
+1. **Leitura do post:** feita (H7, H10; H9 já existia). Anterior e próximo na barra são um extra de polimento da prancha 01.
+2. **Busca (H8):** posts feitos (prancha 02). Falta estender a projetos e decidir normalização de acentos.
+3. **Sidebar completa e atalhos:** prancha Sidebar e 06; desbloqueia o mobile em gaveta (16).
+4. **Sobre (H5):** prancha 14, sem dependência de servidor.
+5. **Agendar, capa e resumo (H15):** prancha 03, com ADR do gatilho de agendamento.
+6. **Sheets e anexos:** pranchas 09 a 13, depois de decidir o armazenamento ([decisão 11](/docs/decisoes/em-aberto)).
+
+Cada fatia segue o [fluxo de trabalho](/docs/guias/fluxo-de-trabalho): contrato com critérios verificáveis, implementação pelos padrões, prova real e documentação na mesma entrega.
