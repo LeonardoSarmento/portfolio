@@ -111,7 +111,7 @@ Sheet é para **detalhe rápido sem sair do contexto**: lateral direita de 460 a
 | Prancha | Estado | O que implementar |
 | --- | --- | --- |
 | 09 · Anexo do post (F3) · `#artboard-MainSheet` | Falta | Anexos do post em cartões; depende de armazenamento de arquivos |
-| 10 · Ficha do projeto · `#artboard-ProjectsSheet` | Falta | Ficha rápida aberta pela lista de projetos, sem trocar de rota |
+| 10 · Ficha do projeto · `#artboard-ProjectsSheet` | Parcial | Feita em 2026-12-07 (`project-sheet.tsx`, prova `scripts/prove-ficha.mjs`, capturas em `proof/ficha/`): botão “Ficha rápida” na leitura do projeto abre um painel direito de 460 px (tela cheia no celular) com resumo, ano, stack e os botões Ler estudo de caso, Demo e GitHub. Esc, o fundo, o botão, “Ler estudo de caso” e o Voltar do navegador fecham, sem entrada duplicada no histórico (uma volta sai da página); o estado vive na URL (`?ficha`), então o link abre a ficha já aberta (inclusive no SSR). Só mostra o que o projeto diz: papel, cliente e status são campos opcionais do front matter (`role`, `client`, `status`) e a linha some se faltar. Falta: capa, resultado (só com números reais) e anexos, que dependem de [armazenamento](/docs/decisoes/em-aberto) (decisão 11); e abrir a ficha direto da lista |
 | 11 · Histórico de versões (F3) · `#artboard-EditorSheet` | Falta | Versões salvas do post com restaurar; exige tabela de versões e ADR |
 
 ## Componentes e especificações
@@ -130,6 +130,6 @@ Sheet é para **detalhe rápido sem sair do contexto**: lateral direita de 460 a
 3. **Sidebar completa:** atalhos, recolher e gaveta do celular feitos; faltam Rascunhos, contagens por pasta e label, e a conta no rodapé da barra do desktop.
 4. **Sobre (H5):** estrutura feita (prancha 14); falta o autor preencher o conteúdo.
 5. **Agendar, capa e resumo (H15):** prancha 03, com ADR do gatilho de agendamento.
-6. **Sheets e anexos:** pranchas 09 a 13, depois de decidir o armazenamento ([decisão 11](/docs/decisoes/em-aberto)).
+6. **Sheets e anexos:** ficha do projeto (10) feita; faltam 09, 11, 12 e 13, e os anexos, depois de decidir o armazenamento ([decisão 11](/docs/decisoes/em-aberto)).
 
 Cada fatia segue o [fluxo de trabalho](/docs/guias/fluxo-de-trabalho): contrato com critérios verificáveis, implementação pelos padrões, prova real e documentação na mesma entrega.

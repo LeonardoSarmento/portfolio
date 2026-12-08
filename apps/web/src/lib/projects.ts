@@ -10,6 +10,10 @@ export type Project = {
   stack: Array<string>;
   repo?: string;
   demo?: string;
+  /** Optional facts for the quick sheet; a project that does not say them shows no row. */
+  role?: string;
+  client?: string;
+  status?: string;
   body: string;
 };
 
@@ -32,6 +36,9 @@ function parse(path: string, raw: string): Project {
     stack: parseList(meta.stack),
     repo: safeUrl(meta.repo),
     demo: safeUrl(meta.demo),
+    role: meta.role || undefined,
+    client: meta.client || undefined,
+    status: meta.status || undefined,
     body,
   };
 }
