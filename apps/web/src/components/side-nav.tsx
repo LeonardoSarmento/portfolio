@@ -21,6 +21,9 @@ export function SideNav({ children }: { children?: ReactNode }) {
       <Link to="/projetos" className="block rounded px-2 py-1.5 data-[status=active]:bg-muted">
         Projetos
       </Link>
+      <Link to="/sobre" className="block rounded px-2 py-1.5 data-[status=active]:bg-muted">
+        Sobre
+      </Link>
       {children}
     </nav>
   );

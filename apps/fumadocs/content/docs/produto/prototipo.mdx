@@ -84,7 +84,9 @@ Antes de implementar qualquer prancha, aplique o que já está decidido:
 
 ### 14 · Sobre (F3) · `#artboard-About`
 
-**Estado:** Falta. Texto como e-mail de boas-vindas assinado, avatar grande, bloco de disponibilidade com ponto verde, linha do tempo curta, link do currículo. Conteúdo real ou `[PLACEHOLDER]`, nunca métrica inventada. É a única tela com entrada escalonada.
+**Estado:** Parcial. A estrutura está feita em 2026-12-07 em `/sobre` (`AboutView`): avatar grande, disponibilidade com ponto verde, apresentação, foco, ferramentas, trajetória e assinatura com Responder (leva ao contato). É a única tela com entrada escalonada (respeita movimento reduzido). Prova: `node scripts/prove-sobre.mjs`, capturas em `proof/sobre/`.
+
+**Falta o conteúdo:** todo texto pessoal vive em `apps/web/src/lib/about.ts`; o que for `null` aparece como `[PLACEHOLDER]` e um link sem endereço não vira link. O autor preenche apresentação, foco, disponibilidade, cargo, cidade, trajetória e os endereços de GitHub, LinkedIn e currículo. O currículo em PDF depende do [armazenamento de arquivos](/docs/decisoes/em-aberto) (decisão 11) ou de um endereço externo. Ainda não há a coluna de lista com a mensagem fixada da prancha.
 
 ### 15 · Estados (F1) · `#artboard-States`
 
@@ -126,7 +128,7 @@ Sheet é para **detalhe rápido sem sair do contexto**: lateral direita de 460 a
 1. **Leitura do post:** feita (H7, H10; H9 já existia). Anterior e próximo na barra são um extra de polimento da prancha 01.
 2. **Busca (H8):** posts feitos (prancha 02). Falta estender a projetos e decidir normalização de acentos.
 3. **Sidebar completa e atalhos:** prancha Sidebar e 06; desbloqueia o mobile em gaveta (16).
-4. **Sobre (H5):** prancha 14, sem dependência de servidor.
+4. **Sobre (H5):** estrutura feita (prancha 14); falta o autor preencher o conteúdo.
 5. **Agendar, capa e resumo (H15):** prancha 03, com ADR do gatilho de agendamento.
 6. **Sheets e anexos:** pranchas 09 a 13, depois de decidir o armazenamento ([decisão 11](/docs/decisoes/em-aberto)).
 

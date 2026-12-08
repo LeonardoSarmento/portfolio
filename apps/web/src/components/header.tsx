@@ -11,6 +11,7 @@ export default function Header() {
   const links = [
     { to: "/", label: "Home" },
     { to: "/projetos", label: "Projetos" },
+    { to: "/sobre", label: "Sobre" },
     { to: "/contato", label: "Contato" },
     { to: "/dashboard", label: "Dashboard" },
     // The author's tools show up once someone is signed in; the server still decides who may write.
