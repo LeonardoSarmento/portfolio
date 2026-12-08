@@ -2,6 +2,7 @@ import type { Database } from "@portfolio/db";
 import { post } from "@portfolio/db/schema/post";
 import { and, eq, ne, sql } from "drizzle-orm";
 
+import { POSTS_SEARCH } from "../schemas/post";
 import type { PostCursor, PostInput, PostListInput } from "../schemas/post";
 
 /** Length of the list preview, cut in SQL so list rows never carry whole bodies. */
@@ -51,6 +52,34 @@ export async function listPublished(db: Database, { limit, cursor }: PostListInp
     limit: limit + 1,
   });
   return toPage(rows, limit, (row) => row.publishedAt);
+}
+
+/** The characters LIKE treats as wildcards, escaped (with "!") so a typed "50%" or "a_b" is searched literally. */
+const escapeLike = (term: string) => term.replaceAll(/[!%_]/g, (char) => `!${char}`);
+
+/**
+ * Public: published posts whose subject, body or labels contain the term, newest first, at most
+ * POSTS_SEARCH.hits. Each hit carries a snippet of the body around the first match. SQLite's LIKE
+ * and lower() fold case for ASCII only, so "açao" does not find "AÇÃO": a known limit, not a bug.
+ */
+export async function searchPublished(db: Database, term: string) {
+  const pattern = `%${escapeLike(term)}%`;
+  return db.query.post.findMany({
+    columns: listColumns,
+    extras: {
+      excerpt: (t) =>
+        sql<string>`substr(${t.body}, max(1, instr(lower(${t.body}), lower(${term})) - 40), 160)`.as(
+          "excerpt",
+        ),
+    },
+    where: {
+      status: "published",
+      RAW: (t) =>
+        sql`(${t.subject} like ${pattern} escape '!' or ${t.body} like ${pattern} escape '!' or exists (select 1 from json_each(${t.labels}) where value like ${pattern} escape '!'))`,
+    },
+    orderBy: { publishedAt: "desc", id: "desc" },
+    limit: POSTS_SEARCH.hits,
+  });
 }
 
 /** Public: one published post by slug, or null. A draft is indistinguishable from a missing post. */

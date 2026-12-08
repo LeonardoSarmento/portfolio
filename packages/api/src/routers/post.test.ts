@@ -21,6 +21,74 @@ async function published(author: ReturnType<typeof setup>["author"], slug = "pub
   return id;
 }
 
+describe("search", () => {
+  const post = (slug: string, subject: string, body: string, labels: Array<string> = []) => ({ slug, subject, body, labels });
+  async function seed() {
+    const s = setup();
+    for (const p of [
+      post("zod", "Validando com Zod", "Schemas e erros. Desconto de 50% no plano_pro."),
+      post("tanstack", "Por que TanStack", "Router, Query e Table.", ["stack"]),
+      post("rascunho", "Zod secreto", "ninguem pode ver"),
+    ]) {
+      const { id } = await s.author.create({ ...valid, ...p });
+      if (p.slug !== "rascunho") {await s.author.publish({ id });}
+    }
+    return s;
+  }
+
+  it("finds by subject, body and label, ignoring case", async () => {
+    const { anon } = await seed();
+    expect((await anon.search({ term: "ZOD" })).map((p) => p.slug)).toEqual(["zod"]);
+    expect((await anon.search({ term: "table" })).map((p) => p.slug)).toEqual(["tanstack"]);
+    expect((await anon.search({ term: "stack" })).map((p) => p.slug)).toEqual(["tanstack"]);
+  });
+
+  it("never returns a draft", async () => {
+    const { anon } = await seed();
+    expect(JSON.stringify(await anon.search({ term: "secreto" }))).not.toContain("rascunho");
+    expect(await anon.search({ term: "ninguem" })).toEqual([]);
+  });
+
+  it("takes % and _ literally instead of as wildcards", async () => {
+    const { anon } = await seed();
+    expect((await anon.search({ term: "50%" })).map((p) => p.slug)).toEqual(["zod"]);
+    expect((await anon.search({ term: "plano_pro" })).map((p) => p.slug)).toEqual(["zod"]);
+    expect(await anon.search({ term: "pl_no" })).toEqual([]);
+    expect(await anon.search({ term: "%%" })).toEqual([]);
+  });
+
+  it("puts the first match inside the snippet", async () => {
+    const { anon } = await seed();
+    const [hit] = await anon.search({ term: "desconto" });
+    expect(hit?.excerpt).toContain("Desconto");
+  });
+
+  it("does not match the JSON punctuation around the labels", async () => {
+    const { anon } = await seed();
+    expect(await anon.search({ term: "[]" })).toEqual([]);
+    expect(await anon.search({ term: '"]' })).toEqual([]);
+  });
+
+  it("takes the escape character literally", async () => {
+    const { anon } = await seed();
+    expect(await anon.search({ term: "a!b" })).toEqual([]);
+  });
+
+  it("finds the match in the snippet even with non-ASCII capitals far into the body", async () => {
+    const s = setup();
+    const { id } = await s.author.create({ ...valid, slug: "longo", body: `${"palavra ".repeat(60)}FIM DA AÇÃO final` });
+    await s.author.publish({ id });
+    const [hit] = await s.anon.search({ term: "AÇÃO" });
+    expect(hit?.excerpt).toContain("AÇÃO");
+  });
+
+  it("refuses a term that is too short or too long", async () => {
+    const { anon } = await seed();
+    await expect(anon.search({ term: "a" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(anon.search({ term: "x".repeat(61) })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+});
+
 describe("public procedures", () => {
   it("list and bySlug only show published posts", async () => {
     const { anon, author } = setup();

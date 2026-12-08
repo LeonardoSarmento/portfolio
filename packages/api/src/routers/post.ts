@@ -6,6 +6,7 @@ import {
   postInput,
   postListInput,
   postPublishInput,
+  postSearchInput,
   postSlug,
   postUpdateInput,
 } from "../schemas/post";
@@ -17,6 +18,7 @@ import {
   listAll,
   listPublished,
   publishPost,
+  searchPublished,
   unpublishPost,
   updatePost,
 } from "../services/posts";
@@ -28,6 +30,10 @@ const slugTaken = () =>
 export const postRouter = router({
   // ---- public: only published posts ----
   list: publicProcedure.input(postListInput).query(({ ctx, input }) => listPublished(ctx.db, input)),
+
+  search: publicProcedure
+    .input(postSearchInput)
+    .query(({ ctx, input }) => searchPublished(ctx.db, input.term)),
 
   bySlug: publicProcedure.input(postSlug).query(async ({ ctx, input }) => {
     const found = await getPublishedBySlug(ctx.db, input.slug);

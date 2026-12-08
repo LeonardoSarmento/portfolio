@@ -7,6 +7,7 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
 import Header from "../components/header";
+import { SearchPanel } from "../components/search-panel";
 
 import appCss from "../index.css?url";
 export interface RouterAppContext {
@@ -50,6 +51,7 @@ function RootDocument() {
           <Header />
           <Outlet />
         </div>
+        <SearchPanel />
         <Toaster />
         <TanStackRouterDevtools position="bottom-left" />
         <ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />

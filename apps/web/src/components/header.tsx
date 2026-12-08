@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 
 import { authClient } from "@/lib/auth-client";
 
+import { openSearch } from "@/lib/search-panel";
+
 import UserMenu from "./user-menu";
 
 export default function Header() {
@@ -33,6 +35,9 @@ export default function Header() {
           })}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
+          <button type="button" onClick={openSearch} className="text-muted-foreground hover:text-foreground rounded border px-2 py-0.5 text-xs">
+            Buscar <kbd className="ml-1 hidden md:inline">Ctrl K</kbd>
+          </button>
           <UserMenu />
         </div>
       </div>

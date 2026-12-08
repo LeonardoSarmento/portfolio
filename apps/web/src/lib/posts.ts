@@ -25,7 +25,7 @@ type Trpc = TRPCOptionsProxy<AppRouter>;
  * The excerpt is raw Markdown, cut at 200 characters; the list preview is plain text. Only markup is
  * removed (fences, headings, list markers, emphasis, link targets), so "2048" and "Node.js" stay.
  */
-function previewOf(excerpt: string) {
+export function previewOf(excerpt: string) {
   return excerpt
     .replaceAll(/```[\s\S]*?(```|$)/g, " ")
     .replaceAll(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")

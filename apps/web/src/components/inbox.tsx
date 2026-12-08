@@ -12,6 +12,7 @@ import {
 import type { ReactNode } from "react";
 
 import { SideNav } from "@/components/side-nav";
+import { useSearchOpen } from "@/lib/search-panel";
 import { usePosts } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
 
@@ -58,7 +59,9 @@ export function Inbox({
   };
   useHotkey("J", () => open(index < 0 ? 0 : Math.min(index + 1, rows.length - 1)));
   useHotkey("K", () => open(Math.max(index - 1, 0)));
-  useHotkey("Escape", () => void navigate({ to: "/", search: { label } }));
+  // While the search panel is open, Esc closes it and must not also send the reader home.
+  const searching = useSearchOpen();
+  useHotkey("Escape", () => void navigate({ to: "/", search: { label } }), { enabled: !searching });
 
   return (
     <div className="grid h-full grid-cols-[minmax(0,1fr)] overflow-hidden md:grid-cols-[12rem_22rem_1fr]">

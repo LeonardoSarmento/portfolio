@@ -66,6 +66,18 @@ export const postListInput = z
   })
   .default({ limit: POSTS_PAGE.default });
 
+/** Search ceiling: a term is a few words, and a page of hits is one screen of the search panel. */
+export const POSTS_SEARCH = { minTerm: 2, maxTerm: 60, hits: 20 } as const;
+
+export const postSearchInput = z.object({
+  term: z
+    .string()
+    .trim()
+    .min(POSTS_SEARCH.minTerm, "Digite ao menos 2 caracteres")
+    .max(POSTS_SEARCH.maxTerm, "No máximo 60 caracteres")
+    .refine((v) => !hasUnsafeChars(v), noUnsafe),
+});
+
 export const postId = z.object({ id: z.uuid() });
 
 /**
