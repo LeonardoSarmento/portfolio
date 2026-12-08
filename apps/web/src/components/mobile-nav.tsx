@@ -1,0 +1,144 @@
+import { EnvelopeSimpleIcon, FolderOpenIcon, ListIcon, MagnifyingGlassIcon, TrayIcon, UserIcon, XIcon } from "@phosphor-icons/react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
+
+import { BotAvatar } from "@/components/bot-avatar";
+import { authClient } from "@/lib/auth-client";
+import { closeDrawer, openDrawer, useDrawerOpen } from "@/lib/drawer";
+import { openSearch } from "@/lib/search-panel";
+
+const folders = [
+  { to: "/", label: "Posts", icon: TrayIcon },
+  { to: "/projetos", label: "Projetos", icon: FolderOpenIcon },
+  { to: "/sobre", label: "Sobre", icon: UserIcon },
+  { to: "/contato", label: "Contato", icon: EnvelopeSimpleIcon },
+] as const;
+
+/** The header button that opens the drawer. Phones only: the desktop has the side navigation. */
+export function MenuButton() {
+  return (
+    <button
+      type="button"
+      onClick={openDrawer}
+      aria-label="Abrir menu"
+      className="-ml-1 flex size-11 items-center justify-center rounded-lg active:scale-[0.97] md:hidden"
+    >
+      <ListIcon size={22} aria-hidden="true" />
+    </button>
+  );
+}
+
+// The drawer of prototype 16: a native <dialog> (focus trap, backdrop, Esc) pinned to the left.
+// It enters with the drawer curve and leaves at once (an exit is faster than an entrance), and it
+// closes on any navigation, so a tap on a link never leaves it covering the new page.
+export function MobileDrawer() {
+  const open = useDrawerOpen();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { data: session } = authClient.useSession();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  useEffect(() => {
+    const el = dialog.current;
+    if (!el) {return;}
+    if (open && !el.open) {el.showModal();}
+    if (!open && el.open) {el.close();}
+  }, [open]);
+
+  useEffect(() => closeDrawer(), [pathname]);
+
+  // A modal <dialog> hidden by `md:hidden` stays modal: it would leave a desktop page that ignores
+  // every click. Growing past the phone breakpoint with the drawer open closes it.
+  useEffect(() => {
+    const wide = window.matchMedia("(min-width: 48rem)");
+    const onChange = () => wide.matches && closeDrawer();
+    wide.addEventListener("change", onChange);
+    return () => wide.removeEventListener("change", onChange);
+  }, []);
+
+  const row = "flex h-12 items-center gap-3 rounded-[10px] px-3 data-[status=active]:bg-muted active:scale-[0.99]";
+  return (
+    <dialog
+      ref={dialog}
+      aria-label="Menu"
+      onClose={closeDrawer}
+      onClick={(event) => {
+        if (event.target === dialog.current) {closeDrawer();}
+      }}
+      className="drawer bg-background text-foreground m-0 mr-auto h-svh max-h-none w-[min(316px,calc(100vw-3rem))] border-r p-0 backdrop:bg-black/65 md:hidden"
+    >
+      <div className="flex h-full flex-col">
+        <div className="flex items-center gap-2.5 py-4 pr-3 pl-4">
+          <BotAvatar size={36} still />
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="font-heading truncate text-base font-extrabold">Leonardo Sarmento</div>
+            <div className="text-muted-foreground text-xs">Portfólio · inbox</div>
+          </div>
+          <button type="button" onClick={closeDrawer} aria-label="Fechar menu" className="flex size-11 items-center justify-center rounded-[10px]">
+            <XIcon size={20} aria-hidden="true" />
+          </button>
+        </div>
+        <div className="px-4 pb-3">
+          <button
+            type="button"
+            onClick={() => {
+              closeDrawer();
+              openSearch();
+            }}
+            className="bg-card text-muted-foreground flex h-11 w-full items-center gap-2.5 rounded-xl border px-3 text-sm active:scale-[0.99]"
+          >
+            <MagnifyingGlassIcon size={18} aria-hidden="true" />
+            Buscar em tudo
+          </button>
+        </div>
+        <nav aria-label="Pastas" className="flex flex-col gap-0.5 px-2.5">
+          <div className="text-muted-foreground px-2 pt-2 pb-1.5 text-[11px] tracking-wider uppercase">Pastas</div>
+          {folders.map(({ to, label, icon: Icon }) => (
+            // Same-path taps (Sobre on /sobre) do not change the pathname, so the link closes it too.
+            <Link key={to} to={to} className={row} activeOptions={{ exact: to === "/" }} onClick={closeDrawer}>
+              <Icon size={20} aria-hidden="true" />
+              {label}
+            </Link>
+          ))}
+        </nav>
+        {session ? (
+          <nav aria-label="Autor" className="flex flex-col gap-0.5 px-2.5 pt-3">
+            <div className="text-muted-foreground px-2 pt-2 pb-1.5 text-[11px] tracking-wider uppercase">Autor</div>
+            <Link to="/rascunhos" className={row} onClick={closeDrawer}>Meus posts</Link>
+            <Link to="/mensagens" className={row} onClick={closeDrawer}>Mensagens</Link>
+            <Link to="/dashboard" className={row} onClick={closeDrawer}>Dashboard</Link>
+          </nav>
+        ) : null}
+        <div className="flex-1" />
+        <div className="flex items-center gap-2.5 border-t px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+          <p className="text-muted-foreground flex-1 text-xs leading-snug">
+            {session ? `Conectado como ${session.user.name}.` : "Autor? Entre para escrever e ver rascunhos."}
+          </p>
+          {session ? null : (
+            <Link to="/login" onClick={closeDrawer} className="flex h-11 items-center rounded-[10px] border px-4 text-sm font-semibold">
+              Entrar
+            </Link>
+          )}
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+/** The fixed bottom navigation on phones: the four folders, 56 px tall targets (telas: Mobile). */
+export function BottomNav() {
+  return (
+    <nav aria-label="Navegação inferior" className="bg-background grid grid-cols-4 border-t pb-[env(safe-area-inset-bottom,0px)] md:hidden">
+      {folders.map(({ to, label, icon: Icon }) => (
+        <Link
+          key={to}
+          to={to}
+          activeOptions={{ exact: to === "/" }}
+          className="text-muted-foreground data-[status=active]:text-foreground flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] active:scale-[0.97]"
+        >
+          <Icon size={22} aria-hidden="true" />
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}

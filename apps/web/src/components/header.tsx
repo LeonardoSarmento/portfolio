@@ -4,6 +4,7 @@ import { authClient } from "@/lib/auth-client";
 
 import { openSearch } from "@/lib/search-panel";
 
+import { MenuButton } from "./mobile-nav";
 import UserMenu from "./user-menu";
 
 export default function Header() {
@@ -26,7 +27,8 @@ export default function Header() {
   return (
     <div>
       <div className="flex flex-row items-center justify-between px-2 py-1">
-        <nav aria-label="Principal" className="flex min-w-0 flex-wrap gap-x-3 text-base md:gap-x-4 md:text-lg">
+        <MenuButton />
+        <nav aria-label="Principal" className="hidden min-w-0 flex-wrap gap-x-4 text-lg md:flex">
           {links.map(({ to, label }) => {
             return (
               <Link key={to} to={to}>

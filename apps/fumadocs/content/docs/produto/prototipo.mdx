@@ -102,7 +102,7 @@ Antes de implementar qualquer prancha, aplique o que já está decidido:
 | 08 · Leitura (F1) · `#artboard-MobileMessage` | Parcial | Voltar existe; falta a barra de ações (⋯) da prancha 13 |
 | 12 · Bottom sheet de filtros · `#artboard-MobileFilterSheet` | Falta | Chips de label hoje são uma linha rolável; o sheet reúne labels e “Não lidos” |
 | 13 · Bottom sheet de ações · `#artboard-MobileActionsSheet` | Falta | Copiar link, anterior, próximo; ações com no mínimo 48 px |
-| 16 · Menu em gaveta (F1) · `#artboard-MobileDrawer` | Falta | Gaveta com pastas e labels; navegação inferior com Posts, Projetos, Sobre e Contato |
+| 16 · Menu em gaveta (F1) · `#artboard-MobileDrawer` | Parcial | Feito em 2026-12-07 (`mobile-nav.tsx`, prova `scripts/prove-gaveta.mjs`, capturas em `proof/gaveta/`): botão de menu no cabeçalho, gaveta de até 316 px (272 px em 320 px de tela; `<dialog>` modal que deixa a página inerte, Esc e fundo fecham, fecha ao navegar, inclusive no mesmo caminho, e ao crescer a tela além do celular), busca, pastas, área do autor com sessão (Meus posts, Mensagens e Dashboard) e convite para entrar; barra inferior com Posts, Projetos, Sobre e Contato (alvos de 56 px). Entra em 380 ms na curva do protótipo e sai na hora; movimento reduzido vira fade. Falta: contagens nas pastas, seção de labels com cor e a pasta Arquivo |
 
 ## Sheets no desktop
 
@@ -127,7 +127,7 @@ Sheet é para **detalhe rápido sem sair do contexto**: lateral direita de 460 a
 
 1. **Leitura do post:** feita (H7, H10; H9 já existia). Anterior e próximo na barra são um extra de polimento da prancha 01.
 2. **Busca (H8):** posts feitos (prancha 02). Falta estender a projetos e decidir normalização de acentos.
-3. **Sidebar completa:** atalhos e recolher feitos; faltam Rascunhos, contagens, conta no rodapé e a gaveta do celular (16).
+3. **Sidebar completa:** atalhos, recolher e gaveta do celular feitos; faltam Rascunhos, contagens por pasta e label, e a conta no rodapé da barra do desktop.
 4. **Sobre (H5):** estrutura feita (prancha 14); falta o autor preencher o conteúdo.
 5. **Agendar, capa e resumo (H15):** prancha 03, com ADR do gatilho de agendamento.
 6. **Sheets e anexos:** pranchas 09 a 13, depois de decidir o armazenamento ([decisão 11](/docs/decisoes/em-aberto)).

@@ -7,6 +7,7 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
 import Header from "../components/header";
+import { BottomNav, MobileDrawer } from "../components/mobile-nav";
 import { GlobalShortcuts } from "../components/global-shortcuts";
 import { SearchPanel } from "../components/search-panel";
 
@@ -48,10 +49,12 @@ function RootDocument() {
         <HeadContent />
       </head>
       <body>
-        <div className="grid h-svh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr]">
+        <div className="grid h-svh grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto]">
           <Header />
           <Outlet />
+          <BottomNav />
         </div>
+        <MobileDrawer />
         <GlobalShortcuts />
         <SearchPanel />
         <Toaster />
