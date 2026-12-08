@@ -7,6 +7,7 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
 import Header from "../components/header";
+import { GlobalShortcuts } from "../components/global-shortcuts";
 import { SearchPanel } from "../components/search-panel";
 
 import appCss from "../index.css?url";
@@ -51,6 +52,7 @@ function RootDocument() {
           <Header />
           <Outlet />
         </div>
+        <GlobalShortcuts />
         <SearchPanel />
         <Toaster />
         <TanStackRouterDevtools position="bottom-left" />

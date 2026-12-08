@@ -43,7 +43,7 @@ function ExternalLink({ href, label }: { href: string | null; label: string }) {
 
 export function AboutView() {
   return (
-    <div className="grid h-full grid-cols-[minmax(0,1fr)] overflow-hidden md:grid-cols-[12rem_1fr]">
+    <div className="grid h-full grid-cols-[minmax(0,1fr)] overflow-hidden md:grid-cols-[var(--side-w,12rem)_1fr]">
       <div className="hidden md:block">
         <SideNav />
       </div>

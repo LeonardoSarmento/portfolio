@@ -64,7 +64,7 @@ export function Inbox({
   useHotkey("Escape", () => void navigate({ to: "/", search: { label } }), { enabled: !searching });
 
   return (
-    <div className="grid h-full grid-cols-[minmax(0,1fr)] overflow-hidden md:grid-cols-[12rem_22rem_1fr]">
+    <div className="grid h-full grid-cols-[minmax(0,1fr)] overflow-hidden md:grid-cols-[var(--side-w,12rem)_22rem_1fr]">
       <div className="hidden md:block">
       <SideNav>
         <p className="text-muted-foreground mt-4 px-2 text-xs uppercase">Labels</p>

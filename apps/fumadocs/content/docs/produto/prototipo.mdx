@@ -78,9 +78,9 @@ Antes de implementar qualquer prancha, aplique o que já está decidido:
 
 ### 06 · Atalhos de teclado (F3) · `#artboard-Shortcuts`
 
-**Estado:** Parcial. J, K e Esc estão feitos.
+**Estado:** Parcial. Feitos em 2026-12-07 com `useHotkey`: J, K e Esc (no `Inbox`) e, em `GlobalShortcuts`, B recolhe a barra, N escreve post (só com sessão; o servidor continua decidindo quem escreve), C contato, G I e G P navegam e `?` abre o painel de ajuda. As teclas comuns não disparam enquanto se digita num campo (o Esc é a exceção: a biblioteca sempre o deixa passar). Com a ajuda aberta, os atalhos de navegação ficam desligados. Prova: `node scripts/prove-atalhos.mjs`, capturas em `proof/atalhos/`.
 
-**Implementar:** B recolhe a barra, N novo post (só autor), C contato, `?` abre a lista, G depois I ou P navega. Tudo por `useHotkey` com `meta.name` para alimentar a lista de ajuda; nenhum atalho dispara dentro de campo de texto.
+**Falta:** o atalho `/` (buscar nesta lista) da prancha: o Ctrl K já cobre a busca. A lista do painel vive em `lib/shortcuts.ts` e é escrita à mão; ligá-la às `meta.name` registradas evita que as duas divirjam.
 
 ### 14 · Sobre (F3) · `#artboard-About`
 
@@ -118,7 +118,7 @@ Sheet é para **detalhe rápido sem sair do contexto**: lateral direita de 460 a
 
 | Prancha | Uso na implementação |
 | --- | --- |
-| Sidebar · `#artboard-Sidebar` | 272 px aberta e 64 px recolhida, troca sem animar; Rascunhos e Escrever só com sessão; contagens por pasta e label |
+| Sidebar · `#artboard-Sidebar` | **Parcial.** Recolher com B para o trilho de 64 px (aberta tem 192 px, não os 272 do protótipo), sem animar, com ícones e nome acessível. Falta: Rascunhos e Escrever na barra, contagens por pasta e label, busca e conta no rodapé |
 | 17 · Avatar, estados e humor · `#artboard-BotStates` | Seis estados (idle, thinking, working, waiting, blocked, done) e humor; em lista use `still: true`; só monta no cliente ([ADR 0009](/docs/decisoes/produto-e-stack/0009-avatar-open-bot-avatar)) |
 | 18 · Movimento · `#artboard-Motion` | Valores de duração e curva; botões com `scale(.97)` no `:active`; movimento reduzido troca por opacidade |
 | 19 · Pior caso · `#artboard-WorstCase` | Roteiro de teste: cada tela abre com os dados extremos do alternador e passa em `noHScroll` e `textFits` |
@@ -127,7 +127,7 @@ Sheet é para **detalhe rápido sem sair do contexto**: lateral direita de 460 a
 
 1. **Leitura do post:** feita (H7, H10; H9 já existia). Anterior e próximo na barra são um extra de polimento da prancha 01.
 2. **Busca (H8):** posts feitos (prancha 02). Falta estender a projetos e decidir normalização de acentos.
-3. **Sidebar completa e atalhos:** prancha Sidebar e 06; desbloqueia o mobile em gaveta (16).
+3. **Sidebar completa:** atalhos e recolher feitos; faltam Rascunhos, contagens, conta no rodapé e a gaveta do celular (16).
 4. **Sobre (H5):** estrutura feita (prancha 14); falta o autor preencher o conteúdo.
 5. **Agendar, capa e resumo (H15):** prancha 03, com ADR do gatilho de agendamento.
 6. **Sheets e anexos:** pranchas 09 a 13, depois de decidir o armazenamento ([decisão 11](/docs/decisoes/em-aberto)).
