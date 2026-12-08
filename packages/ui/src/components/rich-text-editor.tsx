@@ -30,7 +30,7 @@ import { restoreEntities } from "../lib/markdown-source";
 import { Button } from "./button";
 import { Input } from "./input";
 
-type Mode = "visual" | "markdown";
+type Mode = "visual" | "markdown" | "preview";
 
 export type RichTextChange = {
   // Who changed the text: a person typing or using the toolbar, or an agent through the bridge.
@@ -52,6 +52,16 @@ export type RichTextEditorProps = {
   describedBy?: string;
   /** Renders the Markdown beside the source in the Markdown mode. */
   renderPreview?: (markdown: string) => React.ReactNode;
+  /**
+   * The design's chrome (prototype 03): a translucent toolbar, a borderless writing column, the
+   * Markdown as one wide source and a Prévia mode. The parent owns the mode and its switch.
+   */
+  design?: boolean;
+  mode?: Mode;
+  onModeChange?: (mode: Mode) => void;
+  hideModeSwitch?: boolean;
+  /** Shown between the toolbar and the writing area in the visual mode (the title, in the design). */
+  beforeContent?: React.ReactNode;
 };
 
 const blocks = [
@@ -93,10 +103,20 @@ export function RichTextEditor({
   invalid,
   describedBy,
   renderPreview,
+  design = false,
+  mode: controlledMode,
+  onModeChange,
+  hideModeSwitch = false,
+  beforeContent,
 }: RichTextEditorProps) {
   // The rule parses the whole text: measure it once, not once per piece of state.
   const [opensVisually] = React.useState(() => survivesTheEditor(value));
-  const [mode, setMode] = React.useState<Mode>(opensVisually ? "visual" : "markdown");
+  const [innerMode, setInnerMode] = React.useState<Mode>(opensVisually ? "visual" : "markdown");
+  const mode = controlledMode ?? innerMode;
+  const setMode = (next: Mode) => {
+    if (controlledMode === undefined) {setInnerMode(next);}
+    onModeChange?.(next);
+  };
   const [notice, setNotice] = React.useState<string | null>(
     opensVisually ? null : "Este texto tem partes que o modo visual não preserva. Edite em Markdown.",
   );
@@ -113,8 +133,9 @@ export function RichTextEditor({
   const attributes: Record<string, string> = {
     "aria-label": label,
     "aria-multiline": "true",
-    class:
-      "typeset typeset-docs min-h-72 max-w-none rounded-md border bg-input/20 p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring/30",
+    class: design
+      ? "typeset typeset-docs inbox-prose min-h-72 max-w-none outline-none"
+      : "typeset typeset-docs min-h-72 max-w-none rounded-md border bg-input/20 p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring/30",
   };
   if (id) {
     attributes.id = id;
@@ -151,6 +172,15 @@ export function RichTextEditor({
     }
   }, [editor, value]);
 
+  // A controlled parent may start in the visual mode with a text the visual mode cannot keep.
+  React.useEffect(() => {
+    if (controlledMode === "visual" && !opensVisually) {
+      onModeChange?.("markdown");
+    }
+    // Only at the start: later mode changes go through switchMode.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const switchMode = (next: Mode) => {
     if (next === mode) {
       return;
@@ -169,7 +199,8 @@ export function RichTextEditor({
   };
 
   return (
-    <div className="space-y-2">
+    <div className={design ? undefined : "space-y-2"}>
+      {hideModeSwitch ? null : (
       <ToggleGroup
         aria-label="Modo de edição"
         deselectable={false}
@@ -184,6 +215,7 @@ export function RichTextEditor({
           Markdown
         </Toggle>
       </ToggleGroup>
+      )}
 
       {notice ? (
         <p role="status" className="text-sm text-amber-500">
@@ -193,9 +225,44 @@ export function RichTextEditor({
 
       {mode === "visual" ? (
         <>
-          {editor ? <FormattingToolbar editor={editor} /> : null}
-          <EditorContent editor={editor} />
+          {editor ? <FormattingToolbar editor={editor} design={design} /> : null}
+          {beforeContent}
+          {design ? (
+            <div className="mx-auto w-full max-w-[660px] px-5 pt-5 pb-16 md:px-0">
+              <EditorContent editor={editor} />
+            </div>
+          ) : (
+            <EditorContent editor={editor} />
+          )}
         </>
+      ) : mode === "preview" ? (
+        <div className="flex justify-center px-5 py-7 md:px-10">
+          <div className="border-line w-full max-w-[680px] overflow-hidden rounded-[14px] border" data-testid="preview">
+            <div className="border-line bg-field-2 text-dim border-b px-[18px] py-3 text-xs">Como o leitor vai ver · caixa de entrada</div>
+            <div className="px-[30px] py-[26px]">
+              {value.trim() ? renderPreview?.(value) : <p className="text-sm text-dim">A prévia aparece aqui enquanto você escreve.</p>}
+            </div>
+          </div>
+        </div>
+      ) : design ? (
+        <div className="px-5 py-7 md:px-10">
+          <Textarea
+            id={id}
+            aria-label="Texto em Markdown"
+            aria-invalid={invalid ? true : undefined}
+            aria-describedby={describedBy}
+            rows={24}
+            className="border-line max-w-[760px] min-h-72 w-full rounded-xl border bg-[#0b0f19] px-[22px] py-5 font-ui text-[13px] leading-[1.8] text-soft outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+            value={value}
+            onValueChange={(next, details) =>
+              emit(next, {
+                source: details.source === "agent" ? "agent" : "user",
+                reason: "markdown-edit",
+                cancel: details.cancel,
+              })
+            }
+          />
+        </div>
       ) : (
         <div className={cn("grid gap-4", renderPreview && "md:grid-cols-2")}>
           <Textarea
@@ -232,7 +299,7 @@ export function RichTextEditor({
   );
 }
 
-function FormattingToolbar({ editor }: { editor: Editor }) {
+function FormattingToolbar({ editor, design = false }: { editor: Editor; design?: boolean }) {
   const state = useEditorState({
     editor,
     selector: ({ editor: current }) => ({
@@ -287,7 +354,11 @@ function FormattingToolbar({ editor }: { editor: Editor }) {
   return (
     <Toolbar
       aria-label="Formatação do texto"
-      className="flex flex-wrap items-center gap-1 rounded-md border bg-input/20 p-1"
+      className={
+        design
+          ? "sticky top-0 z-[3] flex flex-wrap items-center gap-0.5 border-b border-line bg-[rgba(10,10,10,0.78)] px-5 py-2 backdrop-blur-[14px] backdrop-saturate-[1.6]"
+          : "flex flex-wrap items-center gap-1 rounded-md border bg-input/20 p-1"
+      }
     >
       <ToolbarButton aria-label="Desfazer" disabled={!state.canUndo} className={itemClass} onClick={() => run().undo().run()}>
         <ArrowUUpLeftIcon aria-hidden="true" />
@@ -394,6 +465,14 @@ function FormattingToolbar({ editor }: { editor: Editor }) {
         <ToolbarButton aria-label="Excluir tabela" className={cn(itemClass, "w-auto px-2 text-xs")} onClick={() => run().deleteTable().run()}>
           Excluir tabela
         </ToolbarButton>
+      ) : null}
+      {design ? (
+        <>
+          <span className="flex-1" />
+          <span className="text-faint hidden items-center gap-1.5 text-xs md:flex">
+            Digite <kbd className="border-line-3 rounded-[5px] border border-b-2 bg-[#1f1f1f] px-1.5 text-[11px] font-semibold text-soft">/</kbd> para inserir blocos
+          </span>
+        </>
       ) : null}
     </Toolbar>
   );

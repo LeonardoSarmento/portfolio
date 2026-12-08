@@ -6,6 +6,11 @@ import { authClient } from "@/lib/auth-client";
 import { SHORTCUT_GROUPS } from "@/lib/shortcuts";
 import { toggleSidebar } from "@/lib/sidebar";
 
+/** A key cap, as drawn in the design: 2 px bottom border, 14 px minimum width. */
+function Kbd({ children }: { children: string }) {
+  return <kbd className="border-line-3 inline-block min-w-3.5 rounded-md border border-b-2 bg-[#1f1f1f] px-2 py-0.5 text-center text-xs font-semibold text-foreground">{children}</kbd>;
+}
+
 // Site-wide keyboard shortcuts and the help panel that lists them. The library ignores plain keys
 // while someone types in a field, which is what the panel's footer promises. Navigation never
 // animates (docs: Design → Movimento: keyboard actions do not animate).
@@ -41,25 +46,23 @@ export function GlobalShortcuts() {
       onClick={(event) => {
         if (event.target === dialog.current) {setHelp(false);}
       }}
-      className="bg-card text-foreground m-auto mt-[10vh] w-[min(680px,calc(100vw-1.5rem))] rounded-xl border p-0 backdrop:bg-black/60"
+      className="font-ui bg-card text-foreground border-line-2 m-0 mx-auto mt-20 w-[min(680px,calc(100vw-1.5rem))] rounded-[14px] border p-0 shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop:bg-black/60 backdrop:backdrop-blur-[3px]"
     >
-      <header className="flex items-center border-b px-5 py-3.5">
-        <h2 className="font-heading flex-1 text-base font-extrabold">Atalhos de teclado</h2>
-        <kbd className="rounded-md border border-b-2 bg-muted px-2 text-xs font-semibold">?</kbd>
+      <header className="border-line flex items-center border-b px-5 py-3.5">
+        <h2 className="font-display m-0 flex-1 text-[17px] font-extrabold">Atalhos de teclado</h2>
+        <Kbd>?</Kbd>
       </header>
       <div className="grid gap-7 p-5 sm:grid-cols-2">
         {SHORTCUT_GROUPS.map((group) => (
           <section key={group.title}>
-            <h3 className="text-muted-foreground mb-2.5 text-[11px] tracking-wider uppercase">{group.title}</h3>
-            <ul className="flex flex-col gap-3">
+            <h3 className="text-dim m-0 mb-2.5 text-[11px] font-normal tracking-[0.06em] uppercase">{group.title}</h3>
+            <ul className="m-0 flex list-none flex-col gap-3 p-0">
               {group.items.map((item) => (
-                <li key={item.label} className="flex items-center gap-2.5 text-sm">
+                <li key={item.label} className="flex items-center gap-2.5">
                   <span className="flex-1">{item.label}</span>
                   <span className="flex gap-1">
                     {item.keys.map((key) => (
-                      <kbd key={key} className="bg-muted min-w-4 rounded-md border border-b-2 px-2 text-center text-xs font-semibold">
-                        {key}
-                      </kbd>
+                      <Kbd key={key}>{key}</Kbd>
                     ))}
                   </span>
                 </li>
@@ -68,7 +71,7 @@ export function GlobalShortcuts() {
           </section>
         ))}
       </div>
-      <footer className="text-muted-foreground border-t px-5 py-3 text-xs">
+      <footer className="text-dim border-line border-t px-5 py-3 text-xs">
         Atalhos desativados enquanto você digita em um campo.
       </footer>
     </dialog>

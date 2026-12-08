@@ -1,10 +1,7 @@
 import { postInput, slugify } from "@portfolio/api/schemas/post";
 import type { PostInput } from "@portfolio/api/schemas/post";
-import { Button } from "@portfolio/ui/components/button";
-import { Input } from "@portfolio/ui/components/input";
-import { Label } from "@portfolio/ui/components/label";
 import { toast } from "@portfolio/ui/components/toast";
-import { useBlocker, useNavigate } from "@tanstack/react-router";
+import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import {
   AlertDialog,
   AlertDialogBackdrop,
@@ -15,7 +12,10 @@ import {
 } from "@ui-sdk/react/alert-dialog";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 
+import { BotAvatar } from "@/components/bot-avatar";
 import { MarkdownBody } from "@/components/markdown";
+import { PathIcon } from "@/components/path-icon";
+import { VersionsSheet } from "@/components/versions-sheet";
 import { saveErrorMessage, usePostMutations } from "@/lib/posts-admin";
 
 // The editor brings Tiptap and ProseMirror: load it only on these screens, not on the public site.
@@ -35,6 +35,7 @@ type Existing = {
   status: "draft" | "published";
 };
 
+type Mode = "visual" | "markdown" | "preview";
 type Field = "slug" | "subject" | "body" | "labels";
 type FieldErrors = Partial<Record<Field, string>>;
 type SaveState =
@@ -72,6 +73,8 @@ export function PostEditor({ post }: { post?: Existing }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>({ kind: "idle" });
+  const [mode, setMode] = useState<Mode>("visual");
+  const [versions, setVersions] = useState(false);
 
   const published = post?.status === "published";
   const slugChanged = published && slug !== post?.slug;
@@ -266,6 +269,21 @@ export function PostEditor({ post }: { post?: Existing }) {
       }
     });
 
+  const labelList = splitLabels(labels);
+  const modes: Array<[Mode, string]> = [["visual", "Editar"], ["markdown", "Markdown"], ["preview", "Prévia"]];
+  const fld = "bg-field-2 border-line-2 text-foreground w-full rounded-lg border px-2.5 py-2 text-[13px] outline-none focus-visible:border-signal";
+  const lbl = "text-faint mb-1.5 block text-[11px] tracking-[0.06em] uppercase";
+  const saveText =
+    saveState.kind === "saving"
+      ? "Salvando…"
+      : saveState.kind === "failed"
+        ? saveState.message
+        : dirty
+          ? published ? "Alterações não salvas · no ar" : "Alterações não salvas"
+          : saveState.kind === "saved"
+            ? saveState.auto ? `Salvo às ${clock.format(saveState.at)}` : "Salvo"
+            : "Sem alterações";
+
   return (
     <form
       noValidate
@@ -273,176 +291,186 @@ export function PostEditor({ post }: { post?: Existing }) {
         event.preventDefault();
         void onSave();
       }}
-      className="mx-auto w-full max-w-6xl space-y-4 p-4 md:p-6"
+      className="font-ui flex h-full min-h-0 flex-col text-sm"
     >
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">{post ? "Editar post" : "Novo post"}</h1>
-        <span className="rounded bg-muted px-2 py-0.5 text-xs" data-testid="status">
-          {published ? "Publicado" : "Rascunho"}
+      <header className="border-line flex flex-wrap items-center gap-2.5 border-b px-5 py-2.5">
+        <Link to="/rascunhos" className="text-dim text-[13px] hover:underline">Rascunhos</Link>
+        <span aria-hidden="true" className="text-dim">/</span>
+        <span className="max-w-[16rem] truncate text-[13px]">{subject || (post ? "Sem título" : "Novo post")}</span>
+        <span title="Só o autor logado vê o editor e os rascunhos" className="border-line-2 text-dim ml-1.5 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px]">
+          <PathIcon d="M5 11h14v9H5zM8 11V8a4 4 0 018 0v3" size={11} strokeWidth={2} />só autor
         </span>
-      </header>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="subject">Assunto</Label>
-          <Input
-            id="subject"
-            name="subject"
-            value={subject}
-            aria-invalid={Boolean(errors.subject)}
-            aria-describedby={errors.subject ? "subject-error" : undefined}
-            onChange={(event) => {
-              setSubject(event.target.value);
-              clearError("subject");
-              if (!slugTouched) {
-                setSlug(slugify(event.target.value));
-                clearError("slug");
-              }
-            }}
-          />
-          {errors.subject ? (
-            <p id="subject-error" role="alert" className="text-sm text-red-500">
-              {errors.subject}
-            </p>
-          ) : null}
+        <button type="button" onClick={() => setVersions(true)} title="Ver histórico de versões" className="border-line-2 text-dim ml-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-xs">
+          <BotAvatar size={18} still />
+          <span role="status" aria-live="polite" data-testid="save-status">{saveText}</span> · Histórico
+        </button>
+        <span className="flex-1" />
+        <div role="tablist" aria-label="Modo" className="bg-field-2 border-line-2 relative flex rounded-[10px] border p-[3px]">
+          <span data-pill aria-hidden="true" className="bg-line absolute top-[3px] left-[3px] h-[30px] w-[88px] rounded-[7px] transition-transform duration-200 ease-[cubic-bezier(0.77,0,0.175,1)]" style={{ transform: `translateX(${modes.findIndex(([m]) => m === mode) * 88}px)` }} />
+          {modes.map(([m, text]) => (
+            <button key={m} role="tab" type="button" aria-selected={mode === m} onClick={() => setMode(m)} className={`relative h-[30px] w-[88px] rounded-[7px] text-[13px] ${mode === m ? "text-foreground" : "text-dim"}`}>{text}</button>
+          ))}
         </div>
-        <div className="space-y-2">
-          <Label htmlFor="slug">Endereço (/posts/…)</Label>
-          <Input
-            id="slug"
-            name="slug"
-            value={slug}
-            aria-invalid={Boolean(errors.slug)}
-            aria-describedby={errors.slug ? "slug-error" : undefined}
-            onChange={(event) => {
-              setSlugTouched(true);
-              setSlug(event.target.value);
-              clearError("slug");
-            }}
-          />
-          {slugChanged ? (
-            <p className="text-sm text-amber-500">
-              Mudar o endereço de um post publicado quebra os links já compartilhados: eles passam a
-              dar 404.
-            </p>
-          ) : null}
-          {errors.slug ? (
-            <p id="slug-error" role="alert" className="text-sm text-red-500">
-              {errors.slug}
-            </p>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="labels">Labels (separadas por vírgula)</Label>
-        <Input
-          id="labels"
-          name="labels"
-          value={labels}
-          aria-invalid={Boolean(errors.labels)}
-          aria-describedby={errors.labels ? "labels-error" : undefined}
-          onChange={(event) => {
-            setLabels(event.target.value);
-            clearError("labels");
-          }}
-        />
-        {errors.labels ? (
-          <p id="labels-error" role="alert" className="text-sm text-red-500">
-            {errors.labels}
-          </p>
-        ) : null}
-      </div>
-
-      <div className="space-y-2">
-        <Suspense fallback={<p className="text-sm text-muted-foreground">Carregando o editor…</p>}>
-          <RichTextEditor
-            id="body"
-            label="Texto do post"
-            value={body}
-            invalid={Boolean(errors.body)}
-            describedBy={errors.body ? "body-error" : undefined}
-            onValueChange={(next) => {
-              setBody(next);
-              clearError("body");
-            }}
-            renderPreview={(markdown) => <MarkdownBody>{markdown}</MarkdownBody>}
-          />
-        </Suspense>
-        {errors.body ? (
-          <p id="body-error" role="alert" className="text-sm text-red-500">
-            {errors.body}
-          </p>
-        ) : null}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
+        <button
           type="submit"
           disabled={busy}
           data-agent-confirm={published ? "Atualiza o post que está no ar, visível a qualquer visitante" : undefined}
+          className="border-line-3 text-foreground h-9 rounded-lg border bg-transparent px-3.5 text-[13px] active:scale-[0.97] disabled:opacity-50"
         >
           {published ? "Salvar alterações" : "Salvar rascunho"}
-        </Button>
+        </button>
         {published ? (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            data-agent-confirm="Tira o post do ar: visitantes deixam de vê-lo"
-            onClick={() => void onUnpublish()}
-          >
-            Despublicar
-          </Button>
+          <button type="button" disabled={busy} data-agent-confirm="Tira o post do ar: visitantes deixam de vê-lo" onClick={() => void onUnpublish()} className="bg-cta h-9 rounded-lg px-4 text-[13px] font-semibold text-white active:scale-[0.97] disabled:opacity-50">Despublicar</button>
         ) : (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            data-agent-confirm="Publica o post no site para qualquer visitante"
-            onClick={() => void onPublish()}
-          >
-            Publicar
-          </Button>
+          <button type="button" disabled={busy} data-agent-confirm="Publica o post no site para qualquer visitante" onClick={() => void onPublish()} className="bg-cta h-9 rounded-lg px-4 text-[13px] font-semibold text-white active:scale-[0.97] disabled:opacity-50">Publicar</button>
         )}
-        {post ? (
-          confirmingDelete ? (
-            <>
-              <Button
-                type="button"
-                variant="destructive"
-                disabled={busy}
-                data-agent-confirm="Exclui o post definitivamente"
-                onClick={() => void onDelete()}
-              >
-                Confirmar exclusão
-              </Button>
-              <Button type="button" variant="ghost" onClick={() => setConfirmingDelete(false)}>
-                Cancelar
-              </Button>
-            </>
-          ) : (
-            <Button type="button" variant="ghost" onClick={() => setConfirmingDelete(true)}>
-              Excluir
-            </Button>
-          )
-        ) : null}
-        <p role="status" aria-live="polite" data-testid="save-status" className="text-xs text-muted-foreground">
-          {saveState.kind === "saving"
-            ? "Salvando…"
-            : saveState.kind === "failed"
-              ? saveState.message
-              : dirty
-                ? published
-                  ? "Alterações não salvas. Este post está no ar: salve para atualizá-lo."
-                  : "Alterações não salvas"
-                : saveState.kind === "saved"
-                  ? saveState.auto
-                    ? `Salvo automaticamente às ${clock.format(saveState.at)}`
-                    : "Salvo"
-                  : ""}
-        </p>
+      </header>
+
+      <div className="flex min-h-0 flex-1">
+        <section aria-label="Documento" className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+          <Suspense fallback={<p className="text-dim px-5 py-6 text-sm">Carregando o editor…</p>}>
+            <RichTextEditor
+              design
+              mode={mode}
+              onModeChange={setMode}
+              hideModeSwitch
+              id="body"
+              label="Texto do post"
+              value={body}
+              invalid={Boolean(errors.body)}
+              describedBy={errors.body ? "body-error" : undefined}
+              onValueChange={(next) => {
+                setBody(next);
+                clearError("body");
+              }}
+              beforeContent={
+                <div className="mx-auto w-full max-w-[660px] px-5 pt-9 md:px-0">
+                  <label htmlFor="subject" className="sr-only">Assunto</label>
+                  <input
+                    id="subject"
+                    name="subject"
+                    value={subject}
+                    placeholder="Assunto do e-mail"
+                    aria-invalid={Boolean(errors.subject)}
+                    aria-describedby={errors.subject ? "subject-error" : undefined}
+                    onChange={(event) => {
+                      setSubject(event.target.value);
+                      clearError("subject");
+                      if (!slugTouched) {
+                        setSlug(slugify(event.target.value));
+                        clearError("slug");
+                      }
+                    }}
+                    className="font-display border-line placeholder:text-faint w-full border-0 border-b bg-transparent pb-4 text-[34px] leading-tight font-extrabold text-foreground outline-none"
+                  />
+                  {errors.subject ? <p id="subject-error" role="alert" className="text-destructive pt-1 text-sm">{errors.subject}</p> : null}
+                </div>
+              }
+              renderPreview={(markdown) => (
+                <>
+                  <h1 className="font-display m-0 mb-3 text-[28px] font-extrabold">{subject || "Sem título"}</h1>
+                  <div className="text-dim mb-5 text-xs">Leonardo Sarmento · para: você</div>
+                  <MarkdownBody variant="inbox">{markdown}</MarkdownBody>
+                </>
+              )}
+            />
+          </Suspense>
+          {errors.body ? <p id="body-error" role="alert" className="text-destructive mx-auto w-full max-w-[660px] px-5 pb-6 text-sm">{errors.body}</p> : null}
+        </section>
+
+        <aside aria-label="Detalhes do e-mail" className="border-line hidden w-[320px] flex-none flex-col gap-[18px] overflow-y-auto border-l bg-[#0d0d0d] px-[18px] pt-[18px] pb-7 lg:flex">
+          <div className="font-display text-[15px] font-extrabold">Detalhes do e-mail</div>
+          <div>
+            <span className={lbl}>Status</span>
+            <div className="bg-field-2 border-line-2 flex gap-0.5 rounded-[10px] border p-[3px] text-[13px]" data-testid="status">
+              <span className={`flex-1 rounded-[7px] py-1.5 text-center ${published ? "text-dim" : "bg-line"}`}>Rascunho</span>
+              <span title="Agendamento em breve" className="text-dim flex-1 py-1.5 text-center">Agendado</span>
+              <span className={`flex-1 rounded-[7px] py-1.5 text-center ${published ? "bg-line" : "text-dim"}`}>Publicado</span>
+            </div>
+          </div>
+          <div><span className={lbl}>De → Para</span><div className={fld}>Leonardo Sarmento → Todos os leitores</div></div>
+          <div>
+            <label htmlFor="slug" className={lbl}>Endereço (slug)</label>
+            <div className="relative">
+              <span aria-hidden="true" className="text-dim pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[13px]">/posts/</span>
+              <input
+                id="slug"
+                name="slug"
+                value={slug}
+                aria-invalid={Boolean(errors.slug)}
+                aria-describedby={errors.slug ? "slug-error" : undefined}
+                onChange={(event) => {
+                  setSlugTouched(true);
+                  setSlug(event.target.value);
+                  clearError("slug");
+                }}
+                className={`${fld} pl-[3.6rem]`}
+              />
+            </div>
+            {slugChanged ? <p className="pt-1 text-xs text-amber-500">Mudar o endereço de um post publicado quebra os links já compartilhados: eles passam a dar 404.</p> : null}
+            {errors.slug ? <p id="slug-error" role="alert" className="text-destructive pt-1 text-xs">{errors.slug}</p> : null}
+          </div>
+          <div><span className={lbl}>Data de envio</span><div className={fld}>{new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric" }).format(new Date())} · agora</div></div>
+          <div>
+            <label htmlFor="labels" className={lbl}>Labels (separadas por vírgula)</label>
+            <input
+              id="labels"
+              name="labels"
+              value={labels}
+              aria-invalid={Boolean(errors.labels)}
+              aria-describedby={errors.labels ? "labels-error" : undefined}
+              onChange={(event) => {
+                setLabels(event.target.value);
+                clearError("labels");
+              }}
+              className={fld}
+            />
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {labelList.map((l) => (
+                <span key={l} className="border-line-3 text-soft inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs">{l} <span className="text-dim">×</span></span>
+              ))}
+              <span className="border-line-3 text-dim inline-flex items-center rounded-full border border-dashed px-2.5 py-0.5 text-xs">+ label</span>
+            </div>
+            {errors.labels ? <p id="labels-error" role="alert" className="text-destructive pt-1 text-xs">{errors.labels}</p> : null}
+          </div>
+          <div>
+            <span className={lbl}>Capa</span>
+            <div className="border-line-3 text-dim flex h-24 flex-col items-center justify-center gap-1 rounded-[10px] border border-dashed text-xs">
+              <PathIcon d="M12 16V4M7 9l5-5 5 5M4 20h16" size={20} />Arraste ou clique · 16:6
+            </div>
+          </div>
+          <div>
+            <span className={lbl}>Prévia na lista <span className="float-right tracking-normal">{Math.min(body.replaceAll(/\s+/g, " ").trim().length, 120)} / 120</span></span>
+            <div className={`${fld} min-h-14 leading-normal`}>{body.replaceAll(/\s+/g, " ").trim().slice(0, 120) || "A prévia aparece aqui."}</div>
+          </div>
+          <div>
+            <span className={lbl}>Anexos</span>
+            <div className="border-line-3 text-dim flex h-11 items-center justify-center rounded-[10px] border border-dashed text-xs">+ arquivo ou imagem</div>
+          </div>
+          <div className="border-line border-t pt-3.5">
+            <span className={lbl}>Pronto para publicar</span>
+            <div className="flex flex-col gap-2 text-[13px]">
+              <div className="flex items-center gap-2"><span className={subject.trim() ? "text-signal" : "text-dim"}>{subject.trim() ? "✓" : "○"}</span>Assunto</div>
+              <div className="flex items-center gap-2"><span className={labelList.length > 0 ? "text-signal" : "text-dim"}>{labelList.length > 0 ? "✓" : "○"}</span>Pelo menos uma label</div>
+              <div className="flex items-center gap-2 text-[#fbbf24]"><span>!</span>Sem capa (opcional)</div>
+            </div>
+          </div>
+          {post ? (
+            <div className="border-line mt-auto border-t pt-3.5">
+              {confirmingDelete ? (
+                <div className="flex gap-2">
+                  <button type="button" disabled={busy} data-agent-confirm="Exclui o post definitivamente" onClick={() => void onDelete()} className="bg-destructive/15 text-destructive h-9 flex-1 rounded-lg text-[13px]">Confirmar exclusão</button>
+                  <button type="button" onClick={() => setConfirmingDelete(false)} className="border-line-3 h-9 rounded-lg border px-3 text-[13px]">Cancelar</button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setConfirmingDelete(true)} className="text-dim text-[13px] hover:underline">Excluir post</button>
+              )}
+            </div>
+          ) : null}
+        </aside>
       </div>
+
+      <VersionsSheet open={versions} onClose={() => setVersions(false)} title={subject} />
 
       <AlertDialog
         open={blocker.status === "blocked"}

@@ -1,52 +1,135 @@
 #!/usr/bin/env node
-// Screens of the design (prototype canvas) against the REAL local stack, in the same sizes as the
-// design boards: 1360 px for desktop, 390 px for phone. Captures go to proof/telas/; open each PNG
-// and compare with its board before claiming "done".
+// Every screen of the design (prototype canvas) against the REAL local stack, in the sizes of the
+// design boards: 1360 px for desktop, 390 px for phone. The editor needs the author, so the account
+// is created through the real sign-up during a bootstrap window and removed at the end. Captures go
+// to proof/telas/; open each PNG and compare it with its board before claiming "done".
 //
 //   node scripts/prove-telas.mjs            (set EDGE_PATH to your Edge/Chrome binary if needed)
 import { setTimeout as sleep } from "node:timers/promises";
 
+import { authorEmail, bootstrapAuthor, loginThroughTheScreen, removeAuthor } from "./lib/author.mjs";
 import { check, hasText, openBrowser } from "./lib/browser.mjs";
 import { startStack } from "./lib/stack.mjs";
 
-const stack = await startStack();
+authorEmail();
+const stack = await startStack({ allowSignup: "true" });
 console.log(`pilha real: web ${stack.webUrl}, servidor ${stack.serverUrl}`);
+let author;
 let b;
 try {
+  author = await bootstrapAuthor(stack);
   b = await openBrowser({ baseUrl: stack.webUrl, outDir: "proof/telas", name: "telas" });
-  const { go, shot, evaluate, viewport, noHScroll, textFits } = b;
+  const { text, go, shot, evaluate, viewport, noHScroll, textFits, send, insertText } = b;
   const desktop = () => viewport(1360, 1000, false);
   const phone = () => viewport(390, 844, true);
   const settle = (ms = 700) => sleep(ms);
+  const key = async (k, code = k, modifiers = 0) => {
+    for (const type of ["keyDown", "keyUp"]) {
+      await send("Input.dispatchKeyEvent", { type, key: k, code, modifiers, windowsVirtualKeyCode: k === "?" ? 191 : k.length === 1 ? k.toUpperCase().charCodeAt(0) : 0, text: type === "keyDown" && k.length === 1 ? k : undefined });
+    }
+    await settle(300);
+  };
+  const clickText = (selector, label) => evaluate(`[...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.textContent.trim().includes(${JSON.stringify(label)}))?.click()`);
 
   await desktop();
+  console.log("01 · post aberto");
   await go("/posts/wordle", hasText("Wordle"));
   await settle(900);
   await shot("01-post-desktop");
   check("a barra lateral tem 272 px", (await evaluate(`Math.round(document.querySelector('aside[aria-label="Barra lateral"]').getBoundingClientRect().width)`)) === 272);
   check("a lista tem 340 px", (await evaluate(`Math.round(document.querySelector('section[aria-label="Lista de posts"]').getBoundingClientRect().width)`)) === 340);
+  check("o sumário aparece à direita", await evaluate(`!!document.querySelector('aside[aria-label="Neste e-mail"] a')`));
+  check("os anexos simulados aparecem à direita", await evaluate(`document.querySelector('aside[aria-label="Neste e-mail"]').innerText.includes('greeting.ts')`));
   check("não há cabeçalho superior com links soltos", !(await evaluate(`!!document.querySelector('nav[aria-label=Principal]')`)));
   check("sem rolagem horizontal", await noHScroll());
+  await clickText("button", "Autor");
+  await settle(500);
+  check("“Ver como Autor” mostra Escrever post e Editar", (await text()).includes("Escrever post") && (await text()).includes("Editar"));
+  await shot("01b-post-ver-como-autor");
+  await clickText("button", "Visitante");
 
-  await go("/", hasText("Selecione um e-mail"));
-  await shot("01b-lista-desktop");
+  console.log("02 · busca global");
+  await key("k", "KeyK", 2);
+  await evaluate(`document.querySelector('dialog[aria-label="Busca global"] input').focus()`);
+  await insertText("tanstack");
+  await settle(1100);
+  check("a busca abre com resultados e prévia", (await evaluate(`document.querySelectorAll('#search-results [role=option]').length`)) >= 1);
+  await shot("02-busca");
+  await key("Escape", "Escape");
+
+  console.log("06 · atalhos");
+  await settle(500);
+  await evaluate(`document.activeElement?.blur()`);
+  await key("?", "Slash", 8);
+  await settle(400);
+  check("o painel de atalhos abre", await evaluate(`!!document.querySelector('dialog[aria-label="Atalhos de teclado"]')?.open`));
+  await shot("06-atalhos");
+  await key("Escape", "Escape");
+
+  console.log("09 · anexo");
+  await go("/posts/wordle?anexo=greeting.ts", hasText("Wordle"));
+  await settle(900);
+  check("a folha de anexo abre", await evaluate(`!!document.querySelector('dialog[aria-label^="Anexo"]')?.open`));
+  await shot("09-anexo");
+
+  console.log("04 · projetos e 10 · ficha");
   await go("/projetos/data-table", hasText("DataTable"));
   await settle();
-  await shot("04-projetos-desktop");
+  await shot("04-projetos");
   await go("/projetos/data-table?ficha=true", hasText("DataTable"));
   await settle(900);
-  await shot("10-ficha-desktop");
+  await shot("10-ficha");
+
+  console.log("14 · sobre, 05 · contato, 15/17/18/19 · especificações");
   await go("/sobre", hasText("Oi, eu sou"));
   await settle(900);
-  await shot("14-sobre-desktop");
+  await shot("14-sobre");
   await go("/contato", hasText("Nova mensagem"));
   await settle(900);
-  await shot("05-contato-desktop");
+  await shot("05-contato");
+  await go("/design/estados", hasText("Vazio, carregando"));
+  await settle(900);
+  await shot("15-estados");
+  await go("/design/avatar", hasText("seis estados"));
+  await settle(1200);
+  await shot("17-avatar");
+  await go("/design/movimento", hasText("O que anima"));
+  await settle();
+  await shot("18-movimento");
+  await go("/design/pior-caso", hasText("Caixa de entrada"));
+  await settle();
+  await shot("19-pior-caso");
+  check("o pior caso não gera rolagem horizontal", await noHScroll());
+  check("o 404 mostra o estado de design", await (async () => { await go("/posts/nao-existe", hasText("não encontrado")); return (await text()).includes("Caixa de entrada"); })());
+  await shot("15b-404");
+
+  console.log("03 · editor e 11 · histórico (autor)");
+  await loginThroughTheScreen(b, author);
+  await settle(800);
+  await go("/escrever", hasText("Detalhes do e-mail"));
+  await settle(1200);
+  await shot("03-editor");
+  check("o editor tem barra superior, modos e inspetor", (await text()).includes("Salvar rascunho") && (await text()).includes("Publicar") && (await text()).toLowerCase().includes("pronto para publicar"));
+  await clickText("button[role=tab]", "Markdown");
+  await settle(500);
+  await shot("03b-editor-markdown");
+  await clickText("button[role=tab]", "Prévia");
+  await settle(500);
+  await shot("03c-editor-previa");
+  await clickText("button", "Histórico");
+  await settle(900);
+  check("a folha de histórico abre", await evaluate(`!!document.querySelector('dialog[aria-label="Histórico de versões"]')?.open`));
+  await shot("11-historico");
 
   await phone();
+  console.log("07 · lista, 08 · leitura, 12 · filtros, 13 · ações, 16 · gaveta");
   await go("/", hasText("Caixa de entrada"));
   await settle();
   await shot("07-lista-celular");
+  check("a lista do celular tem a barra inferior", await evaluate(`!!document.querySelector('nav[aria-label="Navegação inferior"]')`));
+  await evaluate(`document.querySelector('button[aria-label="Filtrar e ordenar"]').click()`);
+  await settle(900);
+  await shot("12-filtros-celular");
   await go("/posts/wordle", hasText("Wordle"));
   await settle();
   await shot("08-leitura-celular");
@@ -55,11 +138,16 @@ try {
   await go("/posts/wordle?acoes=true", hasText("Wordle"));
   await settle(900);
   await shot("13-acoes-celular");
+  await go("/", hasText("Caixa de entrada"));
+  await evaluate(`document.querySelector('button[aria-label="Abrir menu"]').click()`);
+  await settle(900);
+  await shot("16-gaveta-celular");
 
   check("sem avisos de hidratação nem de propriedades inválidas do React", !b.consoleMessages.some((m) => /hydrat|did not match|invalid|empty string was passed/i.test(m)));
-  check("sem exceções não tratadas no console", b.consoleErrors.length === 0);
   console.log("  console:", b.consoleMessages.slice(0, 5), b.consoleErrors.slice(0, 3));
+  check("sem exceções não tratadas no console", b.consoleErrors.length === 0);
 } finally {
   b?.close();
+  removeAuthor(author);
   await stack.stop();
 }

@@ -4,9 +4,26 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Fragment, useEffect, useRef, useState } from "react";
 
-import { previewOf } from "@/lib/posts";
+import { PathIcon, ICON } from "@/components/path-icon";
+import { NoResultsState } from "@/components/states";
+import { LABEL_COLORS, mockCoverText } from "@/lib/mock";
+import { listPostsOptions, previewOf } from "@/lib/posts";
+import { projectsQueryOptions } from "@/lib/projects";
 import { closeSearch, openSearch, useSearchOpen } from "@/lib/search-panel";
+import { shortDay } from "@/lib/dates";
+import { authClient } from "@/lib/auth-client";
+import { useViewAsAuthor } from "@/lib/view-as";
 import { useTRPC } from "@/utils/trpc";
+
+type Tab = "all" | "posts" | "projects" | "labels" | "actions";
+type Entry =
+  | { type: "post"; key: string; slug: string; subject: string; excerpt: string; labels: Array<string>; day: string }
+  | { type: "project"; key: string; slug: string; title: string; summary: string }
+  | { type: "label"; key: string; name: string; count: number; color: string }
+  | { type: "action"; key: string; title: string; hint: string };
+
+const TABS: Array<[Tab, string]> = [["all", "Tudo"], ["posts", "Posts"], ["projects", "Projetos"], ["labels", "Labels"], ["actions", "Ações"]];
+const GROUP: Record<Entry["type"], string> = { post: "Posts", project: "Projetos", label: "Labels", action: "Ações" };
 
 /** The term wrapped in <mark>, matched case-insensitively and literally (no regex from user text). */
 function Highlight({ text, term }: { text: string; term: string }) {
@@ -22,28 +39,30 @@ function Highlight({ text, term }: { text: string; term: string }) {
   }
   if (from < text.length) {parts.push({ text: text.slice(from), hit: false });}
   return parts.map((part, i) =>
-    part.hit ? (
-      <mark key={i} className="bg-primary/25 rounded-sm text-inherit">
-        {part.text}
-      </mark>
-    ) : (
-      <Fragment key={i}>{part.text}</Fragment>
-    ),
+    part.hit ? <mark key={i} className="bg-signal/20 text-signal-softer rounded-[3px] px-0.5">{part.text}</mark> : <Fragment key={i}>{part.text}</Fragment>,
   );
 }
 
-// Global search (Ctrl K): posts by subject, body or label. A native <dialog> gives the focus trap
-// and the backdrop; there is no open or close animation on purpose (keyboard-driven, used all day).
+const kbd = "border-[#3a3a3a] bg-selected text-soft rounded-[5px] border border-b-2 px-1.5 text-[11px] leading-snug font-semibold font-ui";
+const chip = "border-[#3a3a3a] text-soft rounded-full border px-2 text-[11px] leading-[18px] whitespace-nowrap";
+
+// Global search (design 02): Ctrl K opens a 920 px panel with tabs, grouped results and a preview.
+// Posts come from the server (post.search); projects and labels are filtered from what the site
+// already loaded. A native <dialog> gives the focus trap and the backdrop; it opens and closes
+// without animation on purpose (keyboard driven, used all day).
 export function SearchPanel() {
   const isOpen = useSearchOpen();
   const dialog = useRef<HTMLDialogElement>(null);
   const [text, setText] = useState("");
   const [term, setTerm] = useState("");
+  const [tab, setTab] = useState<Tab>("all");
   const [active, setActive] = useState(0);
   const navigate = useNavigate();
   const trpc = useTRPC();
+  const { data: session } = authClient.useSession();
+  const viewAsAuthor = useViewAsAuthor();
 
-  useHotkey("Mod+K", () => (isOpen ? closeSearch() : openSearch()), { preventDefault: true });
+  useHotkey("Mod+K", () => (isOpen ? closeSearch() : openSearch()), { preventDefault: true, meta: { name: "Busca global" } });
 
   useEffect(() => {
     const el = dialog.current;
@@ -61,106 +80,226 @@ export function SearchPanel() {
   const ready = term.length >= POSTS_SEARCH.minTerm;
   // No retries: someone is typing and wants the answer (or the failure) now, not after 7 seconds.
   const search = useQuery({ ...trpc.post.search.queryOptions({ term }), enabled: isOpen && ready, retry: false });
-  const hits = ready ? (search.data ?? []) : [];
+  const posts = useQuery({ ...listPostsOptions(trpc), enabled: isOpen });
+  const projects = useQuery({ ...projectsQueryOptions, enabled: isOpen });
 
-  useEffect(() => setActive(0), [term]);
+  const needle = term.toLowerCase();
+  const entries: Array<Entry> = ready
+    ? [
+        ...(search.data ?? []).map((p): Entry => ({ type: "post", key: `p-${p.slug}`, slug: p.slug, subject: p.subject, excerpt: previewOf(p.excerpt), labels: p.labels, day: shortDay(p.publishedAt?.slice(0, 10) ?? "") })),
+        ...(projects.data ?? []).filter((p) => `${p.title} ${p.summary} ${p.stack.join(" ")}`.toLowerCase().includes(needle)).map((p): Entry => ({ type: "project", key: `j-${p.slug}`, slug: p.slug, title: p.title, summary: p.summary })),
+        ...[...(posts.data?.items ?? []).flatMap((p) => p.labels).reduce((m, l) => m.set(l, (m.get(l) ?? 0) + 1), new Map<string, number>())]
+          .filter(([name]) => name.toLowerCase().includes(needle))
+          .map(([name, count], i): Entry => ({ type: "label", key: `l-${name}`, name, count, color: LABEL_COLORS[i % LABEL_COLORS.length] })),
+        ...(session || viewAsAuthor ? [{ type: "action", key: "a-write", title: `Escrever post sobre “${term}”`, hint: "Abre o editor com o assunto preenchido" } as Entry] : []),
+      ]
+    : [];
+  const counts: Record<Tab, number> = {
+    all: entries.length,
+    posts: entries.filter((e) => e.type === "post").length,
+    projects: entries.filter((e) => e.type === "project").length,
+    labels: entries.filter((e) => e.type === "label").length,
+    actions: entries.filter((e) => e.type === "action").length,
+  };
+  const shown = tab === "all" ? entries : entries.filter((e) => `${e.type}s` === tab || (tab === "actions" && e.type === "action"));
+  const current = shown[Math.min(active, Math.max(shown.length - 1, 0))];
 
-  // Keep the selected hit on screen when the arrow keys go past the visible rows.
+  useEffect(() => setActive(0), [term, tab]);
   useEffect(() => {
-    const slug = hits[active]?.slug;
-    if (slug) {document.getElementById(`search-hit-${slug}`)?.scrollIntoView({ block: "nearest" });}
-  }, [active, hits]);
+    if (current) {document.getElementById(`search-hit-${current.key}`)?.scrollIntoView({ block: "nearest" });}
+  }, [current?.key]);
 
-  const go = (slug: string) => {
+  const open = (entry: Entry) => {
     closeSearch();
-    void navigate({ to: "/posts/$slug", params: { slug }, search: {} });
+    if (entry.type === "post") {void navigate({ to: "/posts/$slug", params: { slug: entry.slug }, search: {} });}
+    else if (entry.type === "project") {void navigate({ to: "/projetos/$slug", params: { slug: entry.slug }, search: {} });}
+    else if (entry.type === "label") {void navigate({ to: "/", search: { label: entry.name } });}
+    else {void navigate({ to: "/escrever" });}
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      if (hits.length === 0) {return;}
-      setActive((i) => (event.key === "ArrowDown" ? Math.min(i + 1, hits.length - 1) : Math.max(i - 1, 0)));
-    } else if (event.key === "Enter") {
-      const hit = hits[active];
-      if (hit) {go(hit.slug);}
+      if (shown.length === 0) {return;}
+      setActive((i) => (event.key === "ArrowDown" ? Math.min(i + 1, shown.length - 1) : Math.max(i - 1, 0)));
+    } else if (event.key === "Enter" && current) {
+      open(current);
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      const enabled = TABS.filter(([id]) => id === "all" || counts[id] > 0).map(([id]) => id);
+      const at = enabled.indexOf(tab);
+      setTab(enabled[(at + (event.shiftKey ? -1 : 1) + enabled.length) % enabled.length] ?? "all");
     }
   };
+
+  const groups = (["post", "project", "label", "action"] as const)
+    .map((type) => [type, shown.filter((e) => e.type === type)] as const)
+    .filter(([, list]) => list.length > 0);
+  const preview = current?.type === "post" ? current : undefined;
 
   return (
     <dialog
       ref={dialog}
-      aria-label="Busca"
+      aria-label="Busca global"
       onClose={closeSearch}
       onClick={(event) => {
         if (event.target === dialog.current) {closeSearch();}
       }}
-      className="bg-background text-foreground m-auto mt-[12vh] w-[min(920px,calc(100vw-1.5rem))] rounded-lg border p-0 backdrop:bg-black/60"
+      className="search-panel font-ui text-foreground m-0 mx-auto mt-[72px] w-[min(920px,calc(100vw-1.5rem))] overflow-hidden rounded-[18px] border border-[#2e2e2e] bg-[#121212] p-0 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_40px_90px_rgba(0,0,0,0.7)] backdrop:bg-[rgba(5,5,5,0.7)] backdrop:backdrop-blur-[3px]"
     >
-      <div className="flex items-center gap-2 border-b px-4 py-3">
+      <div className="flex h-[66px] items-center gap-3.5 px-5">
+        <PathIcon d={ICON.search} size={22} strokeWidth={2} className="text-signal-soft flex-none" />
         <input
           autoFocus
           role="combobox"
-          aria-expanded={hits.length > 0}
+          aria-label="Buscar em tudo"
+          aria-expanded={shown.length > 0}
           aria-autocomplete="list"
-          aria-controls={hits.length > 0 ? "search-results" : undefined}
-          aria-activedescendant={hits[active] ? `search-hit-${hits[active].slug}` : undefined}
+          aria-controls={shown.length > 0 ? "search-results" : undefined}
+          aria-activedescendant={current ? `search-hit-${current.key}` : undefined}
           value={text}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={onKeyDown}
           maxLength={POSTS_SEARCH.maxTerm}
-          placeholder="Buscar em posts e labels"
-          className="min-w-0 flex-1 bg-transparent text-base outline-none"
+          placeholder="Buscar em tudo"
+          className="font-display placeholder:text-faint min-w-0 flex-1 border-0 bg-transparent text-xl font-bold text-foreground outline-none"
         />
-        <kbd className="text-muted-foreground text-xs">Esc</kbd>
+        {text ? (
+          <button type="button" aria-label="Limpar busca" onClick={() => setText("")} className="bg-line text-soft flex size-7 flex-none items-center justify-center rounded-full">
+            <PathIcon d={ICON.close} size={14} strokeWidth={2.4} />
+          </button>
+        ) : null}
+        <kbd className={`${kbd} hidden md:inline`}>Esc</kbd>
       </div>
-      <div aria-live="polite" className="max-h-[60vh] overflow-y-auto">
-        {!ready ? (
-          <p className="text-muted-foreground px-4 py-6 text-sm">Digite ao menos {POSTS_SEARCH.minTerm} caracteres.</p>
-        ) : search.isError ? (
-          <p role="alert" className="px-4 py-6 text-sm">Não foi possível buscar agora. Verifique a conexão e continue digitando para tentar de novo.</p>
-        ) : search.isPending ? (
-          <p className="text-muted-foreground px-4 py-6 text-sm">Buscando…</p>
-        ) : hits.length === 0 ? (
-          <p className="text-muted-foreground px-4 py-6 text-sm">Nada encontrado para “{term}”.</p>
-        ) : (
-          <ul id="search-results" role="listbox" aria-label="Resultados">
-            {hits.map((hit, i) => (
-              <li
-                key={hit.id}
-                id={`search-hit-${hit.slug}`}
-                role="option"
-                aria-selected={i === active}
-                data-active={i === active}
-                onMouseMove={() => setActive(i)}
-                onClick={() => go(hit.slug)}
-                className="data-[active=true]:bg-muted data-[active=true]:border-l-primary cursor-pointer border-b border-l-2 border-l-transparent px-4 py-3"
-              >
-                <div className="truncate text-sm font-semibold">
-                  <Highlight text={hit.subject} term={term} />
+
+      <div className="flex items-end border-y border-[#222] bg-side px-[22px]">
+        {TABS.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={tab === id}
+            disabled={id !== "all" && counts[id] === 0}
+            onClick={() => setTab(id)}
+            className={`mr-[18px] flex h-10 items-center gap-1.5 border-0 border-b-2 bg-transparent px-1 text-[13px] ${tab === id ? "border-b-signal text-foreground" : "text-dim border-b-transparent"} disabled:text-faint disabled:cursor-default`}
+          >
+            {label}
+            <span className={`rounded-full px-[7px] text-[11px] leading-[18px] ${tab === id ? "bg-callout-line text-signal-softer" : "bg-[#222] text-dim"}`}>{ready ? counts[id] : 0}</span>
+          </button>
+        ))}
+        <span className="flex-1" />
+        <span className="text-faint hidden h-10 items-center gap-1.5 text-xs md:flex"><kbd className={kbd}>Tab</kbd> trocar aba</span>
+      </div>
+
+      <div className="flex min-h-[440px]">
+        <div className="w-full flex-none border-r border-[#222] bg-[#121212] pb-2.5 md:w-[500px]">
+          <div aria-live="polite" id="search-results" role={shown.length > 0 ? "listbox" : undefined} aria-label="Resultados" className="max-h-[440px] overflow-y-auto">
+            {!ready ? (
+              <p className="text-dim px-[22px] py-6 text-sm">Digite ao menos {POSTS_SEARCH.minTerm} caracteres.</p>
+            ) : search.isError ? (
+              <p role="alert" className="px-[22px] py-6 text-sm">Não foi possível buscar agora. Verifique a conexão e continue digitando para tentar de novo.</p>
+            ) : search.isPending ? (
+              <p className="text-dim px-[22px] py-6 text-sm">Buscando…</p>
+            ) : shown.length === 0 ? (
+              <NoResultsState
+                term={term}
+                suggestions={(posts.data?.items ?? []).flatMap((p) => p.labels).filter((l, i, all) => all.indexOf(l) === i).slice(0, 3).map((l) => (
+                  <button key={l} type="button" onClick={() => setText(l)} className="border-line-2 text-soft rounded-full border px-2.5 py-0.5 text-xs">{l}</button>
+                ))}
+                action={<a href="/contato" onClick={() => closeSearch()} className="border-line-3 text-foreground inline-flex h-9 items-center rounded-lg border px-4 text-[13px] font-semibold">Sugerir este tema ao autor</a>}
+              />
+            ) : (
+              groups.map(([type, list]) => (
+                <div key={type} role="group" aria-label={GROUP[type]}>
+                  <div className="text-faint flex items-center px-[22px] pt-3.5 pb-1.5 text-[11px] tracking-[0.07em] uppercase"><span>{GROUP[type]}</span><span className="flex-1" /><span className="tracking-normal">{list.length}</span></div>
+                  {list.map((entry) => {
+                    const on = entry.key === current?.key;
+                    return (
+                      <div
+                        key={entry.key}
+                        id={`search-hit-${entry.key}`}
+                        role="option"
+                        aria-selected={on}
+                        data-active={on}
+                        onMouseMove={() => setActive(shown.indexOf(entry))}
+                        onClick={() => open(entry)}
+                        className={`mx-2.5 my-0.5 flex cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 ${on ? "bg-[#1d1d1d] shadow-[inset_0_0_0_1px_#2f5a3d]" : ""} ${entry.type === "label" || entry.type === "action" ? "items-center" : ""}`}
+                      >
+                        <div className={`flex size-[34px] flex-none items-center justify-center rounded-[9px] border ${on && entry.type === "post" ? "border-callout-line bg-[#0f2417] text-signal-soft" : "border-[#2c2c2c] bg-[#1a1a1a] text-soft"}`}>
+                          <PathIcon d={entry.type === "post" ? ICON.posts : entry.type === "project" ? ICON.projects : entry.type === "label" ? ICON.tag : ICON.write} size={entry.type === "post" ? 18 : 17} />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          {entry.type === "post" ? (
+                            <>
+                              <div className="leading-snug font-semibold"><Highlight text={entry.subject} term={term} /></div>
+                              <div className="text-dim mt-[3px] line-clamp-2 text-xs leading-normal">…<Highlight text={entry.excerpt} term={term} />…</div>
+                              <div className="mt-[7px] flex items-center gap-1.5">
+                                {entry.labels.slice(0, 3).map((l) => <span key={l} className={chip}><Highlight text={l} term={term} /></span>)}
+                                <span className="text-faint ml-0.5 text-[11px]">{entry.day}</span>
+                              </div>
+                            </>
+                          ) : entry.type === "project" ? (
+                            <>
+                              <div className="leading-snug font-semibold"><Highlight text={entry.title} term={term} /></div>
+                              <div className="text-dim mt-[3px] line-clamp-2 text-xs leading-normal"><Highlight text={entry.summary} term={term} /></div>
+                            </>
+                          ) : entry.type === "label" ? (
+                            <div className="flex items-center gap-2"><span className="size-[9px] rounded-full" style={{ background: entry.color }} /><span className="font-semibold"><Highlight text={entry.name} term={term} /></span></div>
+                          ) : (
+                            <>
+                              <div className="font-semibold">{entry.title}</div>
+                              <div className="text-faint mt-px text-xs">{entry.hint}</div>
+                            </>
+                          )}
+                        </div>
+                        {entry.type === "label" ? <span className="text-faint text-xs">{entry.count} {entry.count === 1 ? "post" : "posts"}</span> : null}
+                        {on ? <kbd className={`${kbd} mt-0.5 hidden md:inline`}>{entry.type === "action" ? "N" : "↵"}</kbd> : null}
+                      </div>
+                    );
+                  })}
                 </div>
-                <div className="text-muted-foreground mt-0.5 line-clamp-2 text-xs">
-                  <Highlight text={previewOf(hit.excerpt)} term={term} />
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="bg-side hidden min-w-0 flex-1 flex-col md:flex">
+          {preview ? (
+            <>
+              <div className="px-6 pt-5">
+                <div className="relative h-[104px] overflow-hidden rounded-xl border border-[#1f3a28] bg-[linear-gradient(135deg,#14532d_0%,#0a2e18_50%,#0f0f0f_100%)]">
+                  <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] bg-[length:24px_24px]" />
+                  <div className="font-display absolute bottom-3 left-4 text-[22px] font-extrabold text-white/90">{mockCoverText(preview.subject)}</div>
                 </div>
-                {hit.labels.length > 0 ? (
-                  <div className="text-muted-foreground mt-1 flex flex-wrap gap-1 text-[0.7rem]">
-                    {hit.labels.map((label) => (
-                      <span key={label} className="bg-muted rounded px-1.5 py-0.5">
-                        <Highlight text={label} term={term} />
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
+              </div>
+              <div className="flex-1 px-6 pt-4">
+                <div className="mb-2.5 flex gap-1.5">{preview.labels.slice(0, 3).map((l) => <span key={l} className={chip}>{l}</span>)}</div>
+                <div className="font-display mb-1.5 text-[19px] leading-tight font-extrabold">{preview.subject}</div>
+                <div className="text-dim mb-3.5 flex items-center gap-2.5 text-xs">
+                  <span className="bg-line font-display flex size-[22px] items-center justify-center rounded-full text-[10px] font-extrabold text-foreground">LS</span>
+                  Leonardo Sarmento · {preview.day}
+                </div>
+                <div className="font-serif text-[13.5px] leading-[1.75] text-soft line-clamp-6">{preview.excerpt}</div>
+              </div>
+              <div className="flex items-center gap-2.5 border-t border-[#222] px-6 py-3.5">
+                <span className="text-faint flex-1 text-xs">Post mais recente com esse termo</span>
+                <button type="button" onClick={() => open(preview)} className="bg-cta inline-flex h-9 items-center gap-2 rounded-[9px] px-3.5 text-[13px] font-semibold text-white active:scale-[0.97]">
+                  Abrir post <kbd className="rounded-[5px] border border-white/35 bg-black/25 px-1.5 text-[11px] text-white">↵</kbd>
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="text-faint m-auto px-6 text-center text-sm">A prévia do resultado aparece aqui.</p>
+          )}
+        </div>
       </div>
-      <div className="text-muted-foreground flex gap-4 border-t px-4 py-2 text-xs">
-        <span>↑↓ navegar</span>
-        <span>Enter abrir</span>
-        <span>Esc fechar</span>
-      </div>
+
+      <footer className="text-faint hidden h-11 items-center gap-5 border-t border-[#222] bg-[#0d0d0d] px-[22px] text-xs md:flex">
+        <span className="flex items-center gap-1.5"><kbd className={kbd}>↑</kbd><kbd className={kbd}>↓</kbd> navegar</span>
+        <span className="flex items-center gap-1.5"><kbd className={kbd}>↵</kbd> abrir</span>
+        <span className="flex items-center gap-1.5"><kbd className={kbd}>Ctrl</kbd><kbd className={kbd}>↵</kbd> nova aba</span>
+        <span className="flex-1" />
+        <span>Posts, projetos, labels e ações</span>
+      </footer>
     </dialog>
   );
 }

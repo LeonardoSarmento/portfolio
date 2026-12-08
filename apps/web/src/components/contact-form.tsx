@@ -8,6 +8,7 @@ import { TRPCClientError } from "@trpc/client";
 import { useId, useState } from "react";
 
 import { BotAvatar } from "@/components/bot-avatar";
+import { SendErrorBanner } from "@/components/states";
 import { useTRPC } from "@/utils/trpc";
 
 /** Only the rate limit has a message worth showing; anything else gets a generic text in Portuguese. */
@@ -42,6 +43,7 @@ export function ContactForm() {
   const trpc = useTRPC();
   const [sent, setSent] = useState(false);
   const [from, setFrom] = useState("");
+  const [failed, setFailed] = useState(false);
   const send = useMutation(trpc.contact.send.mutationOptions());
   const ids = { to: useId(), from: useId(), subject: useId(), body: useId() };
 
@@ -51,9 +53,11 @@ export function ContactForm() {
     validators: { onSubmit: contactInput },
     onSubmit: async ({ value }) => {
       try {
+        setFailed(false);
         await send.mutateAsync(value);
         setSent(true);
       } catch (error) {
+        setFailed(true);
         toast.error(errorMessage(error));
       }
     },
@@ -109,6 +113,7 @@ export function ContactForm() {
             }}
             className="px-[18px] pt-1.5 pb-[18px]"
           >
+            {failed ? <div className="pt-3"><SendErrorBanner /></div> : null}
             <div className="flex items-center gap-3">
               <label htmlFor={ids.to} className={rowLabel}>Para</label>
               <input id={ids.to} className={field} value="Leonardo Sarmento" readOnly />

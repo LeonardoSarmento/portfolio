@@ -7,6 +7,7 @@ import { BottomNav, MenuButton } from "@/components/mobile-nav";
 import { FilterSheet } from "@/components/mobile-sheets";
 import type { Sort } from "@/components/mobile-sheets";
 import { ICON, PathIcon } from "@/components/path-icon";
+import { EmptyListState, btnGhost } from "@/components/states";
 import { mockAttachments } from "@/lib/mock";
 import { usePosts } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
@@ -186,13 +187,17 @@ export function Inbox({
 
         <ul className="border-line max-md:border-t min-h-0 flex-1 overflow-y-auto">
           {rows.length === 0 ? (
-            <li className="text-dim px-4 py-6 text-sm">
-              Nenhum e-mail aqui.{" "}
-              {label || unreadOnly || needle ? (
-                <Link to="/" search={{}} onClick={() => { setUnreadOnly(false); setTerm(""); }} className="text-signal-soft underline">
-                  Ver todos
-                </Link>
-              ) : null}
+            <li>
+              <EmptyListState
+                label={label}
+                onClear={
+                  label || unreadOnly || needle ? (
+                    <Link to="/" search={{}} onClick={() => { setUnreadOnly(false); setTerm(""); }} className={btnGhost}>
+                      Limpar filtro
+                    </Link>
+                  ) : null
+                }
+              />
             </li>
           ) : null}
           {rows.map((row) => (

@@ -174,3 +174,20 @@ html.dark {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Skeleton bars of the loading state (design 15): a slow pulse, none under reduced motion. */
+@keyframes pulse-bar {
+  50% {
+    opacity: 0.45;
+  }
+}
+.sk {
+  background: #202020;
+  border-radius: 6px;
+  animation: pulse-bar 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: none;
+  }
+}

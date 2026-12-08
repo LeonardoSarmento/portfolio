@@ -1,4 +1,5 @@
 import { EnvelopeSimpleIcon, FolderOpenIcon, MagnifyingGlassIcon, TrayIcon, UserIcon, XIcon } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
@@ -6,7 +7,11 @@ import { BotAvatar } from "@/components/bot-avatar";
 import { ICON, PathIcon } from "@/components/path-icon";
 import { authClient } from "@/lib/auth-client";
 import { closeDrawer, openDrawer, useDrawerOpen } from "@/lib/drawer";
+import { LABEL_COLORS, MOCK_COUNTS } from "@/lib/mock";
+import { listPostsOptions } from "@/lib/posts";
+import { projectsQueryOptions } from "@/lib/projects";
 import { openSearch } from "@/lib/search-panel";
+import { useTRPC } from "@/utils/trpc";
 
 const folders = [
   { to: "/", label: "Posts", icon: TrayIcon },
@@ -36,6 +41,11 @@ export function MobileDrawer() {
   const open = useDrawerOpen();
   const dialog = useRef<HTMLDialogElement>(null);
   const { data: session } = authClient.useSession();
+  const trpc = useTRPC();
+  const posts = useQuery({ ...listPostsOptions(trpc), enabled: open });
+  const projects = useQuery({ ...projectsQueryOptions, enabled: open });
+  const items = posts.data?.items ?? [];
+  const labels = [...items.flatMap((p) => p.labels).reduce((m, l) => m.set(l, (m.get(l) ?? 0) + 1), new Map<string, number>())];
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   useEffect(() => {
@@ -93,14 +103,35 @@ export function MobileDrawer() {
         </div>
         <nav aria-label="Pastas" className="flex flex-col gap-0.5 px-2.5">
           <div className="text-muted-foreground px-2 pt-2 pb-1.5 text-[11px] tracking-wider uppercase">Pastas</div>
-          {folders.map(({ to, label, icon: Icon }) => (
-            // Same-path taps (Sobre on /sobre) do not change the pathname, so the link closes it too.
-            <Link key={to} to={to} className={row} activeOptions={{ exact: to === "/" }} onClick={closeDrawer}>
-              <Icon size={20} aria-hidden="true" />
-              {label}
-            </Link>
-          ))}
+          {folders.map(({ to, label, icon: Icon }) => {
+            const count = label === "Posts" ? items.length : label === "Projetos" ? projects.data?.length : undefined;
+            return (
+              // Same-path taps (Sobre on /sobre) do not change the pathname, so the link closes it too.
+              <Link key={to} to={to} className={row} activeOptions={{ exact: to === "/" }} onClick={closeDrawer}>
+                <Icon size={20} aria-hidden="true" />
+                <span className="flex-1">{label}</span>
+                {count === undefined ? null : <span className="text-dim text-xs">{count}</span>}
+              </Link>
+            );
+          })}
+          <Link to="/" search={{}} className={`${row} data-[status=active]:bg-transparent`} onClick={closeDrawer}>
+            <PathIcon d={ICON.archive} size={20} strokeWidth={1.8} />
+            <span className="flex-1">Arquivo</span>
+            <span className="text-dim text-xs">{MOCK_COUNTS.archive}</span>
+          </Link>
         </nav>
+        {labels.length > 0 ? (
+          <nav aria-label="Labels" className="flex flex-col gap-0.5 px-2.5 pt-2.5">
+            <div className="text-faint px-2 pt-2 pb-1.5 text-[11px] tracking-[0.06em] uppercase">Labels</div>
+            {labels.slice(0, 5).map(([name, count], i) => (
+              <Link key={name} to="/" search={{ label: name }} onClick={closeDrawer} className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-soft">
+                <span className="size-[9px] rounded-full" style={{ background: LABEL_COLORS[i % LABEL_COLORS.length] }} />
+                <span className="flex-1 truncate">{name}</span>
+                <span className="text-dim text-xs">{count}</span>
+              </Link>
+            ))}
+          </nav>
+        ) : null}
         {session ? (
           <nav aria-label="Autor" className="flex flex-col gap-0.5 px-2.5 pt-3">
             <div className="text-muted-foreground px-2 pt-2 pb-1.5 text-[11px] tracking-wider uppercase">Autor</div>

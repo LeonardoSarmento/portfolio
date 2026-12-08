@@ -15,10 +15,11 @@ export const SHORTCUT_GROUPS = [
   {
     title: "Navegação",
     items: [
-      { label: "Ir para a caixa de entrada", keys: ["G", "I"] },
+      { label: "Ir para Posts", keys: ["G", "I"] },
       { label: "Ir para Projetos", keys: ["G", "P"] },
       { label: "Busca global", keys: ["Ctrl", "K"] },
-      { label: "Escrever post (autor)", keys: ["N"] },
+      { label: "Buscar nesta lista", keys: ["/"] },
+      { label: "Escrever post", keys: ["N"] },
       { label: "Nova mensagem (Contato)", keys: ["C"] },
     ],
   },
