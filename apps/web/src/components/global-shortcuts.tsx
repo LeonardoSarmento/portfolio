@@ -1,9 +1,10 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 import { authClient } from "@/lib/auth-client";
 import { SHORTCUT_GROUPS } from "@/lib/shortcuts";
+import { closeHelp, toggleHelp, useHelpOpen } from "@/lib/help-panel";
 import { toggleSidebar } from "@/lib/sidebar";
 
 /** A key cap, as drawn in the design: 2 px bottom border, 14 px minimum width. */
@@ -17,7 +18,7 @@ function Kbd({ children }: { children: string }) {
 export function GlobalShortcuts() {
   const navigate = useNavigate();
   const { data: session } = authClient.useSession();
-  const [help, setHelp] = useState(false);
+  const help = useHelpOpen();
   const dialog = useRef<HTMLDialogElement>(null);
 
   // While the help panel is open the keys behind it stand down: the panel is modal, and a page
@@ -29,7 +30,7 @@ export function GlobalShortcuts() {
   useHotkey("B", toggleSidebar, { enabled: behind, meta: { name: "Recolher barra lateral" } });
   // Writing a post needs a session; the server still decides who may write (ADR 0016).
   useHotkey("N", () => void navigate({ to: "/escrever" }), { enabled: behind && Boolean(session), meta: { name: "Escrever post" } });
-  useHotkey("?", () => setHelp((open) => !open), { meta: { name: "Atalhos" } });
+  useHotkey("?", toggleHelp, { meta: { name: "Atalhos" } });
 
   useEffect(() => {
     const el = dialog.current;
@@ -42,9 +43,9 @@ export function GlobalShortcuts() {
     <dialog
       ref={dialog}
       aria-label="Atalhos de teclado"
-      onClose={() => setHelp(false)}
+      onClose={closeHelp}
       onClick={(event) => {
-        if (event.target === dialog.current) {setHelp(false);}
+        if (event.target === dialog.current) {closeHelp();}
       }}
       className="font-ui bg-card text-foreground border-line-2 m-0 mx-auto mt-20 w-[min(680px,calc(100vw-1.5rem))] rounded-[14px] border p-0 shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop:bg-black/60 backdrop:backdrop-blur-[3px]"
     >

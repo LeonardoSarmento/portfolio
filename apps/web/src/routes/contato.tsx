@@ -17,7 +17,7 @@ export const Route = createFileRoute("/contato")({
 function Contact() {
   return (
     <>
-      <Inbox>
+      <Inbox shortcuts={false}>
         <p className="px-12 py-8 text-[#737373]">Selecione um e-mail para ler.</p>
       </Inbox>
       <ContactForm />

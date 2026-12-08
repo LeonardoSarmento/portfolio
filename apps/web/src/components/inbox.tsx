@@ -12,6 +12,8 @@ import { mockAttachments } from "@/lib/mock";
 import { usePosts } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
 import { useReadSlugs } from "@/lib/read-state";
+import { useDrawerOpen } from "@/lib/drawer";
+import { useHelpOpen } from "@/lib/help-panel";
 import { openSearch, useSearchOpen } from "@/lib/search-panel";
 import { shortDay } from "@/lib/dates";
 
@@ -32,7 +34,7 @@ function Row({ post, selected, unread, label, bottomNav }: { post: Post; selecte
       }`}
     >
       <div className="flex items-center gap-2">
-        {unread ? <span aria-label="Não lido" className="bg-signal size-2 shrink-0 rounded-full" /> : null}
+        {unread ? <span role="img" aria-label="Não lido" className="bg-signal size-2 shrink-0 rounded-full" /> : null}
         <b className="min-w-0 flex-1 truncate font-semibold">{post.from}</b>
         <span className="text-dim shrink-0 text-xs whitespace-nowrap tabular-nums">{shortDay(post.date)}</span>
       </div>
@@ -60,10 +62,13 @@ function Row({ post, selected, unread, label, bottomNav }: { post: Post; selecte
 export function Inbox({
   label,
   slug,
+  shortcuts = true,
   children,
 }: {
   label?: string;
   slug?: string;
+  /** Off while something sits over the list and owns the keyboard (the compose window). */
+  shortcuts?: boolean;
   children: ReactNode;
 }) {
   const { data: posts } = usePosts();
@@ -93,12 +98,18 @@ export function Inbox({
     const row = rows[i];
     if (row) {void navigate({ to: "/posts/$slug", params: { slug: row.original.slug }, search: { label } });}
   };
-  useHotkey("J", () => open(index < 0 ? 0 : Math.min(index + 1, rows.length - 1)), { meta: { name: "Próximo e-mail" } });
-  useHotkey("K", () => open(Math.max(index - 1, 0)), { meta: { name: "E-mail anterior" } });
-  // While a modal (search, help, drawer) is open, Esc closes it and must not also send the reader home.
-  const searching = useSearchOpen();
-  useHotkey("Escape", () => void navigate({ to: "/", search: { label } }), { enabled: !searching, meta: { name: "Voltar à lista" } });
-  useHotkey("/", () => searchField.current?.focus(), { preventDefault: true, meta: { name: "Buscar nesta lista" } });
+  // While a panel (search, help, drawer) or the compose window is open, the list's keys stand down:
+  // they would change the page under it.
+  // All three hooks run every time (a short-circuit would change the hook order between renders).
+  const searchOpen = useSearchOpen();
+  const helpOpen = useHelpOpen();
+  const drawerOpen = useDrawerOpen();
+  const covered = searchOpen || helpOpen || drawerOpen || !shortcuts;
+  useHotkey("J", () => open(index < 0 ? 0 : Math.min(index + 1, rows.length - 1)), { enabled: !covered, meta: { name: "Próximo e-mail" } });
+  useHotkey("K", () => open(Math.max(index - 1, 0)), { enabled: !covered, meta: { name: "E-mail anterior" } });
+  // Esc stays on while the compose window is open (it closes by going home); a panel owns it otherwise.
+  useHotkey("Escape", () => void navigate({ to: "/", search: { label } }), { enabled: !(searchOpen || helpOpen || drawerOpen), meta: { name: "Voltar à lista" } });
+  useHotkey("/", () => searchField.current?.focus(), { enabled: !covered, preventDefault: true, meta: { name: "Buscar nesta lista" } });
 
   const filterChip = (active: boolean, mobile: boolean) =>
     `rounded-full border whitespace-nowrap ${mobile ? "px-3.5 py-1.5 text-[13px]" : "px-2.5 py-[3px] text-xs"} ${

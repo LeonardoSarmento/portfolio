@@ -174,3 +174,18 @@ export function BottomNav() {
     </nav>
   );
 }
+
+/** Pages that draw their own phone header (with the menu button) and so need no bar from the shell. */
+const OWN_HEADER = [/^\/$/, /^\/posts(\/|$)/, /^\/projetos\/?$/, /^\/sobre\/?$/, /^\/contato\/?$/, /^\/design(\/|$)/];
+
+/** The phone bar for every other page (sign-in, dashboard, the author's screens): menu button and name. */
+export function MobileTopBar() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  if (OWN_HEADER.some((pattern) => pattern.test(pathname))) {return null;}
+  return (
+    <div className="border-line flex items-center gap-2 border-b px-3 py-2 md:hidden">
+      <MenuButton />
+      <span className="font-display text-lg font-extrabold">Leonardo Sarmento</span>
+    </div>
+  );
+}

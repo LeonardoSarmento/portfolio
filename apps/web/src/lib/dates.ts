@@ -10,7 +10,9 @@ function parts(day: string) {
 /** The list date of the design: "5 dez". */
 export function shortDay(day: string) {
   const p = parts(day);
-  return p ? `${p.day} ${p.month}` : "";
+  if (!p) {return "";}
+  // The design shows "5 dez"; a post of another year says which, or the list would look out of order.
+  return p.year === new Date().getFullYear() ? `${p.day} ${p.month}` : `${p.day} ${p.month} ${p.year}`;
 }
 
 /** The reading date of the design: "1 dez 2026". */

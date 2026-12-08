@@ -1,7 +1,11 @@
 import { postInput, slugify } from "@portfolio/api/schemas/post";
 import type { PostInput } from "@portfolio/api/schemas/post";
+import { Button } from "@portfolio/ui/components/button";
+import { Input } from "@portfolio/ui/components/input";
+import { Label } from "@portfolio/ui/components/label";
 import { toast } from "@portfolio/ui/components/toast";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
+import { Toggle, ToggleGroup } from "@ui-sdk/react/toggle";
 import {
   AlertDialog,
   AlertDialogBackdrop,
@@ -59,12 +63,12 @@ const clock = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-dig
 // away. A draft saves itself; a published post is only changed by an explicit save, because every
 // save of it is live. Leaving with unsaved changes asks first.
 
-export function PostEditor({ post }: { post?: Existing }) {
+export function PostEditor({ post, initialSubject }: { post?: Existing; initialSubject?: string }) {
   const navigate = useNavigate();
   const { create, update, publish, unpublish, remove } = usePostMutations();
 
-  const [subject, setSubject] = useState(post?.subject ?? "");
-  const [slug, setSlug] = useState(post?.slug ?? "");
+  const [subject, setSubject] = useState(post?.subject ?? initialSubject ?? "");
+  const [slug, setSlug] = useState(post?.slug ?? slugify(initialSubject ?? ""));
   // Until the author types in the slug field, it follows the subject.
   const [slugTouched, setSlugTouched] = useState(Boolean(post));
   const [body, setBody] = useState(post?.body ?? "");
@@ -269,9 +273,33 @@ export function PostEditor({ post }: { post?: Existing }) {
       }
     });
 
+  const barButton = "h-9 rounded-lg px-3.5 text-[13px] active:scale-[0.97]";
   const labelList = splitLabels(labels);
+  const subjectBlock = (
+    <div className="mx-auto w-full max-w-[660px] px-5 pt-9 md:px-0">
+      <Label htmlFor="subject" className="sr-only">Assunto</Label>
+      <Input
+        id="subject"
+        name="subject"
+        value={subject}
+        placeholder="Assunto do e-mail"
+        aria-invalid={Boolean(errors.subject)}
+        aria-describedby={errors.subject ? "subject-error" : undefined}
+        onChange={(event) => {
+          setSubject(event.target.value);
+          clearError("subject");
+          if (!slugTouched) {
+            setSlug(slugify(event.target.value));
+            clearError("slug");
+          }
+        }}
+        className="font-display border-line placeholder:text-faint h-auto w-full rounded-none border-0 border-b bg-transparent px-0 pt-0 pb-4 text-[34px] leading-tight font-extrabold text-foreground shadow-none ring-0 outline-none focus-visible:ring-0 md:text-[34px]"
+      />
+      {errors.subject ? <p id="subject-error" role="alert" className="text-destructive pt-1 text-sm">{errors.subject}</p> : null}
+    </div>
+  );
   const modes: Array<[Mode, string]> = [["visual", "Editar"], ["markdown", "Markdown"], ["preview", "Prévia"]];
-  const fld = "bg-field-2 border-line-2 text-foreground w-full rounded-lg border px-2.5 py-2 text-[13px] outline-none focus-visible:border-signal";
+  const fld = "bg-field-2 border-line-2 text-foreground h-auto w-full rounded-lg border px-2.5 py-2 text-[13px] outline-none focus-visible:border-signal md:text-[13px]";
   const lbl = "text-faint mb-1.5 block text-[11px] tracking-[0.06em] uppercase";
   const saveText =
     saveState.kind === "saving"
@@ -279,9 +307,9 @@ export function PostEditor({ post }: { post?: Existing }) {
       : saveState.kind === "failed"
         ? saveState.message
         : dirty
-          ? published ? "Alterações não salvas · no ar" : "Alterações não salvas"
+          ? published ? "Alterações não salvas. Este post está no ar: salve para atualizá-lo." : "Alterações não salvas"
           : saveState.kind === "saved"
-            ? saveState.auto ? `Salvo às ${clock.format(saveState.at)}` : "Salvo"
+            ? saveState.auto ? `Salvo automaticamente às ${clock.format(saveState.at)}` : "Salvo"
             : "Sem alterações";
 
   return (
@@ -300,35 +328,45 @@ export function PostEditor({ post }: { post?: Existing }) {
         <span title="Só o autor logado vê o editor e os rascunhos" className="border-line-2 text-dim ml-1.5 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px]">
           <PathIcon d="M5 11h14v9H5zM8 11V8a4 4 0 018 0v3" size={11} strokeWidth={2} />só autor
         </span>
-        <button type="button" onClick={() => setVersions(true)} title="Ver histórico de versões" className="border-line-2 text-dim ml-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-xs">
+        <span className="border-line-2 text-dim ml-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-xs">
           <BotAvatar size={18} still />
-          <span role="status" aria-live="polite" data-testid="save-status">{saveText}</span> · Histórico
-        </button>
+          <span role="status" aria-live="polite" data-testid="save-status">{saveText}</span>
+          <button type="button" onClick={() => setVersions(true)} title="Ver histórico de versões" className="hover:text-foreground">· Histórico</button>
+        </span>
         <span className="flex-1" />
-        <div role="tablist" aria-label="Modo" className="bg-field-2 border-line-2 relative flex rounded-[10px] border p-[3px]">
+        <ToggleGroup
+          aria-label="Modo de edição"
+          deselectable={false}
+          value={[mode]}
+          onValueChange={([next]) => next && setMode(next as Mode)}
+          className="bg-field-2 border-line-2 relative flex rounded-[10px] border p-[3px]"
+        >
           <span data-pill aria-hidden="true" className="bg-line absolute top-[3px] left-[3px] h-[30px] w-[88px] rounded-[7px] transition-transform duration-200 ease-[cubic-bezier(0.77,0,0.175,1)]" style={{ transform: `translateX(${modes.findIndex(([m]) => m === mode) * 88}px)` }} />
           {modes.map(([m, text]) => (
-            <button key={m} role="tab" type="button" aria-selected={mode === m} onClick={() => setMode(m)} className={`relative h-[30px] w-[88px] rounded-[7px] text-[13px] ${mode === m ? "text-foreground" : "text-dim"}`}>{text}</button>
+            <Toggle key={m} value={m} aria-label={text} className={`relative h-[30px] w-[88px] rounded-[7px] bg-transparent text-[13px] ${mode === m ? "text-foreground" : "text-dim"}`}>{text}</Toggle>
           ))}
-        </div>
-        <button
+        </ToggleGroup>
+        <Button
           type="submit"
+          variant="outline"
           disabled={busy}
           data-agent-confirm={published ? "Atualiza o post que está no ar, visível a qualquer visitante" : undefined}
-          className="border-line-3 text-foreground h-9 rounded-lg border bg-transparent px-3.5 text-[13px] active:scale-[0.97] disabled:opacity-50"
+          className={`${barButton} border-line-3 bg-transparent`}
         >
           {published ? "Salvar alterações" : "Salvar rascunho"}
-        </button>
+        </Button>
         {published ? (
-          <button type="button" disabled={busy} data-agent-confirm="Tira o post do ar: visitantes deixam de vê-lo" onClick={() => void onUnpublish()} className="bg-cta h-9 rounded-lg px-4 text-[13px] font-semibold text-white active:scale-[0.97] disabled:opacity-50">Despublicar</button>
+          <Button type="button" disabled={busy} data-agent-confirm="Tira o post do ar: visitantes deixam de vê-lo" onClick={() => void onUnpublish()} className={`${barButton} bg-cta px-4 font-semibold text-white hover:bg-cta/90`}>Despublicar</Button>
         ) : (
-          <button type="button" disabled={busy} data-agent-confirm="Publica o post no site para qualquer visitante" onClick={() => void onPublish()} className="bg-cta h-9 rounded-lg px-4 text-[13px] font-semibold text-white active:scale-[0.97] disabled:opacity-50">Publicar</button>
+          <Button type="button" disabled={busy} data-agent-confirm="Publica o post no site para qualquer visitante" onClick={() => void onPublish()} className={`${barButton} bg-cta px-4 font-semibold text-white hover:bg-cta/90`}>Publicar</Button>
         )}
       </header>
 
-      <div className="flex min-h-0 flex-1">
-        <section aria-label="Documento" className="flex min-w-0 flex-1 flex-col overflow-y-auto">
-          <Suspense fallback={<p className="text-dim px-5 py-6 text-sm">Carregando o editor…</p>}>
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-visible">
+        <section aria-label="Documento" className="flex min-w-0 flex-none flex-col lg:flex-1 lg:overflow-y-auto">
+          {/* The subject is part of the post in every mode; in the visual mode the editor places it under its toolbar. */}
+          {mode === "visual" ? null : subjectBlock}
+          <Suspense fallback={<>{subjectBlock}<p className="text-dim px-5 py-6 text-sm">Carregando o editor…</p></>}>
             <RichTextEditor
               design
               mode={mode}
@@ -343,29 +381,7 @@ export function PostEditor({ post }: { post?: Existing }) {
                 setBody(next);
                 clearError("body");
               }}
-              beforeContent={
-                <div className="mx-auto w-full max-w-[660px] px-5 pt-9 md:px-0">
-                  <label htmlFor="subject" className="sr-only">Assunto</label>
-                  <input
-                    id="subject"
-                    name="subject"
-                    value={subject}
-                    placeholder="Assunto do e-mail"
-                    aria-invalid={Boolean(errors.subject)}
-                    aria-describedby={errors.subject ? "subject-error" : undefined}
-                    onChange={(event) => {
-                      setSubject(event.target.value);
-                      clearError("subject");
-                      if (!slugTouched) {
-                        setSlug(slugify(event.target.value));
-                        clearError("slug");
-                      }
-                    }}
-                    className="font-display border-line placeholder:text-faint w-full border-0 border-b bg-transparent pb-4 text-[34px] leading-tight font-extrabold text-foreground outline-none"
-                  />
-                  {errors.subject ? <p id="subject-error" role="alert" className="text-destructive pt-1 text-sm">{errors.subject}</p> : null}
-                </div>
-              }
+              beforeContent={mode === "visual" ? subjectBlock : undefined}
               renderPreview={(markdown) => (
                 <>
                   <h1 className="font-display m-0 mb-3 text-[28px] font-extrabold">{subject || "Sem título"}</h1>
@@ -378,11 +394,12 @@ export function PostEditor({ post }: { post?: Existing }) {
           {errors.body ? <p id="body-error" role="alert" className="text-destructive mx-auto w-full max-w-[660px] px-5 pb-6 text-sm">{errors.body}</p> : null}
         </section>
 
-        <aside aria-label="Detalhes do e-mail" className="border-line hidden w-[320px] flex-none flex-col gap-[18px] overflow-y-auto border-l bg-[#0d0d0d] px-[18px] pt-[18px] pb-7 lg:flex">
+        <aside aria-label="Detalhes do e-mail" className="border-line flex w-full flex-none flex-col gap-[18px] border-t bg-[#0d0d0d] px-[18px] pt-[18px] pb-7 lg:w-[320px] lg:overflow-y-auto lg:border-t-0 lg:border-l">
           <div className="font-display text-[15px] font-extrabold">Detalhes do e-mail</div>
           <div>
             <span className={lbl}>Status</span>
-            <div className="bg-field-2 border-line-2 flex gap-0.5 rounded-[10px] border p-[3px] text-[13px]" data-testid="status">
+            <span className="sr-only" data-testid="status">{published ? "Publicado" : "Rascunho"}</span>
+            <div className="bg-field-2 border-line-2 flex gap-0.5 rounded-[10px] border p-[3px] text-[13px]" aria-hidden="true">
               <span className={`flex-1 rounded-[7px] py-1.5 text-center ${published ? "text-dim" : "bg-line"}`}>Rascunho</span>
               <span title="Agendamento em breve" className="text-dim flex-1 py-1.5 text-center">Agendado</span>
               <span className={`flex-1 rounded-[7px] py-1.5 text-center ${published ? "bg-line" : "text-dim"}`}>Publicado</span>
@@ -390,10 +407,10 @@ export function PostEditor({ post }: { post?: Existing }) {
           </div>
           <div><span className={lbl}>De → Para</span><div className={fld}>Leonardo Sarmento → Todos os leitores</div></div>
           <div>
-            <label htmlFor="slug" className={lbl}>Endereço (slug)</label>
+            <Label htmlFor="slug" className={lbl}>Endereço (slug)</Label>
             <div className="relative">
               <span aria-hidden="true" className="text-dim pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[13px]">/posts/</span>
-              <input
+              <Input
                 id="slug"
                 name="slug"
                 value={slug}
@@ -412,8 +429,8 @@ export function PostEditor({ post }: { post?: Existing }) {
           </div>
           <div><span className={lbl}>Data de envio</span><div className={fld}>{new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric" }).format(new Date())} · agora</div></div>
           <div>
-            <label htmlFor="labels" className={lbl}>Labels (separadas por vírgula)</label>
-            <input
+            <Label htmlFor="labels" className={lbl}>Labels (separadas por vírgula)</Label>
+            <Input
               id="labels"
               name="labels"
               value={labels}
@@ -459,11 +476,11 @@ export function PostEditor({ post }: { post?: Existing }) {
             <div className="border-line mt-auto border-t pt-3.5">
               {confirmingDelete ? (
                 <div className="flex gap-2">
-                  <button type="button" disabled={busy} data-agent-confirm="Exclui o post definitivamente" onClick={() => void onDelete()} className="bg-destructive/15 text-destructive h-9 flex-1 rounded-lg text-[13px]">Confirmar exclusão</button>
-                  <button type="button" onClick={() => setConfirmingDelete(false)} className="border-line-3 h-9 rounded-lg border px-3 text-[13px]">Cancelar</button>
+                  <Button type="button" variant="destructive" disabled={busy} data-agent-confirm="Exclui o post definitivamente" onClick={() => void onDelete()} className="h-9 flex-1 rounded-lg text-[13px]">Confirmar exclusão</Button>
+                  <Button type="button" variant="ghost" onClick={() => setConfirmingDelete(false)} className="border-line-3 h-9 rounded-lg border px-3 text-[13px]">Cancelar</Button>
                 </div>
               ) : (
-                <button type="button" onClick={() => setConfirmingDelete(true)} className="text-dim text-[13px] hover:underline">Excluir post</button>
+                <Button type="button" variant="ghost" onClick={() => setConfirmingDelete(true)} className="text-dim h-auto px-0 text-[13px] hover:bg-transparent hover:underline">Excluir post</Button>
               )}
             </div>
           ) : null}

@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import { BotAvatar } from "@/components/bot-avatar";
@@ -24,6 +24,7 @@ export function AppSidebar() {
   const viewAsAuthor = useViewAsAuthor();
   const isAuthor = Boolean(session) || viewAsAuthor;
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const posts = useQuery(listPostsOptions(trpc));
   const projects = useQuery(projectsQueryOptions);
 
@@ -38,22 +39,32 @@ export function AppSidebar() {
     { id: "arquivo", label: "Arquivo", icon: ICON.archive, to: "/", count: MOCK_COUNTS.archive },
   ];
 
-  const row = (extra = "") =>
-    `nav-i flex items-center gap-2.5 rounded-lg text-soft hover:[@media(hover:hover)]:bg-selected data-[status=active]:bg-line data-[status=active]:text-foreground ${
-      collapsed ? "mx-auto size-10 justify-center" : "h-9 px-2.5"
-    } ${extra}`;
+  // One folder is current, as in the design: Posts covers the list, a label filter and a post;
+  // the archive is only simulated, so it never is. The router's own "active" cannot say this
+  // (Posts and Arquivo share the inbox route).
+  const current =
+    pathname === "/" || pathname.startsWith("/posts") ? "posts"
+    : pathname.startsWith("/projetos") ? "projetos"
+    : pathname.startsWith("/sobre") ? "sobre"
+    : pathname.startsWith("/contato") ? "contato"
+    : pathname.startsWith("/rascunhos") || pathname.startsWith("/escrever") ? "rascunhos"
+    : pathname.startsWith("/mensagens") ? "mensagens"
+    : undefined;
 
-  const FolderLink = ({ f }: { f: Folder }) => (
+  const row = (id: string) =>
+    `nav-i flex items-center gap-2.5 rounded-lg hover:[@media(hover:hover)]:bg-selected ${
+      current === id ? "bg-line text-foreground" : "text-soft"
+    } ${collapsed ? "mx-auto size-10 justify-center" : "h-9 px-2.5"}`;
+
+  const folderLink = (f: Folder) => (
     <Link
       key={f.id}
       to={f.to}
       search={f.to === "/" ? {} : undefined}
-      activeOptions={{ exact: f.to === "/" }}
       aria-label={f.label}
+      aria-current={current === f.id ? "page" : undefined}
       data-tip={collapsed ? f.label : undefined}
-      className={`${row()} data-tip`}
-      // "Arquivo" shares the inbox route in this simulation, so it must not look active with it.
-      activeProps={f.id === "arquivo" ? { className: "" } : undefined}
+      className={row(f.id)}
     >
       <PathIcon d={f.icon} className="shrink-0" />
       {collapsed ? null : (
@@ -125,9 +136,7 @@ export function AppSidebar() {
 
       <nav aria-label="Pastas" className="flex flex-col gap-0.5 px-2">
         {collapsed ? null : <div className={sectionLabel}>Pastas</div>}
-        {folders.map((f) => (
-          <FolderLink key={f.id} f={f} />
-        ))}
+        {folders.map(folderLink)}
       </nav>
 
       {isAuthor ? (
@@ -137,7 +146,7 @@ export function AppSidebar() {
               Só você vê <span className="border-line-3 text-dim rounded-full border px-1.5 text-[10px] tracking-normal normal-case">login</span>
             </div>
           )}
-          <Link to="/rascunhos" aria-label="Rascunhos" data-tip={collapsed ? "Rascunhos" : undefined} className={`${row()} data-tip`}>
+          <Link to="/rascunhos" aria-label="Rascunhos" aria-current={current === "rascunhos" ? "page" : undefined} data-tip={collapsed ? "Rascunhos" : undefined} className={row("rascunhos")}>
             <PathIcon d={ICON.write} className="shrink-0" />
             {collapsed ? null : (
               <>
@@ -145,6 +154,14 @@ export function AppSidebar() {
                 <span className="text-dim text-xs">{MOCK_COUNTS.drafts}</span>
               </>
             )}
+          </Link>
+          <Link to="/mensagens" aria-label="Mensagens" aria-current={current === "mensagens" ? "page" : undefined} data-tip={collapsed ? "Mensagens" : undefined} className={row("mensagens")}>
+            <PathIcon d={ICON.contact} className="shrink-0" />
+            {collapsed ? null : <span className="flex-1 text-sm">Mensagens</span>}
+          </Link>
+          <Link to="/dashboard" aria-label="Painel" data-tip={collapsed ? "Painel" : undefined} className={row("painel")}>
+            <PathIcon d={ICON.info} className="shrink-0" />
+            {collapsed ? null : <span className="flex-1 text-sm">Painel</span>}
           </Link>
         </nav>
       ) : null}

@@ -1,9 +1,9 @@
-import { contactInput } from "@portfolio/api/schemas/message";
-import type { ContactInput } from "@portfolio/api/schemas/message";
+import { contactFormInput } from "@portfolio/api/schemas/message";
+import type { ContactFormInput } from "@portfolio/api/schemas/message";
 import { toast } from "@portfolio/ui/components/toast";
 import { useAppForm } from "@portfolio/form/public";
 import { useMutation } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { TRPCClientError } from "@trpc/client";
 import { useId, useState } from "react";
 
@@ -32,8 +32,12 @@ function splitFrom(text: string) {
 const MAX_BODY = 4000;
 
 const rowLabel = "w-12 flex-none text-[13px] text-dim";
-const field =
-  "w-full border-0 border-b border-line bg-transparent py-2.5 text-sm text-foreground outline-none placeholder:text-faint focus:border-b-signal";
+const plainField =
+  "w-full border-0 border-b border-line bg-transparent text-sm text-foreground outline-none placeholder:text-faint focus:border-b-signal";
+// The design's fields: a line under the text, green on focus. The shared controls carry their own
+// frame, so it is stripped from the wrapper.
+const underline =
+  "[&_input]:h-auto [&_input]:rounded-none [&_input]:border-0 [&_input]:border-b [&_input]:border-line [&_input]:bg-transparent [&_input]:px-0 [&_input]:py-2.5 [&_input]:text-sm [&_input]:shadow-none [&_input]:ring-0 [&_input:focus]:border-b-signal [&_textarea]:resize-none [&_textarea]:rounded-none [&_textarea]:border-0 [&_textarea]:border-b [&_textarea]:border-line [&_textarea]:bg-transparent [&_textarea]:px-0 [&_textarea]:py-2.5 [&_textarea]:text-sm [&_textarea]:leading-relaxed [&_textarea]:shadow-none [&_textarea]:ring-0 [&_textarea:focus]:border-b-signal";
 
 /**
  * Design 05: "Nova mensagem", a compose window docked at the bottom right over the inbox, public and
@@ -42,19 +46,23 @@ const field =
 export function ContactForm() {
   const trpc = useTRPC();
   const [sent, setSent] = useState(false);
-  const [from, setFrom] = useState("");
   const [failed, setFailed] = useState(false);
   const send = useMutation(trpc.contact.send.mutationOptions());
-  const ids = { to: useId(), from: useId(), subject: useId(), body: useId() };
+  const navigate = useNavigate();
+  // Esc closes the window: with focus inside it here, outside it through the inbox's own Esc key.
+  const close = () => void navigate({ to: "/", search: {} });
+  const ids = { to: useId() };
 
-  const defaultValues: ContactInput = { name: "", email: "", subject: "", body: "", website: "" };
+  // `from` is the single "De" field of the design; name and e-mail are derived from it.
+  const defaultValues: ContactFormInput = { name: "", email: "", subject: "", body: "", website: "", from: "" };
   const form = useAppForm({
     defaultValues,
-    validators: { onSubmit: contactInput },
+    validators: { onSubmit: contactFormInput },
     onSubmit: async ({ value }) => {
       try {
         setFailed(false);
-        await send.mutateAsync(value);
+        const { from: _from, ...message } = value;
+        await send.mutateAsync(message);
         setSent(true);
       } catch (error) {
         setFailed(true);
@@ -77,7 +85,11 @@ export function ContactForm() {
       <div aria-hidden="true" className="contact-scrim fixed inset-0 z-40 bg-black/55" />
       <section
         role="dialog"
+        aria-modal="true"
         aria-label="Nova mensagem"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {close();}
+        }}
         className="contact-window bg-card border-line-2 font-ui fixed right-0 bottom-0 z-50 w-full border border-b-0 shadow-[0_-8px_40px_rgba(0,0,0,0.5)] md:right-12 md:w-[560px] md:rounded-t-[14px]"
       >
         <header className="border-line flex items-center border-b px-[18px] py-3">
@@ -95,7 +107,6 @@ export function ContactForm() {
               type="button"
               onClick={() => {
                 form.reset();
-                setFrom("");
                 setSent(false);
               }}
               className="border-line-3 text-foreground h-9 rounded-lg border bg-transparent px-4 active:scale-[0.97]"
@@ -116,78 +127,51 @@ export function ContactForm() {
             {failed ? <div className="pt-3"><SendErrorBanner /></div> : null}
             <div className="flex items-center gap-3">
               <label htmlFor={ids.to} className={rowLabel}>Para</label>
-              <input id={ids.to} className={field} value="Leonardo Sarmento" readOnly />
+              <input id={ids.to} className={`${plainField} py-2.5`} value="Leonardo Sarmento" readOnly />
             </div>
 
-            <form.AppField name="name">
-              {(nameField) => (
-                <form.AppField name="email">
-                  {(emailField) => {
-                    const errors = [...nameField.state.meta.errors, ...emailField.state.meta.errors] as Array<{ message?: string } | undefined>;
-                    return (
-                      <>
-                        <div className="flex items-center gap-3">
-                          <label htmlFor={ids.from} className={rowLabel}>De</label>
-                          <input
-                            id={ids.from}
-                            className={field}
-                            value={from}
-                            placeholder="Seu nome e e-mail"
-                            autoComplete="name email"
-                            aria-invalid={errors.length > 0}
-                            onChange={(event) => {
-                              setFrom(event.target.value);
-                              const parsed = splitFrom(event.target.value);
-                              nameField.handleChange(parsed.name);
-                              emailField.handleChange(parsed.email);
-                            }}
-                          />
-                        </div>
-                        {errors.length > 0 ? (
-                          <p role="alert" className="text-destructive ml-[60px] pt-1 text-xs">{errors[0]?.message}</p>
-                        ) : (
-                          <div className="text-faint ml-[60px] pt-1 pb-0.5 text-xs">Só para eu poder responder — não entra em nenhuma lista.</div>
-                        )}
-                      </>
-                    );
-                  }}
-                </form.AppField>
-              )}
-            </form.AppField>
-
-            <form.AppField name="subject">
-              {(f) => (
-                <>
-                  <div className="flex items-center gap-3">
-                    <label htmlFor={ids.subject} className={rowLabel}>Assunto</label>
-                    <input id={ids.subject} className={field} value={f.state.value} placeholder="Sobre o que você quer falar?" aria-invalid={f.state.meta.errors.length > 0} onChange={(e) => f.handleChange(e.target.value)} onBlur={f.handleBlur} />
+            {/* The design has one "De" field; name and e-mail are kept in step with it. They are registered
+                (so the schema's errors have a field to land on) but have no control of their own. */}
+            <form.Field name="name">{() => null}</form.Field>
+            <form.Field name="email">{() => null}</form.Field>
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className={rowLabel}>De</span>
+              <form.AppField
+                name="from"
+                listeners={{
+                  onChange: ({ value }) => {
+                    const parsed = splitFrom(value ?? "");
+                    form.setFieldValue("name", parsed.name);
+                    form.setFieldValue("email", parsed.email);
+                  },
+                }}
+              >
+                {(f) => <f.TextField label="De" hideLabel hideError className={`${underline} flex-1`} placeholder="Seu nome e e-mail" autoComplete="name email" />}
+              </form.AppField>
+            </div>
+            <form.Subscribe selector={(state) => [...(state.fieldMeta.name?.errors ?? []), ...(state.fieldMeta.email?.errors ?? [])] as Array<{ message?: string } | undefined>}>
+              {(errors) =>
+                errors.length > 0 ? (
+                  <div role="alert" className="text-destructive ml-[60px] pt-1 text-xs">
+                    {[...new Set(errors.map((e) => e?.message))].map((m) => <p key={m} className="m-0">{m}</p>)}
                   </div>
-                  {f.state.meta.errors.length > 0 ? <p role="alert" className="text-destructive ml-[60px] pt-1 text-xs">{(f.state.meta.errors[0] as { message?: string } | undefined)?.message}</p> : null}
-                </>
-              )}
-            </form.AppField>
+                ) : (
+                  <div className="text-faint ml-[60px] pt-1 pb-0.5 text-xs">Só para eu poder responder — não entra em nenhuma lista.</div>
+                )
+              }
+            </form.Subscribe>
+
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className={rowLabel}>Assunto</span>
+              <form.AppField name="subject">
+                {(f) => <f.TextField label="Assunto" hideLabel className={`${underline} flex-1`} placeholder="Sobre o que você quer falar?" />}
+              </form.AppField>
+            </div>
 
             <form.AppField name="body">
               {(f) => (
                 <>
-                  <label htmlFor={ids.body} className="sr-only">Mensagem</label>
-                  <textarea
-                    id={ids.body}
-                    rows={9}
-                    value={f.state.value}
-                    placeholder="Escreva sua mensagem (aceita markdown)"
-                    aria-invalid={f.state.meta.errors.length > 0}
-                    onChange={(e) => f.handleChange(e.target.value)}
-                    onBlur={f.handleBlur}
-                    onKeyDown={(e) => {
-                      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-                        e.preventDefault();
-                        void form.handleSubmit();
-                      }
-                    }}
-                    className={`${field} mt-1.5 resize-none leading-relaxed`}
-                  />
-                  {f.state.meta.errors.length > 0 ? <p role="alert" className="text-destructive pt-1 text-xs">{(f.state.meta.errors[0] as { message?: string } | undefined)?.message}</p> : null}
+                  <f.TextareaField label="Mensagem" hideLabel className={`${underline} mt-1.5`} rows={9} placeholder="Escreva sua mensagem (aceita markdown)" onModEnter={() => void form.handleSubmit()} />
                   <div className="text-faint mt-2 flex gap-2 text-xs">
                     <span className="flex-1">Aceita Markdown · respondo em até [PRAZO]</span>
                     <span className="tabular-nums">{f.state.value.length} / {MAX_BODY}</span>

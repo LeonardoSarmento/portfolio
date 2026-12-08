@@ -1,135 +1,60 @@
 ---
 title: "Protótipo e plano por tela"
-description: "O canvas de telas, uma prancha por tela, e o que implementar em cada uma seguindo os padrões do projeto."
+description: "O canvas de telas, uma prancha por tela, e onde cada uma está no código, o que é simulado e o que ainda difere."
 icon: PenTool
 ---
 
-O protótipo é o canvas **[Portfólio — telas e protótipos (inbox)](https://claude.ai/artifact/JPWTuBYvmQ64tcoMNMoS41)** (Artifact do Claude, privado até o autor compartilhar). Ele mostra **como a tela deve parecer e se comportar**; este documento diz **o que construir** e **com quais padrões**. Em conflito, [o texto vence](/docs/decisoes/produto-e-stack/0010-docs-e-prototipos). O protótipo usa hex aproximados: ao implementar, use os [tokens](/docs/produto/design#cores).
+O protótipo é o canvas **[Portfólio — telas e protótipos (inbox)](https://claude.ai/artifact/JPWTuBYvmQ64tcoMNMoS41)** (Artifact do Claude, privado até o autor compartilhar). Ele mostra **como a tela deve parecer e se comportar**; este documento diz **onde cada uma está no código**. Em conflito, [o texto vence](/docs/decisoes/produto-e-stack/0010-docs-e-prototipos).
 
-Cada prancha tem um link direto no formato `…/JPWTuBYvmQ64tcoMNMoS41#artboard-<Nome>` (o nome do arquivo sem `.dc.html`). O canvas ainda não tem páginas; as pranchas estão em ordem de 01 a 19, mais dois componentes (Sidebar e Avatar).
+As pranchas têm link direto no formato `…/JPWTuBYvmQ64tcoMNMoS41#artboard-<Nome>` (o nome do arquivo sem `.dc.html`). O canvas ainda não tem páginas.
 
-<Callout type="info" title="Como ler a coluna Estado">
-  **Feito** foi conferido no código e tem prova em `proof/`. **Parcial** existe, mas falta o que está escrito. **Falta** não há rota nem componente. A coluna reflete o repositório em 2026-12-07.
+<Callout type="info" title="Como está feito">
+  As telas foram levadas do protótipo para o código em 2026-12-07, com as medidas, a tipografia e as cores do desenho. As cores e as fontes do protótipo são **tokens** em `packages/ui/src/styles/globals.css` (`bg-side`, `border-line`, `text-dim`, `text-signal`, `bg-cta`, `font-display`...): nenhum componente escreve um hex. Onde a API ainda não tem o dado (contagens, capas, anexos, versões, resultados), a tela mostra um **dado simulado**, reunido em `apps/web/src/lib/mock.ts`.
 </Callout>
 
 ## Regras que valem para toda tela
 
-Antes de implementar qualquer prancha, aplique o que já está decidido:
-
 | Regra | Onde está |
 | --- | --- |
-| Dados do servidor só por TanStack Query, com `queryOptions` no loader e `useSuspenseQuery` no componente | [Query](/docs/padroes/tanstack/query), [ADR 0012](/docs/decisoes/frontend/0012-query-como-fonte-do-estado-do-servidor) |
+| Dados do servidor só por TanStack Query, com `queryOptions` no loader | [Query](/docs/padroes/tanstack/query), [ADR 0012](/docs/decisoes/frontend/0012-query-como-fonte-do-estado-do-servidor) |
 | Rotas, `validateSearch`, 404 e erro por rota | [Router](/docs/padroes/tanstack/router) |
-| Listas com TanStack Table; atalhos com `useHotkey` | [Table e Hotkeys](/docs/padroes/tanstack/table-e-hotkeys) |
-| Formulários só com `@portfolio/form` | [ADR 0038](/docs/decisoes/frontend/0038-formularios-com-form-composition) |
-| Componentes de `@portfolio/ui`; cores só por variável semântica | [Padrões de UI](/docs/padroes/ui), [Design](/docs/produto/design) |
-| Movimento: teclado nunca anima, só `transform` e `opacity` | [Design: Movimento](/docs/produto/design#movimento) |
-| Pior caso: nome enorme, texto sem espaço, japonês, emoji, contagem acima de 99 | prancha 19, [Padrões de UI](/docs/padroes/ui) |
-| Todo estado (vazio, carregando, erro, 404) desenhado | prancha 15 |
+| Atalhos com `useHotkey`, sempre com `meta.name` | [Table e Hotkeys](/docs/padroes/tanstack/table-e-hotkeys) |
+| Formulários com `@portfolio/form` | [ADR 0038](/docs/decisoes/frontend/0038-formularios-com-form-composition) |
+| Cores e fontes só por token | [Design](/docs/produto/design), [Padrões de UI](/docs/padroes/ui) |
+| Movimento: teclado nunca anima, só `transform` e `opacity` | [Design: Movimento](/docs/produto/design#movimento), prancha 18 |
+| Pior caso: nome enorme, texto sem espaço, japonês, emoji, contagem acima de 99 | prancha 19 |
 | Autorização no servidor (`authorProcedure`), nunca só no cliente | [ADR 0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao) |
-| Toda fatia fecha com prova real (`scripts/prove-*.mjs`, capturas abertas e conferidas) | [Git e entrega](/docs/padroes/git-e-entrega) |
+| Toda fatia fecha com prova no stack real (`scripts/prove-*.mjs`, capturas abertas e conferidas) | [Git e entrega](/docs/padroes/git-e-entrega) |
 
-## Pranchas de tela inteira
+## Onde está cada prancha
 
-### 01 · Desktop, post aberto (F1) · `#artboard-Main`
+`node scripts/prove-telas.mjs` abre cada tela no stack real, nos tamanhos das pranchas (1360 px e 390 px), e grava as capturas em `proof/telas/` com o número da prancha no nome.
 
-**Estado:** Parcial. Inbox em três colunas, leitura, filtro por label, ordenação por data e J/K/Esc estão feitos (`Inbox`, `posts.$slug`). Tempo de leitura, sumário e botão de copiar código foram feitos em 2026-12-07 (`proof/leitura/`).
+| Prancha | Onde no código | Simulado | O que ainda difere |
+| --- | --- | --- | --- |
+| Sidebar (componente) | `components/sidebar.tsx` (272 px, 64 px recolhida com B, tooltips; um único item atual) | contagens de Arquivo e Rascunhos; e-mail da conta | menu da conta é só o botão de sair; o autor também vê Mensagens e Painel, que o desenho não tem, para não perder o caminho até essas telas |
+| 01 · Post aberto | `routes/posts.$slug.tsx`, `components/inbox.tsx`, `components/reading-pane.tsx` | capa, anexos, “não lido”, favoritar, arquivar, “Ver como” | callout, figura e card de link do post de exemplo dependem do texto de cada post (o Markdown renderiza o que o post tem) |
+| 02 · Busca global | `components/search-panel.tsx` (abas, grupos, prévia; Ctrl ↵ abre em nova aba; “Escrever post sobre…” abre o editor com o assunto) | capa da prévia | a tecla Tab troca de aba, então não leva aos botões do painel; acentos: a busca do servidor só ignora maiúsculas em ASCII |
+| 03 · Editor | `components/post-editor.tsx`, `RichTextEditor` com `design` (modo controlado pelo editor: Editar, Markdown e Prévia) | status “Agendado”, capa, anexos, data de envio | menu `/` de blocos e barra flutuante da seleção não existem; o histórico é simulado; abaixo de 1024 px os detalhes ficam abaixo do texto |
+| 04 · Projetos | `routes/projetos.$slug.tsx`, `components/projects-view.tsx` | anexos, “3 anexos”, projetos relacionados | filtro por label usa as tecnologias mais comuns |
+| 05 · Contato | `components/contact-form.tsx` (janela sobre a caixa de entrada, com os campos de `@portfolio/form` para o agente de interface continuar enxergando-os) | prazo `[PRAZO]`, e-mail de “Copiar e-mail” | campo único “De” (nome e e-mail) é separado em dois ao enviar; limite é 4000 caracteres, não 2000 |
+| 06 · Atalhos | `components/global-shortcuts.tsx`, `lib/shortcuts.ts` | — | lista escrita à mão |
+| 07 · Mobile, lista | `components/inbox.tsx` + `BottomNav` | — | — |
+| 08 · Mobile, leitura | `components/reading-pane.tsx` (cabeçalho e rodapé do celular) | arquivar | — |
+| 09 · Sheet de anexo | `components/attachment-sheet.tsx` (`?anexo=`) | arquivos e o código | só há dois anexos de exemplo |
+| 10 · Ficha do projeto | `components/project-sheet.tsx` (`?ficha`) | capa, período, resultado, anexos | — |
+| 11 · Histórico de versões | `components/versions-sheet.tsx` | todas as versões e a diferença | o servidor guarda uma cópia só |
+| 12 · Filtros (mobile) | `components/mobile-sheets.tsx` (`FilterSheet`) | “leitura mais curta” ordena pelo tamanho da prévia | — |
+| 13 · Ações (mobile) | `components/mobile-sheets.tsx` (`ActionsSheet`, `?acoes`) | tamanho do texto | — |
+| 14 · Sobre | `components/about-view.tsx`, `lib/about.ts` | todo o texto pessoal, em `[PLACEHOLDER]` | — |
+| 15 · Estados | `components/states.tsx` e `/design/estados` | — | — |
+| 16 · Gaveta | `components/mobile-nav.tsx` | contagem de Arquivo | — |
+| 17 · Avatar | `components/bot-avatar.tsx` e `/design/avatar` | — | — |
+| 18 · Movimento | `/design/movimento` | — | a tabela é texto; o app segue as regras |
+| 19 · Pior caso | `/design/pior-caso` | os dados extremos | — |
 
-**Implementar:**
+## Antes de publicar
 
-- Anterior e próximo na barra superior da leitura (extra além de J e K), com a dica do atalho no botão.
-- Link copiável do post e labels clicáveis no cabeçalho.
-- Alternância Visitante/Autor da prancha **não** vira tela: o autor vê Rascunhos e Escrever pela sessão ([ADR 0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao)).
-- Marca de lido e não lido na lista, com ponto verde (hoje só existe na caixa do autor).
-- Sumário que acompanha a rolagem em telas largas (hoje é um bloco no topo).
-
-### 02 · Busca global, Ctrl K (F3) · `#artboard-Search`
-
-**Estado:** Parcial. Feita em 2026-12-07 só para **posts**: Ctrl K (e o botão Buscar do cabeçalho) abre um painel de até 920 px sem animação, com busca no assunto, no corpo e nas labels, termo destacado, trecho do corpo, setas e Enter, Esc fecha, estados de vazio, sem resultado e erro. O servidor é `post.search` (público, termo de 2 a 60 caracteres, no máximo 20 resultados, `%` e `_` literais, rascunho nunca aparece). Prova: `node scripts/prove-busca.mjs`, capturas em `proof/busca/`.
-
-**Falta:**
-
-- Busca em projetos e abas com contagem (hoje só posts).
-- Painel de prévia à direita e buscas recentes.
-- Ações rápidas (escrever post, recolher barra).
-- Limite do `LIKE` do SQLite: a comparação ignora maiúsculas só em ASCII, então “açao” não acha “AÇÃO”; resolver com coluna normalizada ou FTS quando houver volume.
-
-### 03 · Escrever post, editor (F2) · `#artboard-Editor`
-
-**Estado:** Parcial. Editor rich text sobre Markdown, prévia, autosave com aviso ao sair, publicar, editar e excluir estão feitos ([ADR 0036](/docs/decisoes/frontend/0036-editor-de-texto-rico)).
-
-**Implementar (H15):**
-
-- Painel de detalhes à direita: labels, slug, capa, resumo e agendamento (campos do `@portfolio/form`, data com o `DatePicker` de `@portfolio/ui`).
-- Servidor: colunas de capa, resumo e `scheduledAt`; publicação agendada precisa de um gatilho (cron do Worker) e de uma decisão em ADR.
-- Indicador “Salvo há 2 s” e checklist “pronto para publicar”.
-
-### 04 · Projetos, estudo de caso (F1) · `#artboard-Projects`
-
-**Estado:** Parcial. Lista e detalhe existem (`projetos.index`, `projetos.$slug`, `proof/projetos/`).
-
-**Implementar:** problema, solução, resultado e stack como seções fixas; “Ver o código” como botão principal; anexos como cartões com miniatura (depende de armazenamento de imagens, [decisão 11](/docs/decisoes/em-aberto)); ficha rápida na prancha 10.
-
-### 05 · Contato, nova mensagem (F1) · `#artboard-Compose`
-
-**Estado:** Feito no essencial: formulário no `@portfolio/form`, Ctrl+Enter envia, limite de envios, erro que preserva o texto, `proof/contato/`.
-
-**Implementar:** composer como janela sobre a tela atual; atalho C abre; “Copiar e-mail”; tela de sucesso com o avatar comemorando. Prazo de resposta fica `[PRAZO]` até a [decisão 6](/docs/decisoes/em-aberto).
-
-### 06 · Atalhos de teclado (F3) · `#artboard-Shortcuts`
-
-**Estado:** Parcial. Feitos em 2026-12-07 com `useHotkey`: J, K e Esc (no `Inbox`) e, em `GlobalShortcuts`, B recolhe a barra, N escreve post (só com sessão; o servidor continua decidindo quem escreve), C contato, G I e G P navegam e `?` abre o painel de ajuda. As teclas comuns não disparam enquanto se digita num campo (o Esc é a exceção: a biblioteca sempre o deixa passar). Com a ajuda aberta, os atalhos de navegação ficam desligados. Prova: `node scripts/prove-atalhos.mjs`, capturas em `proof/atalhos/`.
-
-**Falta:** o atalho `/` (buscar nesta lista) da prancha: o Ctrl K já cobre a busca. A lista do painel vive em `lib/shortcuts.ts` e é escrita à mão; ligá-la às `meta.name` registradas evita que as duas divirjam.
-
-### 14 · Sobre (F3) · `#artboard-About`
-
-**Estado:** Parcial. A estrutura está feita em 2026-12-07 em `/sobre` (`AboutView`): avatar grande, disponibilidade com ponto verde, apresentação, foco, ferramentas, trajetória e assinatura com Responder (leva ao contato). É a única tela com entrada escalonada (respeita movimento reduzido). Prova: `node scripts/prove-sobre.mjs`, capturas em `proof/sobre/`.
-
-**Falta o conteúdo:** todo texto pessoal vive em `apps/web/src/lib/about.ts`; o que for `null` aparece como `[PLACEHOLDER]` e um link sem endereço não vira link. O autor preenche apresentação, foco, disponibilidade, cargo, cidade, trajetória e os endereços de GitHub, LinkedIn e currículo. O currículo em PDF depende do [armazenamento de arquivos](/docs/decisoes/em-aberto) (decisão 11) ou de um endereço externo. Ainda não há a coluna de lista com a mensagem fixada da prancha.
-
-### 15 · Estados (F1) · `#artboard-States`
-
-**Estado:** Parcial. 404 em português, erro de rede com “Tentar de novo”, lista vazia e aviso de saída do editor existem.
-
-**Implementar:** skeleton com a forma real da lista e da leitura (hoje há `Loader` genérico) e avatar no estado certo em cada um (idle, working, blocked, done).
-
-## Mobile
-
-| Prancha | Estado | O que implementar |
-| --- | --- | --- |
-| 07 · Lista (F1) · `#artboard-MobileList` | Feito | Lista e leitura em telas separadas (H11) com prova de 390 px e 320 px |
-| 08 · Leitura (F1) · `#artboard-MobileMessage` | Parcial | Voltar existe; falta a barra de ações (⋯) da prancha 13 |
-| 12 · Bottom sheet de filtros · `#artboard-MobileFilterSheet` | Falta | Chips de label hoje são uma linha rolável; o sheet reúne labels e “Não lidos” |
-| 13 · Bottom sheet de ações · `#artboard-MobileActionsSheet` | Falta | Copiar link, anterior, próximo; ações com no mínimo 48 px |
-| 16 · Menu em gaveta (F1) · `#artboard-MobileDrawer` | Parcial | Feito em 2026-12-07 (`mobile-nav.tsx`, prova `scripts/prove-gaveta.mjs`, capturas em `proof/gaveta/`): botão de menu no cabeçalho, gaveta de até 316 px (272 px em 320 px de tela; `<dialog>` modal que deixa a página inerte, Esc e fundo fecham, fecha ao navegar, inclusive no mesmo caminho, e ao crescer a tela além do celular), busca, pastas, área do autor com sessão (Meus posts, Mensagens e Dashboard) e convite para entrar; barra inferior com Posts, Projetos, Sobre e Contato (alvos de 56 px). Entra em 380 ms na curva do protótipo e sai na hora; movimento reduzido vira fade. Falta: contagens nas pastas, seção de labels com cor e a pasta Arquivo |
-
-## Sheets no desktop
-
-Sheet é para **detalhe rápido sem sair do contexto**: lateral direita de 460 a 560 px, Esc fecha, clicar no fundo fecha, ação principal fixa no rodapé. Use `@portfolio/ui/components/sheet`.
-
-| Prancha | Estado | O que implementar |
-| --- | --- | --- |
-| 09 · Anexo do post (F3) · `#artboard-MainSheet` | Falta | Anexos do post em cartões; depende de armazenamento de arquivos |
-| 10 · Ficha do projeto · `#artboard-ProjectsSheet` | Parcial | Feita em 2026-12-07 (`project-sheet.tsx`, prova `scripts/prove-ficha.mjs`, capturas em `proof/ficha/`): botão “Ficha rápida” na leitura do projeto abre um painel direito de 460 px (tela cheia no celular) com resumo, ano, stack e os botões Ler estudo de caso, Demo e GitHub. Esc, o fundo, o botão, “Ler estudo de caso” e o Voltar do navegador fecham, sem entrada duplicada no histórico (uma volta sai da página); o estado vive na URL (`?ficha`), então o link abre a ficha já aberta (inclusive no SSR). Só mostra o que o projeto diz: papel, cliente e status são campos opcionais do front matter (`role`, `client`, `status`) e a linha some se faltar. Falta: capa, resultado (só com números reais) e anexos, que dependem de [armazenamento](/docs/decisoes/em-aberto) (decisão 11); e abrir a ficha direto da lista |
-| 11 · Histórico de versões (F3) · `#artboard-EditorSheet` | Falta | Versões salvas do post com restaurar; exige tabela de versões e ADR |
-
-## Componentes e especificações
-
-| Prancha | Uso na implementação |
-| --- | --- |
-| Sidebar · `#artboard-Sidebar` | **Parcial.** Recolher com B para o trilho de 64 px (aberta tem 192 px, não os 272 do protótipo), sem animar, com ícones e nome acessível. Falta: Rascunhos e Escrever na barra, contagens por pasta e label, busca e conta no rodapé |
-| 17 · Avatar, estados e humor · `#artboard-BotStates` | Seis estados (idle, thinking, working, waiting, blocked, done) e humor; em lista use `still: true`; só monta no cliente ([ADR 0009](/docs/decisoes/produto-e-stack/0009-avatar-open-bot-avatar)) |
-| 18 · Movimento · `#artboard-Motion` | Valores de duração e curva; botões com `scale(.97)` no `:active`; movimento reduzido troca por opacidade |
-| 19 · Pior caso · `#artboard-WorstCase` | Roteiro de teste: cada tela abre com os dados extremos do alternador e passa em `noHScroll` e `textFits` |
-
-## Ordem sugerida das próximas fatias
-
-1. **Leitura do post:** feita (H7, H10; H9 já existia). Anterior e próximo na barra são um extra de polimento da prancha 01.
-2. **Busca (H8):** posts feitos (prancha 02). Falta estender a projetos e decidir normalização de acentos.
-3. **Sidebar completa:** atalhos, recolher e gaveta do celular feitos; faltam Rascunhos, contagens por pasta e label, e a conta no rodapé da barra do desktop.
-4. **Sobre (H5):** estrutura feita (prancha 14); falta o autor preencher o conteúdo.
-5. **Agendar, capa e resumo (H15):** prancha 03, com ADR do gatilho de agendamento.
-6. **Sheets e anexos:** ficha do projeto (10) feita; faltam 09, 11, 12 e 13, e os anexos, depois de decidir o armazenamento ([decisão 11](/docs/decisoes/em-aberto)).
-
-Cada fatia segue o [fluxo de trabalho](/docs/guias/fluxo-de-trabalho): contrato com critérios verificáveis, implementação pelos padrões, prova real e documentação na mesma entrega.
+- **Conteúdo real:** preencher `lib/about.ts`; trocar `[PRAZO]` ([decisão 6](/docs/decisoes/em-aberto)); anexos, capas, resultados e versões simulados dependem de [armazenamento](/docs/decisoes/em-aberto) (decisão 11) e de novas tabelas.
+- **Menu `/` e barra flutuante do editor:** a única interação do protótipo que não foi levada ao editor.
+- **Provas:** `prove-telas` confere a estrutura de cada tela; as provas por fluxo (`prove-posts`, `prove-contato`, `prove-editor`...) conferem o comportamento no stack real.

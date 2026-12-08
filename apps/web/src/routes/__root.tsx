@@ -6,7 +6,7 @@ import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanst
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
-import { MobileDrawer } from "../components/mobile-nav";
+import { MobileDrawer, MobileTopBar } from "../components/mobile-nav";
 import { AppSidebar } from "../components/sidebar";
 import { GlobalShortcuts } from "../components/global-shortcuts";
 import { SearchPanel } from "../components/search-panel";
@@ -51,7 +51,9 @@ function RootDocument() {
       <body>
         <div className="font-ui flex h-svh text-sm">
           <AppSidebar />
-          <div className="min-w-0 flex-1 overflow-hidden">
+          {/* The screens of the inbox scroll inside their own columns; every other page scrolls here. */}
+          <div className="min-w-0 flex-1 overflow-y-auto">
+            <MobileTopBar />
             <Outlet />
           </div>
         </div>

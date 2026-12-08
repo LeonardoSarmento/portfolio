@@ -20,7 +20,11 @@ export const Route = createFileRoute("/posts/$slug")({
   loader: async ({ context, params }) => {
     const { queryClient, trpc } = context;
     // A slug the server would refuse (uppercase, underscore, too long) is "no such post", not a failure.
-    if (!postSlug.safeParse({ slug: params.slug }).success) {throw notFound();}
+    // The list is still part of the page (the column beside it), so it loads before the 404.
+    if (!postSlug.safeParse({ slug: params.slug }).success) {
+      await Promise.allSettled([queryClient.ensureQueryData(listPostsOptions(trpc))]);
+      throw notFound();
+    }
     // Both are part of the page (the list is the column beside the post). Settling both first lets
     // the post decide 404 even when the list is slow; any other failure goes to the error state.
     const [, post] = await Promise.allSettled([

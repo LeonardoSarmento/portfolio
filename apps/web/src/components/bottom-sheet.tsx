@@ -14,6 +14,19 @@ export function BottomSheet({ open, onClose, label, children }: { open: boolean;
     if (open && !el.open) {el.showModal();}
     if (!open && el.open) {el.close();}
   }, [open]);
+  // A modal <dialog> hidden by `md:hidden` stays modal and would freeze a desktop page: close it.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
+  useEffect(() => {
+    if (!open) {return;}
+    const wide = window.matchMedia("(min-width: 48rem)");
+    const onChange = () => wide.matches && closeRef.current();
+    onChange();
+    wide.addEventListener("change", onChange);
+    return () => wide.removeEventListener("change", onChange);
+  }, [open]);
   return (
     <dialog
       ref={dialog}

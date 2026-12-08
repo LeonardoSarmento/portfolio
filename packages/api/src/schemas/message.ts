@@ -29,6 +29,10 @@ export const contactInput = z.object({
 
 export type ContactInput = z.infer<typeof contactInput>;
 
+/** The contact screen's form: the design's single "De" field rides along; the server ignores it. */
+export const contactFormInput = contactInput.extend({ from: z.string().optional() });
+export type ContactFormInput = z.input<typeof contactFormInput>;
+
 /** Author inbox: keyset pages, newest first. The cursor is the `(created_at, id)` of the last row. */
 export const MESSAGES_PAGE = { default: 20, max: 50 } as const;
 

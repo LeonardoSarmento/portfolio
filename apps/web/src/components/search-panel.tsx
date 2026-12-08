@@ -101,7 +101,9 @@ export function SearchPanel() {
     labels: entries.filter((e) => e.type === "label").length,
     actions: entries.filter((e) => e.type === "action").length,
   };
-  const shown = tab === "all" ? entries : entries.filter((e) => `${e.type}s` === tab || (tab === "actions" && e.type === "action"));
+  // A tab that has no results any more (the term changed) falls back to "Tudo" instead of staying empty.
+  const activeTab: Tab = tab !== "all" && counts[tab] === 0 ? "all" : tab;
+  const shown = activeTab === "all" ? entries : entries.filter((e) => `${e.type}s` === activeTab || (activeTab === "actions" && e.type === "action"));
   const current = shown[Math.min(active, Math.max(shown.length - 1, 0))];
 
   useEffect(() => setActive(0), [term, tab]);
@@ -109,12 +111,17 @@ export function SearchPanel() {
     if (current) {document.getElementById(`search-hit-${current.key}`)?.scrollIntoView({ block: "nearest" });}
   }, [current?.key]);
 
-  const open = (entry: Entry) => {
+  const open = (entry: Entry, newTab = false) => {
+    if (newTab && entry.type !== "action") {
+      const path = entry.type === "post" ? `/posts/${entry.slug}` : entry.type === "project" ? `/projetos/${entry.slug}` : `/?label=${encodeURIComponent(entry.name)}`;
+      window.open(path, "_blank", "noopener");
+      return;
+    }
     closeSearch();
     if (entry.type === "post") {void navigate({ to: "/posts/$slug", params: { slug: entry.slug }, search: {} });}
     else if (entry.type === "project") {void navigate({ to: "/projetos/$slug", params: { slug: entry.slug }, search: {} });}
     else if (entry.type === "label") {void navigate({ to: "/", search: { label: entry.name } });}
-    else {void navigate({ to: "/escrever" });}
+    else {void navigate({ to: "/escrever", search: { assunto: term } });}
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -123,11 +130,11 @@ export function SearchPanel() {
       if (shown.length === 0) {return;}
       setActive((i) => (event.key === "ArrowDown" ? Math.min(i + 1, shown.length - 1) : Math.max(i - 1, 0)));
     } else if (event.key === "Enter" && current) {
-      open(current);
+      open(current, event.ctrlKey || event.metaKey);
     } else if (event.key === "Tab") {
       event.preventDefault();
       const enabled = TABS.filter(([id]) => id === "all" || counts[id] > 0).map(([id]) => id);
-      const at = enabled.indexOf(tab);
+      const at = enabled.indexOf(activeTab);
       setTab(enabled[(at + (event.shiftKey ? -1 : 1) + enabled.length) % enabled.length] ?? "all");
     }
   };
@@ -177,13 +184,13 @@ export function SearchPanel() {
           <button
             key={id}
             type="button"
-            aria-pressed={tab === id}
+            aria-pressed={activeTab === id}
             disabled={id !== "all" && counts[id] === 0}
             onClick={() => setTab(id)}
-            className={`mr-[18px] flex h-10 items-center gap-1.5 border-0 border-b-2 bg-transparent px-1 text-[13px] ${tab === id ? "border-b-signal text-foreground" : "text-dim border-b-transparent"} disabled:text-faint disabled:cursor-default`}
+            className={`mr-[18px] flex h-10 items-center gap-1.5 border-0 border-b-2 bg-transparent px-1 text-[13px] ${activeTab === id ? "border-b-signal text-foreground" : "text-dim border-b-transparent"} disabled:text-faint disabled:cursor-default`}
           >
             {label}
-            <span className={`rounded-full px-[7px] text-[11px] leading-[18px] ${tab === id ? "bg-callout-line text-signal-softer" : "bg-[#222] text-dim"}`}>{ready ? counts[id] : 0}</span>
+            <span className={`rounded-full px-[7px] text-[11px] leading-[18px] ${activeTab === id ? "bg-callout-line text-signal-softer" : "bg-[#222] text-dim"}`}>{ready ? counts[id] : 0}</span>
           </button>
         ))}
         <span className="flex-1" />

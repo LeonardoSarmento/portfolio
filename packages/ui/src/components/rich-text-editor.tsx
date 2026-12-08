@@ -172,14 +172,40 @@ export function RichTextEditor({
     }
   }, [editor, value]);
 
-  // A controlled parent may start in the visual mode with a text the visual mode cannot keep.
+  // A controlled parent moves the mode by props, not through `switchMode`, so the same rules run
+  // here: entering the visual mode reloads the text (a Markdown edit must not be lost) and a text
+  // the visual mode cannot keep sends the parent back to Markdown.
+  const lastControlled = React.useRef<Mode | undefined>(undefined);
+  const reverted = React.useRef(false);
   React.useEffect(() => {
-    if (controlledMode === "visual" && !opensVisually) {
-      onModeChange?.("markdown");
+    if (controlledMode === undefined) {return;}
+    const before = lastControlled.current;
+    lastControlled.current = controlledMode;
+    if (controlledMode !== "visual") {
+      // The move to Markdown that this effect itself asked for keeps its explanation on screen.
+      if (reverted.current) {
+        reverted.current = false;
+        return;
+      }
+      if (before !== undefined) {setNotice(null);}
+      return;
     }
-    // Only at the start: later mode changes go through switchMode.
+    if (!survivesTheEditor(value)) {
+      setNotice(
+        before === undefined
+          ? "Este texto tem partes que o modo visual não preserva. Edite em Markdown."
+          : "Este texto tem partes que o modo visual não preserva. Continue em Markdown.",
+      );
+      lastControlled.current = "markdown";
+      reverted.current = true;
+      onModeChange?.("markdown");
+      return;
+    }
+    setNotice(null);
+    if (before !== undefined && editor) {loadText(editor, value);}
+    // `value` and `editor` are read at the moment the mode changes, not on every keystroke.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [controlledMode]);
 
   const switchMode = (next: Mode) => {
     if (next === mode) {
