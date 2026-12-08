@@ -1,10 +1,12 @@
 import { postSlug } from "@portfolio/api/schemas/post";
+import { readingMinutes } from "@portfolio/ui/lib/markdown-outline";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { BotAvatar } from "@/components/bot-avatar";
 import { Inbox } from "@/components/inbox";
 import { MarkdownBody } from "@/components/markdown";
 import { NotFound } from "@/components/not-found";
+import { PostOutline } from "@/components/post-outline";
 import { AUTHOR_NAME, dayOf, isNotFound, listPostsOptions, postOptions, usePost } from "@/lib/posts";
 
 export const Route = createFileRoute("/posts/$slug")({
@@ -54,10 +56,12 @@ function PostPage() {
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{AUTHOR_NAME}</p>
           <p className="text-muted-foreground text-xs tabular-nums">
-            para: você · {dayOf(post.publishedAt)}
+            para: você · {dayOf(post.publishedAt)} ·{" "}
+            <span data-testid="reading-time">{readingMinutes(post.body)} min de leitura</span>
           </p>
         </div>
       </div>
+      <PostOutline body={post.body} />
       <MarkdownBody>{post.body}</MarkdownBody>
     </Inbox>
   );
