@@ -1,26 +1,47 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
+import { BotAvatar } from "@/components/bot-avatar";
 import { BottomNav, MenuButton } from "@/components/mobile-nav";
 import { FilterSheet } from "@/components/mobile-sheets";
 import type { Sort } from "@/components/mobile-sheets";
 import { ICON, PathIcon } from "@/components/path-icon";
 import { EmptyListState, btnGhost } from "@/components/states";
+import { SwipeRow } from "@/components/swipe-row";
+import { archive, toggleStar, unarchive, useOnline, useTriage } from "@/lib/list-state";
 import { mockAttachments } from "@/lib/mock";
-import { usePosts } from "@/lib/posts";
+import { listPostsOptions, usePosts } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
 import { useReadSlugs } from "@/lib/read-state";
 import { useDrawerOpen } from "@/lib/drawer";
 import { useHelpOpen } from "@/lib/help-panel";
 import { openSearch, useSearchOpen } from "@/lib/search-panel";
 import { shortDay } from "@/lib/dates";
+import { useTRPC } from "@/utils/trpc";
 
 const chip = "border-line-3 text-soft rounded-full border px-2 py-px text-[11px] whitespace-nowrap";
 
 /** One row of the list (design 01 / 07): sender and date, subject, preview, labels and attachments. */
-function Row({ post, selected, unread, label, bottomNav }: { post: Post; selected: boolean; unread: boolean; label?: string; bottomNav?: boolean }) {
+function Row({
+  post,
+  selected,
+  unread,
+  label,
+  bottomNav,
+  offline,
+  saved,
+}: {
+  post: Post;
+  selected: boolean;
+  unread: boolean;
+  label?: string;
+  bottomNav?: boolean;
+  offline?: boolean;
+  saved?: boolean;
+}) {
   const attachments = mockAttachments(post.slug).length;
   return (
     <Link
@@ -29,7 +50,9 @@ function Row({ post, selected, unread, label, bottomNav }: { post: Post; selecte
       search={{ label }}
       aria-current={selected ? "page" : undefined}
       data-unread={unread || undefined}
-      className={`border-line flex flex-col gap-1 border-b px-4 py-4 md:py-3.5 ${
+      className={`border-line flex flex-col gap-1 px-4 py-4 max-md:border-b-0 md:border-b md:py-3.5 ${
+        offline && !saved ? "opacity-55" : ""
+      } ${
         selected ? "bg-selected border-l-signal border-l-[3px]" : "hover:[@media(hover:hover)]:bg-row-hover"
       }`}
     >
@@ -40,6 +63,13 @@ function Row({ post, selected, unread, label, bottomNav }: { post: Post; selecte
       </div>
       <div className="min-w-0 truncate font-semibold">{post.subject}</div>
       <div className={`text-dim line-clamp-2 leading-normal [overflow-wrap:anywhere] ${bottomNav ? "text-[13px]" : "text-xs"}`}>{post.preview}</div>
+      {offline ? (
+        <div className="text-dim mt-0.5 flex items-center gap-1.5 text-xs md:hidden">
+          <span className={`size-1.5 rounded-full ${saved ? "bg-signal" : "bg-faint"}`} />
+          {saved ? "salvo" : "não baixado"}
+          {saved ? null : <span className="text-faint">· Precisa de conexão</span>}
+        </div>
+      ) : null}
       {post.labels.length > 0 || attachments > 0 ? (
         <div className="mt-0.5 flex items-center gap-1.5 md:flex">
           {post.labels.slice(0, 3).map((l) => (
@@ -76,6 +106,7 @@ export function Inbox({
 }) {
   const { data: posts } = usePosts();
   const read = useReadSlugs();
+  const triage = useTriage();
   const labels = [...new Set(posts.flatMap((p) => p.labels))];
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [term, setTerm] = useState("");
@@ -85,10 +116,45 @@ export function Inbox({
 
   const needle = term.trim().toLowerCase();
   const data = posts
+    .filter((p) => !triage.isArchived(p.slug))
     .filter((p) => (label ? p.labels.includes(label) : true))
     .filter((p) => (unreadOnly ? !read.has(p.slug) : true))
     .filter((p) => (needle ? `${p.subject} ${p.preview}`.toLowerCase().includes(needle) : true));
   const navigate = useNavigate();
+  const router = useRouter();
+  const online = useOnline();
+  const [undo, setUndo] = useState<string | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(undoTimer.current), []);
+  const doArchive = (slug: string) => {
+    archive(slug);
+    setUndo(slug);
+    clearTimeout(undoTimer.current);
+    undoTimer.current = setTimeout(() => setUndo(null), 5000);
+  };
+
+  // Pull to refresh (board 43): a finger at the top of the list pulls it down and lets go.
+  const [pull, setPull] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const pullStart = useRef<{ x: number; y: number; vertical: boolean | null } | null>(null);
+  const pullRef = useRef(0);
+  const queryClient = useQueryClient();
+  const trpc = useTRPC();
+  const setPullBoth = (v: number) => {
+    pullRef.current = v;
+    setPull(v);
+  };
+  const list = useRef<HTMLUListElement>(null);
+  const PULL_AT = 64;
+  const refresh = async () => {
+    setRefreshing(true);
+    // The loader only reads the cache (60 s fresh), so the list query itself has to be refetched.
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: listPostsOptions(trpc).queryKey }).then(() => router.invalidate()),
+      new Promise((r) => setTimeout(r, 900)),
+    ]);
+    setRefreshing(false);
+  };
 
   // The list only sorts, so it is a plain sort, not a table (docs: decision 16, ADR 0018).
   const rows = [...data]
@@ -124,7 +190,7 @@ export function Inbox({
     <div className="font-ui flex h-full min-h-0 text-sm">
       <section
         aria-label="Lista de posts"
-        className={`border-line min-w-0 flex-none flex-col border-r md:flex md:w-[340px] ${reading ? "hidden" : "flex w-full"}`}
+        className={`border-line relative min-w-0 flex-none flex-col border-r md:flex md:w-[340px] ${reading ? "hidden" : "flex w-full"}`}
       >
         {/* desktop header */}
         <header className="border-line hidden items-center gap-2 border-b px-4 py-3.5 md:flex">
@@ -174,11 +240,22 @@ export function Inbox({
           </label>
         </div>
         <div className="px-4 pb-2.5 md:hidden">
-          <button type="button" onClick={openSearch} className="border-line-2 bg-field text-dim flex h-11 w-full items-center gap-2 rounded-xl border px-3 text-left text-base">
+          <button
+            type="button"
+            onClick={openSearch}
+            disabled={!online}
+            className="border-line-2 bg-field text-dim flex h-11 w-full items-center gap-2 rounded-xl border px-3 text-left text-base"
+          >
             <PathIcon d={ICON.search} strokeWidth={2} />
-            Buscar em tudo
+            {online ? "Buscar em tudo" : "Busca indisponível sem conexão"}
           </button>
         </div>
+        {!online ? (
+          <div role="status" className="bg-warn-bg border-warn-line text-warn-soft mx-4 mb-2.5 flex items-center gap-2.5 rounded-[10px] border px-3 py-2.5 text-[13px] leading-snug md:hidden">
+            <PathIcon d="M3 3l18 18M7 18a5 5 0 01-.5-9.9A6 6 0 0116 7M19 18a4 4 0 00.6-7.9" size={18} strokeWidth={2} />
+            <span className="flex-1">Sem conexão. Mostrando o que está salvo neste aparelho.</span>
+          </div>
+        ) : null}
 
         {/* label chips */}
         <div className="no-scrollbar border-line flex gap-1.5 overflow-x-auto border-b px-4 pb-3 md:py-2.5 max-md:gap-2 max-md:border-b-0 max-md:pt-1">
@@ -200,7 +277,39 @@ export function Inbox({
           ))}
         </div>
 
-        <ul className="border-line max-md:border-t min-h-0 flex-1 overflow-y-auto">
+        {refreshing || pull > 0 ? (
+          <div
+            aria-live="polite"
+            className="bg-side border-line text-soft flex shrink-0 items-center justify-center gap-3 overflow-hidden border-b text-sm md:hidden"
+            style={{ height: refreshing ? 76 : Math.min(pull, 76), transition: pullStart.current === null ? "height 200ms cubic-bezier(.23,1,.32,1)" : "none" }}
+          >
+            <BotAvatar size={40} state={refreshing ? "working" : "idle"} />
+            {refreshing ? "Atualizando…" : pull >= PULL_AT ? "Solte para atualizar" : "Puxe para atualizar"}
+          </div>
+        ) : null}
+        <ul
+          ref={list}
+          onTouchStart={(e) => {
+            if (online && !refreshing && (list.current?.scrollTop ?? 1) <= 0) {pullStart.current = { x: e.touches[0]!.clientX, y: e.touches[0]!.clientY, vertical: null };}
+          }}
+          onTouchMove={(e) => {
+            const s = pullStart.current;
+            if (s === null) {return;}
+            const dx = e.touches[0]!.clientX - s.x;
+            const dy = e.touches[0]!.clientY - s.y;
+            if (s.vertical === null && Math.hypot(dx, dy) > 8) {s.vertical = dy > 0 && Math.abs(dy) > Math.abs(dx);}
+            if (!s.vertical) {return;}
+            setPullBoth(dy > 0 ? dy * 0.5 : 0);
+          }}
+          onTouchEnd={() => {
+            if (pullStart.current === null) {return;}
+            pullStart.current = null;
+            const fire = pullRef.current >= PULL_AT;
+            setPullBoth(0);
+            if (fire) {void refresh();}
+          }}
+          className="border-line max-md:border-t min-h-0 flex-1 overflow-y-auto overscroll-y-contain"
+        >
           {rows.length === 0 ? (
             <li>
               <EmptyListState
@@ -215,12 +324,44 @@ export function Inbox({
               />
             </li>
           ) : null}
-          {rows.map((row) => (
+          {rows.map((row, i) => (
             <li key={row.id}>
-              <Row post={row.original} selected={row.original.slug === slug} unread={!read.has(row.original.slug)} label={label} bottomNav />
+              <div className="md:hidden">
+                <SwipeRow
+                  starred={triage.isStarred(row.original.slug)}
+                  onStar={() => toggleStar(row.original.slug)}
+                  onArchive={() => doArchive(row.original.slug)}
+                >
+                  <Row
+                    post={row.original}
+                    selected={false}
+                    unread={!read.has(row.original.slug)}
+                    label={label}
+                    bottomNav
+                    offline={!online}
+                    saved={i < 2}
+                  />
+                </SwipeRow>
+              </div>
+              <div className="max-md:hidden">
+                <Row post={row.original} selected={row.original.slug === slug} unread={!read.has(row.original.slug)} label={label} />
+              </div>
             </li>
           ))}
         </ul>
+        {undo ? (
+          <div role="status" className="bg-snack border-line-3 absolute inset-x-3 bottom-[88px] z-10 flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-sm shadow-[0_12px_30px_rgba(0,0,0,.5)] md:hidden">
+            <span className="text-signal-soft flex"><PathIcon d={ICON.archive} size={18} strokeWidth={2} /></span>
+            <span className="flex-1">Post arquivado</span>
+            <button
+              type="button"
+              onClick={() => { unarchive(undo); setUndo(null); }}
+              className="text-signal-soft min-h-11 px-2 font-semibold"
+            >
+              Desfazer
+            </button>
+          </div>
+        ) : null}
         <div className="md:hidden">
           <BottomNav />
         </div>

@@ -37,6 +37,12 @@
   --cta: #2e7d32;
   --callout: #0b1f12;
   --callout-line: #14532d;
+  --warn: #fbbf24;
+  --warn-soft: #fcd34d;
+  --warn-bg: #2a2108;
+  --warn-line: #6b5410;
+  --archive-bg: #14532d;
+  --snack: #1f1f1f;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -167,6 +173,12 @@
   --color-cta: var(--cta);
   --color-callout: var(--callout);
   --color-callout-line: var(--callout-line);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-line: var(--warn-line);
+  --color-archive-bg: var(--archive-bg);
+  --color-snack: var(--snack);
 }
 
 @layer base {

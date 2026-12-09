@@ -9,6 +9,7 @@ import { ICON, PathIcon } from "@/components/path-icon";
 import { authClient } from "@/lib/auth-client";
 import { longDay } from "@/lib/dates";
 import { mockAttachments, mockCoverText } from "@/lib/mock";
+import { archive, toggleStar, unarchive, useTriage } from "@/lib/list-state";
 import { markRead } from "@/lib/read-state";
 import { setViewAsAuthor, useViewAsAuthor } from "@/lib/view-as";
 import { ABOUT } from "@/lib/about";
@@ -67,7 +68,13 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
   const { data: session } = authClient.useSession();
   const viewAsAuthor = useViewAsAuthor();
   const isAuthor = Boolean(session) || viewAsAuthor;
-  const [starred, setStarred] = useState(false);
+  const triage = useTriage();
+  const starred = triage.isStarred(post.slug);
+  const archiveThis = () => {
+    archive(post.slug);
+    toast.success("Post arquivado", { action: { label: "Desfazer", onAction: () => unarchive(post.slug) } });
+    void navigate({ to: "/", search: {} });
+  };
   const day = dayOf(post.publishedAt);
   const outline = outlineOf(post.body).filter((i) => i.depth === 2);
   const active = useActiveHeading(outline.map((i) => i.id));
@@ -94,13 +101,13 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
           <span aria-hidden="true">/</span>
           <span className="text-foreground truncate">{shortTitle(post.subject)}</span>
         </span>
-        <button type="button" aria-label="Favoritar" aria-pressed={starred} onClick={() => setStarred((v) => !v)} className={iconButton}>
+        <button type="button" aria-label="Favoritar" aria-pressed={starred} onClick={() => toggleStar(post.slug)} className={iconButton}>
           <PathIcon d={ICON.star} fill={starred ? "currentColor" : "none"} className={starred ? "text-signal" : ""} />
         </button>
         <button type="button" aria-label="Copiar link" onClick={copyLink} className={iconButton}>
           <PathIcon d={ICON.link} />
         </button>
-        <button type="button" aria-label="Arquivar" onClick={() => toast.success("Arquivado (simulado)")} className={iconButton}>
+        <button type="button" aria-label="Arquivar" onClick={archiveThis} className={iconButton}>
           <PathIcon d={ICON.archive} />
         </button>
         {isAuthor ? (
@@ -201,7 +208,7 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
       {/* phone footer */}
       <footer className="border-line bg-side mt-auto flex gap-2.5 border-t px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:hidden">
         <Link to="/contato" data-press className="bg-cta flex h-12 flex-1 items-center justify-center rounded-[10px] font-semibold text-white active:scale-[0.97]">Responder</Link>
-        <button type="button" onClick={() => toast.success("Arquivado (simulado)")} className="border-line-3 text-foreground flex h-12 flex-1 items-center justify-center rounded-[10px] border active:scale-[0.97]">Arquivar</button>
+        <button type="button" onClick={archiveThis} className="border-line-3 text-foreground flex h-12 flex-1 items-center justify-center rounded-[10px] border active:scale-[0.97]">Arquivar</button>
       </footer>
     </>
   );

@@ -52,6 +52,10 @@ As pranchas têm link direto no formato `…/JPWTuBYvmQ64tcoMNMoS41#artboard-<No
 | 17 · Avatar | `components/bot-avatar.tsx` e `/design/avatar` | — | — |
 | 18 · Movimento | `/design/movimento` | — | a tabela é texto; o app segue as regras |
 | 19 · Pior caso | `/design/pior-caso` | os dados extremos | — |
+| 41 · Lista, deslizar para agir | `components/swipe-row.tsx`, `components/inbox.tsx` (só toque; mesmos atos no painel de leitura) | favoritar e arquivar (`lib/list-state.ts`, em memória) | — |
+| 42 · Lista, arquivado com desfazer | `components/inbox.tsx` (aviso por 5 s) | o arquivamento | desfazer vale só para o último arquivado enquanto o aviso está aberto |
+| 43 · Lista, puxar para atualizar | `components/inbox.tsx` (refaz a consulta da lista) | — | — |
+| 44 · Lista, sem conexão | `components/inbox.tsx`, `useOnline` em `lib/list-state.ts` | “salvo” nas duas primeiras linhas | não há cache offline de verdade (sem service worker); falta a seção “Salvos para ler offline” |
 
 ## Antes de publicar
 
