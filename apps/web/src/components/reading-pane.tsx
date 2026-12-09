@@ -1,7 +1,7 @@
 import { toast } from "@portfolio/ui/components/toast";
 import { outlineOf, readingMinutes } from "@portfolio/ui/lib/markdown-outline";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { BotAvatar } from "@/components/bot-avatar";
 import { MarkdownBody } from "@/components/markdown";
@@ -11,6 +11,7 @@ import { longDay } from "@/lib/dates";
 import { mockAttachments, mockCoverText } from "@/lib/mock";
 import { archive, toggleStar, unarchive, useTriage } from "@/lib/list-state";
 import { markRead } from "@/lib/read-state";
+import { readerVars, useReaderPrefs } from "@/lib/reader-prefs";
 import { setViewAsAuthor, useViewAsAuthor } from "@/lib/view-as";
 import { ABOUT } from "@/lib/about";
 import { AUTHOR_NAME, dayOf } from "@/lib/posts";
@@ -41,6 +42,39 @@ function useActiveHeading(ids: Array<string>) {
     return () => observer.disconnect();
   }, [ids.join("|")]);
   return active;
+}
+
+/**
+ * Reading progress (board 45): the thin bar at the top of the phone screen follows the scroll of
+ * <main>. It owns its state, so a scroll re-renders only this bar, never the post (and its
+ * highlighted code); one update per frame.
+ */
+function ProgressBar({ scope, reset }: { scope: React.RefObject<HTMLElement | null>; reset: string }) {
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    const el = scope.current?.closest("main");
+    if (!el) {return;}
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = el.scrollHeight - el.clientHeight;
+      setProgress(max > 0 ? Math.min(1, el.scrollTop / max) : 0);
+    };
+    const onScroll = () => {
+      if (frame === 0) {frame = requestAnimationFrame(update);}
+    };
+    update();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [scope, reset]);
+  return (
+    <div aria-hidden="true" className="bg-line h-[3px]">
+      <div className="bg-signal h-full rounded-r-sm" style={{ width: `${progress * 100}%` }} />
+    </div>
+  );
 }
 
 /** The "Ver como" switch (Visitante / Autor): a 200 ms pill slides between two 72 px segments. */
@@ -79,6 +113,9 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
   const outline = outlineOf(post.body).filter((i) => i.depth === 2);
   const active = useActiveHeading(outline.map((i) => i.id));
   const attachments = mockAttachments(post.slug);
+  const prefs = useReaderPrefs();
+
+  const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => markRead(post.slug), [post.slug]);
 
@@ -93,7 +130,7 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
   const go = (slug?: string) => slug && void navigate({ to: "/posts/$slug", params: { slug }, search: {} });
 
   return (
-    <>
+    <div ref={root} className="flex min-h-full shrink-0 flex-col">
       {/* desktop toolbar */}
       <div className="border-line text-dim hidden items-center gap-1.5 border-b px-5 py-2 text-[13px] md:flex">
         <span className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -120,22 +157,24 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
         <span className="flex-none text-xs whitespace-nowrap">J ↓ &nbsp; K ↑ &nbsp; Esc</span>
       </div>
 
-      {/* phone header */}
-      <header className="border-line flex items-center gap-1 border-b px-2 py-2.5 md:hidden">
+      {/* phone header: stays on top while the post scrolls, with the reading progress above it */}
+      <div className="bg-background sticky top-0 z-10 md:hidden">
+      <ProgressBar scope={root} reset={post.slug} />
+      <header className="border-line flex items-center gap-1 border-b px-2 py-2.5">
         <Link to="/" search={{}} aria-label="Voltar para a caixa de entrada" className="flex size-11 items-center justify-center">
           <PathIcon d="M15 5l-7 7 7 7" size={22} strokeWidth={2} />
         </Link>
-        <span className="text-dim flex-1 text-[13px]">Posts</span>
-        <button type="button" aria-label="Post anterior" disabled={!prev} onClick={() => go(prev)} className="flex size-11 items-center justify-center disabled:opacity-40">
-          <PathIcon d="M6 15l6-6 6 6" size={20} strokeWidth={2} />
-        </button>
-        <button type="button" aria-label="Próximo post" disabled={!next} onClick={() => go(next)} className="flex size-11 items-center justify-center disabled:opacity-40">
-          <PathIcon d="M6 9l6 6 6-6" size={20} strokeWidth={2} />
-        </button>
-        <Link to="." search={{ acoes: true }} aria-label="Mais ações" className="flex size-11 items-center justify-center">
+        <Link to="." search={(prev) => ({ label: prev.label, painel: "sumario" })} aria-label="Abrir o sumário" className="text-soft flex min-h-11 min-w-0 flex-1 items-center truncate px-2 text-[13px]">
+          <span className="truncate">{shortTitle(post.subject)}…</span>
+        </Link>
+        <Link to="." search={(prev) => ({ label: prev.label, painel: "texto" })} aria-label="Ajustar texto" className="flex size-11 items-center justify-center text-[15px] font-semibold">
+          Aa
+        </Link>
+        <Link to="." search={(prev) => ({ label: prev.label, acoes: true })} aria-label="Mais ações" className="flex size-11 items-center justify-center">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
         </Link>
       </header>
+      </div>
 
       <div className="flex items-start gap-10 px-[18px] py-5 md:px-10 md:pt-6 md:pb-10">
         <article className="min-w-0 max-w-[700px] flex-1">
@@ -164,7 +203,9 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
             </span>
           </div>
 
-          <MarkdownBody variant="inbox">{post.body}</MarkdownBody>
+          <div style={readerVars(prefs)}>
+            <MarkdownBody variant="inbox">{post.body}</MarkdownBody>
+          </div>
 
           <div className="border-line mt-8 hidden items-center gap-3.5 rounded-[14px] border p-[18px] md:flex">
             <BotAvatar size={48} mood="happy" still />
@@ -206,10 +247,18 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
       </div>
 
       {/* phone footer */}
-      <footer className="border-line bg-side mt-auto flex gap-2.5 border-t px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:hidden">
+      <footer className="border-line bg-side sticky bottom-0 mt-auto flex gap-2.5 border-t px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:hidden">
+        <button type="button" aria-label="Post anterior" disabled={!prev} onClick={() => go(prev)} className="border-line-3 flex size-12 flex-none items-center justify-center rounded-[10px] border disabled:opacity-40">
+          <PathIcon d="M6 15l6-6 6 6" size={20} strokeWidth={2} />
+        </button>
         <Link to="/contato" data-press className="bg-cta flex h-12 flex-1 items-center justify-center rounded-[10px] font-semibold text-white active:scale-[0.97]">Responder</Link>
-        <button type="button" onClick={archiveThis} className="border-line-3 text-foreground flex h-12 flex-1 items-center justify-center rounded-[10px] border active:scale-[0.97]">Arquivar</button>
+        <button type="button" aria-label="Próximo post" disabled={!next} onClick={() => go(next)} className="border-line-3 flex size-12 flex-none items-center justify-center rounded-[10px] border disabled:opacity-40">
+          <PathIcon d="M6 9l6 6 6-6" size={20} strokeWidth={2} />
+        </button>
+        <button type="button" aria-label="Arquivar" onClick={archiveThis} className="border-line-3 flex size-12 flex-none items-center justify-center rounded-[10px] border active:scale-[0.97]">
+          <PathIcon d={ICON.archive} size={20} />
+        </button>
       </footer>
-    </>
+    </div>
   );
 }

@@ -1,10 +1,10 @@
 import { toast } from "@portfolio/ui/components/toast";
 import { outlineOf, readingMinutes } from "@portfolio/ui/lib/markdown-outline";
-import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
 
 import { BottomSheet } from "@/components/bottom-sheet";
 import { PathIcon } from "@/components/path-icon";
+import { archive, toggleStar, unarchive, useTriage } from "@/lib/list-state";
 import { longDay } from "@/lib/dates";
 import { mockAttachments } from "@/lib/mock";
 import { dayOf } from "@/lib/posts";
@@ -16,8 +16,9 @@ const square = "bg-[#1f1f1f] border-line-2 flex size-14 items-center justify-cen
 type Post = { slug: string; subject: string; body: string; labels: Array<string>; publishedAt: string | null };
 
 /** Design 13: the "⋯" sheet of the phone reading screen. */
-export function ActionsSheet({ open, onClose, post, onAttachments }: { open: boolean; onClose: () => void; post: Post; onAttachments: () => void }) {
-  const [starred, setStarred] = useState(false);
+export function ActionsSheet({ open, onClose, post, onAttachments, onPanel }: { open: boolean; onClose: () => void; post: Post; onAttachments: () => void; onPanel: (p: "sumario" | "texto" | "compartilhar") => void }) {
+  const navigate = useNavigate();
+  const starred = useTriage().isStarred(post.slug);
   const attachments = mockAttachments(post.slug).length;
   const sections = outlineOf(post.body).filter((i) => i.depth === 2);
   const label = post.labels[0];
@@ -30,18 +31,6 @@ export function ActionsSheet({ open, onClose, post, onAttachments }: { open: boo
     }
     onClose();
   };
-  const share = async () => {
-    if (typeof navigator.share === "function") {
-      try {
-        await navigator.share({ title: post.subject, url: window.location.href.replace(/[?&]acoes=true/, "") });
-      } catch {
-        // The person closed the share dialog: nothing to report.
-      }
-      onClose();
-    } else {
-      await copy();
-    }
-  };
   return (
     <BottomSheet open={open} onClose={onClose} label="Ações do post">
       <div className="border-line mb-4 flex items-center gap-3 border-b pb-4">
@@ -52,16 +41,16 @@ export function ActionsSheet({ open, onClose, post, onAttachments }: { open: boo
         </div>
       </div>
       <div className="mb-[18px] grid grid-cols-4 gap-2">
-        <button type="button" onClick={share} className={squareLabel}>
+        <button type="button" onClick={() => onPanel("compartilhar")} className={squareLabel}>
           <span className={square}><PathIcon d="M4 12v8h16v-8M12 3v13M7 8l5-5 5 5" size={22} /></span>Compartilhar
         </button>
         <button type="button" onClick={copy} className={squareLabel}>
           <span className={square}><PathIcon d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1" size={22} /></span>Copiar link
         </button>
-        <button type="button" onClick={() => { setStarred((v) => !v); }} aria-pressed={starred} className={squareLabel}>
+        <button type="button" onClick={() => toggleStar(post.slug)} aria-pressed={starred} className={squareLabel}>
           <span className={square}><PathIcon d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z" size={22} fill={starred ? "currentColor" : "none"} className={starred ? "text-signal" : ""} /></span>Favoritar
         </button>
-        <button type="button" onClick={() => { toast.success("Arquivado (simulado)"); onClose(); }} className={squareLabel}>
+        <button type="button" onClick={() => { archive(post.slug); toast.success("Post arquivado", { action: { label: "Desfazer", onAction: () => unarchive(post.slug) } }); onClose(); void navigate({ to: "/", search: {} }); }} className={squareLabel}>
           <span className={square}><PathIcon d="M3 4h18v5H3zM5 9v10h14V9M10 13h4" size={22} /></span>Arquivar
         </button>
       </div>
@@ -70,14 +59,14 @@ export function ActionsSheet({ open, onClose, post, onAttachments }: { open: boo
           <PathIcon d="M21 12l-9 9a6 6 0 01-9-9l9-9a4 4 0 016 6l-9 9a2 2 0 01-3-3l8-8" size={20} className="text-dim" />
           <span className="flex-1">Ver anexos</span><span className="text-dim text-[13px]">{attachments}</span>
         </button>
-        <a href={sections[0] ? `#${sections[0].id}` : "#"} onClick={onClose} className={`${act} border-line border-b`}>
+        <button type="button" onClick={() => onPanel("sumario")} className={`${act} border-line w-full border-b text-left`}>
           <PathIcon d="M4 6h16M4 12h10M4 18h7" size={20} className="text-dim" />
           <span className="flex-1">Ir para seção</span><span className="text-dim text-[13px]">{sections.length}</span>
-        </a>
-        <div className={`${act} border-line border-b`}>
+        </button>
+        <button type="button" onClick={() => onPanel("texto")} className={`${act} border-line w-full border-b text-left`}>
           <PathIcon d="M4 7h16M7 7v12M17 7v12M4 19h16" size={20} className="text-dim" />
-          <span className="flex-1">Tamanho do texto</span><span className="text-dim text-[13px]">Médio</span>
-        </div>
+          <span className="flex-1">Ajustar texto</span>
+        </button>
         {label ? (
           <Link to="/" search={{ label }} onClick={onClose} className={act}>
             <PathIcon d="M3 12V3h9l9 9-9 9z" size={20} className="text-dim" />

@@ -81,6 +81,19 @@ a[data-press] {
   line-height: 1.75;
   color: var(--body-text);
 }
+/* Phone only: the reader's own font, size and spacing (board 46). */
+@media (max-width: 47.99rem) {
+  .inbox-prose {
+    font-family: var(--reader-font, var(--font-serif));
+    font-size: var(--reader-size, 15px);
+    line-height: var(--reader-leading, 1.75);
+  }
+  /* The sticky header (bar + 66 px) must not cover the heading a jump lands on. */
+  main .inbox-prose h2,
+  main .inbox-prose h3 {
+    scroll-margin-top: 84px;
+  }
+}
 .inbox-prose h2,
 .inbox-prose h3 {
   font-family: var(--font-display);

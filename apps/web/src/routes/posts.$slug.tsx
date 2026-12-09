@@ -4,18 +4,21 @@ import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { AttachmentSheet } from "@/components/attachment-sheet";
 import { Inbox } from "@/components/inbox";
 import { ActionsSheet } from "@/components/mobile-sheets";
+import { ShareSheet, TextSheet, TocSheet } from "@/components/reader-sheets";
 import { NotFound } from "@/components/not-found";
 import { ReadingPane } from "@/components/reading-pane";
 import { mockAttachments } from "@/lib/mock";
 import { isNotFound, listPostsOptions, postOptions, usePost, usePosts } from "@/lib/posts";
 
-type Search = { label?: string; anexo?: string; acoes?: true };
+type Panel = "sumario" | "texto" | "compartilhar";
+type Search = { label?: string; anexo?: string; acoes?: true; painel?: Panel };
 
 export const Route = createFileRoute("/posts/$slug")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     label: typeof s.label === "string" ? s.label : undefined,
     anexo: typeof s.anexo === "string" ? s.anexo : undefined,
     acoes: s.acoes === true || s.acoes === "true" ? true : undefined,
+    painel: s.painel === "sumario" || s.painel === "texto" || s.painel === "compartilhar" ? s.painel : undefined,
   }),
   loader: async ({ context, params }) => {
     const { queryClient, trpc } = context;
@@ -52,7 +55,7 @@ function PostNotFound() {
 
 function PostPage() {
   const { slug } = Route.useParams();
-  const { label, anexo, acoes } = Route.useSearch();
+  const { label, anexo, acoes, painel } = Route.useSearch();
   const navigate = useNavigate();
   const { data: post } = usePost(slug);
   const { data: list } = usePosts();
@@ -63,7 +66,7 @@ function PostPage() {
   const next = at >= 0 && at < order.length - 1 ? order[at + 1] : undefined;
   const close = () => void navigate({ to: ".", search: { label }, replace: true });
   return (
-    <Inbox label={label} slug={slug} panelOpen={Boolean(anexo) || acoes === true}>
+    <Inbox label={label} slug={slug} panelOpen={Boolean(anexo) || acoes === true || Boolean(painel)}>
       <ReadingPane
         post={post}
         prev={prev}
@@ -71,7 +74,10 @@ function PostPage() {
         onAttachment={(name) => void navigate({ to: ".", search: { label, anexo: name } })}
       />
       <AttachmentSheet slug={slug} name={anexo} onClose={close} onSelect={(name) => void navigate({ to: ".", search: { label, anexo: name }, replace: true })} />
-      <ActionsSheet open={acoes === true} onClose={close} post={post} onAttachments={() => { const first = mockAttachments(slug)[0]; if (first) {void navigate({ to: ".", search: { label, anexo: first.name } });} }} />
+      <TocSheet open={painel === "sumario"} onClose={close} body={post.body} />
+      <TextSheet open={painel === "texto"} onClose={close} />
+      <ShareSheet open={painel === "compartilhar"} onClose={close} title={post.subject} path={`/posts/${slug}`} />
+      <ActionsSheet open={acoes === true} onClose={close} onPanel={(p) => void navigate({ to: ".", search: { label, painel: p }, replace: true })} post={post} onAttachments={() => { const first = mockAttachments(slug)[0]; if (first) {void navigate({ to: ".", search: { label, anexo: first.name } });} }} />
     </Inbox>
   );
 }

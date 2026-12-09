@@ -67,7 +67,7 @@ try {
   console.log("lista e leitura compartilham o estado");
   await go("/posts/wordle", hasText("Wordle"));
   await sleep(600);
-  await evaluate(`[...document.querySelectorAll('footer button')].find((x) => x.innerText.trim() === 'Arquivar').click()`);
+  await evaluate(`[...document.querySelectorAll('footer button')].find((x) => x.getAttribute('aria-label') === 'Arquivar').click()`);
   await sleep(800);
   check("arquivar na leitura volta à lista sem o post", (await evaluate(`location.pathname`)) === "/" && !(await evaluate(`!!document.querySelector('section[aria-label="Lista de posts"] [class~="md:hidden"] a[href="/posts/wordle"]')`)));
   await go("/", hasText("Caixa de entrada"));

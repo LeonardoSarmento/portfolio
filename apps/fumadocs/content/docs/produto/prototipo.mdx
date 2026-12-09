@@ -56,6 +56,9 @@ As pranchas têm link direto no formato `…/JPWTuBYvmQ64tcoMNMoS41#artboard-<No
 | 42 · Lista, arquivado com desfazer | `components/inbox.tsx` (aviso por 5 s) | o arquivamento | desfazer vale só para o último arquivado enquanto o aviso está aberto |
 | 43 · Lista, puxar para atualizar | `components/inbox.tsx` (refaz a consulta da lista) | — | — |
 | 44 · Lista, sem conexão | `components/inbox.tsx`, `useOnline` em `lib/list-state.ts` | “salvo” nas duas primeiras linhas | não há cache offline de verdade (sem service worker); falta a seção “Salvos para ler offline” |
+| 45 · Leitura, sumário | `components/reader-sheets.tsx` (`TocSheet`, `?painel=sumario`), barra de progresso e cabeçalho fixo em `components/reading-pane.tsx` | minutos por seção (divisão do texto) | — |
+| 46 · Leitura, ajustar texto | `TextSheet` (`?painel=texto`), `lib/reader-prefs.ts` (localStorage, só no celular) | — | — |
+| 47 · Leitura, compartilhar | `ShareSheet` (`?painel=compartilhar`), aberta pelo “Compartilhar” das ações | — | “Compartilhar…” só onde o navegador oferece `navigator.share` |
 
 ## Antes de publicar
 

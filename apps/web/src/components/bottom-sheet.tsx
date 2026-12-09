@@ -8,6 +8,8 @@ import type { ReactNode } from "react";
  */
 export function BottomSheet({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const openRef = useRef(open);
+  openRef.current = open;
   useEffect(() => {
     const el = dialog.current;
     if (!el) {return;}
@@ -31,7 +33,9 @@ export function BottomSheet({ open, onClose, label, children }: { open: boolean;
     <dialog
       ref={dialog}
       aria-label={label}
-      onClose={onClose}
+      // Only a close the person made (Esc, backdrop): when the parent already set `open` to false
+      // the close is its own, and calling onClose would undo whatever it navigated to meanwhile.
+      onClose={() => openRef.current && onClose()}
       onClick={(event) => {
         if (event.target === dialog.current) {onClose();}
       }}
