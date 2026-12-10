@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { BotAvatar } from "@/components/bot-avatar";
+import { FirstVisitSheets } from "@/components/first-visit-sheets";
 import { BottomNav, MenuButton } from "@/components/mobile-nav";
 import { FilterSheet } from "@/components/mobile-sheets";
 import type { Sort } from "@/components/mobile-sheets";
@@ -366,6 +367,7 @@ export function Inbox({
           <BottomNav />
         </div>
       </section>
+      <FirstVisitSheets />
       <FilterSheet
         open={filters}
         onClose={() => setFilters(false)}

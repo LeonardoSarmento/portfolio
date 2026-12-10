@@ -5,7 +5,7 @@ import { AttachmentSheet } from "@/components/attachment-sheet";
 import { Inbox } from "@/components/inbox";
 import { ActionsSheet } from "@/components/mobile-sheets";
 import { ShareSheet, TextSheet, TocSheet } from "@/components/reader-sheets";
-import { NotFound } from "@/components/not-found";
+import { PostNotFound as PostMissing } from "@/components/not-found";
 import { ReadingPane } from "@/components/reading-pane";
 import { mockAttachments } from "@/lib/mock";
 import { isNotFound, listPostsOptions, postOptions, usePost, usePosts } from "@/lib/posts";
@@ -48,7 +48,7 @@ function PostNotFound() {
   const { label } = Route.useSearch();
   return (
     <Inbox label={label} slug={slug}>
-      <NotFound title="Post não encontrado" hint="Esse post não existe ou foi removido." />
+      <PostMissing title="Post não encontrado" hint="O endereço pode ter mudado, ou o post virou rascunho." />
     </Inbox>
   );
 }

@@ -8,6 +8,8 @@ import { TRPCClientError } from "@trpc/client";
 import { useId, useState } from "react";
 
 import { BotAvatar } from "@/components/bot-avatar";
+import { PathIcon } from "@/components/path-icon";
+import { clearQueue, enqueueMessage, useQueuedMessage } from "@/lib/contact-queue";
 import { SendErrorBanner } from "@/components/states";
 import { useTRPC } from "@/utils/trpc";
 
@@ -49,6 +51,7 @@ export function ContactForm() {
   const [failed, setFailed] = useState(false);
   const send = useMutation(trpc.contact.send.mutationOptions());
   const navigate = useNavigate();
+  const queued = useQueuedMessage();
   // Esc closes the window: with focus inside it here, outside it through the inbox's own Esc key.
   const close = () => void navigate({ to: "/", search: {} });
   const ids = { to: useId() };
@@ -62,6 +65,13 @@ export function ContactForm() {
       try {
         setFailed(false);
         const { from: _from, ...message } = value;
+        // No connection: keep the message and send it when the page is back online (board 52).
+        if (!navigator.onLine) {
+          enqueueMessage(message);
+          // The text now lives in the queue; the form is cleared so it does not offer a second send.
+          form.reset();
+          return;
+        }
         await send.mutateAsync(message);
         setSent(true);
       } catch (error) {
@@ -98,7 +108,23 @@ export function ContactForm() {
           <Link to="/" search={{}} className="text-dim text-xs">Esc para fechar</Link>
         </header>
 
-        {sent ? (
+        {queued ? (
+          <div aria-live="polite" className="flex flex-col items-center gap-4 px-6 py-10 text-center">
+            <BotAvatar size={112} state="waiting" />
+            <h3 className="font-display m-0 text-[28px] leading-tight font-extrabold">Na fila para enviar</h3>
+            <p className="text-dim m-0 max-w-[300px] text-[15px] leading-relaxed">Sem conexão agora. Mandamos a mensagem assim que voltar, com o site aberto.</p>
+            <div className="border-warn-line bg-warn-bg flex w-full flex-col gap-1.5 rounded-[14px] border px-4 py-3.5 text-left">
+              <div className="text-warn-soft flex items-center gap-2 text-xs font-semibold">
+                <PathIcon d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2" size={14} strokeWidth={2.4} />Aguardando conexão · 1 na fila
+              </div>
+              <div className="truncate font-semibold">{queued.subject}</div>
+            </div>
+            <div className="mt-1.5 flex w-full flex-col gap-2.5">
+              <Link to="/" search={{}} className="bg-cta flex h-[52px] items-center justify-center rounded-[10px] text-base font-semibold text-white active:scale-[0.97]">Voltar à caixa de entrada</Link>
+              <button type="button" onClick={clearQueue} className="border-line-3 text-foreground h-[52px] rounded-[10px] border bg-transparent text-base active:scale-[0.97]">Cancelar envio</button>
+            </div>
+          </div>
+        ) : sent ? (
           <div aria-live="polite" className="px-[18px] py-14 text-center">
             <div className="mb-3 flex justify-center"><BotAvatar size={84} state="done" /></div>
             <h3 className="font-display m-0 mb-1.5 text-lg font-extrabold">Mensagem enviada</h3>

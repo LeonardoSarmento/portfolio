@@ -6,9 +6,11 @@ import { HeadContent, Outlet, Scripts, createRootRouteWithContext } from "@tanst
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
+import { ContactQueueFlusher } from "../components/contact-queue-flusher";
 import { MobileDrawer, MobileTopBar } from "../components/mobile-nav";
 import { AppSidebar } from "../components/sidebar";
 import { GlobalShortcuts } from "../components/global-shortcuts";
+import { SessionExpiredSheet } from "../components/session-expired-sheet";
 import { SearchPanel } from "../components/search-panel";
 
 import appCss from "../index.css?url";
@@ -62,6 +64,8 @@ function RootDocument() {
         <MobileDrawer />
         <GlobalShortcuts />
         <SearchPanel />
+        <ContactQueueFlusher />
+        <SessionExpiredSheet />
         <Toaster />
         <TanStackRouterDevtools position="bottom-left" />
         <ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />

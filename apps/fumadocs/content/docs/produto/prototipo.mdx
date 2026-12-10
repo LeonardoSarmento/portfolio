@@ -59,6 +59,11 @@ As pranchas têm link direto no formato `…/JPWTuBYvmQ64tcoMNMoS41#artboard-<No
 | 45 · Leitura, sumário | `components/reader-sheets.tsx` (`TocSheet`, `?painel=sumario`), barra de progresso e cabeçalho fixo em `components/reading-pane.tsx` | minutos por seção (divisão do texto) | — |
 | 46 · Leitura, ajustar texto | `TextSheet` (`?painel=texto`), `lib/reader-prefs.ts` (localStorage, só no celular) | — | — |
 | 47 · Leitura, compartilhar | `ShareSheet` (`?painel=compartilhar`), aberta pelo “Compartilhar” das ações | — | “Compartilhar…” só onde o navegador oferece `navigator.share` |
+| 48 · Primeira visita, dicas de gestos | `components/first-visit-sheets.tsx`, `lib/first-visit.ts` (uma vez por aparelho, em `localStorage`; só no celular) | — | — |
+| 49 · Instalar como app | `FirstVisitSheets` (depois das dicas, só no Safari do iPhone/iPad fora do app instalado) | — | o desenho promete posts salvos sem conexão, mas não há cache offline: o texto não diz isso; sem manifesto nem service worker, só os passos de “Adicionar à Tela de Início” |
+| 50 · Post não encontrado | `components/not-found.tsx` (`PostNotFound`, com “Recentes” no celular), `routes/posts.$slug.tsx` | — | título mantido “Post não encontrado” (as provas conferem esse texto); o cabeçalho com voltar do desenho é o do app |
+| 51 · Autor, sessão expirada | `components/session-expired-sheet.tsx`, `lib/session-expired.ts` (acionado por qualquer UNAUTHORIZED nas consultas e mutações, `router.tsx`) | — | ao navegar para uma tela do autor sem sessão o app redireciona ao login, como antes; a folha só aparece quando a sessão acaba com a página aberta. Não há cópia local do rascunho: o texto diz que o que já foi salvo continua no servidor |
+| 52 · Contato, na fila sem conexão | `components/contact-form.tsx`, `lib/contact-queue.ts`, `components/contact-queue-flusher.tsx` (uma mensagem na fila, em `localStorage`; envia ao voltar a conexão) | — | só envia com o site aberto: sem service worker não há envio com o app fechado, e o texto diz “com o site aberto” |
 
 ## Antes de publicar
 

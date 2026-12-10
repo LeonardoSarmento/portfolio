@@ -34,7 +34,8 @@ async function waitFor(url, tries = 120) {
   throw new Error(`Timed out waiting for ${url}`);
 }
 
-export async function openBrowser({ baseUrl, outDir, name }) {
+/** `firstVisit: true` keeps the phone tips (boards 48-49) pending; otherwise they count as already seen. */
+export async function openBrowser({ baseUrl, outDir, name, firstVisit = false }) {
   mkdirSync(outDir, { recursive: true });
   const port = 9500 + Math.floor(Math.random() * 400);
   const process_ = spawn(
@@ -89,6 +90,11 @@ export async function openBrowser({ baseUrl, outDir, name }) {
       .result.value;
   await send("Page.enable");
   await send("Runtime.enable");
+  if (!firstVisit) {
+    await send("Page.addScriptToEvaluateOnNewDocument", {
+      source: "try { localStorage.setItem(\"seen:tips\", \"1\"); localStorage.setItem(\"seen:install\", \"1\"); } catch {}",
+    });
+  }
 
   return {
     send,

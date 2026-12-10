@@ -1,5 +1,5 @@
 import type { AppRouter } from "@portfolio/api/routers/index";
-import { QueryCache, QueryClient } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { createTRPCClient, httpBatchLink, TRPCClientError } from "@trpc/client";
@@ -9,6 +9,7 @@ import { toast } from "@portfolio/ui/components/toast";
 import Loader from "./components/loader";
 import { NotFound } from "./components/not-found";
 import { RouteError } from "./components/route-error";
+import { noteSessionExpired } from "./lib/session-expired";
 import { startAgentBridge } from "./lib/agent";
 import { ENV } from "./env.public";
 import { routeTree } from "./routeTree.gen";
@@ -24,6 +25,8 @@ function createQueryClient() {
   return new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
+        // On the phone the ended session has its own sheet (board 51), not a toast.
+        if (noteSessionExpired(error) && typeof window !== "undefined" && window.matchMedia("(max-width: 47.99rem)").matches) {return;}
         // The server sanitizes its own errors (ADR 0027); a network failure has no `data` and its
         // raw message ("Failed to fetch") means nothing to a visitor.
         const message =
@@ -40,6 +43,7 @@ function createQueryClient() {
         });
       },
     }),
+    mutationCache: new MutationCache({ onError: (error) => void noteSessionExpired(error) }),
     // "always": do not pause requests while the browser reports offline. A paused query shows an
     // endless spinner; trying and failing lets the error state (with "try again") appear instead.
     defaultOptions: {
