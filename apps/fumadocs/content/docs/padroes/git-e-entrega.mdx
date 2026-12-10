@@ -8,9 +8,12 @@ icon: GitBranch
 
 | Branch | Papel |
 | --- | --- |
-| `main` | Versão publicada |
-| `develop` (opcional) | Integração, se o time precisar de uma branch antes da `main` |
-| `feat/…`, `fix/…`, `docs/…` | Trabalho curto, aberto a partir da `v2` e devolvido a ela |
+| `main` | Produção (PROD). Só recebe código vindo da `staging` |
+| `staging` | Homologação (HML). Recebe da `develop`; é onde se valida antes de produção |
+| `develop` | Integração. Agrega o trabalho antes de ir para a `staging` |
+| `feat/…`, `fix/…`, `docs/…` | Trabalho curto, aberto a partir da `develop` e devolvido a ela por pull request |
+
+O código sobe em um sentido só: `feat/…` → `develop` → `staging` → `main`. Não abra pull request de uma branch de trabalho direto para `staging` ou `main`. Correção urgente em produção (`hotfix`) sai da `main`, volta para ela e depois é levada de volta para `staging` e `develop` para elas não ficarem para trás.
 
 ## Commits
 
@@ -26,7 +29,12 @@ tipo(escopo): descrição curta no imperativo, minúscula, sem ponto
 | `fix` | Correção de defeito |
 | `refactor` | Muda a estrutura sem mudar o comportamento |
 | `docs` | Só documentação |
-| `chore` | Dependências, configuração, tarefas de manutenção |
+| `perf` | Melhora desempenho sem mudar o comportamento |
+| `test` | Só testes (e2e) |
+| `build` | Sistema de build e dependências |
+| `ci` | Pipelines e hooks |
+| `chore` | Manutenção que não cabe nos outros |
+| `revert` | Desfaz um commit anterior |
 
 Exemplos do histórico: `feat(games): turned games side menu to carrousel`, `fix(pwa): adjust link paths and adding serviceworker`.
 
@@ -34,6 +42,14 @@ Exemplos do histórico: `feat(games): turned games side menu to carrousel`, `fix
 - **Um assunto por commit.** Se a descrição pede “e”, provavelmente são dois commits.
 - **Nunca commite** `.env`, segredos, `dist`, `.alchemy` ou `.wrangler`. Confira o `git status` antes.
 - Não use `--no-verify` para pular hooks; conserte o que o hook apontou.
+
+### Hooks e versionamento automático
+
+- `commit-msg` roda o `commitlint` (`commitlint.config.mjs`): mensagem fora do formato é recusada. Tipo inválido bloqueia; escopo desconhecido só avisa.
+- `pre-commit` roda `pnpm staged` (lint e formatação só do que está staged), `pnpm check-types` e `pnpm build`. O `check` sozinho não pega tudo; o build pega o que ele deixa passar.
+- Os hooks ficam em `.vite-hooks/` e são instalados sozinhos no `pnpm install` (script `prepare`, `vp config`).
+- O [semantic-release](https://semantic-release.gitbook.io) roda no GitHub Actions a cada push em `main`, `staging` e `develop` (`.github/workflows/cd.yml`, `release.config.cjs`). A `main` publica versão estável (`1.2.0`), a `staging` publica `1.2.0-rc.N` e a `develop` publica `1.2.0-beta.N`. `fix` gera versão *patch*, `feat` gera *minor*, `!` ou `BREAKING CHANGE:` no rodapé gera *major*. Ele cria a release (ou pré-release) na página de Releases do GitHub; não há `CHANGELOG.md` nem commit de release. **Não edite versão à mão**. O pipeline completo está em [CI/CD](/docs/padroes/ci-cd).
+- O título do PR (que vira o commit no *squash*) define a versão, então precisa seguir o formato. Para promover `develop` → `staging` → `main`, use *merge commit* (não *squash*), para preservar os commits convencionais e as versões.
 
 ## Pull requests
 
@@ -59,7 +75,7 @@ Uma tarefa só está pronta quando **cada item** abaixo tem evidência:
 
 Prova é **gerada por script**, não feita à mão:
 
-1. Suba o app (`pnpm --filter web dev:bare`, porta 3001) e rode um script de Playwright que percorre o fluxo.
+1. Escreva (ou estenda) um teste em `e2e/` e rode `pnpm test:e2e`; ele sobe o web sozinho. Veja [Testes e2e](/docs/padroes/testes-e2e).
 2. O script tira capturas de tela (e vídeo, quando o fluxo tem várias telas) e imprime o que verificou (URL final, contagem de elementos, erros de console).
 3. **Abra cada captura** e confira se mostra o que a legenda diz: página certa, sem spinner, sem erro. Uma captura de carregamento **não é prova**.
 4. Para lógica só de servidor, a prova é um teste que exercita o passo.

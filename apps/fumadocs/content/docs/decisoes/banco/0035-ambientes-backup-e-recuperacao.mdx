@@ -16,7 +16,7 @@ O D1 tem **Time Travel** sempre ligado (qualquer minuto dos últimos 30 dias no 
 2. **Time Travel é a rede de segurança:** antes de uma migração destrutiva, anotar o bookmark (`wrangler d1 time-travel info`). A restauração é decisão humana, registrada.
 3. **Exportação periódica** (`wrangler d1 export --remote`) guardada fora do D1 como cópia fria **depois que houver conteúdo que importe** (posts e mensagens). Não bloqueia o início.
 4. **Dados de teste** vêm de uma fábrica em `packages/db/src/testing`, sobre um banco vazio criado pelas migrações.
-5. **Um ambiente de produção e um local** por enquanto; um de homologação só se o deploy automático exigir ([decisões em aberto](/docs/decisoes/em-aberto)).
+5. ~~Um ambiente de produção e um local por enquanto.~~ **Substituído pelo [ADR 0036](/docs/decisoes/produto-e-stack/0036-ci-cd-ambientes-e-agentes):** há homologação (`staging`) e produção, cada uma com o próprio D1.
 6. **Segredos e dados pessoais** do banco não vão para logs; o `evlog` mascara e-mail, e erros do Drizzle omitem parâmetros por padrão (**não** ligar `paramsInErrors` em produção).
 
 ## Alternativas

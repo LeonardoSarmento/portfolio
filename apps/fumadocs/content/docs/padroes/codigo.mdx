@@ -16,6 +16,33 @@ icon: Code
 - Prefira tipos de união literal a `enum`.
 - Datas em texto ISO (`AAAA-MM-DD` ou ISO completo). Formate só na hora de exibir.
 
+## Tipagem de componentes
+
+O tipo das props é a primeira documentação do componente: o editor o mostra no autocomplete e ao passar o mouse. Escreva-o para quem **usa** o componente.
+
+- **Um `type XProps` nomeado**, logo acima do componente, em vez de tipo inline. Não use `React.FC`.
+- **JSDoc em cada prop** que não seja óbvia. Diga o efeito, o valor padrão e quando usar, não repita o nome da prop. Documente também o componente (o que renderiza e atalhos de teclado, se houver).
+- **União literal no lugar de `string`** quando há um conjunto fechado de valores (`"idle" | "busy"`), e template literal para formatos (`` `#${string}` ``). Assim o autocomplete mostra as opções e o compilador recusa o resto.
+- **Combinação impossível não compila.** Se a prop `A` só vale com `B`, use união discriminada (`{ still: true; state?: never } | { still?: false; state?: AvatarState }`). Vários `boolean` que se combinam mal viram uma prop `variant` literal.
+- **Estenda as props nativas** (`React.ComponentProps<"div">`, `Omit` no que você controla) em vez de listar `className`, `id` e `onClick` à mão. Variantes vêm de `VariantProps<typeof variants>`.
+- **Uma fonte única de tipo.** Dados da API vêm do `AppRouter`; formulário, de `z.infer<typeof schema>`; opções, de `as const` e `(typeof LISTA)[number]`. Tabela de configuração por união usa `satisfies Record<Uniao, …>`, que obriga cobrir todos os casos.
+- **Callbacks pelo domínio, não pelo DOM**: `onSelect(slug: string)`, não `onClick(e: MouseEvent)`, quando o chamador só precisa do valor. Props `on*`, handlers internos `handle*`.
+- **`children`** é `ReactNode` por padrão; para um slot específico, use props nomeadas (`header`, `actions`) ou componentes compostos, e diga no JSDoc o que se espera.
+- Exporte o tipo de props só quando alguém de fora precisa; para o resto, `React.ComponentProps<typeof Componente>`.
+
+Exemplo, de `apps/web/src/components/bot-avatar.tsx`:
+
+```tsx
+type BotAvatarProps = {
+  /** Lado em px. O elemento tem tamanho fixo desde o SSR, então não há salto de layout. */
+  size?: number;
+  /** Cor de destaque em hexadecimal (`#rrggbb`). */
+  color?: `#${string}`;
+  /** Nome acessível. Vazio (padrão) marca o avatar como decorativo. */
+  label?: string;
+};
+```
+
 ## Nomes e arquivos
 
 | Coisa | Convenção | Exemplo |

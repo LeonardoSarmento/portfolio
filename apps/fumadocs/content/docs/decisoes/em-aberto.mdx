@@ -26,7 +26,6 @@ Cada item tem uma **recomendação** e o que ela destrava. Quando decidir, mova 
 | 29 | O Alchemy desfaz uma migração que falha no meio? | Verificar com uma migração de teste; manter migrações pequenas ([ADR 0032](/docs/decisoes/banco/0032-migracoes-gerar-e-aplicar)) | Primeiro deploy com migração |
 | 30 | Há uma só cópia física de `drizzle-orm` e do adaptador do Better Auth? | Verificar e unificar ([auditoria AD4](/docs/padroes/db/auditoria)) | Tipos das relações |
 | 31 | Onde guardar a cópia fria do banco (R2, outro) e com que frequência? | Decidir quando houver conteúdo que importe ([ADR 0035](/docs/decisoes/banco/0035-ambientes-backup-e-recuperacao)) | Backup |
-| 32 | Haverá ambiente de homologação? | Não por enquanto: local e produção ([ADR 0035](/docs/decisoes/banco/0035-ambientes-backup-e-recuperacao)) | Deploy automático |
 
 <Callout type="error" title="Item 10 é bloqueio de segurança">
   Enquanto o cadastro estiver aberto, qualquer pessoa cria conta. Resolva antes de qualquer deploy público.

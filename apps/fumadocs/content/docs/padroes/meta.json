@@ -12,7 +12,9 @@
     "auth",
     "api",
     "db",
+    "testes-e2e",
     "git-e-entrega",
+    "ci-cd",
     "escrita-de-docs"
   ]
 }

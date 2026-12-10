@@ -66,10 +66,10 @@ Veja [Padrões de UI](/docs/padroes/ui#adicionar-um-componente).
 
 ```bash
 cd packages/infra && pnpm exec alchemy profile edit   # uma vez, configura as contas
-pnpm deploy
+pnpm run deploy
 ```
 
-Depois do **primeiro** deploy, defina `CORS_ORIGIN` em `apps/server/.env` com a origem do web e implante de novo. Para desmontar: `pnpm destroy`. Detalhes e ressalvas em [Infraestrutura](/docs/arquitetura/infraestrutura#primeiro-deploy).
+Depois do **primeiro** deploy, defina `CORS_ORIGIN` em `apps/server/.env` com a origem do web e implante de novo. Para desmontar: `pnpm run destroy`. Detalhes e ressalvas em [Infraestrutura](/docs/arquitetura/infraestrutura#primeiro-deploy).
 
 ## Problemas comuns
 

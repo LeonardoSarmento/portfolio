@@ -51,9 +51,9 @@ Sem `AXIOM_API_KEY` e `AXIOM_DATASET` o dreno avisa e segue sem enviar (comporta
 ## Primeiro deploy
 
 1. Configure as contas dos provedores: `cd packages/infra && pnpm exec alchemy profile edit`.
-2. `pnpm deploy`.
+2. `pnpm run deploy` (sem `run`, o pnpm executa o comando nativo `deploy`).
 3. **Depois do primeiro deploy**, defina `CORS_ORIGIN` em `apps/server/.env` com a origem do web implantado e faça o deploy de novo.
-4. Para desmontar tudo: `pnpm destroy`.
+4. Para desmontar tudo: `pnpm run destroy`.
 
 <Callout type="info">
   Ainda não houve deploy. Os passos acima vêm do assistente de criação do projeto e devem ser confirmados no primeiro deploy real.

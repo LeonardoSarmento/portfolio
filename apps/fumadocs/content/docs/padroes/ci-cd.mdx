@@ -1,0 +1,138 @@
+---
+title: "CI/CD e segurança do repositório"
+description: "Pipelines do GitHub Actions, qualidade, segredos, bots e revisão por agente."
+icon: Workflow
+---
+
+Esta página descreve o que existe em `.github/` e como configurar o GitHub para usá-lo. A decisão está no [ADR 0036](/docs/decisoes/produto-e-stack/0036-ci-cd-ambientes-e-agentes). Os nomes de arquivo abaixo são relativos a `.github/`.
+
+## Pipelines
+
+| Arquivo | Quando roda | O que faz |
+| --- | --- | --- |
+| `workflows/ci.yml` | PR para `develop`, `staging` ou `main` | Chama `_ci.yml` e publica o check agregador `ci-ok` |
+| `workflows/_ci.yml` | Chamado por outros workflows | Lint, formatação, tipos, build, guard de variáveis expostas e checagem de migração |
+| `workflows/pr-title.yml` | PR | Valida o título como Conventional Commit (ele vira o commit do squash) |
+| `workflows/security.yml` | PR, push e toda segunda | `gitleaks` no histórico e `pnpm audit` (aviso) |
+| `workflows/claude-review.yml` | PR | Revisão por agente, só comenta |
+| `workflows/cd.yml` | Push em `develop`, `staging`, `main` | CI, release e, em `staging` e `main`, deploy |
+| `dependabot.yml` | Semanal | PRs de dependência para a `develop` |
+
+| Branch | Release | Deploy |
+| --- | --- | --- |
+| `develop` | `1.2.0-beta.N` | Nenhum |
+| `staging` | `1.2.0-rc.N` | Homologação (stage `staging`) |
+| `main` | `1.2.0` | Produção (stage `production`, com aprovação) |
+
+## Regras dos workflows
+
+- **Uma regra de qualidade, em um lugar:** `_ci.yml`. PR e entrega chamam o mesmo arquivo. Não copie passos.
+- **`permissions:` mínimas** (`contents: read`) no topo de cada workflow; um job pede mais só quando precisa, e só para ele.
+- **Actions fixadas por SHA do commit**, com o comentário da versão. O Dependabot atualiza os SHAs. Nunca use `@main` nem `@latest`.
+- **`concurrency`:** PR cancela a execução anterior; release e deploy **não** cancelam, enfileiram.
+- **`timeout-minutes`** em todo job. `persist-credentials: false` em todo `checkout` que não precisa dar push.
+- **Passos repetidos vão para `actions/setup/action.yml`** (pnpm, Node, `pnpm install --frozen-lockfile`).
+- **Sem segredo em `_ci.yml`**: ele roda em PR. Segredo só em job de deploy, via Environment.
+- Nunca use `pull_request_target` com checkout do código do PR, e nunca interpole texto de PR, issue ou commit em `run:` (`${{ github.event.pull_request.title }}`). Passe por `env:`.
+- Valide com `actionlint` ao editar workflows.
+
+## Qualidade
+
+Um check agregador, **`ci-ok`**, é o único que a proteção de branch exige junto com `title` (do `pr-title.yml`). Adicionar ou renomear jobs não pede mexer na proteção.
+
+| Check | Falha quando |
+| --- | --- |
+| `pnpm lint` | Regra de lint (inclui as fronteiras de importação). A formatação é aplicada no hook `pre-commit` (`vp staged`); o repositório ainda não está todo formatado, por isso não há `fmt --check` global |
+| `scripts/check-conventions.mjs` | Classe Tailwind proibida (`space-*`, cor crua, `100vh`, `transition-all`, `z-50`), página fora do `meta.json`, ADR fora do registro ou duplicado, `.env` versionado, migração existente editada |
+| `pnpm check-types` | Tipo errado; no web também compila |
+| `pnpm build` | Qualquer build quebra |
+| `scripts/check-public-env.mjs` | `VITE_*` sem `@public` ou com nome de segredo; credencial no bundle do cliente |
+| `drizzle-kit check` e `generate` | Histórico de migração inconsistente, ou esquema mudou sem migração |
+| `gitleaks` | Segredo no histórico |
+| Título do PR | Não é Conventional Commit |
+
+`pnpm audit` e o Dependabot **avisam**, não bloqueiam: vulnerabilidade sem correção não pode travar o time.
+
+A suíte e2e roda no job `e2e` de `_ci.yml` (Chromium, 1 worker, relatório como artefato em caso de falha). Veja [Testes e2e](/docs/padroes/testes-e2e).
+
+<Callout type="info" title="O que o repositório privado não tem">
+  `dependency-review-action`, CodeQL e secret scanning com push protection exigem o GitHub Advanced Security em repositório privado. Por isso o template usa `gitleaks` e `pnpm audit`. Se o plano incluir Advanced Security, ative esses três nas configurações do repositório.
+</Callout>
+
+## Segredos e variáveis expostas
+
+O risco específico deste projeto: **tudo com `VITE_` vai para o navegador**.
+
+- Todo `VITE_*` nos `.env.schema` precisa de `@public` e **não pode** ter nome de segredo (`SECRET`, `TOKEN`, `PASSWORD`, `PRIVATE`, `API_KEY`). O guard falha se faltar.
+- No deploy, o guard roda **com os segredos reais no ambiente** e procura o valor de cada um no bundle do cliente. Só o nome não basta: bibliotecas como o `better-auth` citam nomes de variável no cliente.
+- **Segredo só em GitHub Environment**, nunca em segredo de repositório:
+
+| Environment | Revisores | Restrito a | Conteúdo |
+| --- | --- | --- | --- |
+| `staging` | Nenhum | branch `staging` | Segredos e variáveis de homologação |
+| `production` | Obrigatórios | branch `main` | Segredos e variáveis de produção |
+| `ai-review` | Nenhum | branches do repositório | Só `ANTHROPIC_API_KEY` |
+
+| Nome | Tipo | Onde |
+| --- | --- | --- |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | Segredo | `staging`, `production` |
+| `ALCHEMY_PASSWORD`, `BETTER_AUTH_SECRET`, `AUTHOR_EMAIL` | Segredo | `staging`, `production` |
+| `CORS_ORIGIN` | Variável | `staging`, `production` |
+| `ANTHROPIC_API_KEY` | Segredo | `ai-review` |
+
+- **Valores diferentes por ambiente.** O segredo de homologação nunca é o de produção. O token da Cloudflare tem escopo mínimo (Workers e D1 da conta) e um por ambiente, com dono e data de rotação.
+- Nunca imprima segredo em log. Valor derivado de segredo usa `::add-mask::`.
+- PR de fork não recebe segredos; é o comportamento padrão. Não o contorne.
+
+## Configurar o GitHub (uma vez)
+
+Em repositório **privado**, rulesets e Environments com revisores exigem plano pago do GitHub (Pro, Team ou superior).
+
+<Steps>
+<Step>
+Crie as branches `develop` e `staging` a partir da `main`.
+</Step>
+<Step>
+**Settings → Rules → Rulesets → Import a ruleset** e importe `.github/rulesets/protected-branches.json`. Ele protege as três branches: sem force push nem exclusão, PR obrigatório, `ci-ok` e `title` obrigatórios, branch atualizada com a base.
+</Step>
+<Step>
+**Settings → Environments:** crie `staging`, `production` (com você como revisor obrigatório e restrição à `main`) e `ai-review`. Cadastre os segredos e variáveis da tabela acima.
+</Step>
+<Step>
+**Settings → General → Pull Requests:** permita só *squash* para as branches de trabalho e *merge commit* para a promoção, e ative a exclusão automática da branch após o merge. **Settings → Actions → General:** permissão padrão do `GITHUB_TOKEN` em *Read repository contents*.
+</Step>
+<Step>
+**Settings → Advanced Security:** ative o grafo de dependências, os alertas do Dependabot e as atualizações de segurança do Dependabot.
+</Step>
+<Step>
+Instale o app do Claude no repositório (`/install-github-app` no Claude Code) para a revisão por agente.
+</Step>
+</Steps>
+
+O ruleset vem com **zero aprovações obrigatórias**, porque quem trabalha sozinho não consegue aprovar o próprio PR. Com mais pessoas, suba `required_approving_review_count` para 1 e ative `require_code_owner_review` (o `CODEOWNERS` já cobre infra, migrações, auth, `.github/` e as decisões).
+
+## Dependabot
+
+- PRs **semanais** para a `develop`, em commits `build(deps)` e `ci(deps)`, que passam no commitlint e entram no semantic-release.
+- **Ferramentas de desenvolvimento** e **runtime estável** (minor e patch) vêm agrupadas.
+- As bibliotecas **pré-1.0 ou fixadas** ([ADR 0019](/docs/decisoes/produto-e-stack/0019-versoes-pre-1-0-e-skills)) ficam fora do grupo: um PR por biblioteca, para ler as notas e atualizar uma por vez.
+- Sem auto-merge. Todo PR de dependência passa pelo CI e por você.
+
+## Revisão por agente
+
+- O agente roda em todo PR não rascunho, do próprio repositório, e **só comenta**. Não aprova, não edita arquivos, não faz merge. A lista de ferramentas permitidas no workflow (`--allowedTools`) impede escrita.
+- O critério é o `AGENTS.md`. Manter esse arquivo atualizado é manter a revisão correta.
+- Título, descrição e código do PR são **dado não confiável**: o prompt manda tratá-los como tal, mas não confie só nisso. O agente roda sem segredos de deploy e sem acesso a Environments de produção.
+- Não roda em fork nem em PR do Dependabot.
+- Achado do agente não bloqueia o merge. Quem decide é a pessoa que revisa.
+- Para evoluir (`@claude` abrindo PR para a `develop`), mantenha as mesmas barreiras: PR obrigatório, `ci-ok` e CODEOWNERS.
+
+## Estado atual
+
+| Item | Situação |
+| --- | --- |
+| Workflows e `actionlint` | Escritos, `actionlint` sem erros; **não executados** no GitHub |
+| Deploy com Alchemy (`--stage`, `--yes`) | Flags conferidas na CLI; o primeiro deploy real e os nomes exatos das credenciais do provedor (Cloudflare, Axiom) precisam ser confirmados |
+| Estado do Alchemy em CI | `ALCHEMY_PASSWORD` é usado; confirme onde o estado fica guardado antes do primeiro deploy |
+| Revisão por agente | Entradas da action conforme a documentação; confirmar na primeira execução |
+| Suíte e2e no CI | Roda localmente (fumaça do login); o job `e2e` ainda não rodou no GitHub Actions. Fluxos com sessão e servidor ainda não existem |

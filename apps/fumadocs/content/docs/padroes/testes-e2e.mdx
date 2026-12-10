@@ -1,0 +1,131 @@
+---
+title: "Testes e2e (Playwright)"
+description: "Como rodar, escrever e provar fluxos de ponta a ponta com o Playwright."
+icon: FlaskConical
+---
+
+A única forma de teste deste projeto é **e2e**: um navegador real percorrendo um fluxo contra o app rodando. Não há teste unitário "para cobrir" (veja [Git e entrega](/docs/padroes/git-e-entrega#como-provar) e o `AGENTS.md`). O mesmo script serve de teste de regressão e de **prova de entrega**.
+
+## O que existe
+
+| Arquivo | Papel |
+| --- | --- |
+| `playwright.config.ts` | Configuração única, na raiz. Sobe o web sozinho (`webServer`) |
+| `e2e/*.spec.ts` | Os testes. Um arquivo por fluxo ou área |
+| `e2e/smoke.spec.ts` | Fumaça: a página de login renderiza sem erro de página |
+| `test-results/`, `playwright-report/` | Saída (capturas, vídeo, trace, relatório). Fora do Git |
+
+Dois *projects* rodam todo teste: `desktop` (Chrome) e `mobile` (Pixel 7). Isso cobre a regra de mobile de [UI](/docs/padroes/ui) sem escrever nada a mais.
+
+## Primeira vez
+
+```bash
+pnpm install
+pnpm exec playwright install chromium
+```
+
+## Comandos
+
+| Comando | Faz |
+| --- | --- |
+| `pnpm test:e2e` | Roda tudo, sem janela. Sobe o web na 3001 se ele não estiver rodando |
+| `pnpm test:e2e e2e/smoke.spec.ts` | Um arquivo |
+| `pnpm test:e2e -g "login"` | Testes cujo título contém o texto |
+| `pnpm test:e2e --project=desktop` | Só um project |
+| `pnpm test:e2e:ui` | Modo interativo (linha do tempo, locators, reexecução) |
+| `pnpm test:e2e --debug` | Passo a passo com o Inspector |
+| `pnpm test:e2e:report` | Abre o último relatório HTML |
+| `pnpm exec playwright codegen http://localhost:3001` | Grava ações e sugere locators (ponto de partida, nunca o teste final) |
+
+Localmente o servidor é reaproveitado se já estiver rodando (`reuseExistingServer`). No CI ele sempre sobe limpo.
+
+## Como escrever
+
+### Locators: o que o usuário vê
+
+Prefira, nesta ordem: `getByRole` (com `name`), `getByLabel`, `getByText`, `getByTestId`. Evite CSS e XPath: quebram a cada mudança de estilo. `data-testid` é o último recurso, para o que não tem papel nem texto estável.
+
+```ts
+await page.getByRole("button", { name: "Sign In" }).click();
+```
+
+### Asserções que esperam
+
+Use as asserções do `expect(locator)`, que repetem até passar ou estourar o prazo. Não use `waitForTimeout` nem `sleep`.
+
+```ts
+await expect(page.getByRole("heading", { name: "Welcome Back" })).toBeVisible(); // certo
+expect(await page.getByText("Welcome Back").isVisible()).toBe(true); // errado: não espera
+```
+
+### Hidratação
+
+O web renderiza no servidor. Um clique ou tecla antes da hidratação é perdido sem erro. Antes de interagir com um atalho de teclado ou um formulário controlado, espere algo que só existe depois da hidratação (um estado do componente, por exemplo) ou o `networkidle` **da página inicial**, não de cada passo. Origem: [ADR 0007](/docs/decisoes/frontend/0007-bibliotecas-tanstack).
+
+### Isolamento
+
+- Cada teste funciona sozinho, em qualquer ordem, e não depende do que outro deixou.
+- Dados que o teste cria têm nome único (`Date.now()` ou `crypto.randomUUID()`), para a repetição não colidir.
+- Não faça login pela tela em todo teste: veja [Sessão](#sessão).
+
+### Erros de página são falha
+
+Todo teste que visita uma página deve falhar com erro não tratado. O `smoke.spec.ts` mostra o padrão e já pegou um defeito real (SSR lendo `window`):
+
+```ts
+const pageErrors: Array<Error> = [];
+page.on("pageerror", (error) => pageErrors.push(error));
+// ...fluxo...
+expect(pageErrors).toEqual([]);
+```
+
+Erros de rede esperados em desenvolvimento (servidor desligado, Axiom sem chave) **não** são defeito do teste: filtre-os de forma explícita e diga que filtrou. Nunca engula todos.
+
+## Sessão
+
+Toda escrita e todo dado privado exigem sessão **e** ser o autor, conferido no servidor (`AGENTS.md`). Por isso, para cada escrita, prove os três casos:
+
+| Quem | Resultado esperado |
+| --- | --- |
+| Sem sessão | Negado |
+| Outra sessão | Negado |
+| O autor | Aceito |
+
+Padrão recomendado do Playwright: um *project* `setup` faz o login uma vez e salva o estado em `playwright/.auth/` (já no `.gitignore`); os projects de teste o reutilizam por `storageState`. Os casos "sem sessão" usam `test.use({ storageState: { cookies: [], origins: [] } })`.
+
+<Callout type="warn" title="Ainda não exercitado no template">
+  O template só sobe o **web** no e2e. O login real precisa do servidor (porta 3000), de um D1 local e de `AUTHOR_EMAIL` e `BETTER_AUTH_SECRET` de teste. Ao escrever o primeiro fluxo com sessão: acrescente o servidor ao `webServer` (a opção aceita uma lista), crie o usuário autor de teste por um passo de `setup`, e atualize esta página com o que ficou confirmado.
+</Callout>
+
+## Servidor no `webServer`
+
+`webServer` aceita uma lista. Quando o servidor tiver comando de dev sem o Alchemy, a entrada fica assim:
+
+```ts
+webServer: [
+  { name: "server", command: "<comando que sobe a API na 3000>", url: "http://localhost:3000", reuseExistingServer: !CI },
+  { name: "web", command: "pnpm web:dev", url: WEB_URL, env: { VITE_SERVER_URL: SERVER_URL }, reuseExistingServer: !CI },
+],
+```
+
+O web recebe `VITE_SERVER_URL` por `env` porque, sem ela, o cliente tRPC não monta e a página não renderiza (o `.env` não existe no CI).
+
+## Prova
+
+O e2e gera a evidência de "pronto" ([Git e entrega](/docs/padroes/git-e-entrega#como-provar)):
+
+1. O teste tira a captura com `page.screenshot({ path: testInfo.outputPath("nome.png") })` no estado final do fluxo.
+2. **Abra a captura** e confira se mostra o que o nome diz: página certa, sem spinner, sem erro. Uma captura de carregamento não é prova.
+3. O vídeo (`video: "retain-on-failure"`) e o trace só ficam quando o teste falha; para fluxo com várias telas, rode uma vez com `--video=on`.
+4. Escrita: a prova são os três casos da tabela acima, não a captura.
+
+## Quando um teste falha
+
+1. `pnpm test:e2e:report` e abra o trace da falha: ele mostra cada passo, o DOM e a rede.
+2. Reproduza com `pnpm test:e2e:ui` ou `--debug`.
+3. Conserte a causa no app ou no locator. **Nunca** aumente o timeout, adicione `retries`, use `test.skip` ou afrouxe a asserção para ficar verde. Se o teste estiver errado, diga e pergunte.
+4. Teste intermitente é defeito: ache a corrida (quase sempre falta uma espera por asserção, ou hidratação) em vez de repetir.
+
+## CI
+
+O job `e2e` de `_ci.yml` instala o Chromium, roda `pnpm test:e2e` e, se falhar, envia `playwright-report` como artefato (7 dias). No CI: 1 worker, 2 repetições (o trace sai da primeira), `forbidOnly` ligado. Veja [CI/CD](/docs/padroes/ci-cd).

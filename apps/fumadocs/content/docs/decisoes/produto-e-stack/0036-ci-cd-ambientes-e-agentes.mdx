@@ -1,0 +1,39 @@
+---
+title: "0036 · CI/CD, ambientes e agentes"
+description: "Fluxo develop, staging e main, ambientes por branch, qualidade obrigatória, segredos por Environment e revisão por agente."
+icon: Workflow
+---
+
+**Status:** Aceita, ainda não exercitada em um deploy real · **Data:** 2026-12-09 · **Substitui parcialmente:** [0035](/docs/decisoes/banco/0035-ambientes-backup-e-recuperacao) (item 5, "um ambiente de produção e um local")
+
+## Contexto
+
+O repositório é privado e o time usa três branches: `main` (produção), `staging` (homologação) e `develop` (integração antes da staging). Faltavam pipeline, controle de qualidade obrigatório, regra para segredos e um ambiente de homologação. O risco específico da stack é variável `VITE_*` expor dado ao navegador. A decisão sobre ambientes (0035) previa só produção e local.
+
+## Decisão
+
+- **Fluxo único e de sentido único:** `feat/…` → `develop` → `staging` → `main`. Ninguém commita direto nas três.
+- **Ambientes:** `staging` e `main` têm stage próprio no Alchemy (`staging` e `production`), com D1, Worker e segredos separados. `develop` não tem ambiente: só publica pré-release.
+- **Qualidade como barreira:** um check agregador `ci-ok` mais `title` (título do PR como Conventional Commit) são obrigatórios por ruleset. A regra vive em um workflow reutilizável.
+- **Segredos só em GitHub Environment**, com aprovação obrigatória em `production`. O guard `scripts/check-public-env.mjs` falha o CI se um `VITE_*` for sensível ou se o valor de um segredo aparecer no bundle do cliente.
+- **Versão e release automáticos** (semantic-release): `-beta` na `develop`, `-rc` na `staging`, estável na `main`. O histórico de versões é a página de Releases do GitHub; **não há `CHANGELOG.md` nem commit de release**, para o release nunca precisar commitar em branch protegida nem gerar divergência entre as branches.
+- **Dependabot** semanal para a `develop`, sem auto-merge; bibliotecas pré-1.0 ou fixadas em PR individual (ADR 0019).
+- **Revisão por agente, somente leitura:** comenta em PR com base no `AGENTS.md`; não aprova, não edita, não faz merge.
+- **Repositório privado:** `gitleaks` e `pnpm audit` no lugar do dependency-review, do CodeQL e do secret scanning, que exigem Advanced Security.
+
+## Alternativas
+
+- **`@semantic-release/git` com `CHANGELOG.md`:** descartada. Exige que o release commite na branch protegida (precisa de um app ou token com bypass) e o commit de release teria de voltar de `main` para `develop`.
+- **Segredos de repositório em vez de Environments:** descartada. Não há aprovação nem separação entre homologação e produção.
+- **Auto-merge de dependências:** descartada por enquanto; com a stack ainda pré-1.0 cada atualização pede leitura.
+- **Agente que também abre PR (`@claude`):** adiada. Começa só revisando.
+- **CodeQL e dependency-review:** aguardam plano com Advanced Security.
+
+## Consequências
+
+- Há três cadeias de segredo (`staging`, `production`, `ai-review`) para manter e rotacionar.
+- A homologação gera custo e uma superfície a mais (outro D1, outro Worker, outro dataset no Axiom).
+- O primeiro deploy real precisa confirmar: estado do Alchemy em CI, credenciais do provedor Axiom, e se `--stage` e `--yes` bastam sem perfil local. Corrija esta ADR (ou crie uma nova) com o que for visto.
+- Quem trabalha sozinho não aprova o próprio PR; o ruleset começa com zero aprovações e deve subir com o time.
+- O título do PR passa a definir a versão: título errado, versão errada.
+- Detalhes e configuração: [CI/CD e segurança do repositório](/docs/padroes/ci-cd).
