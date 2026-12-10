@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Proof for the About page, against the REAL local stack. Nothing is invented: facts the author has
-// not given show as [PLACEHOLDER]. Screenshots go to proof/sobre/; open each PNG before claiming "done".
+// Proof for the About page, against the REAL local stack. The facts come from the author's own site
+// (lib/about.ts); what they have not given yet (availability, response time, résumé) still shows as
+// [PLACEHOLDER], never an invented value. Screenshots go to proof/sobre/; open each PNG before claiming "done".
 //
 //   node scripts/prove-sobre.mjs            (set EDGE_PATH to your Edge/Chrome binary if needed)
 import { setTimeout as sleep } from "node:timers/promises";
@@ -23,14 +24,23 @@ try {
   await go("/sobre", hasText("Oi, eu sou o Leonardo"));
   await sleep(700); // let the entrance finish before capturing
   const page = await text();
-  check("título, disponibilidade e seções", page.includes("Oi, eu sou o Leonardo") && page.includes("Disponível para") && page.includes("No que trabalho") && page.includes("Ferramentas") && page.includes("Trajetória"));
+  check("título, disponibilidade e seções", page.includes("Oi, eu sou o Leonardo") && page.includes("Disponível para") && page.includes("No que trabalho") && page.includes("Ferramentas") && page.includes("Trajetória") && page.includes("Vamos conversar?"));
+  check("a apresentação e a trajetória são as do autor", page.includes("Instituto SENAI de Tecnologia") && ["IEL", "FAPES", "XP Educação", "Faculdade UCL"].every((t) => page.includes(t)));
+  check("a experiência é calculada (N+ anos)", /[0-9]+[+] anos/.test(page));
+  check("os trabalhos em destaque são projetos reais", await evaluate(`[...document.querySelectorAll('section[aria-label="Trabalhos em destaque"] a[href^="/projetos/"]')].length === 2`));
   check("as ferramentas do site aparecem", ["TanStack", "TypeScript", "Hono", "Cloudflare"].every((t) => page.includes(t)));
-  check("o que falta aparece como [PLACEHOLDER], não inventado", (await evaluate(`document.querySelectorAll('[data-placeholder]').length`)) >= 5);
-  check("link sem endereço não vira link", await evaluate(`![...document.querySelectorAll('main a')].some((a) => /GitHub|LinkedIn|currículo/i.test(a.textContent))`));
+  check("o que ainda falta aparece como [PLACEHOLDER], não inventado", (await evaluate(`document.querySelectorAll('[data-placeholder]').length`)) >= 3 && page.includes("[TIPO DE TRABALHO]") && page.includes("[PRAZO]"));
+  check("os contatos levam aos endereços reais, com rel seguro", await evaluate(`(() => { const a = (t) => [...document.querySelectorAll('footer a')].find((x) => x.textContent.includes(t)); return a('GitHub')?.href === 'https://github.com/LeonardoSarmento' && a('LinkedIn')?.href === 'https://linkedin.com/in/leonardo-araujo-sarmento' && a('Instagram')?.href === 'https://instagram.com/leonardo.a.sarmento' && a('Gmail')?.href.startsWith('mailto:') && a('GitHub').rel.includes('noopener'); })()`));
+  check("o currículo, que ainda não existe, não vira link", await evaluate(`![...document.querySelectorAll('main a')].some((a) => /currículo/i.test(a.textContent))`));
   check("o avatar grande (112 px) está na página", await evaluate(`[...document.querySelectorAll('main article div')].some((d) => d.getBoundingClientRect().width === 112 && d.getBoundingClientRect().height === 112 && d.childElementCount > 0)`));
   check("a assinatura está presente", page.includes("Leonardo Sarmento"));
   check("o título da página é Sobre", (await evaluate(`document.title`)) === "Sobre");
   await shot("1-sobre-desktop");
+  // The whole page, tall enough to show every block (the critique compares this one).
+  await viewport(1360, 2500, false);
+  await sleep(500);
+  await shot("4-sobre-completa");
+  await viewport(1280, 800, false);
 
   console.log("Navegação");
   check("o cabeçalho e a lateral têm o link Sobre", (await evaluate(`[...document.querySelectorAll('a[href="/sobre"]')].length`)) >= 2);

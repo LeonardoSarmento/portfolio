@@ -46,7 +46,7 @@ As pranchas têm link direto no formato `…/JPWTuBYvmQ64tcoMNMoS41#artboard-<No
 | 11 · Histórico de versões | `components/versions-sheet.tsx` | todas as versões e a diferença | o servidor guarda uma cópia só |
 | 12 · Filtros (mobile) | `components/mobile-sheets.tsx` (`FilterSheet`) | “leitura mais curta” ordena pelo tamanho da prévia | — |
 | 13 · Ações (mobile) | `components/mobile-sheets.tsx` (`ActionsSheet`, `?acoes`) | tamanho do texto | — |
-| 14 · Sobre | `components/about-view.tsx`, `lib/about.ts` | todo o texto pessoal, em `[PLACEHOLDER]` | — |
+| 14 · Sobre | `components/about-view.tsx`, `lib/about.ts` (o texto vem do site atual do autor, leosarmento.com: apresentação, formação, experiências, ferramentas e contatos; os projetos em destaque são os dois primeiros de `/projetos`) | o tempo de experiência é calculado a partir de fev 2023 | ainda `[PLACEHOLDER]`: “Disponível para”, “Responde em” e o Currículo (PDF), que o site antigo não traz; sem capa com avatar sobreposto e sem “Fora do código” (não há fotos); as notas de cada ferramenta são do protótipo |
 | 15 · Estados | `components/states.tsx` e `/design/estados` | — | — |
 | 16 · Gaveta | `components/mobile-nav.tsx` | contagem de Arquivo | — |
 | 17 · Avatar | `components/bot-avatar.tsx` e `/design/avatar` | — | — |
@@ -76,7 +76,7 @@ A primeira rodada do [ciclo de crítica visual](/docs/padroes/git-e-entrega#crí
 | 07 · Lista no celular (nota 5 → 7) | feito: título grande, abas Todos/Não lidas/Favoritos (a label ativa aparece ao lado, e as labels ficam na folha de filtros), grupos por data, labels com ponto colorido. Falta: pílula “1 novo post” e miniatura à direita de cada item |
 | 08 · Leitura no celular (nota 5 → 6) | feito: setas ‹ › no rodapé. Falta: barra de progresso no topo (conferir no início da página), ação “compartilhar” direta no cabeçalho (hoje “⋯” abre as ações, que incluem compartilhar), tempo de leitura na linha do autor. O rodapé mantém “Arquivar”, que o desenho não tem e as provas conferem |
 | 12 · Filtros | o desenho usa controles segmentados (Mostrar, Ordenar) e Temas como caixas de seleção |
-| 14 · Sobre | capa com avatar, métricas, “No que trabalho”, “Ferramentas”, “Trabalhos em destaque” e “Vamos conversar?” |
+| 14 · Sobre (nota 3 → 6) | capa com avatar e “Fora do código” (sem fotos); área de mídia nos cards de “Trabalhos em destaque”; o resto da estrutura está feito |
 | 03 · Editor | segunda linha da barra de ferramentas; labels como chips removíveis |
 | 05 · Contato | limite de 4000 caracteres (o desenho diz 2000) |
 | 15b · 404 | texto do desenho (“Este e-mail foi arquivado ou não existe”); mantido “Post não encontrado”, que as provas conferem |
