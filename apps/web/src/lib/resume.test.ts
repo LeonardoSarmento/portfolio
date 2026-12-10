@@ -15,9 +15,13 @@ describe("résumé from the site's own data", () => {
   it("uses standard ATS sections, in order, and the real facts", () => {
     const { markdown } = build();
     const headings = [...markdown.matchAll(/^## (.+)$/gm)].map((m) => m[1]);
-    expect(headings).toEqual(["Resumo profissional", "Competências", "Experiência profissional", "Formação acadêmica", "Projetos"]);
+    expect(headings).toEqual(["Resumo profissional", "Competências", "Experiência profissional", "Formação acadêmica", "Projetos de pesquisa e desenvolvimento", "Projetos pessoais", "Idiomas"]);
     expect(markdown).toContain("# Leonardo Sarmento");
-    expect(markdown).toContain("IEL | Vitória, ES · híbrido | Fev 2024 – Atual");
+    expect(markdown).toContain("Instituto SENAI de Tecnologia – Eficiência Operacional | Abr 2025 – Atual");
+    expect(markdown).toContain("IEL (programa Inova Talentos) | Vitória, ES · híbrido | Mar 2024 – Abr 2025");
+    expect(markdown).toContain("H3AVEN LTDA | 2024 – 2025 | Integrante");
+    expect(markdown).toContain("**Inglês:**");
+    expect(markdown).toContain("LABMATERIAIS | Serra, ES | Fev 2021 – Jun 2021");
     expect(markdown).toContain("leonardo.a.sarmento@gmail.com");
   });
 
@@ -33,15 +37,15 @@ describe("résumé from the site's own data", () => {
       ...ABOUT,
       timeline: [
         ...ABOUT.timeline,
-        { kind: "work" as const, start: "2025-03", end: null, title: "Tech Lead", place: "Acme", location: "Remoto", notes: ["Liderou 5 projetos."] },
+        { kind: "work" as const, start: "2026-01", end: null, title: "Tech Lead", place: "Acme", location: "Remoto", notes: ["Liderou 5 projetos."] },
       ],
     };
     const extra = [...projects, { title: "Projeto Novo", summary: "Algo novo.", date: "2026-01-01", stack: ["Bun"], repo: "https://github.com/x/novo" }];
     const { markdown } = build(about, extra);
     expect(markdown).toContain("### Tech Lead");
     expect(markdown).toContain("### Projeto Novo");
-    // Most recent job first: Tech Lead (2025) before the 2024 one.
-    expect(markdown.indexOf("Tech Lead")).toBeLessThan(markdown.indexOf("IEL |"));
+    // Most recent job first: Tech Lead (2026) before the 2025 one.
+    expect(markdown.indexOf("Tech Lead")).toBeLessThan(markdown.indexOf("Instituto SENAI de Tecnologia – Eficiência Operacional |"));
   });
 
   it("flags what an ATS would trip on", () => {
@@ -62,7 +66,7 @@ describe("résumé PDF", () => {
     expect(pages).toBeLessThanOrEqual(2);
     expect(checks.filter((c) => !c.ok).map((c) => c.id)).toEqual([]);
     const text = await extractPdfText(bytes);
-    for (const word of ["Leonardo Sarmento", "Experiência profissional", "Formação acadêmica", "Desenvolvedor de Software", "leonardo.a.sarmento@gmail.com", "Fev 2024 – Atual"]) {
+    for (const word of ["Leonardo Sarmento", "Experiência profissional", "Formação acadêmica", "Desenvolvedor de Software", "leonardo.a.sarmento@gmail.com", "Abr 2025 – Atual"]) {
       expect(text).toContain(word);
     }
   });

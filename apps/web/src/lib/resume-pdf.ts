@@ -8,9 +8,9 @@ import { isPdfSafe } from "./resume";
 import type { AuditCheck, Block, Resume } from "./resume";
 
 const PAGE = { width: 595.28, height: 841.89 }; // A4, in points
-const MARGIN = { x: 54, top: 54, bottom: 54 };
-const SIZE = { name: 22, headline: 12, body: 10, small: 9.5, section: 11.5 };
-const LEADING = 1.38;
+const MARGIN = { x: 46, top: 44, bottom: 44 };
+const SIZE = { name: 21, headline: 11.5, body: 9.5, small: 9, section: 11 };
+const LEADING = 1.33;
 
 /** What the standard fonts cannot draw becomes "?", so a stray character never aborts the PDF. */
 const safe = (text: string) =>

@@ -25,7 +25,7 @@ try {
   await sleep(700); // let the entrance finish before capturing
   const page = await text();
   check("título, disponibilidade e seções", page.includes("Oi, eu sou o Leonardo") && page.includes("Disponível para") && page.includes("No que trabalho") && page.includes("Ferramentas") && page.includes("Trajetória") && page.includes("Vamos conversar?"));
-  check("a apresentação e a trajetória são as do autor", page.includes("Instituto SENAI de Tecnologia") && ["IEL", "FAPES", "XP Educação", "Faculdade UCL"].every((t) => page.includes(t)));
+  check("a apresentação e a trajetória são as do autor", page.includes("Instituto SENAI de Tecnologia") && ["IEL", "FAPES", "XP Educação", "Faculdade do Centro Leste", "Pesquisa e desenvolvimento", "ArcelorMittal"].every((t) => page.includes(t)));
   check("a experiência é calculada (N+ anos)", /[0-9]+[+] anos/.test(page));
   check("os trabalhos em destaque são projetos reais", await evaluate(`[...document.querySelectorAll('section[aria-label="Trabalhos em destaque"] a[href^="/projetos/"]')].length === 2`));
   check("as ferramentas do site aparecem", ["TanStack", "TypeScript", "Hono", "Cloudflare"].every((t) => page.includes(t)));

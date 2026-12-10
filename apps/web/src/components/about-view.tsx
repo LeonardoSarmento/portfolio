@@ -161,6 +161,19 @@ export function AboutView() {
             </ol>
           </section>
 
+          <section aria-label="Pesquisa e desenvolvimento">
+            <h2 className={section}>Pesquisa e desenvolvimento</h2>
+            <ul className="m-0 grid list-none gap-4 p-0 md:grid-cols-2">
+              {[...ABOUT.rdProjects].sort((a, b) => b.since - a.since).map((project) => (
+                <li key={project.title} className="border-line bg-card flex flex-col gap-1.5 rounded-[14px] border p-4">
+                  <b className="font-display text-[15px] leading-snug font-extrabold">{project.title}</b>
+                  <span className="text-dim text-xs">{[project.client, project.years, project.role].filter(Boolean).join(" · ")}</span>
+                  <span className="text-soft text-[13px] leading-normal">{project.summary}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
           {featured.length > 0 ? (
             <section aria-label="Trabalhos em destaque">
               <div className="mb-4 flex items-baseline">

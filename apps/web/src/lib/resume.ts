@@ -11,7 +11,7 @@ import { formatPeriod } from "./about";
 import type { ABOUT, TimelineItem } from "./about";
 
 export type ResumeSource = {
-  about: Pick<typeof ABOUT, "name" | "role" | "city" | "intro" | "focus" | "availableFor" | "tools" | "timeline" | "links">;
+  about: Pick<typeof ABOUT, "name" | "role" | "city" | "intro" | "focus" | "availableFor" | "tools" | "skills" | "languages" | "rdProjects" | "timeline" | "links">;
   projects: ReadonlyArray<{ title: string; summary: string; date: string; stack: ReadonlyArray<string>; repo?: string; demo?: string }>;
 };
 
@@ -39,8 +39,13 @@ export const SECTION = {
   skills: "Competências",
   experience: "Experiência profissional",
   education: "Formação acadêmica",
-  projects: "Projetos",
+  research: "Projetos de pesquisa e desenvolvimento",
+  projects: "Projetos pessoais",
+  languages: "Idiomas",
 } as const;
+
+/** The résumé is for one or two pages: only the newest personal projects go in (all stay on the site). */
+const MAX_PROJECTS = 3;
 
 const byStartDesc = (a: TimelineItem, b: TimelineItem) => b.start.localeCompare(a.start);
 
@@ -66,11 +71,12 @@ export function buildResume({ about, projects }: ResumeSource): Resume {
     }
   }
 
-  if (about.tools.length > 0) {
-    blocks.push(
-      { type: "section", text: SECTION.skills },
-      { type: "bullet", label: "Tecnologias", text: about.tools.map((tool) => tool.name).join(", ") },
-    );
+  // The author's own list first, then the site's tools that it does not already name ("React" is "React.js").
+  const norm = (name: string) => name.toLowerCase().replace(/\.js$/, "");
+  const named = new Set(about.skills.map(norm));
+  const skills = [...about.skills, ...about.tools.map((tool) => tool.name).filter((name) => !named.has(norm(name)))];
+  if (skills.length > 0) {
+    blocks.push({ type: "section", text: SECTION.skills }, { type: "bullet", label: "Tecnologias", text: skills.join(", ") });
   }
 
   const entries = (kind: TimelineItem["kind"]) => about.timeline.filter((item) => item.kind === kind).sort(byStartDesc);
@@ -89,7 +95,16 @@ export function buildResume({ about, projects }: ResumeSource): Resume {
   addTimeline(SECTION.experience, entries("work"));
   addTimeline(SECTION.education, entries("education"));
 
-  const recent = [...projects].sort((a, b) => b.date.localeCompare(a.date));
+  const research = [...about.rdProjects].sort((a, b) => b.since - a.since);
+  if (research.length > 0) {
+    blocks.push({ type: "section", text: SECTION.research });
+    for (const project of research) {
+      blocks.push({ type: "entry", title: project.title, meta: [project.client, project.years, project.role].filter(Boolean).join(" | ") });
+      blocks.push({ type: "bullet", text: project.summary });
+    }
+  }
+
+  const recent = [...projects].sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX_PROJECTS);
   if (recent.length > 0) {
     blocks.push({ type: "section", text: SECTION.projects });
     for (const project of recent) {
@@ -102,11 +117,18 @@ export function buildResume({ about, projects }: ResumeSource): Resume {
     }
   }
 
+  if (about.languages.length > 0) {
+    blocks.push({ type: "section", text: SECTION.languages });
+    for (const language of about.languages) {
+      blocks.push({ type: "bullet", label: language.name, text: language.level });
+    }
+  }
+
   return {
     name: about.name,
     headline,
     blocks,
-    keywords: [...new Set([...about.tools.map((tool) => tool.name), ...recent.flatMap((project) => project.stack)])],
+    keywords: [...new Set([...skills, ...recent.flatMap((project) => project.stack)])],
   };
 }
 

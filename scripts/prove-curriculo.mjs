@@ -30,10 +30,11 @@ try {
 
   console.log("Markdown na tela");
   const headings = await evaluate(`[...document.querySelectorAll('[data-testid=resume-markdown] h2')].map((h) => h.textContent.trim())`);
-  check("seções padrão de ATS, nesta ordem", JSON.stringify(headings) === JSON.stringify(["Resumo profissional", "Competências", "Experiência profissional", "Formação acadêmica", "Projetos"]));
+  check("seções padrão de ATS, nesta ordem", JSON.stringify(headings) === JSON.stringify(["Resumo profissional", "Competências", "Experiência profissional", "Formação acadêmica", "Projetos de pesquisa e desenvolvimento", "Projetos pessoais", "Idiomas"]));
   check("traz o nome, o e-mail e os links por extenso", ["Leonardo Sarmento", "leonardo.a.sarmento@gmail.com", "linkedin.com/in/leonardo-araujo-sarmento", "github.com/LeonardoSarmento"].every((t) => page.includes(t)));
-  check("traz as experiências do Sobre, a mais recente primeiro, com datas padronizadas", page.indexOf("IEL | Vitória, ES · híbrido | Fev 2024 – Atual") > 0 && page.indexOf("IEL |") < page.indexOf("FAPES |") && page.includes("FAPES | Vitória, ES · híbrido | Fev 2023 – Fev 2024"));
-  check("traz a formação do Sobre", page.includes("Engenharia Civil") && page.includes("Pós-graduação em Arquitetura"));
+  check("traz as experiências do Sobre, a mais recente primeiro, com datas padronizadas", page.indexOf("Instituto SENAI de Tecnologia – Eficiência Operacional | Abr 2025 – Atual") > 0 && page.indexOf("Abr 2025 – Atual") < page.indexOf("Mar 2024 – Abr 2025") && page.indexOf("Mar 2024 – Abr 2025") < page.indexOf("Fev 2023 – Mar 2024"));
+  check("traz a formação do Sobre", page.includes("Engenharia Civil") && page.includes("Especialização em Arquitetura de Software"));
+  check("traz os projetos de P&D e os idiomas do Lattes", ["H3AVEN LTDA", "ArcelorMittal Brasil S.A.", "Binahki", "Coordenador", "Inglês:", "Espanhol:"].every((t) => page.includes(t)));
   check("traz os projetos reais, com endereço por extenso", ["Vários jogos para você se divertir", "games.leosarmento.com", "github.com/LeonardoSarmento/games"].every((t) => page.includes(t)));
   check("sem texto provisório entre colchetes", !/\[[A-ZÀ-Ú][^\]]*\]/.test(await evaluate(`document.querySelector('[data-testid=resume-markdown]').innerText`)));
   check("sem tabela nem imagem no currículo", await evaluate(`document.querySelectorAll('[data-testid=resume-markdown] table, [data-testid=resume-markdown] img').length === 0`));
