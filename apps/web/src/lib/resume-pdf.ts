@@ -108,7 +108,8 @@ export async function buildResumePdf(resume: Resume): Promise<Uint8Array> {
       case "bullet": {
         const indent = 14;
         const label = block.label ? `${safe(block.label)}: ` : "";
-        const lines = wrap(`${label}${block.text}`, regular, SIZE.body, width - indent);
+        // The bold label is wider than the regular font the wrap measures with: keep a margin for it.
+        const lines = wrap(`${label}${block.text}`, regular, SIZE.body, width - indent - (label ? 8 : 0));
         lines.forEach((line, i) => {
           ensure(SIZE.body * LEADING);
           y -= SIZE.body * LEADING;
@@ -144,6 +145,10 @@ export async function buildResumePdf(resume: Resume): Promise<Uint8Array> {
   return doc.save({ useObjectStreams: false });
 }
 
+const WIN_ANSI_HIGH = "€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ";
+/** One WinAnsi byte as the character it draws (bytes 0x80–0x9F differ from Latin-1: "–", "•", "—"…). */
+const fromWinAnsi = (code: number) => (code >= 0x80 && code <= 0x9f ? WIN_ANSI_HIGH[code - 0x80]! : String.fromCharCode(code));
+
 /** Inflates one FlateDecode stream (page content is compressed by pdf-lib). */
 async function inflate(data: Uint8Array): Promise<string> {
   const stream = new Blob([data as BlobPart]).stream().pipeThrough(new DecompressionStream("deflate"));
@@ -162,7 +167,7 @@ export async function extractPdfText(bytes: Uint8Array): Promise<string> {
       const hex = shown[1]!;
       let text = "";
       for (let i = 0; i + 1 < hex.length; i += 2) {
-        text += String.fromCharCode(Number.parseInt(hex.slice(i, i + 2), 16));
+        text += fromWinAnsi(Number.parseInt(hex.slice(i, i + 2), 16));
       }
       out.push(text);
     }

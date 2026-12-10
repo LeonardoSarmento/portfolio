@@ -196,6 +196,7 @@ try {
   check("a prévia mostra o que o agente escreveu", await waitFor(`[...document.querySelectorAll('[data-testid=preview] h1')].some((h) => h.innerText === 'Escrito por um agente')`));
   const saved = await act([{ ref: "Salvar rascunho", action: "press" }]);
   check("o agente salva o rascunho", saved.ok);
+  check("D1: as labels do agente (agente, ui-sdk) foram gravadas", await waitFor(`location.pathname.startsWith('/escrever/')`) && JSON.stringify(JSON.parse(row("feito-por-agente")?.labels ?? "[]").sort()) === JSON.stringify(["agente", "ui-sdk"]));
   check("D1: o rascunho existe com o texto do agente", await waitFor(`location.pathname.startsWith('/escrever/')`) && row("feito-por-agente")?.status === "draft" && String(row("feito-por-agente").body).includes("pela ponte do ui-sdk"));
   await shot("8-agente-escreveu");
 
@@ -226,6 +227,13 @@ try {
   ]);
   check("sem permissão, salvar um post no ar é recusado", !edit.ok && dialog.messages.some((message) => message.includes("Atualiza o post que está no ar")));
   check("D1: o post no ar não mudou", row("feito-por-agente").subject === liveSubject);
+
+  console.log("Desktop estreito (1100 px)");
+  await viewport(1100, 800, false);
+  await go("/escrever", hasText("Editar"));
+  await waitFor(`!!document.querySelector('[role=toolbar]')`);
+  check("a 1100 px o cabeçalho também cabe em uma linha, com os botões à vista", await evaluate(`(() => { const h = document.querySelector('form > header'); const last = [...h.querySelectorAll('button')].at(-1).getBoundingClientRect(); return h.getBoundingClientRect().height < 60 && last.right <= document.documentElement.clientWidth; })()`));
+  await shot("12-editor-1100px");
 
   console.log("Celular estreito (320 px)");
   await viewport(320, 640, true);

@@ -89,10 +89,12 @@ export function AmbientBackground() {
     };
 
     const frame = (now: number) => {
-      S.raf = requestAnimationFrame(frame);
+      // Off screen (or a hidden panel): stop asking for frames; the observer restarts the loop.
+      S.raf = 0;
       if (!S.visible || document.hidden || !fit()) {
         return;
       }
+      S.raf = requestAnimationFrame(frame);
       const t = (now - S.t0) / 1000;
       if (!S.pulse && t >= S.next) {
         spawn(t);
@@ -205,7 +207,7 @@ export function AmbientBackground() {
       S.on = x >= -40 && y >= -40 && x <= S.w + 40 && y <= S.h + 40 ? 1 : 0;
       S.tx = x;
       S.ty = y;
-      if (!S.pin && S.on) {
+      if (S.pin < 0.01 && S.on) {
         S.px = x;
         S.py = y;
       }
@@ -224,13 +226,23 @@ export function AmbientBackground() {
     document.addEventListener("pointerleave", onOut);
     const seen = new IntersectionObserver((entries) => {
       S.visible = entries.at(-1)?.isIntersecting ?? true;
+      if (S.visible && !S.raf) {
+        S.raf = requestAnimationFrame(frame);
+      }
     });
+    const wake = () => {
+      if (!document.hidden && S.visible && !S.raf) {
+        S.raf = requestAnimationFrame(frame);
+      }
+    };
+    document.addEventListener("visibilitychange", wake);
     seen.observe(host);
     S.raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(S.raf);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onOut);
+      document.removeEventListener("visibilitychange", wake);
       seen.disconnect();
     };
   }, []);

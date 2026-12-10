@@ -348,16 +348,16 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
           <button type="button" onClick={() => markSeen("editor-tips")} className="border-callout-line shrink-0 rounded-md border px-2.5 py-1 hover:bg-white/5">Entendi</button>
         </div>
       )}
-      <header className="border-line flex flex-wrap items-center gap-2.5 border-b px-5 py-2.5 xl:flex-nowrap xl:overflow-hidden">
+      <header className="border-line flex flex-wrap items-center gap-2.5 border-b px-5 py-2.5 lg:flex-nowrap lg:overflow-hidden">
         <Link to="/rascunhos" className="text-dim shrink-0 text-[13px] hover:underline">Rascunhos</Link>
-        <span aria-hidden="true" className="text-dim shrink-0">/</span>
-        <span className="max-w-[14rem] min-w-[3rem] shrink truncate text-[13px]" title={subject}>{subject || (post ? "Sem título" : "Novo post")}</span>
-        <span title="Só o autor logado vê o editor e os rascunhos" className="border-line-2 text-dim ml-1.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] whitespace-nowrap">
+        <span aria-hidden="true" className="text-dim shrink-0 max-xl:hidden">/</span>
+        <span className="max-w-[14rem] max-xl:hidden min-w-[3rem] shrink truncate text-[13px]" title={subject}>{subject || (post ? "Sem título" : "Novo post")}</span>
+        <span title="Só o autor logado vê o editor e os rascunhos" className="border-line-2 text-dim ml-1.5 inline-flex shrink-0 items-center max-xl:hidden gap-1.5 rounded-full border px-2 py-0.5 text-[11px] whitespace-nowrap">
           <PathIcon d="M5 11h14v9H5zM8 11V8a4 4 0 018 0v3" size={11} strokeWidth={2} /><span className="max-2xl:sr-only">só autor</span>
         </span>
         <span className="border-line-2 text-dim ml-2 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-xs whitespace-nowrap">
-          <BotAvatar size={18} still />
-          <span role="status" aria-live="polite" data-testid="save-status" className="max-w-[13rem] truncate" title={saveText}>{saveText}</span>
+          <span className="max-xl:hidden"><BotAvatar size={18} still /></span>
+          <span role="status" aria-live="polite" data-testid="save-status" className="max-w-[13rem] truncate max-xl:max-w-[8rem]" title={saveText}>{saveText}</span>
           <button type="button" onClick={() => setVersions(true)} title="Ver histórico de versões" className="hover:text-foreground shrink-0">· Histórico</button>
         </span>
         <span className="min-w-0 flex-1" />
@@ -474,12 +474,14 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
                 value={labelDraft}
                 placeholder={labels.length === 0 ? "ex.: notas, stack" : ""}
                 aria-describedby={errors.labels ? "labels-error" : undefined}
-                onChange={(event) => {
-                  const parts = event.target.value.split(",");
+                onValueChange={(next, details) => {
+                  // An agent that sets the field means the whole list, not one more label.
+                  const base = details.source === "agent" ? [] : labels;
+                  const parts = next.split(",");
                   const typed = parts.pop() ?? "";
                   // A comma closes a label: what came before it becomes a chip.
-                  if (parts.length > 0) {
-                    setLabels(addLabels(labels, splitLabels(parts.join(","))));
+                  if (parts.length > 0 || base !== labels) {
+                    setLabels(addLabels(base, splitLabels(parts.join(","))));
                   }
                   setLabelDraft(typed.replace(/^\s+/, ""));
                   clearError("labels");

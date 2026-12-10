@@ -494,10 +494,6 @@ function FormattingToolbar({ editor, design = false }: { editor: Editor; design?
       ) : null}
       {design ? (
         <>
-          <span className="flex-1" />
-          <span className="text-faint hidden items-center gap-1.5 text-xs md:flex">
-            Digite <kbd className="border-line-3 rounded-[5px] border border-b-2 bg-[#1f1f1f] px-1.5 text-[11px] font-semibold text-soft">/</kbd> para inserir blocos
-          </span>
         </>
       ) : null}
     </Toolbar>

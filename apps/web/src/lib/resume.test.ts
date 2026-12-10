@@ -62,7 +62,7 @@ describe("résumé PDF", () => {
     expect(pages).toBeLessThanOrEqual(2);
     expect(checks.filter((c) => !c.ok).map((c) => c.id)).toEqual([]);
     const text = await extractPdfText(bytes);
-    for (const word of ["Leonardo Sarmento", "Experiência profissional", "Formação acadêmica", "Desenvolvedor de Software", "leonardo.a.sarmento@gmail.com"]) {
+    for (const word of ["Leonardo Sarmento", "Experiência profissional", "Formação acadêmica", "Desenvolvedor de Software", "leonardo.a.sarmento@gmail.com", "Fev 2024 – Atual"]) {
       expect(text).toContain(word);
     }
   });
