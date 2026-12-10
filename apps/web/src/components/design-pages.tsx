@@ -261,8 +261,8 @@ export function WorstCasePage() {
               <b className={`flex-1 font-semibold ${one}`}>{r.from}</b>
               <span className="text-dim flex-none text-xs whitespace-nowrap">{r.date}</span>
             </div>
-            <div className={`${one} ${r.subject ? "font-semibold" : "font-normal text-[#737373] italic"}`}>{r.subject || "(sem assunto)"}</div>
-            <div className={`line-clamp-2 min-w-0 text-xs leading-normal [overflow-wrap:anywhere] ${r.preview ? "text-dim" : "text-[#737373] italic"}`}>{r.preview || "(sem prévia)"}</div>
+            <div className={`${one} ${r.subject ? "font-semibold" : "font-normal text-faint italic"}`}>{r.subject || "(sem assunto)"}</div>
+            <div className={`line-clamp-2 min-w-0 text-xs leading-normal [overflow-wrap:anywhere] ${r.preview ? "text-dim" : "text-faint italic"}`}>{r.preview || "(sem prévia)"}</div>
             <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
               {r.labels.slice(0, 2).map((l) => <span key={l} className={`${chip} max-w-[10rem] truncate`}>{l}</span>)}
               {r.labels.length > 2 ? <span className="text-dim flex-none text-[11px]">+{r.labels.length - 2}</span> : null}

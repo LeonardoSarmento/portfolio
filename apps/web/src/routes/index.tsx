@@ -16,7 +16,7 @@ function Home() {
   const { label } = Route.useSearch();
   return (
     <Inbox label={label}>
-      <p className="px-12 py-8 text-[#737373]">Selecione um e-mail para ler.</p>
+      <p className="px-12 py-8 text-faint">Selecione um e-mail para ler.</p>
     </Inbox>
   );
 }

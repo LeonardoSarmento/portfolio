@@ -141,7 +141,7 @@ export function FilterSheet({
       <label className={`${optRow} mb-[18px]`}>
         <span className="flex-1">Só não lidos</span>
         <button type="button" role="switch" aria-checked={unreadOnly} aria-label="Só não lidos" onClick={() => onUnreadOnly(!unreadOnly)} className={`relative h-7 w-[46px] flex-none rounded-full ${unreadOnly ? "bg-cta" : "bg-line-3"}`}>
-          <span className={`absolute top-[3px] size-[22px] rounded-full bg-white transition-transform ${unreadOnly ? "translate-x-[21px]" : "translate-x-[3px]"}`} />
+          <span className={`absolute top-[3px] left-0 size-[22px] rounded-full bg-white transition-transform ${unreadOnly ? "translate-x-[21px]" : "translate-x-[3px]"}`} />
         </button>
       </label>
       <button type="button" onClick={onClose} className="bg-cta flex h-[52px] w-full items-center justify-center rounded-[14px] text-[15px] font-semibold text-white">

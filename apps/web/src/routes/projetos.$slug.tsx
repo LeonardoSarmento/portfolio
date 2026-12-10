@@ -104,7 +104,7 @@ function ProjectPage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {MOCK_ATTACHMENTS.map((a) => (
               <div key={a.name} className="border-line bg-field overflow-hidden rounded-[10px] border">
-                <div className="bg-[#171717] flex h-24 items-center justify-center text-xs text-[#737373]">{a.label}</div>
+                <div className="bg-[#171717] flex h-24 items-center justify-center text-xs text-faint">{a.label}</div>
                 <div className="px-2.5 py-2 text-xs">{a.name}</div>
               </div>
             ))}

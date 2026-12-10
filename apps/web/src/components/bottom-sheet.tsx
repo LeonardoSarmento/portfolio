@@ -13,7 +13,10 @@ export function BottomSheet({ open, onClose, label, children }: { open: boolean;
   useEffect(() => {
     const el = dialog.current;
     if (!el) {return;}
-    if (open && !el.open) {el.showModal();}
+    if (open && !el.open) {
+      el.showModal();
+      el.focus({ preventScroll: true });
+    }
     if (!open && el.open) {el.close();}
   }, [open]);
   // A modal <dialog> hidden by `md:hidden` stays modal and would freeze a desktop page: close it.
@@ -32,6 +35,7 @@ export function BottomSheet({ open, onClose, label, children }: { open: boolean;
   return (
     <dialog
       ref={dialog}
+      tabIndex={-1}
       aria-label={label}
       // Only a close the person made (Esc, backdrop): when the parent already set `open` to false
       // the close is its own, and calling onClose would undo whatever it navigated to meanwhile.
@@ -39,7 +43,7 @@ export function BottomSheet({ open, onClose, label, children }: { open: boolean;
       onClick={(event) => {
         if (event.target === dialog.current) {onClose();}
       }}
-      className="bottom-sheet bg-field-2 text-foreground border-line-2 m-0 mt-auto max-h-[92svh] w-full max-w-none rounded-t-[22px] border-t p-0 backdrop:bg-black/60 md:hidden"
+      className="outline-none bottom-sheet bg-field-2 text-foreground border-line-2 m-0 mt-auto max-h-[92svh] w-full max-w-none rounded-t-[22px] border-t p-0 backdrop:bg-black/60 md:hidden"
     >
       <div className="overflow-y-auto px-5 pt-2.5 pb-6">
         <div aria-hidden="true" className="bg-line-3 mx-auto mb-3.5 h-[5px] w-10 rounded-[3px]" />

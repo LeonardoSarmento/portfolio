@@ -16,19 +16,23 @@ export function VersionsSheet({ open, onClose, title }: { open: boolean; onClose
   useEffect(() => {
     const el = dialog.current;
     if (!el) {return;}
-    if (open && !el.open) {el.showModal();}
+    if (open && !el.open) {
+      el.showModal();
+      el.focus({ preventScroll: true });
+    }
     if (!open && el.open) {el.close();}
   }, [open]);
 
   return (
     <dialog
       ref={dialog}
+      tabIndex={-1}
       aria-label="Histórico de versões"
       onClose={onClose}
       onClick={(event) => {
         if (event.target === dialog.current) {onClose();}
       }}
-      className="side-sheet bg-[#111111] text-foreground font-ui m-0 ml-auto h-svh max-h-none w-full max-w-[480px] border-l border-l-[#2a2a2a] p-0 backdrop:bg-black/60"
+      className="outline-none side-sheet bg-[#111111] text-foreground font-ui m-0 ml-auto h-svh max-h-none w-full max-w-[480px] border-l border-l-[#2a2a2a] p-0 backdrop:bg-black/60"
     >
       <div className="flex h-full flex-col">
         <header className="flex items-start gap-3 border-b border-b-[#222] px-[22px] pt-5 pb-4">

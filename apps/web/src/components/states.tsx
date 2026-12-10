@@ -15,7 +15,7 @@ export function EmptyListState({ label, onClear }: { label?: string; onClear: Re
   return (
     <div className="flex-1 px-7 py-14 text-center">
       <div className="mb-3.5 flex justify-center"><BotAvatar size={88} state="waiting" /></div>
-      <h3 className="font-display m-0 mb-1.5 text-lg font-extrabold">{label ? "Nenhum e-mail com essa label" : "Nenhum e-mail aqui"}</h3>
+      <h3 className="font-display m-0 mb-1.5 text-lg font-extrabold text-balance">{label ? "Nenhum e-mail com essa label" : "Nenhum e-mail aqui"}</h3>
       <p className="text-dim m-0 mb-5 leading-relaxed">
         {label ? <>Ainda não escrevi nada sobre “{label}”. Veja todos os posts ou volte em breve.</> : "Nada combina com o filtro atual."}
       </p>

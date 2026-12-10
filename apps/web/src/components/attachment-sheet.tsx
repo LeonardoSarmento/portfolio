@@ -30,7 +30,10 @@ export function AttachmentSheet({ slug, name, onClose, onSelect }: { slug: strin
   useEffect(() => {
     const el = dialog.current;
     if (!el) {return;}
-    if (open && !el.open) {el.showModal();}
+    if (open && !el.open) {
+      el.showModal();
+      el.focus({ preventScroll: true });
+    }
     if (!open && el.open) {el.close();}
   }, [open]);
 
@@ -59,12 +62,13 @@ export function AttachmentSheet({ slug, name, onClose, onSelect }: { slug: strin
   return (
     <dialog
       ref={dialog}
+      tabIndex={-1}
       aria-label={current ? `Anexo: ${current.name}` : "Anexo"}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === dialog.current) {onClose();}
       }}
-      className="side-sheet bg-[#111111] text-foreground border-l-[#2a2a2a] font-ui m-0 ml-auto h-svh max-h-none w-full max-w-[560px] border-l p-0 backdrop:bg-black/60"
+      className="outline-none side-sheet bg-[#111111] text-foreground border-l-[#2a2a2a] font-ui m-0 ml-auto h-svh max-h-none w-full max-w-[560px] border-l p-0 backdrop:bg-black/60"
     >
       {current ? (
         <div className="flex h-full flex-col">

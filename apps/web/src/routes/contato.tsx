@@ -18,7 +18,7 @@ function Contact() {
   return (
     <>
       <Inbox shortcuts={false}>
-        <p className="px-12 py-8 text-[#737373]">Selecione um e-mail para ler.</p>
+        <p className="px-12 py-8 text-faint">Selecione um e-mail para ler.</p>
       </Inbox>
       <ContactForm />
     </>

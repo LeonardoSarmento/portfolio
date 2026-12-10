@@ -70,7 +70,7 @@ export function ProjectsView({ children }: { children: ReactNode }) {
         {reading ? (
           <Link to="/projetos" className="text-dim border-line block border-b px-4 py-3 text-sm md:hidden">← Projetos</Link>
         ) : (
-          <p className="px-12 py-8 text-[#737373]">Selecione um projeto para ler.</p>
+          <p className="px-12 py-8 text-faint">Selecione um projeto para ler.</p>
         )}
         {children}
       </main>

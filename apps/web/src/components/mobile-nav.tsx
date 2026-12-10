@@ -51,7 +51,10 @@ export function MobileDrawer() {
   useEffect(() => {
     const el = dialog.current;
     if (!el) {return;}
-    if (open && !el.open) {el.showModal();}
+    if (open && !el.open) {
+      el.showModal();
+      el.focus({ preventScroll: true });
+    }
     if (!open && el.open) {el.close();}
   }, [open]);
 
@@ -70,12 +73,13 @@ export function MobileDrawer() {
   return (
     <dialog
       ref={dialog}
+      tabIndex={-1}
       aria-label="Menu"
       onClose={closeDrawer}
       onClick={(event) => {
         if (event.target === dialog.current) {closeDrawer();}
       }}
-      className="drawer bg-background text-foreground m-0 mr-auto h-svh max-h-none w-[min(316px,calc(100vw-3rem))] border-r p-0 backdrop:bg-black/65 md:hidden"
+      className="outline-none drawer bg-background text-foreground m-0 mr-auto h-svh max-h-none w-[min(316px,calc(100vw-3rem))] border-r p-0 backdrop:bg-black/65 md:hidden"
     >
       <div className="flex h-full flex-col">
         <div className="flex items-center gap-2.5 py-4 pr-3 pl-4">

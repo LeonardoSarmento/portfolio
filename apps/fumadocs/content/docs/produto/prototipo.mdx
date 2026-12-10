@@ -65,6 +65,23 @@ As pranchas têm link direto no formato `…/JPWTuBYvmQ64tcoMNMoS41#artboard-<No
 | 51 · Autor, sessão expirada | `components/session-expired-sheet.tsx`, `lib/session-expired.ts` (acionado por qualquer UNAUTHORIZED nas consultas e mutações, `router.tsx`) | — | ao navegar para uma tela do autor sem sessão o app redireciona ao login, como antes; a folha só aparece quando a sessão acaba com a página aberta. Não há cópia local do rascunho: o texto diz que o que já foi salvo continua no servidor |
 | 52 · Contato, na fila sem conexão | `components/contact-form.tsx`, `lib/contact-queue.ts`, `components/contact-queue-flusher.tsx` (uma mensagem na fila, em `localStorage`; envia ao voltar a conexão) | — | só envia com o site aberto: sem service worker não há envio com o app fechado, e o texto diz “com o site aberto” |
 
+## Pendências da crítica visual
+
+A primeira rodada do [ciclo de crítica visual](/docs/padroes/git-e-entrega#crítica-visual) (28 capturas contra as pranchas) deu notas de 3 a 7. Corrigido: anel de foco em repouso nos botões das folhas (o diálogo agora foca a si mesmo ao abrir), interruptor “Só não lidos” sem posição ambígua, cor fora de token nos estados vazios, título órfão em “Nenhum e-mail com essa label”. **Ainda diferem, por exigirem funcionalidade nova ou por decisão já escrita:**
+
+| Tela | O que difere |
+| --- | --- |
+| Sidebar (01, 03, 04, 09, 11, 14) | faltam VISTAS (Não lidas, Favoritos, Ler depois), TEMAS com `#` e o cartão “Continuar lendo”; o app mostra LABELS e o item “Painel” (decisão da tabela acima) |
+| Faixa de dicas do topo (01, 04, 05, 09, 14) | não existe no código |
+| 07 · Lista no celular | cabeçalho com título grande em linha própria, abas Todos/Não lidas/Favoritos, pílula “1 novo post”, grupos “Hoje” e “Esta semana”, linha de labels por item |
+| 08 · Leitura no celular | cabeçalho com “‹ Posts” e setas ^ v em vez do título truncado; meta do autor em duas linhas |
+| 12 · Filtros | o desenho usa controles segmentados (Mostrar, Ordenar) e Temas como caixas de seleção |
+| 14 · Sobre | capa com avatar, métricas, “No que trabalho”, “Ferramentas”, “Trabalhos em destaque” e “Vamos conversar?” |
+| 03 · Editor | segunda linha da barra de ferramentas; labels como chips removíveis |
+| 05 · Contato | limite de 4000 caracteres (o desenho diz 2000) |
+| 15b · 404 | texto do desenho (“Este e-mail foi arquivado ou não existe”); mantido “Post não encontrado”, que as provas conferem |
+| 17 · Avatar | o desenho imita os estados com SVG; o app usa o pacote real, então a silhueta difere por desenho |
+
 ## Antes de publicar
 
 - **Conteúdo real:** preencher `lib/about.ts`; trocar `[PRAZO]` ([decisão 6](/docs/decisoes/em-aberto)); anexos, capas, resultados e versões simulados dependem de [armazenamento](/docs/decisoes/em-aberto) (decisão 11) e de novas tabelas.
