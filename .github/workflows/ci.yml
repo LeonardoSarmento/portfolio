@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [main, staging, develop]
+
+# Um PR novo cancela a execução anterior do mesmo PR.
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/_ci.yml
+
+  # Único check obrigatório na proteção de branch (ruleset). Adicionar ou renomear jobs
+  # acima não exige mexer na proteção.
+  ci-ok:
+    if: always()
+    timeout-minutes: 5
+    needs: [checks]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Todos os checks passaram?
+        run: |
+          if [ "${{ needs.checks.result }}" != "success" ]; then
+            echo "::error::Algum check falhou ou foi cancelado."
+            exit 1
+          fi

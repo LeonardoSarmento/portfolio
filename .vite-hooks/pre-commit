@@ -1,0 +1,3 @@
+# Guarda: formata/lint só o que está staged, depois tipos e build.
+# O `check` sozinho não pega tudo (ex.: erros de build do Start/Vite), por isso o build roda aqui.
+pnpm staged && pnpm lint && pnpm check:conventions && pnpm check-types && pnpm build

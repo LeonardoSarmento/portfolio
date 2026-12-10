@@ -1,0 +1,12 @@
+# Quem é responsável por áreas de maior risco. A revisão do dono só é obrigatória se você ligar
+# `require_code_owner_review` no ruleset (vem desligada para quem trabalha sozinho).
+# Troque pelo usuário ou time reais do seu repositório.
+*                                  @LeonardoSarmento
+
+/.github/                          @LeonardoSarmento
+/packages/infra/                   @LeonardoSarmento
+/packages/db/src/migrations/       @LeonardoSarmento
+/packages/auth/                    @LeonardoSarmento
+/scripts/check-public-env.mjs      @LeonardoSarmento
+/AGENTS.md                         @LeonardoSarmento
+/apps/fumadocs/content/docs/decisoes/ @LeonardoSarmento

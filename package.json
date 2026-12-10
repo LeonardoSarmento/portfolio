@@ -28,7 +28,14 @@
     "deploy": "vp run --filter @starter/infra deploy",
     "destroy": "vp run --filter @starter/infra destroy",
     "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
-    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/"
+    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
+    "release": "semantic-release",
+    "commitlint": "commitlint",
+    "prepare": "vp config --hooks --no-agent",
+    "check:conventions": "node scripts/check-conventions.mjs",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:report": "playwright show-report"
   },
   "dependencies": {
     "zod": "catalog:"
@@ -36,11 +43,15 @@
   "devDependencies": {
     "@cloudflare/oxlint-config": "^0.2.0",
     "@cloudflare/workers-types": "catalog:",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@playwright/test": "^1.65.2",
     "@starter/config": "workspace:*",
     "@types/node": "catalog:",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.93.0",
     "rolldown": "1.4.0",
+    "semantic-release": "^26.0.2",
     "typescript": "catalog:",
     "varlock": "catalog:",
     "vite-plus": "1.9.0"

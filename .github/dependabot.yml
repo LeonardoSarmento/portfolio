@@ -1,0 +1,51 @@
+# Dependabot: PRs semanais para a develop, em commits convencionais (build(deps) / ci(deps)),
+# para o semantic-release e o commitlint aceitarem. Atualizações de segurança ignoram o agendamento.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 8
+    commit-message:
+      prefix: "build(deps)"
+      prefix-development: "build(deps-dev)"
+    labels: [dependencies]
+    groups:
+      # Ferramentas de desenvolvimento: minor e patch juntos, um PR só.
+      dev-tooling:
+        dependency-type: development
+        update-types: [minor, patch]
+      # Dependências de runtime estáveis: minor e patch juntos.
+      # As bibliotecas pré-1.0 ou fixadas em versão exata (ADR 0019) ficam FORA do grupo:
+      # cada uma vem em um PR próprio, para ler as notas e atualizar uma por vez.
+      runtime-stable:
+        dependency-type: production
+        update-types: [minor, patch]
+        exclude-patterns:
+          - "@ui-sdk/*"
+          - "@tanstack/react-hotkeys"
+          - "@tanstack/react-table"
+          - "open-bot-avatar"
+          - "drizzle-*"
+          - "better-auth"
+          - "@better-auth/*"
+          - "alchemy"
+          - "@alchemy.run/*"
+          - "@trpc/*"
+          - "@hono/trpc-server"
+
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/*"]
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "ci(deps)"
+    labels: [dependencies, ci]
+    groups:
+      actions:
+        patterns: ["*"]

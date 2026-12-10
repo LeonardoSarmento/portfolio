@@ -1,0 +1,72 @@
+# Qualidade reutilizável: chamada pelo CI de PR e pelo pipeline de entrega (cd.yml).
+# A regra de qualidade vive só aqui. Não use segredos neste arquivo: ele roda também em PRs.
+name: _ci
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+# Tudo em um job de propósito: cada job paga checkout + instalação (a parte mais cara). As
+# checagens em si levam ~20 s; separá-las só gastaria mais minutos sem encurtar a espera.
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          # Histórico completo para comparar com a branch-base (migrações imutáveis).
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Lint
+        run: pnpm lint
+      - name: Convenções (classes, docs, migrações imutáveis)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE_REF" ]; then
+            node scripts/check-conventions.mjs --base "$BASE_REF"
+          else
+            node scripts/check-conventions.mjs
+          fi
+      - name: Tipos (o web também compila)
+        run: pnpm check-types
+      - name: Build
+        run: pnpm build
+      - name: Variáveis expostas ao navegador
+        run: node scripts/check-public-env.mjs
+      - name: Histórico de migrações consistente
+        run: pnpm --filter @starter/db exec drizzle-kit check
+      - name: Esquema alterado sem migração?
+        run: |
+          pnpm --filter @starter/db exec drizzle-kit generate --output json
+          if [ -n "$(git status --porcelain packages/db/src/migrations)" ]; then
+            echo "::error::O esquema mudou sem migração. Rode 'pnpm db:generate', revise o SQL e commite."
+            git status --short packages/db/src/migrations
+            exit 1
+          fi
+
+  # Suíte e2e (padroes/testes-e2e). Job separado: roda em paralelo à qualidade e o relatório só sai daqui.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Navegador
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Testes e2e
+        run: pnpm test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

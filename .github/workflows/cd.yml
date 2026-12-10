@@ -1,0 +1,71 @@
+# Entrega: develop -> pré-release beta; staging -> rc + deploy de HML; main -> versão + deploy de PROD.
+name: cd
+
+on:
+  push:
+    branches: [main, staging, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/_ci.yml
+
+  release:
+    needs: [ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Um release por vez por branch, na ordem dos pushes.
+    concurrency:
+      group: release-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy:
+    # develop não tem ambiente: ela só publica a pré-release.
+    if: github.ref_name == 'staging' || github.ref_name == 'main'
+    needs: [release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Environment do GitHub: segredos separados por ambiente; 'production' exige aprovação.
+    environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+    concurrency:
+      group: deploy-${{ github.ref_name }}
+      cancel-in-progress: false
+    env:
+      ALCHEMY_STAGE: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+      # Credenciais do provedor e segredos do app, todos do Environment (nunca do repositório).
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      ALCHEMY_PASSWORD: ${{ secrets.ALCHEMY_PASSWORD }}
+      BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+      AUTHOR_EMAIL: ${{ secrets.AUTHOR_EMAIL }}
+      CORS_ORIGIN: ${{ vars.CORS_ORIGIN }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # Com os segredos reais no ambiente, o guard também procura os valores no bundle do cliente.
+      # Atenção: o Alchemy recompila o web durante o deploy, então esta varredura é uma
+      # amostra do mesmo código, não o artefato exato que vai ao ar.
+      - name: Build do web e verificação de vazamento
+        run: |
+          pnpm web:build
+          node scripts/check-public-env.mjs
+      - name: Deploy (Alchemy)
+        # `run` é obrigatório: `pnpm deploy` sozinho é o comando nativo do pnpm, não o script do Alchemy.
+        run: pnpm --filter @starter/infra run deploy --stage "$ALCHEMY_STAGE" --yes
