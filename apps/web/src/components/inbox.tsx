@@ -21,6 +21,7 @@ import type { Post } from "@/lib/posts";
 import { useReadSlugs } from "@/lib/read-state";
 import { useDrawerOpen } from "@/lib/drawer";
 import { useHelpOpen } from "@/lib/help-panel";
+import { AmbientBackground } from "@/components/ambient";
 import { openSearch, useSearchOpen } from "@/lib/search-panel";
 import { shortDay } from "@/lib/dates";
 import { useTRPC } from "@/utils/trpc";
@@ -435,7 +436,10 @@ export function Inbox({
         onClear={() => { setSort("recent"); setUnreadOnly(false); void navigate({ to: "/", search: {} }); }}
       />
 
-      <main className={`min-w-0 flex-1 flex-col overflow-y-auto md:flex ${reading ? "flex" : "hidden"}`}>{children}</main>
+      <main className={`relative isolate min-w-0 flex-1 flex-col overflow-y-auto md:flex ${reading ? "flex" : "hidden"}`}>
+        <AmbientBackground />
+        {children}
+      </main>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { MenuButton } from "@/components/mobile-nav";
+import { AmbientBackground } from "@/components/ambient";
 import { ICON, PathIcon } from "@/components/path-icon";
 import { projectsQueryOptions } from "@/lib/projects";
 
@@ -66,7 +67,8 @@ export function ProjectsView({ children }: { children: ReactNode }) {
           )}
         </ul>
       </section>
-      <main className={`min-w-0 flex-1 flex-col overflow-y-auto md:flex ${reading ? "flex" : "hidden"}`}>
+      <main className={`relative isolate min-w-0 flex-1 flex-col overflow-y-auto md:flex ${reading ? "flex" : "hidden"}`}>
+        <AmbientBackground />
         {reading ? (
           <Link to="/projetos" className="text-dim border-line block border-b px-4 py-3 text-sm md:hidden">← Projetos</Link>
         ) : (

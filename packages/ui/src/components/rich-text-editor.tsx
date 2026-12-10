@@ -382,7 +382,7 @@ function FormattingToolbar({ editor, design = false }: { editor: Editor; design?
       aria-label="Formatação do texto"
       className={
         design
-          ? "sticky top-0 z-[3] flex flex-wrap items-center gap-0.5 border-b border-line bg-[rgba(10,10,10,0.78)] px-5 py-2 backdrop-blur-[14px] backdrop-saturate-[1.6]"
+          ? "sticky top-0 z-[3] flex flex-wrap items-center gap-0.5 border-b border-line md:flex-nowrap md:overflow-x-auto bg-[rgba(10,10,10,0.78)] px-5 py-2 backdrop-blur-[14px] backdrop-saturate-[1.6] [scrollbar-width:none] [&>*]:shrink-0"
           : "flex flex-wrap items-center gap-1 rounded-md border bg-input/20 p-1"
       }
     >

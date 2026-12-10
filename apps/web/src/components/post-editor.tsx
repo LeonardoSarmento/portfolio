@@ -20,6 +20,7 @@ import { BotAvatar } from "@/components/bot-avatar";
 import { MarkdownBody } from "@/components/markdown";
 import { PathIcon } from "@/components/path-icon";
 import { VersionsSheet } from "@/components/versions-sheet";
+import { markSeen, useSeen } from "@/lib/first-visit";
 import { saveErrorMessage, usePostMutations } from "@/lib/posts-admin";
 
 // The editor brings Tiptap and ProseMirror: load it only on these screens, not on the public site.
@@ -57,6 +58,12 @@ const splitLabels = (text: string) =>
     .map((label) => label.trim())
     .filter(Boolean);
 
+/** The labels so far plus new ones, without repeating one that differs only by case. */
+function addLabels(current: Array<string>, added: Array<string>) {
+  const seen = new Set(current.map((label) => label.toLowerCase()));
+  return [...current, ...added.filter((label) => !seen.has(label.toLowerCase()) && seen.add(label.toLowerCase()))];
+}
+
 const clock = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
 
 // Writes a post: a visual editor over Markdown, with the Markdown mode and a live preview a click
@@ -72,7 +79,10 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
   // Until the author types in the slug field, it follows the subject.
   const [slugTouched, setSlugTouched] = useState(Boolean(post));
   const [body, setBody] = useState(post?.body ?? "");
-  const [labels, setLabels] = useState(post?.labels.join(", ") ?? "");
+  // The labels already turned into chips, and the text being typed for the next one.
+  const [labels, setLabels] = useState(post?.labels ?? []);
+  const [labelDraft, setLabelDraft] = useState("");
+  const tipsSeen = useSeen("editor-tips");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -83,8 +93,11 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
   const published = post?.status === "published";
   const slugChanged = published && slug !== post?.slug;
 
+  // What counts as the post's labels: the chips plus what is typed and not yet committed.
+  const labelList = addLabels(labels, splitLabels(labelDraft));
+
   /** What is on screen, as one string: equal to `savedSignature` means nothing is unsaved. */
-  const signature = JSON.stringify([subject, slug, labels, body]);
+  const signature = JSON.stringify([subject, slug, labelList.join(", "), body]);
   const [savedSignature, setSavedSignature] = useState(signature);
   const dirty = signature !== savedSignature;
   // The blocker and the timers read these, not the state of the render that created them.
@@ -124,7 +137,7 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
 
   /** The server's own schema, applied to the form. Returns the input, or the errors by field. */
   function validate() {
-    const parsed = postInput.safeParse({ slug, subject, body, labels: splitLabels(labels) });
+    const parsed = postInput.safeParse({ slug, subject, body, labels: labelList });
     if (parsed.success) {
       return { input: parsed.data, errors: {} as FieldErrors };
     }
@@ -191,7 +204,7 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
     if (published || signature === savedRef.current) {
       return;
     }
-    const parsed = postInput.safeParse({ slug, subject, body, labels: splitLabels(labels) });
+    const parsed = postInput.safeParse({ slug, subject, body, labels: labelList });
     if (!parsed.success) {
       return;
     }
@@ -274,7 +287,12 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
     });
 
   const barButton = "h-9 shrink-0 rounded-lg px-3.5 text-[13px] active:scale-[0.97]";
-  const labelList = splitLabels(labels);
+  const commitDraft = () => {
+    if (labelDraft.trim()) {
+      setLabels(labelList);
+      setLabelDraft("");
+    }
+  };
   const subjectBlock = (
     <div className="mx-auto w-full max-w-[660px] px-5 pt-9 md:px-0">
       <Label htmlFor="subject" className="sr-only">Assunto</Label>
@@ -321,25 +339,34 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
       }}
       className="font-ui flex h-full min-h-0 flex-col text-sm"
     >
-      <header className="border-line flex flex-wrap items-center gap-2.5 border-b px-5 py-2.5 xl:flex-nowrap">
-        <Link to="/rascunhos" className="text-dim text-[13px] hover:underline">Rascunhos</Link>
-        <span aria-hidden="true" className="text-dim">/</span>
-        <span className="max-w-[9rem] min-w-0 truncate text-[13px]">{subject || (post ? "Sem título" : "Novo post")}</span>
-        <span title="Só o autor logado vê o editor e os rascunhos" className="border-line-2 text-dim ml-1.5 inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px]">
-          <PathIcon d="M5 11h14v9H5zM8 11V8a4 4 0 018 0v3" size={11} strokeWidth={2} />só autor
+      {tipsSeen ? null : (
+        <div role="note" data-testid="editor-tips" className="border-callout-line bg-callout text-signal-softer flex items-center gap-3 border-b px-5 py-2 text-xs">
+          <span className="min-w-0 flex-1 leading-normal">
+            <b className="font-semibold">Dicas.</b>{" "}
+            <kbd className="font-ui">Ctrl B</kbd> negrito · <kbd className="font-ui">Ctrl I</kbd> itálico · <kbd className="font-ui">Ctrl E</kbd> código · o rascunho salva sozinho 2 s depois que você para de digitar.
+          </span>
+          <button type="button" onClick={() => markSeen("editor-tips")} className="border-callout-line shrink-0 rounded-md border px-2.5 py-1 hover:bg-white/5">Entendi</button>
+        </div>
+      )}
+      <header className="border-line flex flex-wrap items-center gap-2.5 border-b px-5 py-2.5 xl:flex-nowrap xl:overflow-hidden">
+        <Link to="/rascunhos" className="text-dim shrink-0 text-[13px] hover:underline">Rascunhos</Link>
+        <span aria-hidden="true" className="text-dim shrink-0">/</span>
+        <span className="max-w-[14rem] min-w-[3rem] shrink truncate text-[13px]" title={subject}>{subject || (post ? "Sem título" : "Novo post")}</span>
+        <span title="Só o autor logado vê o editor e os rascunhos" className="border-line-2 text-dim ml-1.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] whitespace-nowrap">
+          <PathIcon d="M5 11h14v9H5zM8 11V8a4 4 0 018 0v3" size={11} strokeWidth={2} /><span className="max-2xl:sr-only">só autor</span>
         </span>
-        <span className="border-line-2 text-dim ml-2 inline-flex min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-xs whitespace-nowrap">
+        <span className="border-line-2 text-dim ml-2 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-xs whitespace-nowrap">
           <BotAvatar size={18} still />
-          <span role="status" aria-live="polite" data-testid="save-status">{saveText}</span>
-          <button type="button" onClick={() => setVersions(true)} title="Ver histórico de versões" className="hover:text-foreground">· Histórico</button>
+          <span role="status" aria-live="polite" data-testid="save-status" className="max-w-[13rem] truncate" title={saveText}>{saveText}</span>
+          <button type="button" onClick={() => setVersions(true)} title="Ver histórico de versões" className="hover:text-foreground shrink-0">· Histórico</button>
         </span>
-        <span className="flex-1" />
+        <span className="min-w-0 flex-1" />
         <ToggleGroup
           aria-label="Modo de edição"
           deselectable={false}
           value={[mode]}
           onValueChange={([next]) => next && setMode(next as Mode)}
-          className="bg-field-2 border-line-2 relative flex rounded-[10px] border p-[3px]"
+          className="bg-field-2 border-line-2 relative flex shrink-0 rounded-[10px] border p-[3px]"
         >
           <span data-pill aria-hidden="true" className="bg-line absolute top-[3px] left-[3px] h-[30px] w-[88px] rounded-[7px] transition-transform duration-200 ease-[cubic-bezier(0.77,0,0.175,1)]" style={{ transform: `translateX(${modes.findIndex(([m]) => m === mode) * 88}px)` }} />
           {modes.map(([m, text]) => (
@@ -430,23 +457,44 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
           <div><span className={lbl}>Data de envio</span><div className={fld}>{new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric" }).format(new Date())} · agora</div></div>
           <div>
             <Label htmlFor="labels" className={lbl}>Labels (separadas por vírgula)</Label>
-            <Input
-              id="labels"
-              name="labels"
-              value={labels}
-              aria-invalid={Boolean(errors.labels)}
-              aria-describedby={errors.labels ? "labels-error" : undefined}
-              onChange={(event) => {
-                setLabels(event.target.value);
-                clearError("labels");
-              }}
-              className={fld}
-            />
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {labelList.map((l) => (
-                <span key={l} className="border-line-3 text-soft inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs">{l} <span className="text-dim">×</span></span>
+            <div
+              className={`${fld} flex cursor-text flex-wrap items-center gap-1.5 focus-within:border-signal`}
+              onClick={(event) => (event.currentTarget.querySelector("input") as HTMLInputElement | null)?.focus()}
+            >
+              {labels.map((l) => (
+                <span key={l} className="border-line-3 text-soft inline-flex items-center gap-1.5 rounded-full border py-0.5 pr-1 pl-2.5 text-xs">
+                  {l}
+                  <button type="button" aria-label={`Remover a label ${l}`} onClick={() => setLabels(labels.filter((x) => x !== l))} className="text-dim hover:text-foreground flex size-4 items-center justify-center rounded-full">×</button>
+                </span>
               ))}
-              <span className="border-line-3 text-dim inline-flex items-center rounded-full border border-dashed px-2.5 py-0.5 text-xs">+ label</span>
+              <Input
+                id="labels"
+                name="labels"
+                aria-invalid={Boolean(errors.labels)}
+                value={labelDraft}
+                placeholder={labels.length === 0 ? "ex.: notas, stack" : ""}
+                aria-describedby={errors.labels ? "labels-error" : undefined}
+                onChange={(event) => {
+                  const parts = event.target.value.split(",");
+                  const typed = parts.pop() ?? "";
+                  // A comma closes a label: what came before it becomes a chip.
+                  if (parts.length > 0) {
+                    setLabels(addLabels(labels, splitLabels(parts.join(","))));
+                  }
+                  setLabelDraft(typed.replace(/^\s+/, ""));
+                  clearError("labels");
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && labelDraft.trim()) {
+                    event.preventDefault();
+                    commitDraft();
+                  } else if (event.key === "Backspace" && !event.repeat && !labelDraft && labels.length > 0) {
+                    setLabels(labels.slice(0, -1));
+                  }
+                }}
+                onBlur={commitDraft}
+                className="placeholder:text-faint h-auto min-w-[6rem] flex-1 rounded-none border-0 bg-transparent p-0 text-[13px] shadow-none ring-0 outline-none focus-visible:ring-0 dark:bg-transparent md:text-[13px]"
+              />
             </div>
             {errors.labels ? <p id="labels-error" role="alert" className="text-destructive pt-1 text-xs">{errors.labels}</p> : null}
           </div>

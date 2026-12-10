@@ -37,7 +37,7 @@ As pranchas têm link direto no formato `…/JPWTuBYvmQ64tcoMNMoS41#artboard-<No
 | 02 · Busca global | `components/search-panel.tsx` (abas, grupos, prévia; Ctrl ↵ abre em nova aba; “Escrever post sobre…” abre o editor com o assunto) | capa da prévia | a tecla Tab troca de aba, então não leva aos botões do painel; acentos: a busca do servidor só ignora maiúsculas em ASCII |
 | 03 · Editor | `components/post-editor.tsx`, `RichTextEditor` com `design` (modo controlado pelo editor: Editar, Markdown e Prévia) | status “Agendado”, capa, anexos, data de envio | menu `/` de blocos e barra flutuante da seleção não existem; o histórico é simulado; abaixo de 1024 px os detalhes ficam abaixo do texto |
 | 04 · Projetos | `routes/projetos.$slug.tsx`, `components/projects-view.tsx` | anexos, “3 anexos”, projetos relacionados | filtro por label usa as tecnologias mais comuns |
-| 05 · Contato | `components/contact-form.tsx` (janela sobre a caixa de entrada, com os campos de `@portfolio/form` para o agente de interface continuar enxergando-os) | prazo `[PRAZO]`, e-mail de “Copiar e-mail” | campo único “De” (nome e e-mail) é separado em dois ao enviar; limite é 4000 caracteres, não 2000 |
+| 05 · Contato | `components/contact-form.tsx` (janela sobre a caixa de entrada, com os campos de `@portfolio/form` para o agente de interface continuar enxergando-os) | sem prazo de resposta (o autor não promete um), e-mail de “Copiar e-mail” | campo único “De” (nome e e-mail) é separado em dois ao enviar; limite é 4000 caracteres, não 2000 |
 | 06 · Atalhos | `components/global-shortcuts.tsx`, `lib/shortcuts.ts` | — | lista escrita à mão |
 | 07 · Mobile, lista | `components/inbox.tsx` + `BottomNav` | — | — |
 | 08 · Mobile, leitura | `components/reading-pane.tsx` (cabeçalho e rodapé do celular) | arquivar | — |
@@ -46,7 +46,7 @@ As pranchas têm link direto no formato `…/JPWTuBYvmQ64tcoMNMoS41#artboard-<No
 | 11 · Histórico de versões | `components/versions-sheet.tsx` | todas as versões e a diferença | o servidor guarda uma cópia só |
 | 12 · Filtros (mobile) | `components/mobile-sheets.tsx` (`FilterSheet`) | “leitura mais curta” ordena pelo tamanho da prévia | — |
 | 13 · Ações (mobile) | `components/mobile-sheets.tsx` (`ActionsSheet`, `?acoes`) | tamanho do texto | — |
-| 14 · Sobre | `components/about-view.tsx`, `lib/about.ts` (o texto vem do site atual do autor, leosarmento.com: apresentação, formação, experiências, ferramentas e contatos; os projetos em destaque são os dois primeiros de `/projetos`) | o tempo de experiência é calculado a partir de fev 2023 | ainda `[PLACEHOLDER]`: “Disponível para”, “Responde em” e o Currículo (PDF), que o site antigo não traz; sem capa com avatar sobreposto e sem “Fora do código” (não há fotos); as notas de cada ferramenta são do protótipo |
+| 14 · Sobre | `components/about-view.tsx`, `lib/about.ts` (o texto vem do site atual do autor, leosarmento.com: apresentação, formação, experiências, ferramentas e contatos; os projetos em destaque são os dois primeiros de `/projetos`) | o tempo de experiência é calculado a partir de fev 2023 | “Disponível para trabalhos freelancer, PJ e afins”; não há “Responde em” (o autor não promete prazo); o Currículo (PDF) abre `/curriculo`; as bolinhas das ferramentas têm a cor do protótipo (`tools[].color`); o fundo de pontos (`components/ambient.tsx`, o “Ambient” do protótipo) está nos painéis principais; sem capa com avatar sobreposto e sem “Fora do código” (não há fotos); as notas de cada ferramenta são do protótipo |
 | 15 · Estados | `components/states.tsx` e `/design/estados` | — | — |
 | 16 · Gaveta | `components/mobile-nav.tsx` | contagem de Arquivo | — |
 | 17 · Avatar | `components/bot-avatar.tsx` e `/design/avatar` | — | — |
@@ -86,6 +86,6 @@ A tabela acima também mudou por causa da lista: a prova `prove-posts` agora fil
 
 ## Antes de publicar
 
-- **Conteúdo real:** preencher `lib/about.ts`; trocar `[PRAZO]` ([decisão 6](/docs/decisoes/em-aberto)); anexos, capas, resultados e versões simulados dependem de [armazenamento](/docs/decisoes/em-aberto) (decisão 11) e de novas tabelas.
+- **Conteúdo real:** preencher `lib/about.ts`; anexos, capas, resultados e versões simulados dependem de [armazenamento](/docs/decisoes/em-aberto) (decisão 11) e de novas tabelas.
 - **Menu `/` e barra flutuante do editor:** a única interação do protótipo que não foi levada ao editor.
 - **Provas:** `prove-telas` confere a estrutura de cada tela; as provas por fluxo (`prove-posts`, `prove-contato`, `prove-editor`...) conferem o comportamento no stack real.

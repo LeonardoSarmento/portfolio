@@ -194,7 +194,7 @@ export function BottomNav() {
 }
 
 /** Pages that draw their own phone header (with the menu button) and so need no bar from the shell. */
-const OWN_HEADER = [/^\/$/, /^\/posts(\/|$)/, /^\/projetos\/?$/, /^\/sobre\/?$/, /^\/contato\/?$/, /^\/design(\/|$)/];
+const OWN_HEADER = [/^\/$/, /^\/posts(\/|$)/, /^\/projetos\/?$/, /^\/sobre\/?$/, /^\/curriculo\/?$/, /^\/contato\/?$/, /^\/design(\/|$)/];
 
 /** The phone bar for every other page (sign-in, dashboard, the author's screens): menu button and name. */
 export function MobileTopBar() {

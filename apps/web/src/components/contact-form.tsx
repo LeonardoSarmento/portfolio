@@ -128,7 +128,7 @@ export function ContactForm() {
           <div aria-live="polite" className="px-[18px] py-14 text-center">
             <div className="mb-3 flex justify-center"><BotAvatar size={84} state="done" /></div>
             <h3 className="font-display m-0 mb-1.5 text-lg font-extrabold">Mensagem enviada</h3>
-            <p className="text-dim m-0 mb-5">Respondo por e-mail em até [PRAZO]. Enquanto isso, que tal ler um post?</p>
+            <p className="text-dim m-0 mb-5">A resposta chega por e-mail. Enquanto isso, que tal ler um post?</p>
             <button
               type="button"
               onClick={() => {
@@ -199,7 +199,7 @@ export function ContactForm() {
                 <>
                   <f.TextareaField label="Mensagem" hideLabel className={`${underline} mt-1.5`} rows={9} placeholder="Escreva sua mensagem (aceita markdown)" onModEnter={() => void form.handleSubmit()} />
                   <div className="text-faint mt-2 flex gap-2 text-xs">
-                    <span className="flex-1">Aceita Markdown · respondo em até [PRAZO]</span>
+                    <span className="flex-1">Aceita Markdown</span>
                     <span className="tabular-nums">{f.state.value.length} / {MAX_BODY}</span>
                   </div>
                 </>

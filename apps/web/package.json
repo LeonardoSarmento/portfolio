@@ -7,7 +7,8 @@
     "serve": "vp preview",
     "check-types": "vp build && tsc --noEmit",
     "dev:bare": "vp dev",
-    "env:generate": "varlock codegen"
+    "env:generate": "varlock codegen",
+    "test": "vp test run"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -41,6 +42,7 @@
     "next-themes": "catalog:",
     "nitro": "3.0.261103-rc",
     "open-bot-avatar": "^0.5.2",
+    "pdf-lib": "^1.17.1",
     "react": "catalog:",
     "react-dom": "catalog:",
     "shadcn": "^4.24.1",

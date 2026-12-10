@@ -7,8 +7,8 @@ import type { ReactNode } from "react";
 import { BotAvatar } from "@/components/bot-avatar";
 import { MenuButton } from "@/components/mobile-nav";
 import { ICON, PathIcon } from "@/components/path-icon";
-import { ABOUT } from "@/lib/about";
-import { LABEL_COLORS } from "@/lib/mock";
+import { AmbientBackground } from "@/components/ambient";
+import { ABOUT, formatPeriod } from "@/lib/about";
 import { projectsQueryOptions } from "@/lib/projects";
 
 // The only screen with a staggered entrance (docs: Telas → Sobre): each block rises 8 px and fades
@@ -65,17 +65,18 @@ export function AboutView() {
           <div className="font-semibold">{ABOUT.headline}</div>
           <div className="text-dim text-xs leading-normal">{ABOUT.tagline ?? "[Uma linha: o que você faz e no que está focado agora.]"}</div>
         </div>
-        <div className="border-line hover:[@media(hover:hover)]:bg-row-hover flex flex-col gap-1 border-b px-4 py-3.5">
+        <Link to="/curriculo" className="border-line hover:[@media(hover:hover)]:bg-row-hover flex flex-col gap-1 border-b px-4 py-3.5">
           <div className="flex items-center gap-2">
             <b className="flex-1 font-semibold">Leonardo Sarmento</b>
             <span className="text-dim flex items-center gap-1 text-xs"><PathIcon d={ICON.clip} size={13} strokeWidth={2} />1</span>
           </div>
           <div className="font-semibold">Currículo</div>
-          <div className="text-dim text-xs">curriculo.pdf · [atualizado em DATA]</div>
-        </div>
+          <div className="text-dim text-xs">curriculo.pdf · sempre atualizado</div>
+        </Link>
       </section>
 
-      <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+      <main className="relative isolate flex min-w-0 flex-1 flex-col overflow-y-auto">
+        <AmbientBackground />
         <div className="border-line text-dim flex items-center gap-1.5 border-b px-4 py-2.5 text-[13px] md:px-6">
           <span className="md:hidden"><MenuButton /></span>
           <span>Sobre</span><span aria-hidden="true">/</span><span className="text-foreground">{ABOUT.headline}</span>
@@ -102,11 +103,10 @@ export function AboutView() {
             </p>
           </div>
 
-          <dl className="border-line bg-card m-0 grid grid-cols-1 overflow-hidden rounded-[14px] border sm:grid-cols-3 sm:divide-x sm:divide-[var(--line)]">
+          <dl className="border-line bg-card m-0 grid grid-cols-1 overflow-hidden rounded-[14px] border sm:grid-cols-2 sm:divide-x sm:divide-[var(--line)]">
             {[
               ["Foco", <Known key="f" value={ABOUT.focus} placeholder="foco atual" />],
               ["Experiência", `${years}+ anos`],
-              ["Responde em", <Known key="r" value={ABOUT.responseTime} placeholder="PRAZO" />],
             ].map(([label, value]) => (
               <div key={String(label)} className="border-line border-b px-4 py-3 last:border-b-0 sm:border-b-0">
                 <dt className="text-faint text-[11px] tracking-[0.06em] uppercase">{label}</dt>
@@ -129,10 +129,10 @@ export function AboutView() {
                 Ferramentas
               </h2>
               <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                {ABOUT.tools.map((tool, i) => (
+                {ABOUT.tools.map((tool) => (
                   <li key={tool.name} className="flex items-baseline gap-2.5 text-[13px]">
-                    <span aria-hidden="true" className="size-[7px] flex-none translate-y-[-1px] rounded-full" style={{ background: LABEL_COLORS[i % LABEL_COLORS.length] }} />
-                    <b className="font-semibold">{tool.name}</b>
+                    <span aria-hidden="true" className="size-[7px] flex-none translate-y-[-1px] rounded-full" style={{ background: tool.color }} />
+                    <b className="w-[84px] flex-none font-semibold">{tool.name}</b>
                     <span className="text-dim">{tool.note}</span>
                   </li>
                 ))}
@@ -144,12 +144,12 @@ export function AboutView() {
             <h2 className={section}>Trajetória</h2>
             <ol className="m-0 flex list-none flex-col p-0">
               {ABOUT.timeline.map((item) => (
-                <li key={`${item.period}-${item.title}`} className="grid grid-cols-[110px_1fr] max-sm:grid-cols-1 max-sm:gap-y-1">
-                  <div className={`text-xs leading-snug sm:pt-1 sm:pr-5 sm:text-right ${item.current ? "text-signal-soft font-semibold" : "text-dim"}`}>{item.period}</div>
+                <li key={`${item.start}-${item.title}`} className="grid grid-cols-[140px_1fr] max-sm:grid-cols-1 max-sm:gap-y-1">
+                  <div className={`text-xs leading-snug sm:pt-1 sm:pr-5 sm:text-right ${item.end === null ? "text-signal-soft font-semibold" : "text-dim"}`}>{formatPeriod(item)}</div>
                   <div className="border-line relative pb-8 last:pb-0 sm:border-l sm:pl-5">
-                    <span aria-hidden="true" className={`absolute top-1.5 -left-[5.5px] size-2.5 rounded-full max-sm:hidden ${item.current ? "bg-signal" : "border-line-3 bg-background border"}`} />
+                    <span aria-hidden="true" className={`absolute top-1.5 -left-[5.5px] size-2.5 rounded-full max-sm:hidden ${item.end === null ? "bg-signal" : "border-line-3 bg-background border"}`} />
                     <b className="font-display block text-base font-extrabold">{item.title}</b>
-                    <div className="text-dim mt-0.5 text-[13px]">{item.place}</div>
+                    <div className="text-dim mt-0.5 text-[13px]">{[item.place, item.location].filter(Boolean).join(" · ")}</div>
                     <ul className="m-0 mt-2 flex list-none flex-col gap-1 p-0">
                       {item.notes.map((note) => (
                         <li key={note} className="text-soft flex gap-2 leading-relaxed"><span aria-hidden="true" className="text-faint">–</span>{note}</li>
@@ -183,13 +183,9 @@ export function AboutView() {
               <BotAvatar size={44} mood="happy" still />
               <div className="min-w-0 flex-1">
                 <div className="font-display text-xl font-extrabold">Vamos conversar?</div>
-                <div className="text-signal-softer text-[13px]">A resposta chega por e-mail em até <Known value={ABOUT.responseTime} placeholder="PRAZO" />.</div>
+                <div className="text-signal-softer text-[13px]">Escreva por aqui ou chame por onde preferir: a resposta chega por e-mail.</div>
               </div>
-              {ABOUT.links.resume ? (
-                <a href={ABOUT.links.resume} target="_blank" rel="noopener noreferrer" className="border-line-3 inline-flex h-9 items-center rounded-lg border px-3.5 text-[13px]">Currículo (PDF) ↗</a>
-              ) : (
-                <span className="border-line-3 text-dim inline-flex h-9 items-center rounded-lg border border-dashed px-3.5 text-[13px]" data-placeholder>Currículo (PDF) ↗</span>
-              )}
+              <Link to="/curriculo" data-press className="border-line-3 inline-flex h-9 items-center rounded-lg border px-3.5 text-[13px] active:scale-[0.97] hover:[@media(hover:hover)]:bg-row-hover">Currículo (PDF)</Link>
               <Link to="/contato" data-press className="bg-cta inline-flex h-9 items-center rounded-lg px-4 text-[13px] font-semibold text-white active:scale-[0.97]">Responder</Link>
             </div>
             <ul className="m-0 mt-4 grid list-none grid-cols-[minmax(0,1fr)] gap-3 p-0 sm:grid-cols-2">

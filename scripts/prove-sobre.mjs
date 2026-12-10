@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Proof for the About page, against the REAL local stack. The facts come from the author's own site
-// (lib/about.ts); what they have not given yet (availability, response time, résumé) still shows as
-// [PLACEHOLDER], never an invented value. Screenshots go to proof/sobre/; open each PNG before claiming "done".
+// (lib/about.ts); what the author has not given still shows as [PLACEHOLDER], never an invented value.
+// The résumé is a real page now (/curriculo, see prove-curriculo.mjs): the button is a link, not a placeholder. Screenshots go to proof/sobre/; open each PNG before claiming "done".
 //
 //   node scripts/prove-sobre.mjs            (set EDGE_PATH to your Edge/Chrome binary if needed)
 import { setTimeout as sleep } from "node:timers/promises";
@@ -29,9 +29,12 @@ try {
   check("a experiência é calculada (N+ anos)", /[0-9]+[+] anos/.test(page));
   check("os trabalhos em destaque são projetos reais", await evaluate(`[...document.querySelectorAll('section[aria-label="Trabalhos em destaque"] a[href^="/projetos/"]')].length === 2`));
   check("as ferramentas do site aparecem", ["TanStack", "TypeScript", "Hono", "Cloudflare"].every((t) => page.includes(t)));
-  check("o que ainda falta aparece como [PLACEHOLDER], não inventado", (await evaluate(`document.querySelectorAll('[data-placeholder]').length`)) >= 3 && page.includes("[TIPO DE TRABALHO]") && page.includes("[PRAZO]"));
+  check("a disponibilidade é a do autor: freelancer, PJ e afins", page.includes("Disponível para trabalhos freelancer, PJ e afins") && !page.includes("[TIPO DE TRABALHO]"));
+  check("não há mais 'Responde em' nem prazo de resposta, nem placeholder sobrando", !page.includes("Responde em") && !page.includes("PRAZO") && !page.includes("resposta chega por e-mail em até") && (await evaluate(`document.querySelectorAll('[data-placeholder]').length`)) === 0);
+  check("as bolinhas das ferramentas têm as cores do design", await evaluate(`(() => { const dots = [...document.querySelectorAll('section[aria-label="Ferramentas"] li > span[aria-hidden]')].map((d) => getComputedStyle(d).backgroundColor); return dots.slice(0, 2).join() === 'rgb(74, 222, 128),rgb(125, 211, 252)' && dots.includes('rgb(251, 191, 36)') && dots.includes('rgb(210, 168, 255)') && new Set(dots).size === dots.length; })()`));
+  check("o botão Currículo é um link real, com borda contínua (não tracejada)", await evaluate(`(() => { const a = [...document.querySelectorAll('footer a')].find((x) => x.textContent.includes('Currículo')); return a?.getAttribute('href') === '/curriculo' && getComputedStyle(a).borderStyle === 'solid'; })()`));
+  check("o fundo de pontos está no painel principal", await evaluate(`(() => { const c = document.querySelector('main [data-testid=ambient] canvas'); return !!c && c.width > 0 && c.height > 0; })()`));
   check("os contatos levam aos endereços reais, com rel seguro", await evaluate(`(() => { const a = (t) => [...document.querySelectorAll('footer a')].find((x) => x.textContent.includes(t)); return a('GitHub')?.href === 'https://github.com/LeonardoSarmento' && a('LinkedIn')?.href === 'https://linkedin.com/in/leonardo-araujo-sarmento' && a('Instagram')?.href === 'https://instagram.com/leonardo.a.sarmento' && a('Gmail')?.href.startsWith('mailto:') && a('GitHub').rel.includes('noopener'); })()`));
-  check("o currículo, que ainda não existe, não vira link", await evaluate(`![...document.querySelectorAll('main a')].some((a) => /currículo/i.test(a.textContent))`));
   check("o avatar grande (112 px) está na página", await evaluate(`[...document.querySelectorAll('main article div')].some((d) => d.getBoundingClientRect().width === 112 && d.getBoundingClientRect().height === 112 && d.childElementCount > 0)`));
   check("a assinatura está presente", page.includes("Leonardo Sarmento"));
   check("o título da página é Sobre", (await evaluate(`document.title`)) === "Sobre");

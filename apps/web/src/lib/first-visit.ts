@@ -2,6 +2,9 @@ import { useSyncExternalStore } from "react";
 
 // What a phone visitor has already been told (boards 48 and 49), kept in localStorage so each
 // sheet shows once per device. Server and first client render assume "seen", so nothing flashes.
+/** "editor-tips" is the author's strip above the editor, not a phone sheet. */
+export type SeenKey = "tips" | "install" | "editor-tips";
+
 const listeners = new Set<() => void>();
 const memory = new Set<string>();
 
@@ -13,7 +16,7 @@ function read(key: string) {
   }
 }
 
-export function markSeen(key: "tips" | "install") {
+export function markSeen(key: SeenKey) {
   memory.add(key);
   try {
     localStorage.setItem(`seen:${key}`, "1");
@@ -28,7 +31,7 @@ function subscribe(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
-export const useSeen = (key: "tips" | "install") =>
+export const useSeen = (key: SeenKey) =>
   useSyncExternalStore(subscribe, () => read(key), () => true);
 
 const phone = "(max-width: 47.99rem)";

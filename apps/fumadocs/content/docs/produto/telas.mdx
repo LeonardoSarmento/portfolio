@@ -52,11 +52,12 @@ No mobile: lista e leitura viram telas separadas, o menu vira gaveta e a navega�
 - **Necessário:** quem é, o que faz, foco atual, tecnologias, disponibilidade, formas de contato, link para o currículo.
 - **Interessante:** apresentação como e-mail de boas-vindas assinado, assinatura com links, linha do tempo curta, indicador de disponibilidade.
 - **Como desenhar:** a assinatura de e-mail como elemento gráfico, avatar do bot em tamanho grande, bloco de disponibilidade com ponto verde. É a única tela com entrada escalonada.
+- **Currículo (`/curriculo`):** Markdown na tela e PDF para baixar, gerados de `lib/about.ts` (trajetória, formação, ferramentas) e dos projetos, sem escrever nada duas vezes: uma experiência nova em `timeline` (`kind`, `start`, `end`) ou um projeto novo entra sozinho, o mais recente primeiro. O mesmo conjunto de blocos escreve o Markdown (`lib/resume.ts`) e desenha o PDF (`lib/resume-pdf.ts`), então os dois nunca divergem. A página mostra a auditoria ATS: coluna única, títulos padrão (Resumo profissional, Competências, Experiência profissional, Formação acadêmica, Projetos), datas “Mmm AAAA – Mmm AAAA/Atual”, marcadores, só caracteres da fonte padrão, nada entre colchetes, até 2 páginas, e no PDF: texto extraível (não imagem), fonte padrão, título, autor e idioma gravados. Teste: `pnpm --filter web test`; prova: `node scripts/prove-curriculo.mjs`.
 
 ## Contato (nova mensagem)
 
 - **Necessário:** nome ou e-mail do remetente, assunto, mensagem, validação ao lado do campo, confirmação de envio, estado de erro que preserva o texto, proteção contra spam.
-- **Interessante:** janela “Nova mensagem” sobre a tela atual, Markdown opcional, atalho C, “Copiar e-mail”, prazo de resposta (`[PRAZO]` a definir).
+- **Interessante:** janela “Nova mensagem” sobre a tela atual, Markdown opcional, atalho C, “Copiar e-mail”, sem prazo de resposta prometido.
 - **Como desenhar:** composer ancorado no canto como nos clientes de e-mail, campos com linha inferior e foco verde, Enviar com Ctrl+Enter, tela de sucesso com o avatar comemorando e uma sugestão de próximo passo.
 
 ## Busca global (Ctrl K)
