@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Componente — vídeo de demonstração</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:transparent}
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+button{font-family:'Noto Sans',sans-serif;touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,opacity 150ms ease}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+.a{animation-duration:9s;animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.23,1,.32,1);animation-fill-mode:both}
+@keyframes arrive{0%,12%{opacity:0;transform:translateY(-14px)}20%,92%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes type{0%,30%{width:0}62%,92%{width:78%}100%{width:0}}
+@keyframes caret{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes cur{0%{transform:translate(240px,230px)}14%{transform:translate(120px,70px)}22%,30%{transform:translate(120px,70px) scale(.9)}46%{transform:translate(330px,150px)}100%{transform:translate(240px,230px)}}
+@keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes dim{0%,26%{opacity:0}34%,92%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.a{animation:none !important;opacity:1 !important;transform:none !important}}
+</style>
+</helmet>
+<figure style="margin:0;width:100%;display:flex;flex-direction:column;gap:8px">
+  <div style="position:relative;aspect-ratio:16/10;border-radius:14px;border:1px solid #262626;background:#0a0a0a;overflow:hidden">
+    <div role="img" aria-label="Demonstração em loop: um novo e-mail chega na caixa de entrada e o autor escreve a resposta" style="position:absolute;inset:0;display:flex;font-family:'Noto Sans',sans-serif;font-size:12px;color:#fafafa">
+      <div style="width:22%;background:#0f0f0f;border-right:1px solid #262626;padding:14px 12px;display:flex;flex-direction:column;gap:10px"><div style="height:10px;width:70%;border-radius:5px;background:#fafafa"></div><div style="height:8px;width:55%;border-radius:4px;background:#404040"></div><div style="height:8px;width:62%;border-radius:4px;background:#404040"></div><div style="height:8px;width:48%;border-radius:4px;background:#404040"></div></div>
+      <div style="width:36%;border-right:1px solid #262626;display:flex;flex-direction:column">
+        <div class="a" style="{{ ps }}animation-name:arrive;margin:10px;padding:10px;border-radius:10px;background:#1c1c1c;border-left:3px solid #4ade80;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:6px;align-items:center"><i style="width:6px;height:6px;border-radius:50%;background:#4ade80"></i><b style="font-weight:600">Maria Souza</b></div><div style="height:8px;width:85%;border-radius:4px;background:#a3a3a3;opacity:.6"></div><div style="height:8px;width:60%;border-radius:4px;background:#404040"></div></div>
+        <div style="margin:0 10px;padding:10px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:6px"><div style="height:9px;width:50%;border-radius:4px;background:#d4d4d4;opacity:.7"></div><div style="height:8px;width:80%;border-radius:4px;background:#404040"></div></div>
+        <div style="margin:0 10px;padding:10px;display:flex;flex-direction:column;gap:6px"><div style="height:9px;width:44%;border-radius:4px;background:#d4d4d4;opacity:.7"></div><div style="height:8px;width:70%;border-radius:4px;background:#404040"></div></div>
+      </div>
+      <div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:10px;position:relative">
+        <div style="height:12px;width:60%;border-radius:6px;background:#fafafa;opacity:.9"></div><div style="height:8px;width:90%;border-radius:4px;background:#d4d4d4;opacity:.45"></div><div style="height:8px;width:82%;border-radius:4px;background:#d4d4d4;opacity:.45"></div>
+        <div class="a" style="{{ ps }}animation-name:dim;margin-top:auto;border:1px solid #404040;border-radius:10px;background:#111;padding:10px;display:flex;flex-direction:column;gap:8px"><span style="font-size:11px;color:#8a8a8a">Responder</span><div style="display:flex;align-items:center"><div class="a" style="{{ ps }}animation-name:type;height:8px;border-radius:4px;background:#4ade80"></div><span class="a" style="{{ ps }}animation-name:caret;animation-duration:.9s;width:2px;height:12px;background:#4ade80;margin-left:2px"></span></div></div>
+      </div>
+      <svg class="a" style="{{ ps }}animation-name:cur;position:absolute;left:0;top:0" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 2-3 6z" fill="#fafafa" stroke="#0a0a0a" stroke-width="1.5" stroke-linejoin="round"/></svg>
+    </div>
+    <div style="position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:8px 10px;background:#0a0a0a;border-top:1px solid #262626">
+      <button type="button" aria-label="{{ label }}" onClick="{{ toggle }}" style="width:32px;height:32px;border:0;border-radius:8px;background:#1c1c1c;color:#fafafa;display:flex;align-items:center;justify-content:center;flex:none"><sc-if value="{{ playing }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1"/><rect x="14" y="4" width="5" height="16" rx="1"/></svg></sc-if><sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></sc-if></button>
+      <div style="flex:1;height:4px;border-radius:2px;background:#262626;overflow:hidden"><div class="a" style="{{ ps }}animation-name:prog;animation-timing-function:linear;height:100%;background:#4ade80;transform-origin:0 50%"></div></div>
+      <span style="font-size:11px;color:#a3a3a3">0:09 · em loop</span>
+    </div>
+  </div>
+  <figcaption style="font-size:12px;color:#a3a3a3">Demonstração de 9 s, sem som. Substitua por uma gravação real de tela.</figcaption>
+</figure>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":480}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { playing: true }; }
+  renderVals() {
+    const p = this.state.playing;
+    return {
+      playing: p, paused: !p,
+      label: p ? 'Pausar demonstração' : 'Reproduzir demonstração',
+      ps: 'animation-play-state:' + (p ? 'running' : 'paused') + ';',
+      toggle: () => this.setState({ playing: !p })
+    };
+  }
+}
+</script>
+</body>
+</html>

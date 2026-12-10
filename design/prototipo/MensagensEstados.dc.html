@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mensagens — estados</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0a}a{text-decoration:none;color:inherit}
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+html{-webkit-tap-highlight-color:transparent}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}h1{letter-spacing:-.02em}
+button,a[data-press]{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}
+button:active,a[data-press]:active{transform:scale(.97)}
+button{-webkit-user-select:none;user-select:none;font-family:inherit}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.row:hover{background:#171717}.ic:hover{background:#1c1c1c}.gho:hover{background:#1a1a1a}.pri:hover{background:#2a7330}.dng:hover{background:#220d0d}}
+@keyframes pulse{50%{opacity:.55}}
+.sk{background:#1f1f1f;border-radius:6px;animation:pulse 1.6s ease-in-out infinite}
+.btn{height:36px;padding:0 16px;border-radius:8px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1px solid transparent;box-sizing:border-box}
+.pri{background:#2e7d32;color:#fff}.gho{background:transparent;color:#fafafa;border-color:#404040}.dng{background:transparent;color:#f87171;border-color:#7f1d1d}.txt{background:transparent;color:#d4d4d4}
+.ic{width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#d4d4d4;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.tag{font-size:11px;letter-spacing:.06em;color:#8a8a8a;text-transform:uppercase}
+.card{border:1px solid #262626;border-radius:14px;background:#111;min-width:0}
+@media (prefers-reduced-motion:reduce){button,a[data-press]{transition-property:opacity,background-color,border-color,color}button:active,a[data-press]:active{transform:none}.sk{animation:none}}</style>
+</helmet>
+<div style="display:flex;width:100%;min-height:1000px;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px">
+  <dc-import name="Sidebar" active="mensagens" h="1000" author="{{ true }}" hint-size="272px,1000px" style="display:flex;flex:none"></dc-import>
+  <main style="flex:1;min-width:0;padding:32px 40px;display:flex;flex-direction:column;gap:28px">
+    <header><div class="tag">Mensagens · estados</div><h1 style="margin:6px 0 0;font-family:'Nunito Sans';font-weight:800;font-size:28px">Vazia, carregando, erro e exclusão</h1></header>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
+      <section aria-label="Sem mensagens" class="card" style="padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px"><dc-import name="Bot" state="waiting" size="80" calm="{{ true }}" decorative="{{ true }}" hint-size="80px,80px" style="display:inline-flex"></dc-import><b style="font-family:'Nunito Sans';font-weight:800;font-size:17px">Nenhuma mensagem ainda</b><span style="font-size:13px;color:#a3a3a3;line-height:1.5">Quando alguém usar o formulário de contato, a mensagem aparece aqui.</span></section>
+      <section aria-label="Carregando" class="card" style="overflow:hidden"><div aria-hidden="true" style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:10px"><div class="sk" style="height:14px;width:120px"></div><div style="flex:1"></div><div class="sk" style="height:12px;width:32px"></div></div><div class="sk" style="height:14px;width:80%"></div><div class="sk" style="height:12px;width:100%"></div></div><div aria-hidden="true" style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:10px"><div class="sk" style="height:14px;width:120px"></div><div style="flex:1"></div><div class="sk" style="height:12px;width:32px"></div></div><div class="sk" style="height:14px;width:80%"></div><div class="sk" style="height:12px;width:100%"></div></div><div aria-hidden="true" style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:10px"><div class="sk" style="height:14px;width:120px"></div><div style="flex:1"></div><div class="sk" style="height:12px;width:32px"></div></div><div class="sk" style="height:14px;width:80%"></div><div class="sk" style="height:12px;width:100%"></div></div></section>
+      <section aria-label="Erro" class="card" style="padding:28px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px"><dc-import name="Bot" state="blocked" size="80" calm="{{ true }}" decorative="{{ true }}" hint-size="80px,80px" style="display:inline-flex"></dc-import><b style="font-family:'Nunito Sans';font-weight:800;font-size:17px">Não foi possível carregar</b><span style="font-size:13px;color:#a3a3a3;line-height:1.5">Verifique a conexão e tente de novo.</span><a data-press href="#" class="btn gho" style="margin-top:4px">Tentar de novo</a></section>
+      <section aria-label="Confirmar exclusão" class="card" style="padding:22px;display:flex;flex-direction:column;gap:12px;background:#0f0f0f;border-color:#404040"><b style="font-family:'Nunito Sans';font-weight:800;font-size:17px">Excluir esta mensagem?</b><span style="font-size:13px;color:#a3a3a3;line-height:1.55">“Oportunidade de projeto”, de Maria Souza. Não dá para desfazer.</span><div style="display:flex;gap:10px;margin-top:4px"><a data-press href="#" class="btn dng">Excluir</a><a data-press href="#" class="btn gho">Cancelar</a></div></section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

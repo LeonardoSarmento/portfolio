@@ -77,7 +77,7 @@ O que **não** é resposta falsa, e o que é: a falta de rede é provocada desli
 Capturas conferem que a tela existe; não dizem se ela **se parece com a prancha**. Para isso há um ciclo com um crítico que não é quem construiu:
 
 1. `node scripts/critica-visual.mjs` guarda as capturas anteriores como **antes**, roda `prove-telas` (**depois**) e gera `proof/critica/index.html` e `manifest.json` com antes, depois e **alvo** lado a lado.
-2. O **alvo** é a prancha do protótipo exportada como `proof/alvo/<NN>-….png` (o canvas é privado, então você exporta as que quer julgar). Sem alvo, o crítico julga pelas regras de [Design](/docs/produto/design) e avisa que não havia alvo.
+2. O **alvo** é a prancha do protótipo, em `proof/alvo/<NN>-….png`. As fontes das pranchas estão em `design/prototipo/` (cópia do canvas privado) e `node scripts/export-alvos.mjs` as renderiza; as imagens hospedadas só no canvas aparecem vazias, e a crítica olha layout, tipografia e cor. Para atualizar, copie de novo os arquivos do canvas para essa pasta. Sem alvo, o crítico julga pelas regras de [Design](/docs/produto/design) e avisa que não havia alvo.
 3. O agente `critico-visual` (`.claude/agents/critico-visual.md`) abre as imagens e devolve nota e defeitos por tela. Nota abaixo de 8 é "ajustar": corrija e rode de novo.
 
 O crítico só lê; quem constrói não se auto-aprova. Spinner, erro ou tela em branco zeram a nota.

@@ -1,0 +1,743 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "About.dc.html": {
+      "expand": "fill",
+      "h": 2440,
+      "page": "desktop",
+      "title": "14 · Sobre (e-mail de boas-vindas assinado) · F3",
+      "w": 1360,
+      "x": 1440,
+      "y": 3660
+    },
+    "Ambient.dc.html": {
+      "h": 480,
+      "is_interactive": true,
+      "page": "ds",
+      "title": "Componente — fundo ambiente (passe o mouse; a cada ~40–80 s surge uma cena)",
+      "w": 720,
+      "x": 1000,
+      "y": 3840
+    },
+    "Bot.dc.html": {
+      "h": 120,
+      "page": "ds",
+      "title": "Componente — Avatar (state, mood, size, calm)",
+      "w": 120,
+      "x": 0,
+      "y": 3840
+    },
+    "BotStates.dc.html": {
+      "h": 860,
+      "is_interactive": true,
+      "page": "spec",
+      "title": "17 · Avatar open-bot-avatar — 6 estados e humor",
+      "w": 1360,
+      "x": 0,
+      "y": 0
+    },
+    "Compose.dc.html": {
+      "expand": "fill",
+      "h": 860,
+      "is_interactive": true,
+      "page": "desktop",
+      "title": "05 · Contato (nova mensagem) · F1",
+      "w": 1360,
+      "x": 0,
+      "y": 4930
+    },
+    "DSChips.dc.html": {
+      "expand": "fill",
+      "h": 1500,
+      "page": "ds",
+      "title": "DS4 · Chips e badges: alternativas",
+      "w": 1360,
+      "x": 1440,
+      "y": 1720
+    },
+    "DSComponentes.dc.html": {
+      "expand": "fill",
+      "h": 2000,
+      "page": "ds",
+      "title": "DS3 · Componentes",
+      "w": 1360,
+      "x": 0,
+      "y": 1720
+    },
+    "DSCores.dc.html": {
+      "expand": "fill",
+      "h": 1600,
+      "page": "ds",
+      "title": "DS1 · Cor",
+      "w": 1360,
+      "x": 0,
+      "y": 0
+    },
+    "DSTipo.dc.html": {
+      "expand": "fill",
+      "h": 1560,
+      "page": "ds",
+      "title": "DS2 · Tipografia, espaço e forma",
+      "w": 1360,
+      "x": 1440,
+      "y": 0
+    },
+    "Demo.dc.html": {
+      "h": 480,
+      "is_interactive": true,
+      "page": "ds",
+      "title": "Componente — vídeo de demonstração (play/pausa)",
+      "w": 720,
+      "x": 200,
+      "y": 3840
+    },
+    "Editor.dc.html": {
+      "expand": "fill",
+      "h": 1020,
+      "is_interactive": true,
+      "page": "autor",
+      "title": "03 · Escrever post — editor rich text · F2",
+      "w": 1360,
+      "x": 1440,
+      "y": 0
+    },
+    "EditorSheet.dc.html": {
+      "expand": "fill",
+      "h": 980,
+      "page": "autor",
+      "title": "11 · Sheet — histórico de versões · F3",
+      "w": 1360,
+      "x": 0,
+      "y": 1100
+    },
+    "Login.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "page": "autor",
+      "title": "36 · Entrar e criar conta (alterne e envie)",
+      "w": 1360,
+      "x": 0,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "page": "desktop",
+      "title": "01 · Desktop — post aberto (alterne Visitante/Autor) · F1",
+      "w": 1360,
+      "x": 0,
+      "y": 0
+    },
+    "MainSheet.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "desktop",
+      "title": "09 · Sheet — anexo do post · F3",
+      "w": 1360,
+      "x": 0,
+      "y": 3660
+    },
+    "Mensagens.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "autor",
+      "title": "37 · Mensagens recebidas (autor)",
+      "w": 1360,
+      "x": 1440,
+      "y": 1100
+    },
+    "MensagensEstados.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "autor",
+      "title": "39 · Mensagens: vazia, carregando, erro e exclusão",
+      "w": 1360,
+      "x": 1440,
+      "y": 2220
+    },
+    "MobileAbout.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "23 · Mobile — sobre",
+      "w": 390,
+      "x": 0,
+      "y": 1928
+    },
+    "MobileActionsSheet.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "13 · Mobile — bottom sheet de ações",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "MobileCompose.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "24 · Mobile — contato",
+      "w": 390,
+      "x": 470,
+      "y": 1928
+    },
+    "MobileComposeError.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "25 · Mobile — contato: validação",
+      "w": 390,
+      "x": 940,
+      "y": 1928
+    },
+    "MobileDrawer.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "16 · Mobile — menu em gaveta · F1",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "MobileEditor.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "29 · Mobile — escrever post",
+      "w": 390,
+      "x": 470,
+      "y": 2892
+    },
+    "MobileEditorStates.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "30 · Mobile — editor: falha ao salvar e publicar",
+      "w": 390,
+      "x": 940,
+      "y": 2892
+    },
+    "MobileEmpty.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "33 · Mobile — lista vazia",
+      "w": 390,
+      "x": 0,
+      "y": 3856
+    },
+    "MobileError.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "35 · Mobile — erro ao carregar",
+      "w": 390,
+      "x": 940,
+      "y": 3856
+    },
+    "MobileFilterSheet.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "12 · Mobile — bottom sheet de filtros",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "MobileInstall.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "49 · Instalar como app",
+      "w": 390,
+      "x": 940,
+      "y": 7824
+    },
+    "MobileList.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mobile",
+      "title": "07 · Mobile — lista · F1",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "MobileListRefresh.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "43 · Lista: puxar para atualizar",
+      "w": 390,
+      "x": 940,
+      "y": 6860
+    },
+    "MobileListSwipe.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "41 · Lista: deslizar para agir",
+      "w": 390,
+      "x": 0,
+      "y": 6860
+    },
+    "MobileListUndo.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "42 · Lista: arquivado, com desfazer",
+      "w": 390,
+      "x": 470,
+      "y": 6860
+    },
+    "MobileLoading.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "34 · Mobile — carregando",
+      "w": 390,
+      "x": 470,
+      "y": 3856
+    },
+    "MobileLogin.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mobile",
+      "title": "31 · Mobile — entrar (alterne e envie)",
+      "w": 390,
+      "x": 0,
+      "y": 2892
+    },
+    "MobileMapa.dc.html": {
+      "expand": "fill",
+      "h": 1700,
+      "page": "mobile",
+      "title": "40 · Mobile — mapa de fluxos e estados",
+      "w": 1360,
+      "x": 0,
+      "y": 5040
+    },
+    "MobileMessage.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mobile",
+      "title": "08 · Mobile — leitura · F1",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "MobileMessages.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "32 · Mobile — mensagens (autor)",
+      "w": 390,
+      "x": 1410,
+      "y": 2892
+    },
+    "MobileNotFound.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "50 · Post não encontrado (404)",
+      "w": 390,
+      "x": 1410,
+      "y": 7824
+    },
+    "MobileOffline.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "44 · Lista: sem conexão",
+      "w": 390,
+      "x": 1410,
+      "y": 6860
+    },
+    "MobileOnboard.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "48 · Primeira visita: dicas de gestos",
+      "w": 390,
+      "x": 470,
+      "y": 7824
+    },
+    "MobileProject.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "21 · Mobile — estudo de caso",
+      "w": 390,
+      "x": 1410,
+      "y": 964
+    },
+    "MobileProjectSheet.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "22 · Mobile — ficha do projeto (sheet)",
+      "w": 390,
+      "x": 1880,
+      "y": 964
+    },
+    "MobileProjects.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "20 · Mobile — projetos",
+      "w": 390,
+      "x": 940,
+      "y": 964
+    },
+    "MobileQueued.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "52 · Contato: na fila, sem conexão",
+      "w": 390,
+      "x": 2350,
+      "y": 7824
+    },
+    "MobileReader.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "46 · Leitura: ajustar texto",
+      "w": 390,
+      "x": 2350,
+      "y": 6860
+    },
+    "MobileSearch.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "27 · Mobile — busca",
+      "w": 390,
+      "x": 0,
+      "y": 964
+    },
+    "MobileSearchEmpty.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "28 · Mobile — busca: recentes e sem resultados",
+      "w": 390,
+      "x": 470,
+      "y": 964
+    },
+    "MobileSent.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "26 · Mobile — contato: enviada",
+      "w": 390,
+      "x": 1410,
+      "y": 1928
+    },
+    "MobileSession.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "51 · Autor: sessão expirada",
+      "w": 390,
+      "x": 1880,
+      "y": 7824
+    },
+    "MobileShare.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "47 · Leitura: compartilhar",
+      "w": 390,
+      "x": 0,
+      "y": 7824
+    },
+    "MobileTOC.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "45 · Leitura: sumário",
+      "w": 390,
+      "x": 1880,
+      "y": 6860
+    },
+    "Motion.dc.html": {
+      "expand": "fill",
+      "h": 1100,
+      "is_interactive": true,
+      "page": "spec",
+      "title": "18 · Especificação de movimento (demos vivas)",
+      "w": 1360,
+      "x": 1440,
+      "y": 0
+    },
+    "Projects.dc.html": {
+      "expand": "fill",
+      "h": 2340,
+      "is_interactive": true,
+      "page": "desktop",
+      "title": "04 · Projetos (estudo de caso) · F1",
+      "w": 1360,
+      "x": 0,
+      "y": 1240
+    },
+    "ProjectsSheet.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "desktop",
+      "title": "10 · Sheet — ficha do projeto",
+      "w": 1360,
+      "x": 1440,
+      "y": 1240
+    },
+    "Rascunhos.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "page": "autor",
+      "title": "38 · Rascunhos (autor)",
+      "w": 1360,
+      "x": 0,
+      "y": 2220
+    },
+    "Search.dc.html": {
+      "expand": "fill",
+      "h": 860,
+      "page": "desktop",
+      "title": "02 · Busca global (Ctrl K) · F3",
+      "w": 1360,
+      "x": 1440,
+      "y": 0
+    },
+    "Shortcuts.dc.html": {
+      "expand": "fill",
+      "h": 860,
+      "page": "desktop",
+      "title": "06 · Atalhos de teclado · F3",
+      "w": 1360,
+      "x": 1440,
+      "y": 6180
+    },
+    "Sidebar.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "desktop",
+      "title": "Componente — Sidebar (clique no trigger)",
+      "w": 272,
+      "x": 1440,
+      "y": 7120
+    },
+    "States.dc.html": {
+      "expand": "fill",
+      "h": 820,
+      "page": "desktop",
+      "title": "15 · Estados: vazio, carregando, sem resultados, erro, aviso ao sair, 404 · F1",
+      "w": 1360,
+      "x": 0,
+      "y": 5870
+    },
+    "WorstCase.dc.html": {
+      "expand": "fill",
+      "h": 880,
+      "is_interactive": true,
+      "page": "spec",
+      "title": "19 · Pior caso: dados extremos (alterne Normal/Pior caso)",
+      "w": 1360,
+      "x": 0,
+      "y": 1220
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-06T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "desktop",
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "title_desktop",
+    "s1",
+    "s2",
+    "s5",
+    "s4",
+    "s3",
+    "title_autor",
+    "title_mobile",
+    "title_ds",
+    "title_spec",
+    "s7",
+    "s6",
+    "title_mobile2"
+  ],
+  "notes": {
+    "s1": {
+      "fill": "green",
+      "page": "desktop",
+      "text": "Barra lateral (sidebar-09 + ui-sdk)\n\n• Trigger recolhe/expande (B)\n• Busca global: Ctrl K\n• Escrever post (N) e Rascunhos: só o autor logado\n• Pastas: Posts, Projetos, Sobre, Contato, Arquivo\n• Labels com contagem\n• Visitante vê “Entrar” no lugar da conta\n\nNo post aberto (tela 01), alterne Ver como: Visitante / Autor.",
+      "w": 380,
+      "x": 2880,
+      "y": 0
+    },
+    "s2": {
+      "fill": "blue",
+      "page": "desktop",
+      "text": "Atalhos (TanStack Hotkeys)\n\nJ / K  próximo / anterior\nEsc  voltar\nB  recolher sidebar\nCtrl K  busca global\nN  novo post (autor)\nC  contato\n?  ajuda\nG depois I / P  ir para Posts / Projetos",
+      "w": 380,
+      "x": 2880,
+      "y": 340
+    },
+    "s3": {
+      "fill": "orange",
+      "page": "desktop",
+      "text": "Decisões em aberto\n\n• Claro/escuro: hoje só escuro\n• [PROJETO], [DATA] e [PRAZO] são placeholders\n• Editor: Tiptap (rich text) gravando Markdown\n• Onde guardar posts: D1 ou arquivos .md\n• Contato: formulário com e-mail transacional ou só link?",
+      "w": 380,
+      "x": 2880,
+      "y": 1272
+    },
+    "s4": {
+      "fill": "teal",
+      "page": "desktop",
+      "text": "Quando usar Sheet\n\n• Detalhe rápido sem sair do contexto: anexo, ficha do projeto, histórico\n• Desktop: lateral direita, 460–560 px, Esc fecha\n• Mobile: bottom sheet com alça, ações ≥ 48 px\n• Clicar no fundo escuro fecha\n• Ação principal no rodapé fixo\n\nGatilhos: anexos do post, “Ficha do projeto”, “Salvo · Histórico”, ícone de filtro e “⋯” no mobile",
+      "w": 380,
+      "x": 2880,
+      "y": 954
+    },
+    "s5": {
+      "fill": "purple",
+      "page": "desktop",
+      "text": "Fases (do documento de requisitos)\n\nF1 Leitura: sidebar, lista, leitura, Projetos, Contato, mobile, estados\nF2 Autor: login, editor, rascunhos, publicar\nF3 Polimento: busca global, atalhos, sumário, anexos, histórico, Sobre\n\nO título de cada tela traz a fase (F1, F2 ou F3).",
+      "w": 380,
+      "x": 2880,
+      "y": 680
+    },
+    "s6": {
+      "fill": "pink",
+      "page": "spec",
+      "text": "Movimento (skills do Emil)\n\n• Teclado nunca anima: Ctrl K, ?, B, J/K, N\n• Só transform e opacity; nunca “all”, nunca ease-in\n• Botões: scale(.97) no :active, 160 ms\n• Popover nasce no gatilho; modal fica centrado\n• Sheets: curva .32,.72,0,1; saída mais rápida que entrada\n• Hover só com ponteiro fino\n• Movimento reduzido: só opacidade\n\nVeja a tela 18.",
+      "w": 380,
+      "x": 2880,
+      "y": 318
+    },
+    "s7": {
+      "fill": "teal",
+      "page": "spec",
+      "text": "Avatar (open-bot-avatar)\n\nidle · thinking · working · waiting · blocked · done, mais mood neutral/happy.\n\nUsos: identidade na sidebar e no autor (calm), carregando, salvando, vazio, erro e sucesso.\n\nNo app: pacote open-bot-avatar com mountAvatar. Aqui: SVG que imita os estados.\n\nVeja a tela 17.",
+      "w": 380,
+      "x": 2880,
+      "y": 0
+    },
+    "title_autor": {
+      "kind": "title1",
+      "maxW": 2800,
+      "page": "autor",
+      "text": "Desktop — entrar, escrever e mensagens (autor)",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "title_desktop": {
+      "kind": "title1",
+      "maxW": 2800,
+      "page": "desktop",
+      "text": "Desktop — o que o visitante vê",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "title_ds": {
+      "kind": "title1",
+      "maxW": 2800,
+      "page": "ds",
+      "text": "Design system — fundamentos e componentes",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "title_mobile": {
+      "kind": "title1",
+      "maxW": 2800,
+      "page": "mobile",
+      "text": "Mobile — telas, sheets e estados",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "title_mobile2": {
+      "kind": "title1",
+      "maxW": 2740,
+      "page": "mobile",
+      "text": "Mobile — fluxos, gestos e estados",
+      "w": 240,
+      "x": 0,
+      "y": 4740
+    },
+    "title_spec": {
+      "kind": "title1",
+      "maxW": 2800,
+      "page": "spec",
+      "text": "Avatar, movimento e pior caso",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Login.dc.html",
+    "Editor.dc.html",
+    "EditorSheet.dc.html",
+    "Mensagens.dc.html",
+    "Rascunhos.dc.html",
+    "MensagensEstados.dc.html",
+    "MobileList.dc.html",
+    "MobileMessage.dc.html",
+    "MobileDrawer.dc.html",
+    "MobileFilterSheet.dc.html",
+    "MobileActionsSheet.dc.html",
+    "MobileSearch.dc.html",
+    "MobileSearchEmpty.dc.html",
+    "MobileProjects.dc.html",
+    "MobileProject.dc.html",
+    "MobileProjectSheet.dc.html",
+    "MobileAbout.dc.html",
+    "MobileCompose.dc.html",
+    "MobileComposeError.dc.html",
+    "MobileSent.dc.html",
+    "MobileLogin.dc.html",
+    "MobileEditor.dc.html",
+    "MobileEditorStates.dc.html",
+    "MobileMessages.dc.html",
+    "MobileEmpty.dc.html",
+    "MobileLoading.dc.html",
+    "MobileError.dc.html",
+    "DSCores.dc.html",
+    "DSTipo.dc.html",
+    "DSComponentes.dc.html",
+    "DSChips.dc.html",
+    "Bot.dc.html",
+    "Demo.dc.html",
+    "Ambient.dc.html",
+    "BotStates.dc.html",
+    "Motion.dc.html",
+    "WorstCase.dc.html",
+    "MobileMapa.dc.html",
+    "MobileListSwipe.dc.html",
+    "MobileListUndo.dc.html",
+    "MobileListRefresh.dc.html",
+    "MobileOffline.dc.html",
+    "MobileTOC.dc.html",
+    "MobileReader.dc.html",
+    "MobileShare.dc.html",
+    "MobileOnboard.dc.html",
+    "MobileInstall.dc.html",
+    "MobileNotFound.dc.html",
+    "MobileSession.dc.html",
+    "MobileQueued.dc.html",
+    "Main.dc.html",
+    "Search.dc.html",
+    "Projects.dc.html",
+    "ProjectsSheet.dc.html",
+    "MainSheet.dc.html",
+    "About.dc.html",
+    "Compose.dc.html",
+    "Shortcuts.dc.html",
+    "States.dc.html",
+    "Sidebar.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "desktop",
+      "name": "Desktop · visitante"
+    },
+    {
+      "id": "autor",
+      "name": "Desktop · autor"
+    },
+    {
+      "id": "mobile",
+      "name": "Mobile"
+    },
+    {
+      "id": "ds",
+      "name": "Design system"
+    },
+    {
+      "id": "spec",
+      "name": "Especificações"
+    }
+  ],
+  "title": "Portfólio — telas e protótipos (inbox)"
+}

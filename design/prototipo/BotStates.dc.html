@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Avatar — open-bot-avatar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&family=Noto+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a}
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}h1{letter-spacing:-.02em}
+button{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,color 150ms ease}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+.card{border:1px solid #262626;border-radius:16px;background:#111;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.tag{font-size:11px;letter-spacing:.06em;color:#8a8a8a}
+.chip{font-size:12px;border:1px solid #333;border-radius:999px;padding:1px 10px;color:#d4d4d4;white-space:nowrap}
+pre{margin:0;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.7;color:#d4d4d4;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</helmet>
+<div style="width:100%;min-height:860px;box-sizing:border-box;padding:36px 40px;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px">
+  <header style="display:flex;align-items:flex-end;gap:24px;margin-bottom:26px">
+    <div style="flex:1;min-width:0">
+      <div class="tag" style="margin-bottom:6px">COMPONENTE · open-bot-avatar (MIT)</div>
+      <h1 style="margin:0 0 8px;font-family:'Nunito Sans';font-weight:800;font-size:30px;line-height:1.15">Avatar do bot: seis estados, um humor</h1>
+      <p style="margin:0;color:#a3a3a3;line-height:1.6;max-width:70ch">Uma silhueta e dois olhos, sem boca. A expressão vem dos olhos (<b style="color:#fafafa;font-weight:600">mood</b>) e do movimento de cada <b style="color:#fafafa;font-weight:600">state</b>. Aqui o protótipo imita os estados com SVG e CSS; no app entra o pacote real.</p>
+    </div>
+    <div role="group" aria-label="Humor" style="display:flex;background:#141414;border:1px solid #333;border-radius:10px;padding:3px;gap:2px;position:relative">
+      <span aria-hidden="true" style="{{ pillStyle }}"></span>
+      <button type="button" onClick="{{ setNeutral }}" aria-pressed="{{ isNeutral }}" style="{{ segNeutral }}">neutral</button>
+      <button type="button" onClick="{{ setHappy }}" aria-pressed="{{ isHappy }}" style="{{ segHappy }}">happy</button>
+    </div>
+  </header>
+
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
+    <sc-for list="{{ states }}" as="c" hint-placeholder-count="6">
+      <section class="card" aria-label="{{ c.name }}">
+        <div style="display:flex;align-items:center;gap:20px">
+          <div style="width:112px;height:112px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#0d0d0d;border:1px solid #1f1f1f">
+            <dc-import name="Bot" state="{{ c.name }}" mood="{{ mood }}" size="88" decorative="{{ true }}" hint-size="88px,88px" style="display:inline-flex;flex:none"></dc-import>
+          </div>
+          <div style="min-width:0">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:14px;color:#86efac;margin-bottom:4px">{{ c.name }}</div>
+            <div style="font-weight:600;line-height:1.3">{{ c.title }}</div>
+          </div>
+        </div>
+        <p style="margin:0;font-size:13px;color:#a3a3a3;line-height:1.6">{{ c.desc }}</p>
+        <div style="border-top:1px solid #222;padding-top:12px"><div class="tag" style="margin-bottom:6px">ONDE APARECE</div><div style="font-size:13px;line-height:1.6;color:#e5e5e5">{{ c.where }}</div></div>
+      </section>
+    </sc-for>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;margin-top:20px">
+    <section class="card" aria-label="Tamanhos">
+      <div class="tag">TAMANHOS · idle calm → completo</div>
+      <div style="display:flex;align-items:flex-end;gap:26px">
+        <div style="text-align:center"><dc-import name="Bot" state="idle" mood="{{ mood }}" size="18" calm="{{ true }}" decorative="{{ true }}" hint-size="18px,18px" style="display:inline-flex"></dc-import><div style="font-size:11px;color:#8a8a8a;margin-top:6px">18 · salvo</div></div>
+        <div style="text-align:center"><dc-import name="Bot" state="idle" mood="{{ mood }}" size="34" calm="{{ true }}" decorative="{{ true }}" hint-size="34px,34px" style="display:inline-flex"></dc-import><div style="font-size:11px;color:#8a8a8a;margin-top:6px">34 · sidebar</div></div>
+        <div style="text-align:center"><dc-import name="Bot" state="idle" mood="{{ mood }}" size="48" calm="{{ true }}" decorative="{{ true }}" hint-size="48px,48px" style="display:inline-flex"></dc-import><div style="font-size:11px;color:#8a8a8a;margin-top:6px">48 · autor</div></div>
+        <div style="text-align:center"><dc-import name="Bot" state="idle" mood="{{ mood }}" size="112" decorative="{{ true }}" hint-size="112px,112px" style="display:inline-flex"></dc-import><div style="font-size:11px;color:#8a8a8a;margin-top:6px">112 · Sobre</div></div>
+      </div>
+      <p style="margin:0;font-size:12.5px;color:#a3a3a3;line-height:1.6">Em telas densas o idle só pisca (primeira vez após 2,5 s, depois a cada 6 s). Respirar e balançar ficam para as telas raras, como Sobre e os estados. Com movimento reduzido, nada se move.</p>
+    </section>
+
+    <section class="card" aria-label="No app">
+      <div class="tag">NO APP · apps/web</div>
+      <pre>import { getExample } from "open-bot-avatar";
+import { mountAvatar } from "open-bot-avatar/dom";
+
+const avatar = mountAvatar(el, {
+  definition: getExample("box")!,
+  color: "#4ade80",
+  state: "idle",
+  mood: "happy",
+  followPointer: false,   // decorativo: sem rastrear o mouse
+  reducedMotion: "system",
+  label: "Avatar do Leonardo",
+});
+
+avatar.update({ state: "working" });  // salvando
+avatar.update({ state: "done" });     // publicado
+avatar.destroy();</pre>
+      <p style="margin:0;font-size:12.5px;color:#a3a3a3;line-height:1.6">O elemento precisa de tamanho explícito e proporção quadrada. O avatar é um <code style="font-family:'JetBrains Mono',monospace">role="img"</code> com nome; ao lado de texto que já diz o mesmo (nome do autor), fica decorativo (<code style="font-family:'JetBrains Mono',monospace">label: ""</code>).</p>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mood: 'neutral' }; }
+  renderVals() {
+    const m = this.state.mood;
+    const seg = (on) => 'position:relative;width:84px;height:30px;border:0;border-radius:7px;background:transparent;font-family:JetBrains Mono,monospace;font-size:12px;cursor:pointer;color:' + (on ? '#fafafa' : '#a3a3a3');
+    return {
+      mood: m,
+      isNeutral: m === 'neutral', isHappy: m === 'happy',
+      segNeutral: seg(m === 'neutral'), segHappy: seg(m === 'happy'),
+      pillStyle: 'position:absolute;left:3px;top:3px;width:84px;height:30px;border-radius:7px;background:#262626;transition:transform 200ms var(--ease-out);transform:translateX(' + (m === 'happy' ? 84 : 0) + 'px)',
+      setNeutral: () => this.setState({ mood: 'neutral' }),
+      setHappy: () => this.setState({ mood: 'happy' }),
+      states: [
+        { name: 'idle', title: 'Em espera', desc: 'Calmo: respira, balança e pisca. Um bot happy pula.', where: 'Identidade na sidebar, no cabeçalho dos posts e na assinatura (calm). Sobre (completo).' },
+        { name: 'thinking', title: 'Pensando', desc: 'O corpo dá lugar a três pontos que pulam em sequência.', where: 'Carregando a lista, buscando na busca global.' },
+        { name: 'working', title: 'Trabalhando', desc: 'Curvado sobre o trabalho, balanço rápido, olhos inquietos. De tempos em tempos uma fita varre o corpo.', where: 'Salvando rascunho, publicando, enviando mensagem de contato.' },
+        { name: 'waiting', title: 'Aguardando', desc: 'Encosta de lado, olhos em fenda, suspira de vez em quando.', where: 'Lista vazia, busca sem resultados, aviso ao sair do editor.' },
+        { name: 'blocked', title: 'Bloqueado', desc: 'O corpo dá lugar a um ponto de exclamação que pula e treme.', where: 'Erro de envio, 404, sem permissão para ver o editor.' },
+        { name: 'done', title: 'Concluído', desc: 'Comemora dentro de uma gaiola de fitas e depois descansa.', where: 'Mensagem enviada, post publicado.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

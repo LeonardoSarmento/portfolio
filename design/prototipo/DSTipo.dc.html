@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Design system — Tipografia, espaço e forma</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Nunito+Sans:wght@600;700;800&family=Noto+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.tag{font-size:11px;letter-spacing:.06em;color:#8a8a8a;text-transform:uppercase}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#d4d4d4}
+.card{border:1px solid #262626;border-radius:14px;background:#111;min-width:0}
+.tr{display:grid;grid-template-columns:130px 150px minmax(0,1fr) 220px;gap:16px;padding:14px 18px;border-top:1px solid #262626;align-items:center}
+.th{font-size:11px;letter-spacing:.06em;color:#8a8a8a;text-transform:uppercase;padding:10px 18px}
+h2{margin:0;font-family:'Nunito Sans';font-weight:800;font-size:18px}
+</style>
+</helmet>
+<div style="width:100%;min-height:1400px;box-sizing:border-box;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px;padding:56px 64px;display:flex;flex-direction:column;gap:40px">
+
+  <header style="display:flex;flex-direction:column;gap:10px;max-width:760px">
+    <div class="tag">Design system · 2 de 3 · Fundamentos</div>
+    <h1 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:40px;letter-spacing:-.02em;text-wrap:balance">Tipografia, espaço e forma</h1>
+    <p style="margin:0;color:#a3a3a3;line-height:1.6;text-wrap:pretty">Três famílias com papéis fixos: Nunito Sans dá a voz dos títulos, Noto Sans carrega a interface e o corpo curto, Merriweather só aparece na leitura longa do post. Código usa JetBrains Mono.</p>
+  </header>
+
+  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+    <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:8px"><div class="tag">Títulos e marca</div><div style="font-family:'Nunito Sans';font-weight:800;font-size:32px;letter-spacing:-.02em">Aa Nunito Sans</div><div style="font-size:12px;color:#a3a3a3;line-height:1.5">700 e 800. Títulos de tela, nome do autor, rótulos de seção.</div></div>
+    <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:8px"><div class="tag">Interface</div><div style="font-family:'Noto Sans';font-weight:500;font-size:32px">Aa Noto Sans</div><div style="font-size:12px;color:#a3a3a3;line-height:1.5">400, 500 e 600. Botões, listas, formulários, prévias.</div></div>
+    <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:8px"><div class="tag">Leitura longa</div><div style="font-family:'Merriweather',serif;font-size:32px">Aa Merriweather</div><div style="font-size:12px;color:#a3a3a3;line-height:1.5">400 e 700. Só o corpo do post aberto, 17 px, entrelinha 1,8.</div></div>
+    <div class="card" style="padding:20px;display:flex;flex-direction:column;gap:8px"><div class="tag">Código</div><div style="font-family:'JetBrains Mono',monospace;font-size:28px;padding-top:4px">Aa Mono</div><div style="font-size:12px;color:#a3a3a3;line-height:1.5">400. Blocos e trechos de código, atalhos, valores técnicos.</div></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2>Escala</h2>
+    <div class="card" style="overflow:hidden">
+      <div class="tr th" style="border-top:0"><span>Token</span><span>Tamanho / linha</span><span>Amostra</span><span>Uso</span></div>
+      <div class="tr"><span class="mono">display</span><span class="mono">44 / 1,1 · 800</span><span style="font-family:'Nunito Sans';font-weight:800;font-size:44px;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Olá, mundo</span><span style="font-size:12px;color:#a3a3a3">Título do post aberto, 404</span></div>
+      <div class="tr"><span class="mono">h1</span><span class="mono">30 / 1,2 · 800</span><span style="font-family:'Nunito Sans';font-weight:800;font-size:30px;letter-spacing:-.02em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Caixa de entrada</span><span style="font-size:12px;color:#a3a3a3">Título de página</span></div>
+      <div class="tr"><span class="mono">h2</span><span class="mono">22 / 1,3 · 800</span><span style="font-family:'Nunito Sans';font-weight:800;font-size:22px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Estudo de caso</span><span style="font-size:12px;color:#a3a3a3">Seção dentro de uma tela</span></div>
+      <div class="tr"><span class="mono">h3</span><span class="mono">18 / 1,3 · 800</span><span style="font-family:'Nunito Sans';font-weight:800;font-size:18px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Caixa de entrada</span><span style="font-size:12px;color:#a3a3a3">Cabeçalho de painel e lista</span></div>
+      <div class="tr"><span class="mono">read</span><span class="mono">17 / 1,8 · 400</span><span style="font-family:'Merriweather',serif;font-size:17px;line-height:1.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Cada post é um e-mail.</span><span style="font-size:12px;color:#a3a3a3">Corpo do post, 68 caracteres por linha</span></div>
+      <div class="tr"><span class="mono">body</span><span class="mono">14 / 1,6 · 400</span><span style="font-size:14px;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Router, Query e Table cobrem rotas e dados.</span><span style="font-size:12px;color:#a3a3a3">Texto de interface, formulários</span></div>
+      <div class="tr"><span class="mono">ui</span><span class="mono">13 / 1,5 · 500–600</span><span style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Escrever post</span><span style="font-size:12px;color:#a3a3a3">Botões, itens de menu, título de linha</span></div>
+      <div class="tr"><span class="mono">small</span><span class="mono">12 / 1,5 · 400</span><span style="font-size:12px;color:#a3a3a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Prévia de duas linhas do post na lista</span><span style="font-size:12px;color:#a3a3a3">Prévia, data, legenda</span></div>
+      <div class="tr"><span class="mono">micro</span><span class="mono">11 / 1,4 · 500</span><span style="font-size:11px;letter-spacing:.06em;color:#8a8a8a;text-transform:uppercase">Rótulo de seção</span><span style="font-size:12px;color:#a3a3a3">Chip, kbd, rótulo em caixa-alta</span></div>
+    </div>
+    <p style="margin:0;color:#a3a3a3;font-size:13px;line-height:1.6;max-width:900px">Ajustes globais: <span class="mono">tabular-nums</span> em tudo, <span class="mono">text-wrap: balance</span> nos títulos e <span class="mono">pretty</span> nos parágrafos, entrelinha de leitura sempre acima de 1,5, nada abaixo de 11 px.</p>
+  </section>
+
+  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:24px">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <h2>Espaçamento</h2>
+      <div class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:grid;grid-template-columns:70px 44px minmax(0,1fr);gap:12px;align-items:center"><span class="mono">space-1</span><span class="mono">4</span><span style="height:12px;width:4px;background:#4ade80;border-radius:2px"></span></div>
+        <div style="display:grid;grid-template-columns:70px 44px minmax(0,1fr);gap:12px;align-items:center"><span class="mono">space-2</span><span class="mono">6</span><span style="height:12px;width:6px;background:#4ade80;border-radius:2px"></span></div>
+        <div style="display:grid;grid-template-columns:70px 44px minmax(0,1fr);gap:12px;align-items:center"><span class="mono">space-3</span><span class="mono">8</span><span style="height:12px;width:8px;background:#4ade80;border-radius:2px"></span></div>
+        <div style="display:grid;grid-template-columns:70px 44px minmax(0,1fr);gap:12px;align-items:center"><span class="mono">space-4</span><span class="mono">12</span><span style="height:12px;width:12px;background:#4ade80;border-radius:2px"></span></div>
+        <div style="display:grid;grid-template-columns:70px 44px minmax(0,1fr);gap:12px;align-items:center"><span class="mono">space-5</span><span class="mono">16</span><span style="height:12px;width:16px;background:#4ade80;border-radius:2px"></span></div>
+        <div style="display:grid;grid-template-columns:70px 44px minmax(0,1fr);gap:12px;align-items:center"><span class="mono">space-6</span><span class="mono">20</span><span style="height:12px;width:20px;background:#4ade80;border-radius:2px"></span></div>
+        <div style="display:grid;grid-template-columns:70px 44px minmax(0,1fr);gap:12px;align-items:center"><span class="mono">space-7</span><span class="mono">24</span><span style="height:12px;width:24px;background:#4ade80;border-radius:2px"></span></div>
+        <div style="display:grid;grid-template-columns:70px 44px minmax(0,1fr);gap:12px;align-items:center"><span class="mono">space-8</span><span class="mono">40</span><span style="height:12px;width:40px;background:#4ade80;border-radius:2px"></span></div>
+      </div>
+      <p style="margin:0;color:#a3a3a3;font-size:13px;line-height:1.6">Base de 4 px. Dentro de linha de lista: 14 por 16 de respiro e 4 entre linhas de texto. Entre controles: 6 ou 8.</p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <h2>Raios</h2>
+      <div class="card" style="padding:18px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px">
+        <div style="display:flex;flex-direction:column;gap:8px"><div style="height:56px;border:1px solid #404040;border-radius:4px;background:#171717"></div><span class="mono">sm · 4</span><span style="font-size:12px;color:#a3a3a3">kbd</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><div style="height:56px;border:1px solid #404040;border-radius:8px;background:#171717"></div><span class="mono">md · 8</span><span style="font-size:12px;color:#a3a3a3">botão, campo</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><div style="height:56px;border:1px solid #404040;border-radius:10px;background:#171717"></div><span class="mono">lg · 10</span><span style="font-size:12px;color:#a3a3a3">toast, menu</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><div style="height:56px;border:1px solid #404040;border-radius:14px;background:#171717"></div><span class="mono">xl · 14</span><span style="font-size:12px;color:#a3a3a3">card, painel</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><div style="height:56px;border:1px solid #404040;border-radius:999px;background:#171717"></div><span class="mono">full</span><span style="font-size:12px;color:#a3a3a3">chip, ponto</span></div>
+      </div>
+      <h2 style="margin-top:6px">Bordas, foco e camadas</h2>
+      <div class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;align-items:center;gap:14px"><span style="width:96px;height:32px;border:1px solid #262626;border-radius:8px;flex:none"></span><span style="font-size:13px;color:#d4d4d4;line-height:1.5"><span class="mono">1px #262626</span> divisores e cards</span></div>
+        <div style="display:flex;align-items:center;gap:14px"><span style="width:96px;height:32px;border:1px solid #404040;border-radius:8px;flex:none"></span><span style="font-size:13px;color:#d4d4d4;line-height:1.5"><span class="mono">1px #404040</span> controles e chips</span></div>
+        <div style="display:flex;align-items:center;gap:14px"><span style="width:96px;height:32px;border-radius:8px;outline:2px solid #4ade80;outline-offset:2px;flex:none"></span><span style="font-size:13px;color:#d4d4d4;line-height:1.5"><span class="mono">2px #4ade80</span> foco visível, afastado 2 px</span></div>
+        <div style="display:flex;align-items:center;gap:14px"><span style="width:96px;height:32px;background:#1c1c1c;border-left:3px solid #4ade80;border-radius:2px;flex:none"></span><span style="font-size:13px;color:#d4d4d4;line-height:1.5"><span class="mono">3px #4ade80</span> barra da linha aberta</span></div>
+        <div style="display:flex;align-items:center;gap:14px"><span style="width:96px;height:32px;background:rgba(0,0,0,.55);border:1px solid #262626;border-radius:8px;flex:none"></span><span style="font-size:13px;color:#d4d4d4;line-height:1.5"><span class="mono">rgba(0,0,0,.55)</span> fundo atrás de sheet e modal</span></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

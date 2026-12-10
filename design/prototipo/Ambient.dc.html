@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Componente — fundo ambiente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:transparent}
+</style>
+</helmet>
+<canvas ref="{{ cv }}" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none"></canvas>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":720,"height":480}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.cv = { current: null }; this.stopFn = null; }
+  componentDidMount() { this.begin(); }
+  componentWillUnmount() { if (this.stopFn) this.stopFn(); }
+  renderVals() { return { cv: this.cv }; }
+  begin() {
+    const cv = this.cv.current;
+    if (!cv || !cv.getContext) return;
+    const ctx = cv.getContext('2d');
+    const G = 30, R = 170;
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const S = { W: 0, H: 0, dpr: 1, px: 0, py: 0, tx: 0, ty: 0, pin: 0, on: 0, ev: null, next: 3, n: Math.floor(Math.random() * 3), vis: true, raf: 0, t0: performance.now() };
+    const rnd = (a, b) => a + Math.random() * (b - a);
+
+    const fit = () => {
+      const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(2, window.devicePixelRatio || 1);
+      if (!w || !h) return false;
+      if (w !== S.W || h !== S.H || d !== S.dpr) { S.W = w; S.H = h; S.dpr = d; cv.width = Math.round(w * d); cv.height = Math.round(h * d); ctx.setTransform(d, 0, 0, d, 0, 0); }
+      return true;
+    };
+
+    const spawn = (t) => {
+      const kind = ['ripple', 'sweep', 'net'][S.n++ % 3];
+      if (kind === 'ripple') S.ev = { kind, t, life: 4.2, speed: 240, x: rnd(S.W * .15, S.W * .85), y: rnd(S.H * .15, S.H * .85) };
+      else if (kind === 'sweep') S.ev = { kind, t, life: 3.4, speed: 760, trail: 320, dir: Math.random() < .5 ? 1 : -1, y: Math.round(rnd(2, Math.max(3, S.H / G - 2))) * G - G / 2 };
+      else {
+        const cx = Math.round(rnd(S.W * .2, S.W * .8) / G) * G + G / 2, cy = Math.round(rnd(S.H * .2, S.H * .8) / G) * G + G / 2, nodes = [];
+        const k = 7, r0 = rnd(3, 4.4) * G;
+        for (let i = 0; i < k; i++) {
+          const a = (i / k) * Math.PI * 2 + rnd(-.25, .25), rr = r0 * rnd(.55, 1);
+          nodes.push({ x: Math.round((cx + Math.cos(a) * rr) / G) * G + G / 2 - G / 2 * 0, y: Math.round((cy + Math.sin(a) * rr) / G) * G + G / 2 });
+        }
+        S.ev = { kind, t, life: 5.2, nodes };
+      }
+    };
+
+    const frame = (now) => {
+      S.raf = requestAnimationFrame(frame);
+      if (!S.vis || document.hidden || !fit()) return;
+      const t = (now - S.t0) / 1000, W = S.W, H = S.H;
+      if (!S.ev && t >= S.next) spawn(t);
+      S.px += (S.tx - S.px) * .16; S.py += (S.ty - S.py) * .16; S.pin += (S.on - S.pin) * .08;
+      const ev = S.ev, age = ev ? t - ev.t : 0;
+      if (ev && age > ev.life) { S.ev = null; S.next = t + rnd(30, 55); }
+      const evOn = S.ev, edge = evOn ? Math.min(1, age / .4, (evOn.life - age) / .9) : 0;
+      ctx.clearRect(0, 0, W, H);
+      for (let gy = G / 2; gy < H; gy += G) {
+        for (let gx = G / 2; gx < W; gx += G) {
+          let g = 0, bo = Math.sin(t * .6 + (gx + gy) * .012) * .16, dx = 0, dy = 0;
+          if (S.pin > .01) {
+            const ddx = gx - S.px, ddy = gy - S.py, d = Math.sqrt(ddx * ddx + ddy * ddy);
+            if (d < R) { let f = 1 - d / R; f = f * f * S.pin; g += f; bo += f * 2; dx += ddx / (d + 1) * f * 7; dy += ddy / (d + 1) * f * 7; }
+          }
+          if (evOn && evOn.kind === 'ripple') {
+            const ddx = gx - evOn.x, ddy = gy - evOn.y, d = Math.sqrt(ddx * ddx + ddy * ddy), q = (d - age * evOn.speed) / 52;
+            const f = Math.exp(-q * q) * Math.min(1, Math.max(0, 1 - age / evOn.life)) * Math.min(1, age / .25);
+            if (f > .01) { g += f; bo += f * 2.3; dx += ddx / (d + 1) * f * 6; dy += ddy / (d + 1) * f * 6; }
+          } else if (evOn && evOn.kind === 'sweep') {
+            const row = Math.abs(gy - evOn.y);
+            if (row < G * 1.6) {
+              const head = age * evOn.speed, along = evOn.dir > 0 ? head - gx : gx - (W - head);
+              if (along >= 0 && along < evOn.trail) {
+                const f = Math.pow(1 - along / evOn.trail, 1.6) * (row < G * .6 ? 1 : .32) * edge;
+                g += f; bo += f * 1.8;
+              }
+            }
+          }
+          if (g > 1) g = 1;
+          const rr = Math.max(.5, 1.25 + bo);
+          ctx.fillStyle = 'rgb(' + Math.round(46 + 28 * g) + ',' + Math.round(46 + 176 * g) + ',' + Math.round(46 + 82 * g) + ')';
+          ctx.globalAlpha = .55 + .4 * g;
+          ctx.beginPath(); ctx.arc(gx + dx, gy + dy, rr, 0, 6.2832); ctx.fill();
+        }
+      }
+      if (evOn && evOn.kind === 'net') {
+        const n = evOn.nodes, N = n.length, p = Math.min(1, age / 2), fade = Math.min(1, (evOn.life - age) / 1.2), seg = p * N;
+        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 1; ctx.lineCap = 'round';
+        for (let i = 0; i < N; i++) {
+          const a = n[i], b = n[(i + 1) % N], k = Math.min(1, Math.max(0, seg - i));
+          if (k <= 0) break;
+          ctx.globalAlpha = .5 * fade; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k); ctx.stroke();
+        }
+        ctx.fillStyle = '#4ade80';
+        for (let i = 0; i < N; i++) {
+          const k = Math.min(1, Math.max(0, seg - i + 1));
+          if (k <= 0) break;
+          ctx.globalAlpha = .9 * fade * k; ctx.beginPath(); ctx.arc(n[i].x, n[i].y, 2.2 + 1.4 * k, 0, 6.2832); ctx.fill();
+          ctx.globalAlpha = .25 * fade * k; ctx.beginPath(); ctx.arc(n[i].x, n[i].y, 7 * k, 0, 6.2832); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const still = () => {
+      if (!fit()) return;
+      ctx.clearRect(0, 0, S.W, S.H); ctx.fillStyle = 'rgb(46,46,46)'; ctx.globalAlpha = .6;
+      for (let gy = G / 2; gy < S.H; gy += G) for (let gx = G / 2; gx < S.W; gx += G) { ctx.beginPath(); ctx.arc(gx, gy, 1.25, 0, 6.2832); ctx.fill(); }
+      ctx.globalAlpha = 1;
+    };
+
+    const onMove = (e) => {
+      const r = cv.getBoundingClientRect(), s = cv.clientWidth ? r.width / cv.clientWidth : 1;
+      const x = (e.clientX - r.left) / s, y = (e.clientY - r.top) / s;
+      S.on = x >= -40 && y >= -40 && x <= S.W + 40 && y <= S.H + 40 ? 1 : 0;
+      S.tx = x; S.ty = y;
+      if (!S.pin && S.on) { S.px = x; S.py = y; }
+    };
+    const onOut = () => { S.on = 0; };
+    let io = null;
+    if (reduce) {
+      still();
+      const ro = window.ResizeObserver ? new ResizeObserver(still) : null;
+      if (ro) ro.observe(cv);
+      this.stopFn = () => { if (ro) ro.disconnect(); };
+      return;
+    }
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerleave', onOut);
+    if (window.IntersectionObserver) { io = new IntersectionObserver((es) => { S.vis = es[es.length - 1].isIntersecting; }); io.observe(cv); }
+    S.raf = requestAnimationFrame(frame);
+    this.stopFn = () => { cancelAnimationFrame(S.raf); window.removeEventListener('pointermove', onMove); document.removeEventListener('pointerleave', onOut); if (io) io.disconnect(); };
+  }
+}
+</script>
+</body>
+</html>

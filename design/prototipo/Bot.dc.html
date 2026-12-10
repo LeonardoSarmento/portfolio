@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Componente — Avatar (open-bot-avatar)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:transparent}
+.bot{display:block;width:100%;height:100%;overflow:visible}
+.bot *{transform-box:fill-box;transform-origin:center}
+.bot .ink{fill:#151515}
+/* idle: respira, balança, pisca */
+.idle .body{transform-origin:50% 100%;animation:breathe 3.2s ease-in-out infinite,sway 6s ease-in-out infinite}
+.idle .eyes{animation:blink 4.6s infinite}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.025)}}
+@keyframes sway{0%,100%{rotate:-1.2deg}50%{rotate:1.2deg}}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+/* calm: telas densas. Só pisca (1ª vez após 2,5 s, depois a cada 6 s), sem respirar nem balançar */
+.idle.calm .body{animation:none}
+.idle.calm .eyes{animation:blink 6s ease-in-out 2.5s infinite}
+/* thinking: três pontos pulam em sequência */
+.dot{animation:hop 1s var(--e,cubic-bezier(.23,1,.32,1)) infinite}
+.dot:nth-child(2){animation-delay:.14s}.dot:nth-child(3){animation-delay:.28s}
+@keyframes hop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-14px)}}
+/* working: curvado sobre o trabalho, balanço rápido, olhos inquietos, fita varre o corpo */
+.working .body{transform-origin:50% 100%;rotate:7deg;animation:bob .55s ease-in-out infinite}
+.working .eyes{animation:dart 1.6s steps(1) infinite}
+.working .ribbon{transform-origin:50% 50%;animation:spin 2.8s linear infinite}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -2.4px}}
+@keyframes dart{0%{translate:-3px 1px}30%{translate:3px 0}60%{translate:0 2px}80%{translate:-2px 0}}
+@keyframes spin{to{rotate:360deg}}
+/* waiting: encosta de lado, olhos em fenda, suspira */
+.waiting .body{transform-origin:50% 100%;rotate:-6deg;animation:sigh 4.4s ease-in-out infinite}
+@keyframes sigh{0%,70%,100%{scale:1}82%{scale:1.04 .97}}
+/* blocked: ponto de exclamação pula e treme */
+.blocked .mark{animation:shake 6s ease-in-out 1.2s infinite}
+@keyframes shake{0%,22%,100%{translate:0 0;rotate:0deg}4%{translate:0 -6px}8%{translate:-2px 0;rotate:-4deg}12%{translate:2px 0;rotate:4deg}16%{translate:-2px 0;rotate:-3deg}}
+/* done: comemora com argolas e descansa */
+.done .body{animation:cheer 1.8s var(--e,cubic-bezier(.23,1,.32,1)) 2 both}
+.done .hoop{animation:hoop 3.6s ease-in-out 1 forwards}
+.done .hoop:nth-of-type(2){animation-delay:.12s}.done .hoop:nth-of-type(3){animation-delay:.24s}
+@keyframes cheer{0%,100%{translate:0 0}30%{translate:0 -8px}60%{translate:0 0}}
+@keyframes hoop{0%{opacity:0;rotate:0deg}12%{opacity:.95}80%{opacity:.95}100%{opacity:0;rotate:540deg}}
+@media (prefers-reduced-motion:reduce){
+  .bot *{animation:none !important}
+  .dot:nth-child(2){translate:0 -5px}
+}
+</style>
+</helmet>
+<span role="img" aria-label="{{ label }}" style="{{ boxStyle }}">
+  <sc-if value="{{ isIdle }}" hint-placeholder-val="{{ true }}">
+    <svg class="{{ idleClass }}" viewBox="0 0 100 100" aria-hidden="true">
+      <rect class="body" x="20" y="22" width="60" height="58" rx="17" fill="{{ color }}"/>
+      <g class="eyes">
+        <sc-if value="{{ neutral }}" hint-placeholder-val="{{ true }}"><g><rect class="ink" x="38.5" y="44" width="5" height="12" rx="2.5"/><rect class="ink" x="56.5" y="44" width="5" height="12" rx="2.5"/></g></sc-if>
+        <sc-if value="{{ happy }}" hint-placeholder-val="{{ false }}"><g fill="none" stroke="#151515" stroke-width="4.4" stroke-linecap="round"><path d="M36.5 54q4-9 8 0"/><path d="M55.5 54q4-9 8 0"/></g></sc-if>
+      </g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{ isThinking }}" hint-placeholder-val="{{ false }}">
+    <svg class="bot" viewBox="0 0 100 100" aria-hidden="true">
+      <circle class="dot" cx="30" cy="58" r="8" fill="{{ color }}"/><circle class="dot" cx="50" cy="58" r="8" fill="{{ color }}"/><circle class="dot" cx="70" cy="58" r="8" fill="{{ color }}"/>
+    </svg>
+  </sc-if>
+  <sc-if value="{{ isWorking }}" hint-placeholder-val="{{ false }}">
+    <svg class="bot working" viewBox="0 0 100 100" aria-hidden="true">
+      <circle class="ribbon" cx="50" cy="52" r="44" fill="none" stroke="{{ color }}" stroke-width="3" stroke-linecap="round" stroke-dasharray="26 250" opacity=".7"/>
+      <rect class="body" x="22" y="26" width="56" height="54" rx="16" fill="{{ color }}"/>
+      <g class="eyes"><rect class="ink" x="38.5" y="48" width="5" height="11" rx="2.5"/><rect class="ink" x="56.5" y="48" width="5" height="11" rx="2.5"/></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{ isWaiting }}" hint-placeholder-val="{{ false }}">
+    <svg class="bot waiting" viewBox="0 0 100 100" aria-hidden="true">
+      <rect class="body" x="20" y="24" width="60" height="56" rx="17" fill="{{ color }}"/>
+      <g><rect class="ink" x="35" y="52" width="10" height="3.4" rx="1.7"/><rect class="ink" x="55" y="52" width="10" height="3.4" rx="1.7"/></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{ isBlocked }}" hint-placeholder-val="{{ false }}">
+    <svg class="bot blocked" viewBox="0 0 100 100" aria-hidden="true">
+      <g class="mark"><rect x="43" y="14" width="14" height="46" rx="7" fill="{{ color }}"/><circle cx="50" cy="78" r="8" fill="{{ color }}"/></g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+    <svg class="bot done" viewBox="0 0 100 100" aria-hidden="true">
+      <ellipse class="hoop" cx="50" cy="52" rx="46" ry="15" fill="none" stroke="{{ color }}" stroke-width="2.6" style="rotate:0deg"/>
+      <ellipse class="hoop" cx="50" cy="52" rx="46" ry="15" fill="none" stroke="{{ color }}" stroke-width="2.6" style="rotate:60deg"/>
+      <ellipse class="hoop" cx="50" cy="52" rx="46" ry="15" fill="none" stroke="{{ color }}" stroke-width="2.6" style="rotate:120deg"/>
+      <rect class="body" x="22" y="26" width="56" height="54" rx="16" fill="{{ color }}"/>
+      <g fill="none" stroke="#151515" stroke-width="4.4" stroke-linecap="round"><path d="M37 56q4.5-10 9 0"/><path d="M54 56q4.5-10 9 0"/></g>
+    </svg>
+  </sc-if>
+</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","default":"idle","options":["idle","thinking","working","waiting","blocked","done"]},"mood":{"editor":"enum","default":"neutral","options":["neutral","happy"]},"size":{"editor":"int","default":64,"min":16,"max":240},"color":{"editor":"color","default":"#4ade80"},"decorative":{"editor":"boolean","default":false},"calm":{"editor":"boolean","default":false},"$preview":{"width":96,"height":96}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.props.state ?? 'idle';
+    const mood = this.props.mood ?? 'neutral';
+    const size = (this.props.size ?? 64) + 'px';
+    const names = { idle: 'em espera', thinking: 'pensando', working: 'trabalhando', waiting: 'aguardando', blocked: 'bloqueado', done: 'concluído' };
+    return {
+      isIdle: s === 'idle', isThinking: s === 'thinking', isWorking: s === 'working',
+      isWaiting: s === 'waiting', isBlocked: s === 'blocked', isDone: s === 'done',
+      neutral: mood !== 'happy', happy: mood === 'happy',
+      idleClass: this.props.calm ? 'bot idle calm' : 'bot idle',
+      color: this.props.color ?? '#4ade80',
+      label: this.props.decorative ? '' : 'Avatar do bot: ' + (names[s] ?? s),
+      boxStyle: 'display:inline-flex;flex:none;width:' + size + ';height:' + size
+    };
+  }
+}
+</script>
+</body>
+</html>

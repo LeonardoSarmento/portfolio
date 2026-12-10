@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Design system — Cor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a}
+.tag{font-size:11px;letter-spacing:.06em;color:#8a8a8a;text-transform:uppercase}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#d4d4d4}
+.sw{display:flex;flex-direction:column;border:1px solid #262626;border-radius:12px;overflow:hidden;background:#111;min-width:0}
+.sw .chip{height:64px;border-bottom:1px solid #262626}
+.sw .meta{padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.sw b{font-size:13px;font-weight:600;color:#fafafa}
+.sw span{font-size:12px;color:#a3a3a3}
+</style>
+</helmet>
+<div style="width:100%;min-height:1100px;box-sizing:border-box;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px;padding:56px 64px;display:flex;flex-direction:column;gap:40px">
+
+  <header style="display:flex;flex-direction:column;gap:10px;max-width:760px">
+    <div class="tag">Design system · 1 de 3 · Fundamentos</div>
+    <h1 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:40px;letter-spacing:-.02em;text-wrap:balance">Cor</h1>
+    <p style="margin:0;color:#a3a3a3;line-height:1.6;text-wrap:pretty">Hoje só tema escuro. Cinza neutro puro, sem tom azulado, e um único acento verde. Estado e semântica usam as mesmas famílias do Tailwind, para o código bater com o desenho.</p>
+  </header>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:18px">Superfícies</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px">
+      <div class="sw"><div class="chip" style="background:#0a0a0a"></div><div class="meta"><b>bg</b><span class="mono">#0a0a0a</span><span>Fundo da página e da área de leitura</span></div></div>
+      <div class="sw"><div class="chip" style="background:#111"></div><div class="meta"><b>surface</b><span class="mono">#111111</span><span>Cards, campos de busca, painéis</span></div></div>
+      <div class="sw"><div class="chip" style="background:#171717"></div><div class="meta"><b>hover</b><span class="mono">#171717</span><span>Linha da lista sob o ponteiro</span></div></div>
+      <div class="sw"><div class="chip" style="background:#1c1c1c"></div><div class="meta"><b>selected</b><span class="mono">#1c1c1c</span><span>Linha aberta, botão de ícone no hover</span></div></div>
+      <div class="sw"><div class="chip" style="background:#1f1f1f"></div><div class="meta"><b>raised</b><span class="mono">#1f1f1f</span><span>Toast, popover, menu</span></div></div>
+      <div class="sw"><div class="chip" style="background:#262626"></div><div class="meta"><b>avatar / chip</b><span class="mono">#262626</span><span>Avatar de iniciais, fundo de tag</span></div></div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:18px">Bordas e texto</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px">
+      <div class="sw"><div class="chip" style="background:#262626"></div><div class="meta"><b>border</b><span class="mono">#262626</span><span>Divisores de lista, cards, cabeçalhos</span></div></div>
+      <div class="sw"><div class="chip" style="background:#404040"></div><div class="meta"><b>border-strong</b><span class="mono">#404040</span><span>Botão fantasma, chip, kbd, toggle</span></div></div>
+      <div class="sw"><div class="chip" style="background:#fafafa"></div><div class="meta"><b>text</b><span class="mono">#fafafa</span><span>Título, texto principal · 19:1</span></div></div>
+      <div class="sw"><div class="chip" style="background:#d4d4d4"></div><div class="meta"><b>text-2</b><span class="mono">#d4d4d4</span><span>Corpo, ícones, chips · 13,4:1</span></div></div>
+      <div class="sw"><div class="chip" style="background:#a3a3a3"></div><div class="meta"><b>muted</b><span class="mono">#a3a3a3</span><span>Datas, prévia, legenda · 7,8:1</span></div></div>
+      <div class="sw"><div class="chip" style="background:#8a8a8a"></div><div class="meta"><b>subtle</b><span class="mono">#8a8a8a</span><span>Rótulos em caixa-alta, 11 px · 5,7:1</span></div></div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:18px">Acento e semântica</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px">
+      <div class="sw"><div class="chip" style="background:#4ade80"></div><div class="meta"><b>accent</b><span class="mono">#4ade80 · green-400</span><span>Não lido, anel de foco, filtro ativo, barra da linha aberta</span></div></div>
+      <div class="sw"><div class="chip" style="background:#86efac"></div><div class="meta"><b>accent-text</b><span class="mono">#86efac · green-300</span><span>Links e texto sobre o acento</span></div></div>
+      <div class="sw"><div class="chip" style="background:#bbf7d0"></div><div class="meta"><b>accent-hover</b><span class="mono">#bbf7d0 · green-200</span><span>Link sob o ponteiro</span></div></div>
+      <div class="sw"><div class="chip" style="background:#2e7d32"></div><div class="meta"><b>primary</b><span class="mono">#2e7d32</span><span>Botão primário, texto branco · 5,1:1</span></div></div>
+      <div class="sw"><div class="chip" style="background:#2a7330"></div><div class="meta"><b>primary-hover</b><span class="mono">#2a7330</span><span>Botão primário sob o ponteiro</span></div></div>
+      <div class="sw"><div class="chip" style="background:#14532d"></div><div class="meta"><b>accent-deep</b><span class="mono">#14532d · green-900</span><span>Fundo de selo “publicado”</span></div></div>
+      <div class="sw"><div class="chip" style="background:#fbbf24"></div><div class="meta"><b>warning</b><span class="mono">#fbbf24 · amber-400</span><span>Aviso ao sair, rascunho não salvo</span></div></div>
+      <div class="sw"><div class="chip" style="background:#f87171"></div><div class="meta"><b>danger</b><span class="mono">#f87171 · red-400</span><span>Erro, ação destrutiva</span></div></div>
+      <div class="sw"><div class="chip" style="background:#7f1d1d"></div><div class="meta"><b>danger-deep</b><span class="mono">#7f1d1d · red-900</span><span>Borda de banner de erro (fundo #220d0d)</span></div></div>
+      <div class="sw"><div class="chip" style="background:#7dd3fc"></div><div class="meta"><b>info</b><span class="mono">#7dd3fc · sky-300</span><span>Dica, link de ajuda</span></div></div>
+      <div class="sw"><div class="chip" style="background:#d2a8ff"></div><div class="meta"><b>highlight</b><span class="mono">#d2a8ff</span><span>Trechos de código (sintaxe)</span></div></div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px;max-width:900px">
+    <h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:18px">Regras de uso</h2>
+    <ul style="margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:8px;color:#d4d4d4;line-height:1.6">
+      <li>O verde é o único acento. Aparece em no máximo três lugares por tela: indicador, foco e item ativo.</li>
+      <li>Texto de 11–12 px nunca usa uma cor mais escura que <span class="mono">subtle</span>. Abaixo disso não passa 4,5:1.</li>
+      <li>Estado nunca depende só da cor: erro leva ícone e texto, não lido leva ponto e negrito.</li>
+      <li>Fundos de estado (erro, aviso) usam a cor do estado a 10–15% sobre <span class="mono">bg</span>, com borda na versão <span class="mono">deep</span>.</li>
+      <li>Claro/escuro segue em aberto: os papéis acima (bg, surface, text…) são os nomes que o código vai usar como variáveis CSS.</li>
+    </ul>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

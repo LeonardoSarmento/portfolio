@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mobile — entrar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0a}a{text-decoration:none;color:inherit}
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}h1{letter-spacing:-.02em}
+button,a[data-press]{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}
+button:active,a[data-press]:active{transform:scale(.97)}
+button{-webkit-user-select:none;user-select:none;font-family:inherit}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+@keyframes pulse{50%{opacity:.55}}
+.sk{background:#1f1f1f;border-radius:6px;animation:pulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){button,a[data-press]{transition-property:opacity,background-color,border-color,color}button:active,a[data-press]:active{transform:none}.sk{animation:none}}
+input{font-family:'Noto Sans',sans-serif;font-size:16px;color:#fafafa;background:transparent;border:0;outline:0;width:100%;height:100%;padding:0}
+input::placeholder{color:#8a8a8a}
+.lr:focus-within{color:#86efac;background:#171717}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sheet-b{from{transform:translateY(100%)}}
+section[role="dialog"]{animation:sheet-b 460ms cubic-bezier(.32,.72,0,1) both}
+@media (prefers-reduced-motion:reduce){.spin{animation:none !important}section[role="dialog"]{animation:none}[data-pill]{transition:none !important}}</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px;overflow:hidden;position:relative;isolation:isolate">
+  <dc-import name="Ambient" hint-size="100%,100%" style="position:absolute;inset:0;z-index:-1;display:block"></dc-import>
+  <header style="display:flex;align-items:center;padding:8px 8px;flex:none"><a href="MobileList.dc.html" aria-label="Voltar" style="width:44px;height:44px;border-radius:12px;color:#fafafa;display:flex;align-items:center;justify-content:center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a></header>
+  <div style="flex:1;padding:0 24px;display:flex;flex-direction:column;justify-content:center;gap:12px;min-height:0">
+    <dc-import name="Bot" state="{{ botState }}" mood="neutral" size="80" calm="{{ true }}" decorative="{{ true }}" hint-size="80px,80px" style="display:inline-flex;align-self:flex-start"></dc-import>
+    <h1 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:34px;line-height:1.08;max-width:280px">{{ title }}</h1>
+    <p style="margin:0;color:#a3a3a3;font-size:14px;line-height:1.5;max-width:300px">Quem visita lê sem conta. A conta serve para o autor.</p>
+    <ul style="margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px;color:#d4d4d4"><li style="display:flex;gap:10px;align-items:center"><span style="width:28px;height:28px;border-radius:8px;background:rgba(28,28,28,.9);color:#86efac;display:flex;align-items:center;justify-content:center;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></span>Publicar e editar posts</li><li style="display:flex;gap:10px;align-items:center"><span style="width:28px;height:28px;border-radius:8px;background:rgba(28,28,28,.9);color:#86efac;display:flex;align-items:center;justify-content:center;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 7l9 7 9-7"/></svg></span>Ler as mensagens recebidas</li><li style="display:flex;gap:10px;align-items:center"><span style="width:28px;height:28px;border-radius:8px;background:rgba(28,28,28,.9);color:#86efac;display:flex;align-items:center;justify-content:center;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v5H3zM5 9v10h14V9M10 13h4"/></svg></span>Rascunhos salvos em qualquer aparelho</li></ul>
+  </div>
+  <section role="dialog" aria-label="Entrar ou criar conta" style="flex:none;box-sizing:border-box;background:#141414;border-top:1px solid #2e2e2e;border-radius:22px 22px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.6);padding:10px 20px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px">
+    <div aria-hidden="true" style="width:40px;height:5px;border-radius:3px;background:#404040;align-self:center"></div>
+    <div role="group" aria-label="Modo" style="position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#0f0f0f;border:1px solid #2e2e2e;border-radius:12px;padding:3px">
+      <span aria-hidden="true" data-pill style="{{ pillStyle }}"></span>
+      <button type="button" aria-pressed="{{ isIn }}" onClick="{{ goIn }}" style="{{ inBtn }}">Entrar</button>
+      <button type="button" aria-pressed="{{ isUp }}" onClick="{{ goUp }}" style="{{ upBtn }}">Criar conta</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><a data-press href="#" style="height:50px;border:1px solid #404040;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;font-size:14px;color:#fafafa"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 00-3.16 19.5c.5.1.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.1-1.46-1.1-1.46-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.9.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.1-4.55-4.93 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 015 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0012 2z"/></svg>GitHub</a><a data-press href="#" style="height:50px;border:1px solid #404040;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;font-size:14px;color:#fafafa"><span style="font-family:'Nunito Sans';font-weight:800;font-size:18px">G</span>Google</a></div>
+    <div aria-hidden="true" style="display:flex;align-items:center;gap:12px;color:#8a8a8a;font-size:12px"><span style="flex:1;height:1px;background:#2e2e2e"></span>ou com e-mail<span style="flex:1;height:1px;background:#2e2e2e"></span></div>
+    <sc-if value="{{ showBanner }}" hint-placeholder-val="{{ true }}"><div role="alert" style="display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#220d0d;border:1px solid #7f1d1d;font-size:13px;color:#fecaca;line-height:1.4"><span style="color:#f87171;display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg></span>E-mail ou senha incorretos.</div></sc-if>
+    <form onSubmit="{{ submit }}" style="{{ groupStyle }}">
+      <sc-if value="{{ isUp }}" hint-placeholder-val="{{ false }}"><label class="lr" style="display:flex;align-items:center;gap:12px;min-height:58px;padding:0 14px;box-sizing:border-box;border-bottom:1px solid #2e2e2e;color:#a3a3a3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><input type="text" autocomplete="name" placeholder="Nome" aria-label="Nome"></label></sc-if>
+      <label class="lr" style="display:flex;align-items:center;gap:12px;min-height:58px;padding:0 14px;box-sizing:border-box;border-bottom:1px solid #2e2e2e;color:#a3a3a3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 7l9 7 9-7"/></svg><input type="email" autocomplete="email" placeholder="E-mail" aria-label="E-mail"></label>
+      <label class="lr" style="display:flex;align-items:center;gap:12px;min-height:58px;padding:0 14px;box-sizing:border-box;color:#a3a3a3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><input type="{{ passType }}" autocomplete="current-password" placeholder="Senha" aria-label="Senha"><button type="button" aria-label="{{ revealLabel }}" onClick="{{ toggleReveal }}" style="width:44px;height:44px;margin-right:-10px;border:0;border-radius:10px;background:transparent;color:#a3a3a3;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+    </form>
+    <sc-if value="{{ showUpErr }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#f87171;margin-top:-6px">Use um e-mail válido e uma senha com pelo menos 8 caracteres.</div></sc-if>
+    <button type="button" onClick="{{ submit }}" aria-busy="{{ sending }}" style="{{ submitStyle }}"><sc-if value="{{ sending }}" hint-placeholder-val="{{ false }}"><svg class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" style="animation:spin .8s linear infinite"><path d="M12 3a9 9 0 019 9"/></svg></sc-if>{{ submitLabel }}</button>
+    <sc-if value="{{ isUp }}" hint-placeholder-val="{{ false }}"><p style="margin:-4px 0 0;text-align:center;font-size:12px;color:#8a8a8a">Ao criar a conta, você aceita os termos de uso.</p></sc-if>
+    <sc-if value="{{ isIn }}" hint-placeholder-val="{{ true }}"><a href="#" style="align-self:center;min-height:44px;display:flex;align-items:center;font-size:13px;color:#a3a3a3;margin:-6px 0 -8px">Esqueci a senha</a></sc-if>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { mode: 'in', phase: 'idle', reveal: false }; }
+  renderVals() {
+    const { mode, phase, reveal } = this.state;
+    const isIn = mode === 'in', isUp = !isIn, sending = phase === 'sending', err = phase === 'error';
+    const seg = (on) => 'position:relative;height:44px;border:0;border-radius:9px;background:transparent;font-size:15px;font-weight:600;color:' + (on ? '#fafafa' : '#a3a3a3');
+    return {
+      isIn, isUp, sending,
+      title: isIn ? 'Bem-vindo de volta.' : 'Crie sua conta.',
+      botState: sending ? 'thinking' : (err ? 'blocked' : 'idle'),
+      showBanner: err && isIn, showUpErr: err && isUp,
+      groupStyle: 'margin:0;border:1px solid ' + (err ? '#7f1d1d' : '#2e2e2e') + ';border-radius:14px;background:#0f0f0f;overflow:hidden',
+      passType: reveal ? 'text' : 'password',
+      revealLabel: reveal ? 'Ocultar senha' : 'Mostrar senha',
+      toggleReveal: () => this.setState({ reveal: !reveal }),
+      goIn: () => this.setState({ mode: 'in', phase: 'idle' }),
+      goUp: () => this.setState({ mode: 'up', phase: 'idle' }),
+      pillStyle: 'position:absolute;top:3px;left:3px;height:44px;width:calc(50% - 3px);border-radius:9px;background:#2a2a2a;transition:transform 200ms cubic-bezier(.77,0,.175,1);transform:translateX(' + (isIn ? 0 : 100) + '%)',
+      inBtn: seg(isIn), upBtn: seg(isUp),
+      submitLabel: sending ? (isIn ? 'Entrando…' : 'Criando…') : (isIn ? 'Entrar' : 'Criar conta'),
+      submitStyle: 'height:54px;border:0;border-radius:14px;background:#2e7d32;color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;opacity:' + (sending ? .7 : 1) + ';pointer-events:' + (sending ? 'none' : 'auto'),
+      submit: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ phase: 'sending' }); setTimeout(() => this.setState({ phase: 'error' }), 1100); }
+    };
+  }
+}
+</script>
+</body>
+</html>

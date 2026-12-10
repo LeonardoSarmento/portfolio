@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Desktop — atalhos de teclado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&amp;family=Noto+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a}
+kbd{font-family:'Noto Sans',sans-serif;font-size:12px;font-weight:600;border:1px solid #404040;border-bottom-width:2px;border-radius:6px;padding:2px 8px;background:#1f1f1f;color:#fafafa;min-width:14px;display:inline-block;text-align:center}
+
+/* ── polimento (skills do Emil): tokens, toque, tipografia ── */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+h1{letter-spacing:-.02em}
+button,a[data-press]{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}
+button:active,a[data-press]:active{transform:scale(.97)}
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+@keyframes fade-only{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){button,a[data-press]{transition-property:opacity,background-color,border-color,color}button:active,a[data-press]:active{transform:none}}
+</style>
+</helmet>
+<div style="position:relative;display:flex;flex-wrap:wrap;align-content:flex-start;width:100%;min-height:820px;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px;overflow:hidden">
+  <header style="flex:0 0 100%;height:40px;box-sizing:border-box;position:relative;background:#0f0f0f;border-bottom:1px solid #262626"><dc-import name="CompanionBar" crumb="Atalhos" here="Shortcuts.dc.html" hint-size="1360px,39px" style="position:absolute;left:0;right:0;top:0;bottom:0;display:block"></dc-import></header>
+  <dc-import name="Sidebar" active="posts" h="820" hint-size="272px,820px" style="display:flex;flex:none"></dc-import>
+  <section aria-hidden="true" style="width:360px;flex:none;border-right:1px solid #262626;padding:16px;color:#737373"><div style="font-family:'Nunito Sans';font-weight:800;font-size:18px;color:#fafafa;margin-bottom:16px">Caixa de entrada</div>· · ·</section>
+  <main aria-hidden="true" style="flex:1"></main>
+  <div style="position:absolute;inset:0;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)"></div>
+  <section role="dialog" aria-label="Atalhos de teclado" style="position:absolute;left:50%;top:80px;transform:translateX(-50%);width:680px;background:#171717;border:1px solid #333;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.6)">
+    <header style="display:flex;align-items:center;padding:14px 20px;border-bottom:1px solid #262626">
+      <h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:17px;flex:1">Atalhos de teclado</h2>
+      <kbd>?</kbd>
+    </header>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;padding:20px">
+      <div>
+        <div style="font-size:11px;letter-spacing:.06em;color:#a3a3a3;margin-bottom:10px">LEITURA</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center;gap:10px"><span style="flex:1">Próximo e-mail</span><kbd>J</kbd></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="flex:1">E-mail anterior</span><kbd>K</kbd></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="flex:1">Voltar à lista</span><kbd>Esc</kbd></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="flex:1">Recolher barra lateral</span><kbd>B</kbd></div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;letter-spacing:.06em;color:#a3a3a3;margin-bottom:10px">NAVEGAÇÃO</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center;gap:10px"><span style="flex:1">Ir para Posts</span><span><kbd>G</kbd> <kbd>I</kbd></span></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="flex:1">Ir para Projetos</span><span><kbd>G</kbd> <kbd>P</kbd></span></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="flex:1">Busca global</span><span><kbd>Ctrl</kbd> <kbd>K</kbd></span></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="flex:1">Buscar nesta lista</span><kbd>/</kbd></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="flex:1">Escrever post</span><kbd>N</kbd></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="flex:1">Nova mensagem (Contato)</span><kbd>C</kbd></div>
+        </div>
+      </div>
+    </div>
+    <footer style="padding:12px 20px;border-top:1px solid #262626;color:#a3a3a3;font-size:12px">Atalhos desativados enquanto você digita em um campo.</footer>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

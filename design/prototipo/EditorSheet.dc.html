@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Editor — sheet de histórico de versões</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Nunito+Sans:wght@600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a}
+.sh-lbl{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;color:#8a8a8a;margin:4px 0 8px}
+.ver{display:flex;gap:12px;padding:10px 12px;border-radius:10px;border:1px solid transparent;color:#fafafa;text-decoration:none}
+@media (hover:hover) and (pointer:fine){.ver:hover{background:#171717}}
+.dot{width:10px;height:10px;border-radius:50%;border:2px solid #525252;background:#111;margin-top:4px;flex:none}
+del{background:rgba(248,113,113,.14);color:#fecaca;text-decoration:line-through}
+ins{background:rgba(74,222,128,.16);color:#bbf7d0;text-decoration:none}
+
+/* ── polimento (skills do Emil): tokens, toque, tipografia ── */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+h1{letter-spacing:-.02em}
+button,a[data-press]{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}
+button:active,a[data-press]:active{transform:scale(.97)}
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+@keyframes fade-only{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){button,a[data-press]{transition-property:opacity,background-color,border-color,color}button:active,a[data-press]:active{transform:none}}
+
+@keyframes sheet-r{from{transform:translateX(100%)}}
+@keyframes scrim{from{opacity:0}}
+aside[role="dialog"]{animation:sheet-r 420ms var(--ease-drawer) both}
+a[aria-label^="Fechar"][style*="inset:0"]{animation:scrim 260ms ease-out both}
+@media (prefers-reduced-motion:reduce){aside[role="dialog"]{animation:fade-only 200ms ease-out both}}
+</style>
+</helmet>
+<div style="position:relative;width:100%;min-height:980px;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px;overflow:hidden">
+  <dc-import name="Editor" hint-size="100%,980px" style="display:block;width:100%"></dc-import>
+  <a href="Editor.dc.html" aria-label="Fechar histórico (voltar ao editor)" style="position:absolute;inset:0;background:rgba(5,5,5,.62)"></a>
+
+  <aside role="dialog" aria-label="Histórico de versões" style="position:absolute;top:0;right:0;bottom:0;width:480px;box-sizing:border-box;display:flex;flex-direction:column;background:#111;border-left:1px solid #2a2a2a;box-shadow:-30px 0 80px rgba(0,0,0,.6)">
+    <header style="display:flex;align-items:flex-start;gap:12px;padding:20px 22px 16px;border-bottom:1px solid #222">
+      <div style="flex:1">
+        <h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:20px">Histórico de versões</h2>
+        <p style="margin:6px 0 0;font-size:13px;color:#a3a3a3;line-height:1.5">“Notas sobre o novo editor” · salvo automaticamente a cada pausa</p>
+      </div>
+      <a data-press href="Editor.dc.html" aria-label="Fechar" style="width:36px;height:36px;flex:none;border-radius:10px;border:1px solid #2e2e2e;color:#d4d4d4;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+    </header>
+
+    <div style="flex:1;overflow:hidden;padding:16px 12px;display:flex;flex-direction:column;gap:2px">
+      <span class="sh-lbl" style="padding:0 10px">HOJE</span>
+      <a class="ver" href="EditorSheet.dc.html"><span class="dot" style="border-color:#4ade80;background:#4ade80"></span><span style="flex:1"><span style="display:flex;gap:8px;align-items:center"><b style="font-weight:600">Versão atual</b><span style="font-size:11px;color:#bbf7d0;background:#14532d;border-radius:999px;padding:0 8px;line-height:18px">rascunho</span></span><span style="display:block;font-size:12px;color:#a3a3a3;margin-top:2px">23:24 · +2 parágrafos</span></span></a>
+      <a class="ver" href="EditorSheet.dc.html" aria-current="true" style="background:#1a1a1a;border-color:#2f5a3d"><span class="dot"></span><span style="flex:1"><b style="font-weight:600;display:block">22:58</b><span style="display:block;font-size:12px;color:#a3a3a3;margin-top:2px">Título alterado · seção “Por que Markdown por baixo”</span></span></a>
+      <a class="ver" href="EditorSheet.dc.html"><span class="dot"></span><span style="flex:1"><b style="font-weight:600;display:block">21:40</b><span style="display:block;font-size:12px;color:#a3a3a3;margin-top:2px">Labels: + stack</span></span></a>
+      <span class="sh-lbl" style="padding:0 10px;margin-top:12px">ONTEM</span>
+      <a class="ver" href="EditorSheet.dc.html"><span class="dot"></span><span style="flex:1"><b style="font-weight:600;display:block">5 dez · 18:12</b><span style="display:block;font-size:12px;color:#a3a3a3;margin-top:2px">Primeiro rascunho</span></span></a>
+
+      <div style="margin:16px 10px 0;border:1px solid #262626;border-radius:12px;background:#0c0c0c;padding:14px 16px">
+        <div style="display:flex;align-items:center;margin-bottom:10px"><span style="flex:1;font-size:12px;color:#a3a3a3">Diferença 22:58 → atual</span><span style="font-size:12px;color:#86efac">+48</span><span style="font-size:12px;color:#fca5a5;margin-left:8px">−12</span></div>
+        <div style="font-family:'Merriweather',serif;font-size:13px;line-height:1.75;color:#d4d4d4">
+          <p style="margin:0 0 .6em">O editor agora aceita texto rico, <del>mas salva HTML</del> <ins>mas guarda tudo em Markdown</ins>.</p>
+          <p style="margin:0"><ins>Assim o mesmo arquivo serve para o site, o feed e a exportação.</ins></p>
+        </div>
+      </div>
+    </div>
+
+    <footer style="display:flex;gap:10px;padding:14px 22px 18px;border-top:1px solid #222;background:#0f0f0f">
+      <a data-press href="Editor.dc.html" style="flex:1;height:40px;border-radius:10px;background:#2e7d32;color:#fff;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;text-decoration:none">Restaurar versão das 22:58</a>
+      <a data-press href="Editor.dc.html" style="height:40px;padding:0 16px;border-radius:10px;border:1px solid #333;color:#fafafa;font-size:13px;display:flex;align-items:center;text-decoration:none">Fazer cópia</a>
+    </footer>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

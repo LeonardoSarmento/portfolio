@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Componente — Barra do companheiro</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:transparent}
+.cb *{box-sizing:border-box}
+.cb svg{display:block;overflow:visible}
+.cb svg *{transform-box:fill-box;transform-origin:center}
+.cb .ink{fill:#151515}
+.cb-live{position:relative;width:8px;height:8px;flex:none;display:block}
+.cb-live i{position:absolute;inset:0;border-radius:50%;background:#4ade80}
+.cb-live::after{content:"";position:absolute;inset:0;border-radius:50%;background:#4ade80;animation:cb-ping 2.2s cubic-bezier(.23,1,.32,1) infinite}
+@keyframes cb-ping{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(3);opacity:0}}
+.cb-rec{display:inline-flex;align-items:center;gap:8px;height:26px;padding:0 10px;border:1px solid #14532d;border-radius:999px;background:#0b1f12;color:#bbf7d0;text-decoration:none;min-width:0;max-width:236px;transition:background-color 150ms ease,border-color 150ms ease}
+.cb-rec b{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#4ade80;font-weight:600;flex:none}
+.cb-rec span{overflow:hidden;text-overflow:ellipsis;color:#e5e5e5;font-size:12.5px}
+.cb-rec:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.cb-rec:hover{background:#14532d;border-color:#166534}}
+.cb-bot{width:30px;height:30px;padding:0;border:0;background:transparent;cursor:pointer;flex:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cb-bot:focus-visible,.cb-ic:focus-visible,.cb-lk:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+.cb-fig{display:block;width:100%;height:100%;transition:transform 180ms cubic-bezier(.23,1,.32,1)}
+.cb-bot[data-dir="-1"] .cb-fig{transform:scaleX(-1)}
+.cb .body{transform-origin:50% 100%;animation:cb-breathe 3.2s ease-in-out infinite}
+.cb .eyes{animation:cb-blink 5s infinite}
+@keyframes cb-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.03)}}
+@keyframes cb-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.cb-bot[data-walk="1"] .body{rotate:4deg;animation:cb-bob .34s ease-in-out infinite}
+.cb-bot[data-walk="1"] .l1{animation:cb-step .34s ease-in-out infinite}
+.cb-bot[data-walk="1"] .l2{animation:cb-step .34s ease-in-out -.17s infinite}
+@keyframes cb-bob{0%,100%{translate:0 0}50%{translate:0 -2px}}
+@keyframes cb-step{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.cb-bot[data-hop="1"] .cb-fig{animation:cb-hop .5s cubic-bezier(.23,1,.32,1)}
+@keyframes cb-hop{0%,100%{translate:0 0}35%{translate:0 -10px}}
+.cb-bub{display:flex;align-items:center;gap:10px;height:28px;max-width:560px;padding:0 6px 0 12px;border:1px solid #2e2e2e;border-radius:999px;background:linear-gradient(180deg,#1b1b1b,#151515);box-shadow:0 6px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);opacity:0;pointer-events:none;transition:opacity 180ms ease;position:relative}
+.cb-bub[data-on="1"]{opacity:1;pointer-events:auto}
+.cb-bub::before{content:"";position:absolute;left:-5px;top:50%;width:9px;height:9px;margin-top:-5px;background:#1b1b1b;border-left:1px solid #2e2e2e;border-bottom:1px solid #2e2e2e;transform:rotate(45deg)}
+.cb-txt{font-size:13px;color:#e5e5e5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb-caret{display:inline-block;width:1px;height:13px;margin-left:1px;background:#4ade80;vertical-align:-2px;animation:cb-caret .9s steps(1) infinite}
+@keyframes cb-caret{50%{opacity:0}}
+.cb-lk{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 10px;border-radius:999px;background:#14532d;color:#bbf7d0;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;opacity:0;transition:opacity 180ms ease,background-color 150ms ease}
+.cb-bub[data-done="1"] .cb-lk{opacity:1}
+.cb-bub[data-done="1"] .cb-caret{display:none}
+@media (hover:hover) and (pointer:fine){.cb-lk:hover{background:#166534}.cb-ic:hover{background:#1c1c1c;color:#fafafa}}
+.cb-ic{width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:#a3a3a3;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color 150ms ease,color 150ms ease}
+@media (prefers-reduced-motion:reduce){.cb *{animation:none !important}.cb-fig,.cb-bub,.cb-lk{transition:none}}
+</style>
+</helmet>
+<div ref="{{ root }}" class="cb" style="position:relative;width:100%;height:100%;overflow:hidden;font-family:'Noto Sans',sans-serif;color:#d4d4d4;background:linear-gradient(90deg,#0f0f0f,#121212 55%,#0f0f0f)">
+  <div style="position:absolute;left:16px;top:0;bottom:0;width:330px;display:flex;align-items:center;gap:12px;white-space:nowrap;overflow:hidden">
+    <span style="display:inline-flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.1em;color:#8a8a8a;font-weight:600"><svg width="12" height="12" viewBox="0 0 24 24" fill="#fbbf24" stroke="#fbbf24" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>RECOMENDO</span>
+    <a ref="{{ nowc }}" class="cb-rec" href="#"><b ref="{{ nv }}"></b><span ref="{{ nt }}"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+  </div>
+  <div aria-hidden="true" style="position:absolute;left:360px;right:140px;bottom:5px;border-top:1px dashed #262626"></div>
+  <div ref="{{ mv }}" style="position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:10px;will-change:transform">
+    <button ref="{{ bot }}" type="button" class="cb-bot" data-dir="1" data-walk="0" aria-label="Companheiro. Toque para uma nova dica." onClick="{{ poke }}">
+      <span class="cb-fig">
+        <svg viewBox="0 0 100 100" width="30" height="30" aria-hidden="true">
+          <ellipse cx="50" cy="94" rx="26" ry="4" fill="rgba(0,0,0,.4)"/>
+          <rect class="l1" x="31" y="72" width="13" height="19" rx="6.5" fill="#4ade80"/>
+          <rect class="l2" x="56" y="72" width="13" height="19" rx="6.5" fill="#4ade80"/>
+          <rect class="body" x="16" y="14" width="68" height="64" rx="19" fill="#4ade80"/>
+          <g class="eyes"><rect class="ink" x="40" y="36" width="5.5" height="13" rx="2.75"/><rect class="ink" x="60" y="36" width="5.5" height="13" rx="2.75"/></g>
+        </svg>
+      </span>
+    </button>
+    <div ref="{{ bub }}" class="cb-bub" data-on="0" data-done="0">
+      <span class="cb-txt"><span ref="{{ bt }}"></span><i class="cb-caret" aria-hidden="true"></i></span>
+      <a ref="{{ lk }}" class="cb-lk" href="#" tabindex="-1"><span ref="{{ lt }}"></span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
+  <div style="position:absolute;right:10px;top:0;bottom:0;display:flex;align-items:center;gap:2px">
+    <span ref="{{ ct }}" aria-hidden="true" style="font-size:11px;color:#8a8a8a;margin-right:6px;min-width:28px;text-align:right"></span>
+    <button type="button" class="cb-ic" aria-label="Dica anterior" onClick="{{ prev }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <button type="button" class="cb-ic" aria-label="Próxima dica" onClick="{{ next }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"crumb":{"editor":"string","default":"Posts"},"here":{"editor":"string","default":""},"now":{"editor":"string","default":""},"speed":{"editor":"int","default":120,"min":40,"max":300},"$preview":{"width":1360,"height":40}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.root = { current: null }; this.mv = { current: null }; this.bot = { current: null }; this.bub = { current: null };
+    this.bt = { current: null }; this.nowc = { current: null }; this.nv = { current: null }; this.nt = { current: null }; this.lk = { current: null }; this.lt = { current: null }; this.ct = { current: null };
+    this.stop = null; this.go = null;
+  }
+  componentDidMount() { this.begin(); }
+  componentWillUnmount() { if (this.stop) this.stop(); }
+  renderVals() {
+    return {
+      root: this.root, mv: this.mv, bot: this.bot, bub: this.bub, bt: this.bt, nowc: this.nowc, nv: this.nv, nt: this.nt, lk: this.lk, lt: this.lt, ct: this.ct,
+      crumb: this.props.crumb || 'Posts',
+      poke: () => { if (this.go) this.go(1, true); },
+      prev: () => { if (this.go) this.go(-1, false); },
+      next: () => { if (this.go) this.go(1, false); }
+    };
+  }
+  begin() {
+    const R = this.root.current, mv = this.mv.current, bot = this.bot.current, bub = this.bub.current;
+    const bt = this.bt.current, lk = this.lk.current, lt = this.lt.current, ct = this.ct.current;
+    if (!R || !mv || !bot || !bub) return;
+    const speed = Number(this.props.speed) || 120;
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const ALL = [
+      { t: 'Escrevi sobre TanStack esta semana.', l: 'Ler o post', h: 'Main.dc.html' },
+      { t: 'Quer ver o que eu construí?', l: 'Ver projetos', h: 'Projects.dc.html' },
+      { t: 'Tem uma proposta ou dúvida?', l: 'Escrever mensagem', h: 'Compose.dc.html' },
+      { t: 'Prefere saber quem sou antes?', l: 'Abrir o Sobre', h: 'About.dc.html' },
+      { t: 'Procurando algo específico?', l: 'Buscar (Ctrl K)', h: 'Search.dc.html' },
+      { t: 'Sabia que existem atalhos de teclado?', l: 'Ver atalhos', h: 'Shortcuts.dc.html' }
+    ];
+    const here = this.props.here || '';
+    const L = ALL.filter((x) => x.h !== here);
+    const n = L.length;
+    const NOW = [['Livro', '[Título do livro]', '#'], ['Artigo', '[Título do artigo]', '#'], ['Ferramenta', '[Nome da ferramenta]', '#'], ['Podcast', '[Nome do episódio]', '#']];
+    const nowc = this.nowc.current, nv = this.nv.current, nt = this.nt.current;
+    let ni = 0, recHover = false;
+    const setNow = () => {
+      if (!nv || !nt || !nowc) return;
+      nv.textContent = NOW[ni][0]; nt.textContent = NOW[ni][1];
+      nowc.setAttribute('href', NOW[ni][2]);
+      nowc.setAttribute('aria-label', 'Recomendação (' + NOW[ni][0] + '): ' + NOW[ni][1]);
+    };
+    setNow();
+    if (nowc) {
+      nowc.addEventListener('pointerenter', () => { recHover = true; });
+      nowc.addEventListener('pointerleave', () => { recHover = false; });
+      nowc.addEventListener('focus', () => { recHover = true; });
+      nowc.addEventListener('blur', () => { recHover = false; });
+    }
+    const rot = () => {
+      if (recHover || !nowc) return;
+      ni = (ni + 1) % NOW.length;
+      if (reduce) { setNow(); return; }
+      nowc.style.transition = 'opacity 160ms ease-out, transform 160ms cubic-bezier(.23,1,.32,1)';
+      nowc.style.opacity = '0'; nowc.style.transform = 'translateY(-6px)';
+      setTimeout(() => {
+        setNow(); nowc.style.transition = 'none'; nowc.style.transform = 'translateY(6px)';
+        void nowc.offsetWidth;
+        nowc.style.transition = 'opacity 220ms ease-out, transform 220ms cubic-bezier(.23,1,.32,1)';
+        nowc.style.opacity = '1'; nowc.style.transform = 'translateY(0)';
+      }, 170);
+    };
+    const clockT = setInterval(rot, 6000);
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const S = { x: 360, tx: 360, i: Math.floor(Math.random() * n), dir: 1, walk: 0, arrived: false, hold: 0, raf: 0, last: performance.now(), t0: performance.now(), typer: 0, hover: false, vis: true, hopT: 0 };
+    const W = () => R.clientWidth || 1360;
+    const minX = 360, pick = () => { const hi = Math.max(minX + 60, W() - 140 - 470); let v = rnd(minX, hi); if (Math.abs(v - S.x) < 90) v = S.x < (minX + hi) / 2 ? Math.min(hi, S.x + 140) : Math.max(minX, S.x - 140); return v; };
+    const place = () => { mv.style.transform = 'translate3d(' + S.x.toFixed(1) + 'px,0,0)'; };
+    place();
+    const now = () => (performance.now() - S.t0) / 1000;
+
+    const hide = () => { clearInterval(S.typer); bub.setAttribute('data-on', '0'); bub.setAttribute('data-done', '0'); lk.setAttribute('tabindex', '-1'); };
+    const say = () => {
+      const s = L[S.i]; clearInterval(S.typer);
+      bt.textContent = ''; lt.textContent = s.l; lk.setAttribute('href', s.h);
+      if (ct) ct.textContent = (S.i + 1) + ' / ' + n;
+      bub.setAttribute('data-done', '0'); bub.setAttribute('data-on', '1');
+      const fin = () => { bt.textContent = s.t; bub.setAttribute('data-done', '1'); lk.setAttribute('tabindex', '0'); };
+      if (reduce) { fin(); return; }
+      let k = 0;
+      S.typer = setInterval(() => { k++; bt.textContent = s.t.slice(0, k); if (k >= s.t.length) { clearInterval(S.typer); fin(); } }, 24);
+    };
+    const advance = (d, hop) => {
+      S.i = (S.i + d + n) % n; S.tx = pick(); S.arrived = false; hide();
+      if (hop) { bot.setAttribute('data-hop', '1'); clearTimeout(S.hopT); S.hopT = setTimeout(() => bot.setAttribute('data-hop', '0'), 520); }
+    };
+    this.go = advance;
+    bub.addEventListener('pointerenter', () => { S.hover = true; });
+    bub.addEventListener('pointerleave', () => { S.hover = false; S.hold = now() + 3; });
+    bub.addEventListener('focusin', () => { S.hover = true; });
+    bub.addEventListener('focusout', () => { S.hover = false; S.hold = now() + 3; });
+
+    const io = ('IntersectionObserver' in window) ? new IntersectionObserver((e) => { S.vis = e[0].isIntersecting; }) : null;
+    if (io) io.observe(R);
+    const onMove = (e) => {
+      const r = R.getBoundingClientRect();
+      if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left + minX || e.clientX > r.right - 160) return;
+      if (mv.contains(e.target) || S.hover) return;
+      const tx = Math.max(minX, Math.min(W() - 140 - 470, e.clientX - r.left - 50));
+      if (Math.abs(tx - S.tx) > 80 && Math.abs(tx - S.x) > 120) { S.tx = tx; S.arrived = false; hide(); }
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+
+    const frame = (ts) => {
+      S.raf = requestAnimationFrame(frame);
+      const dt = Math.min(.05, (ts - S.last) / 1000); S.last = ts;
+      if (!S.vis || document.hidden) return;
+      const t = now(), dx = S.tx - S.x;
+      if (Math.abs(dx) > 1.2) {
+        S.x += Math.sign(dx) * Math.min(Math.abs(dx), speed * dt * (reduce ? 4 : 1));
+        const d = dx > 0 ? 1 : -1;
+        if (d !== S.dir) { S.dir = d; bot.setAttribute('data-dir', String(d)); }
+        if (!S.walk) { S.walk = 1; bot.setAttribute('data-walk', '1'); if (bub.getAttribute('data-on') === '1') hide(); }
+        place();
+      } else {
+        if (S.walk) { S.walk = 0; bot.setAttribute('data-walk', '0'); }
+        if (!S.arrived) { S.arrived = true; say(); S.hold = t + 8; }
+        else if (t > S.hold && !S.hover) advance(1, false);
+      }
+    };
+    S.raf = requestAnimationFrame(frame);
+    this.stop = () => {
+      cancelAnimationFrame(S.raf); clearInterval(S.typer); clearInterval(clockT); clearTimeout(S.hopT);
+      window.removeEventListener('pointermove', onMove); if (io) io.disconnect();
+    };
+  }
+}
+</script>
+</body>
+</html>

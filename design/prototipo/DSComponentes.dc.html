@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Design system — Componentes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@700;800&family=Noto+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+.tag{font-size:11px;letter-spacing:.06em;color:#8a8a8a;text-transform:uppercase}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#d4d4d4}
+h2{margin:0;font-family:'Nunito Sans';font-weight:800;font-size:18px}
+.card{border:1px solid #262626;border-radius:14px;background:#111;min-width:0;padding:20px;display:flex;flex-direction:column;gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.lab{font-size:11px;color:#8a8a8a;margin-top:6px;display:block}
+.cell{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+button{font-family:'Noto Sans',sans-serif;touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,opacity 150ms ease}
+button:active{transform:scale(.97)}
+.btn{height:36px;padding:0 16px;border-radius:8px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1px solid transparent}
+.pri{background:#2e7d32;color:#fff}
+.gho{background:transparent;color:#fafafa;border-color:#404040}
+.txt{background:transparent;color:#d4d4d4}
+.dng{background:transparent;color:#f87171;border-color:#7f1d1d}
+@media (hover:hover) and (pointer:fine){.pri:hover{background:#2a7330}.gho:hover{background:#1a1a1a}.txt:hover{background:#1c1c1c}.dng:hover{background:#220d0d}.ic:hover{background:#1c1c1c}}
+.is-hover.pri{background:#2a7330}.is-hover.gho{background:#1a1a1a}.is-hover.txt{background:#1c1c1c}
+.is-active{transform:scale(.97)}
+.is-focus{outline:2px solid #4ade80;outline-offset:2px}
+.is-off{opacity:.45;cursor:not-allowed}
+.ic{width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#d4d4d4;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.chip{font-size:11px;border:1px solid #404040;border-radius:999px;padding:1px 8px;color:#d4d4d4;white-space:nowrap}
+.pill{font-size:12px;border:1px solid #404040;color:#d4d4d4;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.field{display:flex;align-items:center;gap:8px;height:36px;border:1px solid #333;border-radius:8px;padding:0 10px;color:#a3a3a3;background:#111;font-size:13px;box-sizing:border-box}
+kbd{font-family:'Noto Sans';font-size:11px;border:1px solid #404040;border-radius:4px;padding:1px 6px;color:#d4d4d4}
+</style>
+</helmet>
+<div style="width:100%;min-height:1500px;box-sizing:border-box;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px;padding:56px 64px;display:flex;flex-direction:column;gap:40px">
+
+  <header style="display:flex;flex-direction:column;gap:10px;max-width:760px">
+    <div class="tag">Design system · 3 de 3 · Componentes</div>
+    <h1 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:40px;letter-spacing:-.02em;text-wrap:balance">Componentes</h1>
+    <p style="margin:0;color:#a3a3a3;line-height:1.6;text-wrap:pretty">Os blocos que as 19 telas repetem. Cada um mostra os estados: repouso, hover (só ponteiro fino), pressionado, foco por teclado e desativado. Alvos de toque têm 44 px no mobile.</p>
+  </header>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2>Botão</h2>
+    <div class="card">
+      <div class="row" style="gap:28px;align-items:flex-start">
+        <div class="cell"><button type="button" class="btn pri">Enviar mensagem</button><span class="lab">primário · repouso</span></div>
+        <div class="cell"><button type="button" class="btn pri is-hover">Enviar mensagem</button><span class="lab">hover</span></div>
+        <div class="cell"><button type="button" class="btn pri is-active">Enviar mensagem</button><span class="lab">pressionado · scale .97</span></div>
+        <div class="cell"><button type="button" class="btn pri is-focus">Enviar mensagem</button><span class="lab">foco</span></div>
+        <div class="cell"><button type="button" class="btn pri is-off" disabled>Enviar mensagem</button><span class="lab">desativado</span></div>
+      </div>
+      <div class="row" style="gap:28px;align-items:flex-start">
+        <div class="cell"><button type="button" class="btn gho">Cancelar</button><span class="lab">secundário</span></div>
+        <div class="cell"><button type="button" class="btn gho is-hover">Cancelar</button><span class="lab">hover</span></div>
+        <div class="cell"><button type="button" class="btn txt">Ver histórico</button><span class="lab">texto</span></div>
+        <div class="cell"><button type="button" class="btn txt is-hover">Ver histórico</button><span class="lab">hover</span></div>
+        <div class="cell"><button type="button" class="btn dng">Excluir rascunho</button><span class="lab">destrutivo</span></div>
+      </div>
+      <div class="row" style="gap:28px;align-items:flex-start">
+        <div class="cell"><button type="button" class="ic" aria-label="Favoritar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button><span class="lab">ícone 36 px</span></div>
+        <div class="cell"><button type="button" class="ic" aria-label="Copiar link" style="background:#1c1c1c"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg></button><span class="lab">ícone · hover</span></div>
+        <div class="cell"><button type="button" class="ic" aria-label="Arquivar" style="width:44px;height:44px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v5H3zM5 9v10h14V9M10 13h4"/></svg></button><span class="lab">ícone 44 px · mobile</span></div>
+      </div>
+      <p style="margin:0;color:#a3a3a3;font-size:12.5px;line-height:1.6;max-width:900px">36 px de altura, raio 8, 13 px semibold. Um primário por tela. Transição só em transform, cor de fundo, borda e opacidade, nunca <span class="mono">all</span>.</p>
+    </div>
+  </section>
+
+  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:24px">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <h2>Campos</h2>
+      <div class="card">
+        <div class="cell" style="width:100%"><div class="field" style="width:100%"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span style="flex:1">Buscar nesta lista</span><kbd>/</kbd></div><span class="lab">busca · repouso</span></div>
+        <div class="cell" style="width:100%"><div class="field" style="width:100%;border-color:#4ade80;color:#fafafa;outline:2px solid #4ade80;outline-offset:2px"><span style="flex:1">tanstack</span></div><span class="lab">foco</span></div>
+        <div class="cell" style="width:100%"><div class="field" style="width:100%;border-color:#f87171;color:#fafafa"><span style="flex:1">leonardo@</span></div><span style="font-size:12px;color:#f87171;margin-top:4px">Falta o domínio do e-mail.</span><span class="lab" style="margin-top:0">erro · mensagem sempre abaixo, com texto</span></div>
+        <div class="row" style="gap:20px">
+          <div class="cell"><span style="width:30px;height:18px;border-radius:9px;background:#404040;position:relative;display:inline-block"><span style="position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fafafa"></span></span><span class="lab">toggle off</span></div>
+          <div class="cell"><span style="width:30px;height:18px;border-radius:9px;background:#2e7d32;position:relative;display:inline-block"><span style="position:absolute;left:14px;top:2px;width:14px;height:14px;border-radius:50%;background:#fafafa"></span></span><span class="lab">toggle on</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <h2>Chips, filtros e atalhos</h2>
+      <div class="card">
+        <div class="row"><span class="chip">stack</span><span class="chip">notas</span><span class="chip">novidades</span><span class="lab" style="margin:0">chip de label, 11 px</span></div>
+        <div class="row"><span class="pill" style="border-color:#4ade80;color:#86efac">todos</span><span class="pill">stack</span><span class="pill">notas</span><span class="lab" style="margin:0">filtro: ativo em verde</span></div>
+        <div class="row"><kbd>Ctrl</kbd><kbd>K</kbd><span style="color:#a3a3a3;font-size:12px">+</span><kbd>J</kbd><kbd>K</kbd><kbd>Esc</kbd><span class="lab" style="margin:0">tecla</span></div>
+        <div class="row"><span style="width:8px;height:8px;border-radius:50%;background:#4ade80"></span><span style="font-size:12px;color:#a3a3a3">não lido</span><span style="width:8px;height:8px;border-radius:50%;background:#fbbf24;margin-left:12px"></span><span style="font-size:12px;color:#a3a3a3">rascunho</span><span style="width:8px;height:8px;border-radius:50%;background:#f87171;margin-left:12px"></span><span style="font-size:12px;color:#a3a3a3">erro</span></div>
+        <div class="row"><span style="font-size:12px;background:#14532d;color:#bbf7d0;border-radius:999px;padding:2px 10px">publicado</span><span style="font-size:12px;background:#2a2108;color:#fcd34d;border-radius:999px;padding:2px 10px">rascunho</span><span style="font-size:12px;background:#220d0d;color:#fca5a5;border-radius:999px;padding:2px 10px">falhou</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2>Linha da lista</h2>
+    <div class="card" style="padding:0;overflow:hidden;max-width:420px">
+      <div style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:8px;border-radius:50%;background:#4ade80"></span><b style="flex:1;font-weight:600">Leonardo Sarmento</b><span style="font-size:12px;color:#a3a3a3">5 dez</span></div>
+        <div style="font-weight:600">Por que escolhi TanStack para o novo portfólio</div>
+        <div style="font-size:12px;color:#a3a3a3;line-height:1.5">Router, Query e Table cobrem rotas, dados e listas com tipagem de ponta a ponta.</div>
+        <div style="display:flex;gap:6px;margin-top:2px"><span class="chip">stack</span><span class="chip">notas</span></div>
+      </div>
+      <div style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:4px;background:#1c1c1c;border-left:3px solid #4ade80">
+        <div style="display:flex;gap:8px;align-items:center"><b style="flex:1;font-weight:600">Leonardo Sarmento</b><span style="font-size:12px;color:#a3a3a3">1 dez</span></div>
+        <div style="font-weight:600">Olá, mundo — bem-vindo ao meu portfólio</div>
+        <div style="font-size:12px;color:#a3a3a3;line-height:1.5">Oi! Este portfólio funciona como uma caixa de entrada.</div>
+      </div>
+      <div style="padding:14px 16px;display:flex;flex-direction:column;gap:4px;opacity:.7">
+        <div style="display:flex;gap:8px;align-items:center"><b style="flex:1;font-weight:600">Leonardo Sarmento</b><span style="font-size:12px;color:#a3a3a3">[DATA]</span></div>
+        <div style="font-weight:600">[Título do próximo post]</div>
+      </div>
+    </div>
+    <p style="margin:0;color:#a3a3a3;font-size:12.5px;line-height:1.6;max-width:900px">De cima para baixo: não lido (ponto verde), aberto (fundo <span class="mono">selected</span> e barra de 3 px), placeholder (70% de opacidade). Linha lida não tem ponto e o remetente fica em peso 400.</p>
+  </section>
+
+  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:24px">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <h2>Toast e banner</h2>
+      <div class="card">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#1f1f1f;border:1px solid #404040;font-size:13px"><span style="width:8px;height:8px;border-radius:50%;background:#4ade80;flex:none"></span><span style="flex:1">Link copiado</span><button type="button" class="btn txt" style="height:28px;padding:0 10px">Desfazer</button></div>
+        <div style="display:flex;gap:10px;padding:12px 14px;border-radius:10px;background:#220d0d;border:1px solid #7f1d1d;font-size:13px;line-height:1.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span style="color:#fecaca">Não foi possível enviar. Verifique a conexão e tente de novo.</span></div>
+        <div style="display:flex;gap:10px;padding:12px 14px;border-radius:10px;background:#2a2108;border:1px solid #6b5410;font-size:13px;line-height:1.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span style="color:#fcd34d">Você tem alterações não salvas.</span></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <h2>Card e skeleton</h2>
+      <div class="card">
+        <div style="border:1px solid #262626;border-radius:14px;background:#0a0a0a;padding:16px;display:flex;flex-direction:column;gap:6px"><div style="font-family:'Nunito Sans';font-weight:800;font-size:16px">Portfólio como caixa de e-mail</div><div style="font-size:12px;color:#a3a3a3;line-height:1.5">Card de projeto: borda 1 px, raio 14, respiro 16.</div></div>
+        <div style="display:flex;flex-direction:column;gap:8px" aria-hidden="true"><div style="height:14px;width:60%;background:#1f1f1f;border-radius:4px"></div><div style="height:12px;width:100%;background:#1a1a1a;border-radius:4px"></div><div style="height:12px;width:82%;background:#1a1a1a;border-radius:4px"></div></div>
+        <span class="lab" style="margin:0">Skeleton: mesmo tamanho do conteúdo final, só pulso de opacidade e só se passar de 300 ms.</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

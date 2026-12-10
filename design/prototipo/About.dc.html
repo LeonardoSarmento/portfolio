@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Desktop — Sobre</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Nunito+Sans:wght@600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a}
+a{color:#86efac}@media (hover:hover) and (pointer:fine){a:hover{color:#bbf7d0}}
+@media (hover:hover) and (pointer:fine){.row:hover{background:#171717}}
+.chip{font-size:12px;border:1px solid #333;border-radius:999px;padding:2px 10px;color:#d4d4d4;white-space:nowrap}
+.lnk{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid #333;border-radius:8px;color:#fafafa;text-decoration:none;font-size:13px}
+@media (hover:hover) and (pointer:fine){.lnk:hover{background:#171717}}
+
+/* ── polimento (skills do Emil): tokens, toque, tipografia ── */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+h1{letter-spacing:-.02em}
+button,a[data-press]{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}
+button:active,a[data-press]:active{transform:scale(.97)}
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+@keyframes fade-only{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){button,a[data-press]{transition-property:opacity,background-color,border-color,color}button:active,a[data-press]:active{transform:none}}
+
+@keyframes enter{from{opacity:0;transform:translateY(8px)}}
+article>*{animation:enter 300ms var(--ease-out) both}
+article>*:nth-child(2){animation-delay:50ms}article>*:nth-child(3){animation-delay:90ms}article>*:nth-child(n+4){animation-delay:120ms}
+@media (prefers-reduced-motion:reduce){article>*{animation-name:fade-only}}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;align-content:flex-start;width:100%;min-height:2400px;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px">
+  <header style="flex:0 0 100%;height:40px;box-sizing:border-box;position:relative;background:#0f0f0f;border-bottom:1px solid #262626"><dc-import name="CompanionBar" crumb="Sobre" here="About.dc.html" hint-size="1360px,39px" style="position:absolute;left:0;right:0;top:0;bottom:0;display:block"></dc-import></header>
+  <dc-import name="Sidebar" active="sobre" h="2400" author="{{ false }}" hint-size="272px,900px" style="display:flex;flex:none"></dc-import>
+
+  <section aria-label="Lista de mensagens da pasta Sobre" style="width:340px;flex:none;border-right:1px solid #262626;display:flex;flex-direction:column;min-width:0">
+    <header style="padding:14px 16px;border-bottom:1px solid #262626"><h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:18px">Sobre</h2></header>
+    <div style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:4px;background:#1c1c1c;border-left:3px solid #4ade80">
+      <div style="display:flex;gap:8px;align-items:center"><b style="flex:1;font-weight:600">Leonardo Sarmento</b><span style="font-size:12px;color:#a3a3a3">fixado</span></div>
+      <div style="font-weight:600">Oi, eu sou o Leonardo</div>
+      <div style="font-size:12px;color:#a3a3a3;line-height:1.5">[Uma linha: o que você faz e no que está focado agora.]</div>
+    </div>
+    <div class="row" style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:4px">
+      <div style="display:flex;gap:8px;align-items:center"><b style="flex:1;font-weight:600">Leonardo Sarmento</b><span style="font-size:12px;color:#a3a3a3;display:flex;gap:4px;align-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12l-9 9a6 6 0 01-9-9l9-9a4 4 0 016 6l-9 9a2 2 0 01-3-3l8-8"/></svg>1</span></div>
+      <div style="font-weight:600">Currículo</div>
+      <div style="font-size:12px;color:#a3a3a3">curriculo.pdf · [atualizado em DATA]</div>
+    </div>
+  </section>
+
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column;position:relative;isolation:isolate">
+    <dc-import name="Ambient" hint-size="100%,100%" style="position:absolute;inset:0;z-index:-1;display:block"></dc-import>
+    <div style="display:flex;align-items:center;gap:6px;padding:10px 24px;border-bottom:1px solid #262626;color:#a3a3a3;font-size:13px"><span>Sobre</span><span aria-hidden="true">/</span><span style="color:#fafafa">Oi, eu sou o Leonardo</span></div>
+    <article style="padding:28px 48px 56px;max-width:780px;display:flex;flex-direction:column;gap:36px">
+      <div>
+        <img src="/_blob/34468929def08fe19b3997241a3cd737" alt="" width="1600" height="520" style="display:block;height:auto;width:100%;aspect-ratio:1600/430;object-fit:cover;border-radius:16px;border:1px solid #262626;background:#111">
+        <div style="display:flex;gap:20px;align-items:flex-end;padding:0 20px;margin-top:-44px;position:relative">
+          <span style="flex:none;border-radius:50%;background:#0a0a0a;padding:6px;display:inline-flex"><dc-import name="Bot" state="idle" size="104" mood="happy" hint-size="104px,104px" style="display:inline-flex;flex:none"></dc-import></span>
+          <div style="padding-bottom:6px;display:flex;flex-direction:column;gap:6px;min-width:0"><h1 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:34px;line-height:1.1">Leonardo Sarmento</h1><div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#d4d4d4"><i style="width:7px;height:7px;border-radius:50%;background:#4ade80;display:block;flex:none"></i>Disponível para [TIPO DE TRABALHO]<span aria-hidden="true" style="color:#404040">·</span><span style="color:#a3a3a3">[CIDADE]</span></div></div>
+        </div>
+      </div>
+
+      <p style="margin:0;font-family:'Merriweather',serif;font-size:19px;line-height:1.65;color:#fafafa;text-wrap:pretty">[Apresentação em 2–3 frases: quem você é, o que constrói, o que busca.]</p>
+
+      <section aria-roledescription="carrossel" aria-label="Fotos" style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:baseline;gap:10px"><h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:20px;flex:1">Fora do código</h2><span style="font-size:13px;color:#a3a3a3">{{ slide.counter }}</span></div>
+        <div style="position:relative;border-radius:16px;overflow:hidden;border:1px solid #262626;background:#111">
+          <img src="{{ slide.src }}" alt="{{ slide.alt }}" width="1200" height="630" style="display:block;height:auto;width:100%;aspect-ratio:16/8;object-fit:cover">
+          <button type="button" aria-label="Foto anterior" onClick="{{ prev }}" style="position:absolute;top:50%;left:12px;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(10,10,10,.72);color:#fafafa;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">M15 6l-6 6 6 6</svg></button><button type="button" aria-label="Próxima foto" onClick="{{ next }}" style="position:absolute;top:50%;right:12px;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(10,10,10,.72);color:#fafafa;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">M9 6l6 6-6 6</svg></button>
+          <div style="position:absolute;left:0;right:0;bottom:0;padding:36px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.78));font-size:14px;color:#fafafa" aria-live="polite">{{ slide.caption }}</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <sc-for list="{{ thumbs }}" as="t" hint-placeholder-count="5">
+            <button type="button" aria-label="{{ t.label }}" aria-current="{{ t.current }}" onClick="{{ t.go }}" style="{{ t.style }}"><img src="{{ t.src }}" alt="" width="200" height="120" style="display:block;height:auto;width:100%;aspect-ratio:5/3;object-fit:cover"></button>
+          </sc-for>
+        </div>
+      </section>
+
+      <dl style="margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #262626;border-radius:14px;background:#111;overflow:hidden">
+        <div style="padding:14px 18px"><dt style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a8a8a">Foco</dt><dd style="margin:4px 0 0;font-weight:600">[foco atual]</dd></div>
+        <div style="padding:14px 18px;border-left:1px solid #262626"><dt style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a8a8a">Experiência</dt><dd style="margin:4px 0 0;font-weight:600">[N] anos</dd></div>
+        <div style="padding:14px 18px;border-left:1px solid #262626"><dt style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a8a8a">Responde em</dt><dd style="margin:4px 0 0;font-weight:600">[PRAZO]</dd></div>
+      </dl>
+
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+        <section style="border:1px solid #262626;border-radius:14px;background:#111;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0"><h3 style="margin:0;display:flex;align-items:center;gap:10px;font-family:'Nunito Sans';font-weight:800;font-size:15px"><span style="width:30px;height:30px;border-radius:8px;background:#1c1c1c;color:#86efac;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l6-6-6-6M12 19h8"/></svg></span>No que trabalho</h3><p style="margin:0;font-size:13px;line-height:1.6;color:#d4d4d4">[Tipo de problema que gosta de resolver e como trabalha.]</p></section>
+        <section style="border:1px solid #262626;border-radius:14px;background:#111;padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0"><h3 style="margin:0;display:flex;align-items:center;gap:10px;font-family:'Nunito Sans';font-weight:800;font-size:15px"><span style="width:30px;height:30px;border-radius:8px;background:#1c1c1c;color:#86efac;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z"/></svg></span>Ferramentas</h3><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:10px;align-items:center;font-size:13px"><i style="width:7px;height:7px;border-radius:50%;background:#4ade80;display:block;flex:none"></i><b style="font-weight:600;width:84px;flex:none">TanStack</b><span style="color:#a3a3a3">rotas, dados, listas</span></div><div style="display:flex;gap:10px;align-items:center;font-size:13px"><i style="width:7px;height:7px;border-radius:50%;background:#7dd3fc;display:block;flex:none"></i><b style="font-weight:600;width:84px;flex:none">TypeScript</b><span style="color:#a3a3a3">tipos de ponta a ponta</span></div><div style="display:flex;gap:10px;align-items:center;font-size:13px"><i style="width:7px;height:7px;border-radius:50%;background:#fbbf24;display:block;flex:none"></i><b style="font-weight:600;width:84px;flex:none">Hono</b><span style="color:#a3a3a3">API no edge</span></div><div style="display:flex;gap:10px;align-items:center;font-size:13px"><i style="width:7px;height:7px;border-radius:50%;background:#d2a8ff;display:block;flex:none"></i><b style="font-weight:600;width:84px;flex:none">Cloudflare</b><span style="color:#a3a3a3">deploy e banco</span></div></div></section>
+      </div>
+
+      <section aria-label="Trajetória" style="display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:baseline;gap:10px"><h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:20px;flex:1">Trajetória</h2></div>
+        <ol style="list-style:none;margin:0;padding:6px 0 0"><li style="display:grid;grid-template-columns:104px 1fr;margin:0"><div style="text-align:right;padding:2px 22px 0 0;font-size:13px;line-height:1.4;color:#86efac;font-weight:600">[ANO] – hoje</div><div style="position:relative;padding:0 0 30px 26px;border-left:1px solid #2e7d32"><span aria-hidden="true" style="position:absolute;left:-6px;top:4px;width:11px;height:11px;border-radius:50%;box-sizing:border-box;background:#4ade80;border:2px solid #4ade80;box-shadow:0 0 0 4px #0a0a0a,0 0 14px rgba(74,222,128,.45)"></span><div style="font-family:'Nunito Sans';font-weight:800;font-size:17px;line-height:1.3">[cargo ou projeto atual]</div><div style="font-size:13px;color:#a3a3a3;margin-top:2px">[empresa ou contexto]</div><ul style="margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.55;color:#d4d4d4"><li style="display:flex;gap:10px"><span aria-hidden="true" style="color:#525252">–</span><span>[o que entregou]</span></li><li style="display:flex;gap:10px"><span aria-hidden="true" style="color:#525252">–</span><span>[o que aprendeu ou liderou]</span></li></ul></div></li><li style="display:grid;grid-template-columns:104px 1fr;margin:0"><div style="text-align:right;padding:2px 22px 0 0;font-size:13px;line-height:1.4;color:#8a8a8a;font-weight:400">[ANO] – [ANO]</div><div style="position:relative;padding:0 0 30px 26px;border-left:1px solid #262626"><span aria-hidden="true" style="position:absolute;left:-6px;top:4px;width:11px;height:11px;border-radius:50%;box-sizing:border-box;background:#0a0a0a;border:2px solid #525252;box-shadow:0 0 0 4px #0a0a0a"></span><div style="font-family:'Nunito Sans';font-weight:800;font-size:17px;line-height:1.3">[cargo ou projeto]</div><div style="font-size:13px;color:#a3a3a3;margin-top:2px">[empresa ou contexto]</div><ul style="margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.55;color:#d4d4d4"><li style="display:flex;gap:10px"><span aria-hidden="true" style="color:#525252">–</span><span>[o que entregou]</span></li></ul></div></li><li style="display:grid;grid-template-columns:104px 1fr;margin:0"><div style="text-align:right;padding:2px 22px 0 0;font-size:13px;line-height:1.4;color:#8a8a8a;font-weight:400">[ANO]</div><div style="position:relative;padding:0 0 0px 26px;border-left:1px solid transparent"><span aria-hidden="true" style="position:absolute;left:-6px;top:4px;width:11px;height:11px;border-radius:50%;box-sizing:border-box;background:#0a0a0a;border:2px solid #525252;box-shadow:0 0 0 4px #0a0a0a"></span><div style="font-family:'Nunito Sans';font-weight:800;font-size:17px;line-height:1.3">[estudo ou marco]</div><div style="font-size:13px;color:#a3a3a3;margin-top:2px">[instituição]</div><ul style="margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.55;color:#d4d4d4"><li style="display:flex;gap:10px"><span aria-hidden="true" style="color:#525252">–</span><span>[uma linha]</span></li></ul></div></li></ol>
+      </section>
+
+      <section aria-label="Trabalhos em destaque" style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:baseline;gap:10px"><h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:20px;flex:1">Trabalhos em destaque</h2><a href="Projects.dc.html" style="font-size:13px">Ver todos</a></div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px"><a data-press href="Projects.dc.html" style="display:flex;flex-direction:column;border:1px solid #262626;border-radius:14px;overflow:hidden;background:#111;color:inherit;text-decoration:none;min-width:0"><img src="/_blob/c955509661ec8bd2b21b9fa65b87aa94" alt="" width="1200" height="750" style="display:block;height:auto;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top"><div style="padding:12px 14px 14px"><b style="font-family:'Nunito Sans';font-weight:800;font-size:15px;color:#fafafa">[PROJETO 1]</b><div style="font-size:12px;color:#a3a3a3;margin-top:4px;line-height:1.45">[Uma linha do problema que resolve.]</div></div></a><a data-press href="Projects.dc.html" style="display:flex;flex-direction:column;border:1px solid #262626;border-radius:14px;overflow:hidden;background:#111;color:inherit;text-decoration:none;min-width:0"><img src="/_blob/96b50c71cc7ef5ab619b2c68c7a7c186" alt="" width="1200" height="750" style="display:block;height:auto;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top"><div style="padding:12px 14px 14px"><b style="font-family:'Nunito Sans';font-weight:800;font-size:15px;color:#fafafa">[PROJETO 2]</b><div style="font-size:12px;color:#a3a3a3;margin-top:4px;line-height:1.45">[Uma linha do problema que resolve.]</div></div></a></div>
+      </section>
+
+      <section aria-label="Contato" style="border:1px solid #14532d;border-radius:18px;background:#0b1f12;padding:22px 24px;display:flex;flex-direction:column;gap:18px">
+        <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+          <dc-import name="Bot" state="idle" size="56" mood="happy" calm="{{ true }}" decorative="{{ true }}" hint-size="56px,56px" style="display:inline-flex;flex:none"></dc-import>
+          <div style="flex:1 1 220px;min-width:0"><div style="font-family:'Nunito Sans';font-weight:800;font-size:20px">Vamos conversar?</div><div style="font-size:13px;color:#bbf7d0;margin-top:2px;line-height:1.5">A resposta chega por e-mail em até [PRAZO].</div></div>
+          <div style="display:flex;gap:8px"><a class="lnk" href="About.dc.html">Currículo (PDF)</a><a data-press href="Compose.dc.html" style="display:inline-flex;align-items:center;height:36px;padding:0 18px;border-radius:8px;background:#2e7d32;color:#fff;text-decoration:none;font-weight:600;font-size:13px">Responder</a></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><a data-press href="About.dc.html" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;border:1px solid #262626;border-radius:12px;background:#111;color:#fafafa;text-decoration:none"><span style="width:34px;height:34px;border-radius:9px;background:#1c1c1c;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 2a10 10 0 00-3.16 19.5c.5.1.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.1-1.46-1.1-1.46-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.9.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.1-4.55-4.93 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 015 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0012 2z"/></svg></span><span style="flex:1;min-width:0"><b style="display:block;font-weight:600;font-size:14px">GitHub</b><span style="display:block;font-size:12px;color:#a3a3a3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">github.com/[usuario]</span></span><span style="color:#8a8a8a;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a><a data-press href="About.dc.html" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;border:1px solid #262626;border-radius:12px;background:#111;color:#fafafa;text-decoration:none"><span style="width:34px;height:34px;border-radius:9px;background:#1c1c1c;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M4.98 3.5a2.5 2.5 0 11-.01 5 2.5 2.5 0 01.01-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.54h.05c.53-1 1.82-2.04 3.75-2.04 4 0 4.75 2.63 4.75 6.05V21h-4v-4.9c0-1.17-.02-2.67-1.63-2.67-1.63 0-1.88 1.27-1.88 2.59V21h-4z"/></svg></span><span style="flex:1;min-width:0"><b style="display:block;font-weight:600;font-size:14px">LinkedIn</b><span style="display:block;font-size:12px;color:#a3a3a3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">linkedin.com/in/[usuario]</span></span><span style="color:#8a8a8a;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a><a data-press href="Compose.dc.html" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;border:1px solid #262626;border-radius:12px;background:#111;color:#fafafa;text-decoration:none"><span style="width:34px;height:34px;border-radius:9px;background:#1c1c1c;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 7l9 7 9-7"/></svg></span><span style="flex:1;min-width:0"><b style="display:block;font-weight:600;font-size:14px">Gmail</b><span style="display:block;font-size:12px;color:#a3a3a3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">[voce]@gmail.com</span></span><span style="color:#8a8a8a;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a><a data-press href="About.dc.html" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;border:1px solid #262626;border-radius:12px;background:#111;color:#fafafa;text-decoration:none"><span style="width:34px;height:34px;border-radius:9px;background:#1c1c1c;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span><span style="flex:1;min-width:0"><b style="display:block;font-weight:600;font-size:14px">Instagram</b><span style="display:block;font-size:12px;color:#a3a3a3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">@[usuario]</span></span><span style="color:#8a8a8a;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></span></a></div>
+      </section>
+    </article>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { i: 0 }; }
+  renderVals() {
+    const S = [
+      { src: '/_blob/b41d4b78dbb8b6e19523748e972f5443', caption: '[FOTO 1 · legenda curta]' },
+      { src: '/_blob/4dc33b1c30cd6fdd5f700bd79f986a5c', caption: '[FOTO 2 · legenda curta]' },
+      { src: '/_blob/125ad8a1f0038e87e19adf5db96b8baf', caption: '[FOTO 3 · legenda curta]' },
+      { src: '/_blob/c955509661ec8bd2b21b9fa65b87aa94', caption: '[FOTO 4 · legenda curta]' },
+      { src: '/_blob/96b50c71cc7ef5ab619b2c68c7a7c186', caption: '[FOTO 5 · legenda curta]' }
+    ];
+    const n = S.length, i = this.state.i;
+    const go = (k) => () => this.setState({ i: (k + n) % n });
+    return {
+      slide: { src: S[i].src, caption: S[i].caption, alt: S[i].caption, counter: (i + 1) + ' / ' + n },
+      prev: go(i - 1), next: go(i + 1),
+      thumbs: S.map((x, k) => ({
+        src: x.src, label: 'Ver foto ' + (k + 1), current: k === i ? 'true' : undefined, go: go(k),
+        style: 'flex:1;min-width:0;padding:0;overflow:hidden;border-radius:10px;cursor:pointer;background:#111;border:2px solid ' + (k === i ? '#4ade80' : '#262626') + ';opacity:' + (k === i ? 1 : .6)
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

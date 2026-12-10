@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Desktop — post aberto</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Nunito+Sans:wght@600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a}
+a{color:#86efac}@media (hover:hover) and (pointer:fine){a:hover{color:#bbf7d0}}
+@media (hover:hover) and (pointer:fine){.row:hover{background:#171717}}
+@media (hover:hover) and (pointer:fine){.ic:hover{background:#1c1c1c}}
+.chip{font-size:11px;border:1px solid #404040;border-radius:999px;padding:1px 8px;color:#d4d4d4;white-space:nowrap}
+
+/* ── polimento (skills do Emil): tokens, toque, tipografia ── */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+h1{letter-spacing:-.02em}
+button,a[data-press]{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}
+button:active,a[data-press]:active{transform:scale(.97)}
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+@keyframes fade-only{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){button,a[data-press]{transition-property:opacity,background-color,border-color,color}button:active,a[data-press]:active{transform:none}}
+@media (prefers-reduced-motion:reduce){[data-pill]{transition:none !important}}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;align-content:flex-start;width:100%;min-height:1120px;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px">
+  <header style="flex:0 0 100%;height:40px;box-sizing:border-box;position:relative;background:#0f0f0f;border-bottom:1px solid #262626"><dc-import name="CompanionBar" crumb="Posts" here="Main.dc.html" hint-size="1360px,39px" style="position:absolute;left:0;right:0;top:0;bottom:0;display:block"></dc-import></header>
+  <dc-import name="Sidebar" active="posts" h="1120" author="{{ isAuthor }}" hint-size="272px,1000px" style="display:flex;flex:none"></dc-import>
+
+  <!-- lista -->
+  <section aria-label="Lista de posts" style="width:340px;flex:none;border-right:1px solid #262626;display:flex;flex-direction:column;min-width:0">
+    <header style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;align-items:center;gap:8px">
+      <h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:18px;flex:1">Caixa de entrada</h2>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#a3a3a3">Não lidos
+        <span style="width:30px;height:18px;border-radius:9px;background:#404040;position:relative;display:inline-block"><span style="position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fafafa"></span></span>
+      </label>
+    </header>
+    <div style="padding:10px 16px 0">
+      <div style="display:flex;align-items:center;gap:8px;height:36px;border:1px solid #333;border-radius:8px;padding:0 10px;color:#a3a3a3;background:#111">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <span style="flex:1;font-size:13px">Buscar nesta lista</span>
+        <kbd style="font-family:'Noto Sans';font-size:11px;border:1px solid #404040;border-radius:4px;padding:1px 6px">/</kbd>
+      </div>
+    </div>
+    <div style="padding:10px 16px;border-bottom:1px solid #262626;display:flex;gap:6px">
+      <span style="font-size:12px;border:1px solid #4ade80;color:#86efac;border-radius:999px;padding:3px 10px">todos</span>
+      <span style="font-size:12px;border:1px solid #404040;color:#d4d4d4;border-radius:999px;padding:3px 10px">stack</span>
+      <span style="font-size:12px;border:1px solid #404040;color:#d4d4d4;border-radius:999px;padding:3px 10px">notas</span>
+      <span style="font-size:12px;border:1px solid #404040;color:#d4d4d4;border-radius:999px;padding:3px 10px">novidades</span>
+    </div>
+    <div>
+      <div class="row" style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:8px;border-radius:50%;background:#4ade80"></span><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">Leonardo Sarmento</b><span style="font-size:12px;color:#a3a3a3;flex:none;white-space:nowrap">5 dez</span></div>
+        <div style="font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Por que escolhi TanStack para o novo portfólio</div>
+        <div style="font-size:12px;color:#a3a3a3;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">Router, Query e Table cobrem rotas, dados e listas com tipagem de ponta a ponta.</div>
+        <div style="display:flex;gap:6px;margin-top:2px"><span class="chip">stack</span><span class="chip">notas</span></div>
+      </div>
+      <div style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:4px;background:#1c1c1c;border-left:3px solid #4ade80">
+        <div style="display:flex;gap:8px;align-items:center"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">Leonardo Sarmento</b><span style="font-size:12px;color:#a3a3a3;flex:none;white-space:nowrap">1 dez</span></div>
+        <div style="font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Olá, mundo — bem-vindo ao meu portfólio</div>
+        <div style="font-size:12px;color:#a3a3a3;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">Oi! Este portfólio funciona como uma caixa de entrada: cada post é um e-mail.</div>
+        <div style="display:flex;gap:6px;margin-top:2px;align-items:center"><span class="chip">novidades</span><span style="font-size:12px;color:#a3a3a3;display:flex;gap:4px;align-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12l-9 9a6 6 0 01-9-9l9-9a4 4 0 016 6l-9 9a2 2 0 01-3-3l8-8"/></svg>2</span></div>
+      </div>
+      <div class="row" style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:4px;opacity:.7">
+        <div style="display:flex;gap:8px;align-items:center"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">Leonardo Sarmento</b><span style="font-size:12px;color:#a3a3a3;flex:none;white-space:nowrap">[DATA]</span></div>
+        <div style="font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">[Título do próximo post]</div>
+        <div style="font-size:12px;color:#a3a3a3">[Prévia de uma linha do post]</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- leitura -->
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column;position:relative;isolation:isolate">
+    <dc-import name="Ambient" hint-size="100%,100%" style="position:absolute;inset:0;z-index:-1;display:block"></dc-import>
+    <div style="display:flex;align-items:center;gap:6px;padding:8px 20px;border-bottom:1px solid #262626;color:#a3a3a3;font-size:13px">
+      <span>Posts</span><span aria-hidden="true">/</span><span style="color:#fafafa">Olá, mundo</span>
+      <span style="flex:1"></span>
+      <button class="ic" aria-label="Favoritar" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#d4d4d4;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button>
+      <button class="ic" aria-label="Copiar link" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#d4d4d4;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg></button>
+      <button class="ic" aria-label="Arquivar" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#d4d4d4;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v5H3zM5 9v10h14V9M10 13h4"/></svg></button>
+      <sc-if value="{{ isAuthor }}" hint-placeholder-val="{{ true }}"><a data-press href="Editor.dc.html" style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid #404040;border-radius:8px;color:#fafafa;text-decoration:none;font-size:13px">Editar<span style="font-size:11px;color:#a3a3a3">só autor</span></a></sc-if>
+      <div role="group" aria-label="Ver como" style="position:relative;display:flex;align-items:center;background:#141414;border:1px solid #333;border-radius:9px;padding:2px;margin-left:4px">
+        <span style="font-size:11px;color:#8a8a8a;padding:0 8px">Ver como</span>
+        <div style="position:relative;display:flex">
+          <span data-pill aria-hidden="true" style="{{ pillStyle }}"></span>
+          <button type="button" onClick="{{ viewVisitor }}" aria-pressed="{{ isVisitor }}" style="{{ segVisitor }}">Visitante</button>
+          <button type="button" onClick="{{ viewAuthor }}" aria-pressed="{{ isAuthor }}" style="{{ segAuthor }}">Autor</button>
+        </div>
+      </div>
+      <span style="width:1px;height:20px;background:#262626;margin:0 6px"></span>
+      <span style="font-size:12px">J ↓ &nbsp; K ↑ &nbsp; Esc</span>
+    </div>
+
+    <div style="display:flex;gap:40px;padding:24px 40px 40px;align-items:flex-start">
+      <article style="flex:1;min-width:0;max-width:700px">
+        <!-- capa -->
+        <figure style="margin:0 0 28px">
+          <img src="/_blob/4dc33b1c30cd6fdd5f700bd79f986a5c" alt="Ilustração: um envelope aberto com um selo verde de notificação" width="1200" height="630" style="display:block;height:auto;width:100%;aspect-ratio:700/300;object-fit:cover;border-radius:14px;border:1px solid #262626;background:#111">
+          <figcaption style="font-size:12px;color:#a3a3a3;margin-top:8px">Capa do post · enviada no editor</figcaption>
+        </figure>
+
+        <h1 style="margin:0 0 16px;font-family:'Nunito Sans';font-weight:800;font-size:32px;line-height:1.15">Olá, mundo — bem-vindo ao meu portfólio</h1>
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:28px;padding-bottom:20px;border-bottom:1px solid #262626">
+          <dc-import name="Bot" state="idle" size="40" mood="happy" calm="{{ true }}" decorative="{{ true }}" hint-size="40px,40px" style="display:inline-flex;flex:none"></dc-import>
+          <div style="flex:1"><div style="font-weight:600">Leonardo Sarmento</div><div style="font-size:12px;color:#a3a3a3">para: você · 1 dez 2026 · 4 min de leitura</div></div>
+          <span class="chip">novidades</span>
+        </div>
+
+        <div style="font-family:'Merriweather',serif;font-size:15px;line-height:1.75;color:#e5e5e5">
+          <p style="margin:0 0 1.1em;font-size:17px;color:#fafafa">Oi! Este portfólio funciona como uma <b>caixa de entrada</b>: cada post é um e-mail.</p>
+
+          <h2 id="o-que" style="font-family:'Nunito Sans';font-size:22px;margin:1.6em 0 .6em;color:#fafafa">O que você vai encontrar</h2>
+          <ul style="margin:0 0 1.1em;padding-left:1.2em;line-height:1.9"><li>Projetos e estudos de caso</li><li>Notas sobre o que estou aprendendo</li><li>Experimentos</li></ul>
+
+          <!-- callout -->
+          <aside style="display:flex;gap:12px;margin:0 0 1.4em;padding:14px 16px;border:1px solid #14532d;background:#0b1f12;border-radius:12px;font-family:'Noto Sans';font-size:14px;line-height:1.6">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#86efac" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            <div><b style="color:#bbf7d0">Dica.</b> Use <kbd style="border:1px solid #404040;border-radius:4px;padding:0 6px;font-size:12px">J</kbd> e <kbd style="border:1px solid #404040;border-radius:4px;padding:0 6px;font-size:12px">K</kbd> para ir de e-mail em e-mail.</div>
+          </aside>
+
+          <h2 id="stack" style="font-family:'Nunito Sans';font-size:22px;margin:1.6em 0 .6em;color:#fafafa">A stack</h2>
+          <figure style="margin:0 0 1.4em">
+            <div style="border:1px solid #262626;border-radius:12px;overflow:hidden;font-family:'Noto Sans';font-size:14px">
+              <div style="display:grid;grid-template-columns:140px 1fr;background:#141414;color:#a3a3a3;font-size:12px"><div style="padding:8px 14px">Camada</div><div style="padding:8px 14px">Tecnologia</div></div>
+              <div style="display:grid;grid-template-columns:140px 1fr;border-top:1px solid #262626"><div style="padding:10px 14px">Front</div><div style="padding:10px 14px">TanStack Start</div></div>
+              <div style="display:grid;grid-template-columns:140px 1fr;border-top:1px solid #262626"><div style="padding:10px 14px">API</div><div style="padding:10px 14px">Hono + tRPC</div></div>
+              <div style="display:grid;grid-template-columns:140px 1fr;border-top:1px solid #262626"><div style="padding:10px 14px">Banco</div><div style="padding:10px 14px">D1 + Drizzle</div></div>
+            </div>
+          </figure>
+
+          <!-- código com arquivo -->
+          <figure style="margin:0 0 1.4em;border:1px solid #262626;border-radius:12px;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:#141414;border-bottom:1px solid #262626;font-family:'Noto Sans';font-size:12px;color:#a3a3a3"><span style="flex:1">src/lib/greeting.ts</span><span>ts</span><button aria-label="Copiar código" style="border:1px solid #404040;border-radius:6px;background:transparent;color:#d4d4d4;font-size:12px;padding:2px 8px;font-family:'Noto Sans'">Copiar</button></div>
+            <pre style="margin:0;background:#0b0f19;padding:14px 16px;font-family:'Noto Sans',monospace;font-size:13px;line-height:1.7;color:#e5e5e5"><span style="color:#f87171">const</span> greeting = <span style="color:#7dd3fc">"olá"</span>;
+<span style="color:#d2a8ff">console</span>.log(greeting);</pre>
+          </figure>
+
+          <!-- figura -->
+          <figure style="margin:0 0 1.4em">
+            <div style="height:160px;border-radius:12px;border:1px dashed #404040;background:#101010;display:flex;align-items:center;justify-content:center;color:#8a8a8a;font-family:'Noto Sans';font-size:13px">[imagem inline · arrastar no editor]</div>
+            <figcaption style="font-family:'Noto Sans';font-size:12px;color:#a3a3a3;margin-top:8px;text-align:center">Legenda da imagem</figcaption>
+          </figure>
+
+          <blockquote style="margin:0 0 1.4em;border-left:3px solid #4ade80;padding-left:18px;color:#d4d4d4;font-style:italic">Escrever é pensar em voz alta.</blockquote>
+
+          <!-- card de link -->
+          <a href="Main.dc.html" style="display:flex;gap:14px;align-items:center;margin:0 0 1em;padding:14px;border:1px solid #262626;border-radius:12px;text-decoration:none;color:#fafafa;font-family:'Noto Sans'">
+            <div style="width:64px;height:64px;border-radius:10px;background:#14532d;flex:none"></div>
+            <div style="flex:1;min-width:0"><div style="font-weight:600">Por que escolhi TanStack para o novo portfólio</div><div style="font-size:12px;color:#a3a3a3;margin-top:2px">Post relacionado · stack · 5 dez</div></div>
+          </a>
+        </div>
+
+        <!-- autor + responder -->
+        <div style="margin-top:32px;padding:18px;border:1px solid #262626;border-radius:14px;display:flex;gap:14px;align-items:center">
+          <dc-import name="Bot" state="idle" size="48" mood="happy" calm="{{ true }}" decorative="{{ true }}" hint-size="48px,48px" style="display:inline-flex;flex:none"></dc-import>
+          <div style="flex:1"><div style="font-weight:600">Leonardo Sarmento</div><div style="font-size:13px;color:#a3a3a3">[Uma linha sobre você]</div></div>
+          <a data-press href="Compose.dc.html" style="display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:8px;background:#2e7d32;color:#fff;text-decoration:none;font-weight:600">Responder</a>
+        </div>
+      </article>
+
+      <!-- sumário -->
+      <aside aria-label="Neste e-mail" style="width:190px;flex:none;position:sticky;top:24px;font-size:13px">
+        <div style="font-size:11px;letter-spacing:.06em;color:#8a8a8a;margin-bottom:10px">NESTE E-MAIL</div>
+        <div style="display:flex;flex-direction:column;gap:2px;border-left:1px solid #262626">
+          <a href="#o-que" style="padding:5px 12px;color:#fafafa;text-decoration:none;border-left:2px solid #4ade80;margin-left:-1px">O que você vai encontrar</a>
+          <a href="#stack" style="padding:5px 12px;color:#a3a3a3;text-decoration:none">A stack</a>
+        </div>
+        <div style="margin-top:22px;font-size:11px;letter-spacing:.06em;color:#8a8a8a;margin-bottom:8px">ANEXOS</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <a href="MainSheet.dc.html" style="display:flex;gap:8px;align-items:center;border:1px solid #262626;border-radius:8px;padding:8px 10px;font-size:12px;color:#fafafa;text-decoration:none"><span style="flex:1">greeting.ts</span><span style="color:#a3a3a3">2 KB</span></a>
+          <a href="MainSheet.dc.html" style="display:flex;gap:8px;align-items:center;border:1px solid #262626;border-radius:8px;padding:8px 10px;font-size:12px;color:#fafafa;text-decoration:none"><span style="flex:1">diagrama.png</span><span style="color:#a3a3a3">84 KB</span></a>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { author: true }; }
+  renderVals() {
+    const a = this.state.author;
+    const seg = (on) => 'position:relative;width:72px;height:26px;border:0;border-radius:7px;font-family:Noto Sans,sans-serif;font-size:12px;cursor:pointer;color:' + (on ? '#fafafa' : '#a3a3a3') + ';background:transparent';
+    return {
+      isAuthor: a, isVisitor: !a,
+      pillStyle: 'position:absolute;left:0;top:0;width:72px;height:26px;border-radius:7px;background:#262626;transition:transform 200ms var(--ease-in-out);transform:translateX(' + (a ? 72 : 0) + 'px)',
+      segAuthor: seg(a), segVisitor: seg(!a),
+      viewAuthor: () => this.setState({ author: true }),
+      viewVisitor: () => this.setState({ author: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

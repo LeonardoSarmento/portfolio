@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mobile — projeto (estudo de caso)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#0a0a0a}a{text-decoration:none;color:inherit}
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}h1{letter-spacing:-.02em}
+button,a[data-press]{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}
+button:active,a[data-press]:active{transform:scale(.97)}
+button{-webkit-user-select:none;user-select:none;font-family:inherit}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+@keyframes pulse{50%{opacity:.55}}
+.sk{background:#1f1f1f;border-radius:6px;animation:pulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){button,a[data-press]{transition-property:opacity,background-color,border-color,color}button:active,a[data-press]:active{transform:none}.sk{animation:none}}</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;display:flex;flex-direction:column;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px;overflow:hidden;position:relative">
+  <header style="display:flex;align-items:center;gap:4px;padding:10px 8px;border-bottom:1px solid #262626"><a href="MobileProjects.dc.html" aria-label="Voltar" style="width:44px;height:44px;border-radius:12px;color:#fafafa;display:flex;align-items:center;justify-content:center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><span style="flex:1;font-size:13px;color:#a3a3a3">Projetos</span><a href="MobileProjectSheet.dc.html" aria-label="Ficha do projeto" style="width:44px;height:44px;border-radius:12px;color:#fafafa;display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></a></header>
+  <article style="flex:1;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding-top:18px">
+    <div style="padding:0 18px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;gap:12px;align-items:center"><span style="font-size:12px;color:#a3a3a3;display:inline-flex;align-items:center;gap:5px"><i style="width:6px;height:6px;border-radius:50%;background:#4ade80;display:block;flex:none"></i>Em produção</span><span style="font-size:12px;color:#8a8a8a">· 2026</span></div><h1 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:26px;line-height:1.2">[PROJETO 1]</h1><p style="margin:0;font-family:'Merriweather',serif;font-size:15px;line-height:1.7;color:#e5e5e5">Resumo do problema, do que foi feito e do resultado, em duas ou três frases.</p></div>
+    <div role="region" aria-label="Capturas" style="display:flex;gap:10px;padding:4px 18px;overflow:hidden"><img src="/_blob/96b50c71cc7ef5ab619b2c68c7a7c186" alt="Captura 1 de 3" width="1200" height="750" style="display:block;height:auto;flex:none;width:300px;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:12px;border:1px solid #262626"><img src="/_blob/c955509661ec8bd2b21b9fa65b87aa94" alt="Captura 2 de 3" width="1200" height="750" style="display:block;height:auto;flex:none;width:300px;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:12px;border:1px solid #262626;opacity:.6"></div>
+    <div aria-hidden="true" style="display:flex;gap:6px;justify-content:center"><i style="width:18px;height:6px;border-radius:3px;background:#4ade80"></i><i style="width:6px;height:6px;border-radius:3px;background:#404040"></i><i style="width:6px;height:6px;border-radius:3px;background:#404040"></i></div>
+    <div style="padding:0 18px"><h2 style="margin:0 0 6px;font-family:'Nunito Sans';font-weight:800;font-size:17px">Decisões</h2><ul style="margin:0;padding-left:1.2em;font-family:'Merriweather',serif;font-size:15px;line-height:1.8;color:#e5e5e5"><li>[Decisão 1]</li><li>[Decisão 2]</li></ul></div>
+  </article>
+  <footer style="display:flex;gap:10px;padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px));border-top:1px solid #262626;background:#0f0f0f;flex:none"><a data-press href="#" style="height:48px;border-radius:10px;background:#2e7d32;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;flex:1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg>Ver o projeto</a></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

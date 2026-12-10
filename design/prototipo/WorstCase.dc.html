@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pior caso — dados extremos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&family=Noto+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a}
+:root{--ease-out:cubic-bezier(.23,1,.32,1)}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}h1{letter-spacing:-.02em}
+button{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,color 150ms ease}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+.tag{font-size:11px;letter-spacing:.06em;color:#8a8a8a}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+.chip{font-size:11px;border:1px solid #404040;border-radius:999px;padding:1px 8px;color:#d4d4d4;white-space:nowrap;line-height:18px;flex:none}
+.one{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.two{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.muted{color:#737373;font-style:italic}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</helmet>
+<div style="display:flex;width:100%;min-height:880px;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px">
+  <dc-import name="Sidebar" active="posts" h="880" author="{{ false }}" hint-size="272px,880px" style="display:flex;flex:none"></dc-import>
+
+  <section aria-label="Lista" style="width:400px;flex:none;border-right:1px solid #262626;display:flex;flex-direction:column;min-width:0">
+    <header style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;align-items:center;gap:10px">
+      <h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:18px;flex:1;min-width:0" class="one">Caixa de entrada</h2>
+      <div role="group" aria-label="Dados" style="position:relative;display:flex;background:#141414;border:1px solid #333;border-radius:9px;padding:2px;flex:none">
+        <span aria-hidden="true" style="{{ pillStyle }}"></span>
+        <button type="button" onClick="{{ setNormal }}" aria-pressed="{{ isNormal }}" style="{{ segNormal }}">Normal</button>
+        <button type="button" onClick="{{ setWorst }}" aria-pressed="{{ isWorst }}" style="{{ segWorst }}">Pior caso</button>
+      </div>
+    </header>
+    <div>
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+        <div style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:5px;min-width:0">
+          <div style="display:flex;gap:8px;align-items:center;min-width:0">
+            <span aria-hidden="true" style="{{ r.dotStyle }}"></span>
+            <b class="one" style="flex:1;font-weight:600">{{ r.from }}</b>
+            <span style="font-size:12px;color:#a3a3a3;flex:none;white-space:nowrap">{{ r.date }}</span>
+          </div>
+          <div class="one" style="{{ r.sStyle }}">{{ r.subject }}</div>
+          <div class="two" style="{{ r.pStyle }}">{{ r.preview }}</div>
+          <div style="display:flex;gap:6px;align-items:center;min-width:0;overflow:hidden">
+            <sc-for list="{{ r.labels }}" as="l" hint-placeholder-count="2"><span class="chip">{{ l }}</span></sc-for>
+            <span style="{{ r.moreStyle }}">{{ r.more }}</span>
+            <span style="flex:1"></span>
+            <span style="font-size:12px;color:#a3a3a3;flex:none;white-space:nowrap">{{ r.attach }}</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <main style="flex:1;min-width:0;padding:28px 40px;display:flex;flex-direction:column;gap:20px">
+    <article style="max-width:720px;min-width:0">
+      <h1 style="margin:0 0 14px;font-family:'Nunito Sans';font-weight:800;font-size:28px;line-height:1.2;overflow-wrap:anywhere">{{ title }}</h1>
+      <div style="display:flex;gap:12px;align-items:center;min-width:0;margin-bottom:18px">
+        <dc-import name="Bot" state="idle" size="40" calm="{{ true }}" decorative="{{ true }}" hint-size="40px,40px" style="display:inline-flex;flex:none"></dc-import>
+        <div style="flex:1;min-width:0"><div class="one" style="font-weight:600">{{ author }}</div><div class="one" style="font-size:12px;color:#a3a3a3;overflow-wrap:anywhere">{{ email }}</div></div>
+      </div>
+      <div class="tag" style="margin-bottom:8px">ANEXOS · {{ attCount }}</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <sc-for list="{{ files }}" as="f" hint-placeholder-count="2">
+          <div style="display:flex;align-items:center;gap:10px;border:1px solid #262626;border-radius:10px;padding:8px 10px;min-width:0">
+            <span style="width:36px;height:26px;border-radius:6px;background:#1f1f1f;flex:none"></span>
+            <span class="one" style="flex:1 1 auto;font-size:13px">{{ f.base }}</span><span style="flex:none;font-size:13px">{{ f.ext }}</span>
+            <span style="font-size:12px;color:#a3a3a3;flex:none;white-space:nowrap">{{ f.size }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </article>
+
+    <section style="border:1px solid #262626;border-radius:14px;background:#111;padding:18px 20px;max-width:720px">
+      <div class="tag" style="margin-bottom:10px">O QUE CADA REGRA EVITA</div>
+      <div style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;font-size:13px;line-height:1.5">
+        <span class="mono" style="color:#86efac">min-width: 0</span><span style="color:#d4d4d4">Coluna de texto que empurra a data e os chips para fora do cartão.</span>
+        <span class="mono" style="color:#86efac">ellipsis (1 linha)</span><span style="color:#d4d4d4">Remetente e assunto longos. Nome completo continua acessível ao abrir.</span>
+        <span class="mono" style="color:#86efac">line-clamp 2</span><span style="color:#d4d4d4">Prévia sem limite que deixa uma linha da lista maior que as outras.</span>
+        <span class="mono" style="color:#86efac">overflow-wrap: anywhere</span><span style="color:#d4d4d4">E-mails e URLs sem espaço que estouram a largura.</span>
+        <span class="mono" style="color:#86efac">nome do arquivo</span><span style="color:#d4d4d4">Corta o meio, não a extensão: a extensão fica sempre visível.</span>
+        <span class="mono" style="color:#86efac">99+ e +N</span><span style="color:#d4d4d4">Contagens e labels com teto. Números nunca são truncados.</span>
+        <span class="mono" style="color:#86efac">campos ausentes</span><span style="color:#d4d4d4">“(sem assunto)” e “(sem prévia)” em itálico cinza, em vez de linha vazia.</span>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":880}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { worst: true }; }
+  renderVals() {
+    const w = this.state.worst;
+    const seg = (on) => 'position:relative;width:78px;height:26px;border:0;border-radius:7px;background:transparent;font-family:Noto Sans,sans-serif;font-size:12px;cursor:pointer;color:' + (on ? '#fafafa' : '#a3a3a3');
+    const dot = (on) => 'width:8px;height:8px;border-radius:50%;flex:none;background:' + (on ? '#4ade80' : 'transparent');
+    const more = (n) => n > 0 ? '+' + n : '';
+    const cap = (n) => n > 99 ? '99+' : String(n);
+    const normalRows = [
+      { from: 'Leonardo Sarmento', date: '5 dez', subject: 'Por que escolhi TanStack para o novo portfólio', preview: 'Router, Query e Table cobrem rotas, dados e listas com tipagem de ponta a ponta.', labels: ['stack', 'notas'], n: 0, att: 0, unread: true },
+      { from: 'Leonardo Sarmento', date: '1 dez', subject: 'Olá, mundo — bem-vindo ao meu portfólio', preview: 'Oi! Este portfólio funciona como uma caixa de entrada: cada post é um e-mail.', labels: ['novidades'], n: 0, att: 2, unread: false },
+      { from: 'Leonardo Sarmento', date: '28 nov', subject: 'Notas sobre o novo editor', preview: 'O editor agora aceita texto rico, mas guarda tudo em Markdown por baixo.', labels: ['notas'], n: 0, att: 0, unread: false }
+    ];
+    const worstRows = [
+      { from: 'Maria Fernanda de Albuquerque Montenegro-Vasconcelos Sobrinho', date: '12 dez 2026', subject: 'Re: Re: Re: Fwd: Uma pergunta extremamente longa sobre arquitetura de aplicações com TanStack Start, Hono, tRPC e Cloudflare Workers em produção', preview: 'Olá Leonardo, escrevo para perguntar como você lidou com migrações de banco em D1 quando a aplicação já está no ar, com várias versões do worker convivendo ao mesmo tempo, e se vale a pena separar os bindings por ambiente ou manter tudo num único projeto grande.', labels: ['arquitetura-de-software-distribuída', 'cloudflare', 'd1', 'drizzle'], n: 2, att: 1243, unread: true },
+      { from: '李小龍 / 山田太郎 🚀🔥', date: '', subject: '日本語のとても長いタイトルのメールとスペースなしの文字列ですがちゃんと切れますか', preview: '', labels: [], n: 0, att: 0, unread: false },
+      { from: 'a', date: '1 dez', subject: '', preview: 'averyveryveryverylongunbrokenstringwithoutanyspacesorbreakpoints_averyveryveryveryveryverylong@example-domain-name-that-never-ends.com', labels: ['x'], n: 0, att: 7, unread: false }
+    ];
+    const rows = (w ? worstRows : normalRows).map((r) => ({
+      from: r.from, date: r.date,
+      subject: r.subject || '(sem assunto)',
+      preview: r.preview || '(sem prévia)',
+      sStyle: 'font-weight:' + (r.subject ? 600 : 400) + ';color:' + (r.subject ? '#fafafa' : '#737373') + ';font-style:' + (r.subject ? 'normal' : 'italic'),
+      pStyle: 'font-size:12px;line-height:1.5;color:' + (r.preview ? '#a3a3a3' : '#737373') + ';font-style:' + (r.preview ? 'normal' : 'italic'),
+      labels: r.labels.slice(0, 2), more: more(r.labels.length > 2 ? r.labels.length - 2 : 0),
+      moreStyle: 'font-size:11px;color:#a3a3a3;flex:none',
+      attach: r.att ? '📎 ' + cap(r.att) : '',
+      dotStyle: dot(r.unread)
+    }));
+    return {
+      isNormal: !w, isWorst: w,
+      segNormal: seg(!w), segWorst: seg(w),
+      pillStyle: 'position:absolute;left:2px;top:2px;width:78px;height:26px;border-radius:7px;background:#262626;transition:transform 200ms var(--ease-in-out,cubic-bezier(.77,0,.175,1));transform:translateX(' + (w ? 78 : 0) + 'px)',
+      setNormal: () => this.setState({ worst: false }),
+      setWorst: () => this.setState({ worst: true }),
+      rows,
+      title: w ? 'Re: Re: Re: Fwd: Uma pergunta extremamente longa sobre arquitetura de aplicações com TanStack Start, Hono, tRPC e Cloudflare Workers em produção' : 'Por que escolhi TanStack para o novo portfólio',
+      author: w ? 'Maria Fernanda de Albuquerque Montenegro-Vasconcelos Sobrinho' : 'Leonardo Sarmento',
+      email: w ? 'maria.fernanda.albuquerque.montenegro.vasconcelos.sobrinho@departamento-de-engenharia-de-software.exemplo-de-dominio-muito-longo.com.br' : 'leonardo@exemplo.com',
+      attCount: w ? '1.243' : '2',
+      files: w
+        ? [ { base: 'relatório-final-v3-(revisado-por-todos-os-times)-2026-12-06-versão-definitiva-agora-vai', ext: '.pdf', size: '48,2 MB' },
+            { base: 'a', ext: '.png', size: '1 KB' } ]
+        : [ { base: 'greeting', ext: '.ts', size: '2 KB' }, { base: 'diagrama', ext: '.png', size: '84 KB' } ]
+    };
+  }
+}
+</script>
+</body>
+</html>

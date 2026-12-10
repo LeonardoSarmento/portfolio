@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Projetos — sheet de detalhes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Nunito+Sans:wght@600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a}
+a{color:#86efac}@media (hover:hover) and (pointer:fine){a:hover{color:#bbf7d0}}
+.sh-lbl{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;color:#8a8a8a;margin-bottom:8px}
+.sh-chip{font-size:12px;border:1px solid #333;border-radius:999px;padding:2px 10px;color:#d4d4d4;white-space:nowrap}
+.sh-kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px 12px;font-size:13px}
+.sh-kv dt{color:#a3a3a3}.sh-kv dd{margin:0;color:#fafafa}
+
+/* ── polimento (skills do Emil): tokens, toque, tipografia ── */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+h1{letter-spacing:-.02em}
+button,a[data-press]{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}
+button:active,a[data-press]:active{transform:scale(.97)}
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+@keyframes fade-only{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){button,a[data-press]{transition-property:opacity,background-color,border-color,color}button:active,a[data-press]:active{transform:none}}
+
+@keyframes sheet-r{from{transform:translateX(100%)}}
+@keyframes scrim{from{opacity:0}}
+aside[role="dialog"]{animation:sheet-r 420ms var(--ease-drawer) both}
+a[aria-label^="Fechar"][style*="inset:0"]{animation:scrim 260ms ease-out both}
+@media (prefers-reduced-motion:reduce){aside[role="dialog"]{animation:fade-only 200ms ease-out both}}
+</style>
+</helmet>
+<div style="position:relative;width:100%;min-height:900px;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px;overflow:hidden">
+  <dc-import name="Projects" hint-size="100%,900px" style="display:block;width:100%"></dc-import>
+  <a href="Projects.dc.html" aria-label="Fechar detalhes (voltar para Projetos)" style="position:absolute;inset:0;background:rgba(5,5,5,.62)"></a>
+
+  <aside role="dialog" aria-label="Detalhes do projeto" style="position:absolute;top:0;right:0;bottom:0;width:460px;box-sizing:border-box;display:flex;flex-direction:column;background:#111;border-left:1px solid #2a2a2a;box-shadow:-30px 0 80px rgba(0,0,0,.6)">
+    <header style="display:flex;align-items:flex-start;gap:12px;padding:20px 22px 16px;border-bottom:1px solid #222">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:12px;color:#a3a3a3;margin-bottom:4px">Projeto · [ANO]</div>
+        <h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:20px;line-height:1.25">[PROJETO 1]</h2>
+        <p style="margin:6px 0 0;font-size:13px;color:#a3a3a3;line-height:1.5">Ficha rápida do projeto. O estudo de caso completo continua na leitura.</p>
+      </div>
+      <a data-press href="Projects.dc.html" aria-label="Fechar" style="width:36px;height:36px;flex:none;border-radius:10px;border:1px solid #2e2e2e;color:#d4d4d4;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+    </header>
+
+    <div style="flex:1;overflow:hidden;padding:20px 22px;display:flex;flex-direction:column;gap:22px">
+      <div style="height:150px;border-radius:12px;border:1px solid #262626;background:#171717;display:flex;align-items:center;justify-content:center;color:#a3a3a3;font-size:12px">[capa do projeto · 16:9]</div>
+
+      <div>
+        <span class="sh-lbl">FICHA</span>
+        <dl class="sh-kv" style="margin:0">
+          <dt>Papel</dt><dd>[seu papel]</dd>
+          <dt>Período</dt><dd>[mês ano] – [mês ano]</dd>
+          <dt>Cliente</dt><dd>[cliente ou pessoal]</dd>
+          <dt>Status</dt><dd style="display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:#4ade80"></span>No ar</dd>
+        </dl>
+      </div>
+
+      <div>
+        <span class="sh-lbl">STACK</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="sh-chip">[tecnologia]</span><span class="sh-chip">[tecnologia]</span><span class="sh-chip">[tecnologia]</span></div>
+      </div>
+
+      <div>
+        <span class="sh-lbl">RESULTADO</span>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+          <div style="border:1px solid #262626;border-radius:10px;padding:12px 14px;background:#141414"><div style="font-family:'Nunito Sans';font-weight:800;font-size:22px">[NÚMERO]</div><div style="font-size:12px;color:#a3a3a3;margin-top:2px">[o que mudou]</div></div>
+          <div style="border:1px solid #262626;border-radius:10px;padding:12px 14px;background:#141414"><div style="font-family:'Nunito Sans';font-weight:800;font-size:22px">[NÚMERO]</div><div style="font-size:12px;color:#a3a3a3;margin-top:2px">[o que mudou]</div></div>
+        </div>
+      </div>
+
+      <div>
+        <span class="sh-lbl">ANEXOS · 3</span>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:center;gap:10px;border:1px solid #262626;border-radius:10px;padding:8px 10px;font-size:13px"><span style="width:40px;height:28px;border-radius:6px;background:#1f1f1f;flex:none"></span><span style="flex:1">tela-inicial.png</span><span style="font-size:12px;color:#a3a3a3">captura</span></div>
+          <div style="display:flex;align-items:center;gap:10px;border:1px solid #262626;border-radius:10px;padding:8px 10px;font-size:13px"><span style="width:40px;height:28px;border-radius:6px;background:#1f1f1f;flex:none"></span><span style="flex:1">fluxo.png</span><span style="font-size:12px;color:#a3a3a3">captura</span></div>
+        </div>
+      </div>
+    </div>
+
+    <footer style="display:flex;gap:10px;padding:14px 22px 18px;border-top:1px solid #222;background:#0f0f0f">
+      <a data-press href="Projects.dc.html" style="flex:1;height:40px;border-radius:10px;background:#2e7d32;color:#fff;font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;text-decoration:none">Ler estudo de caso</a>
+      <a data-press href="Projects.dc.html" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #333;color:#fafafa;font-size:13px;display:flex;align-items:center;gap:6px;text-decoration:none">Demo ↗</a>
+      <a data-press href="Projects.dc.html" style="height:40px;padding:0 14px;border-radius:10px;border:1px solid #333;color:#fafafa;font-size:13px;display:flex;align-items:center;gap:6px;text-decoration:none">GitHub ↗</a>
+    </footer>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
