@@ -2,11 +2,15 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import { BotAvatar } from "@/components/bot-avatar";
+import { ContinueReading, Temas, VISTAS } from "@/components/library-nav";
 import { ICON, PathIcon } from "@/components/path-icon";
 import { authClient } from "@/lib/auth-client";
-import { LABEL_COLORS, MOCK_ACCOUNT, MOCK_COUNTS } from "@/lib/mock";
+import { useTriage } from "@/lib/list-state";
+import { parseVista } from "@/lib/library";
+import { MOCK_ACCOUNT, MOCK_COUNTS } from "@/lib/mock";
 import { listPostsOptions } from "@/lib/posts";
 import { projectsQueryOptions } from "@/lib/projects";
+import { useReadSlugs } from "@/lib/read-state";
 import { openSearch } from "@/lib/search-panel";
 import { toggleSidebar, useSidebarCollapsed } from "@/lib/sidebar";
 import { useViewAsAuthor } from "@/lib/view-as";
@@ -25,11 +29,16 @@ export function AppSidebar() {
   const isAuthor = Boolean(session) || viewAsAuthor;
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const vista = useRouterState({ select: (s) => parseVista((s.location.search as { vista?: unknown }).vista) });
+  const read = useReadSlugs();
+  const triage = useTriage();
   const posts = useQuery(listPostsOptions(trpc));
   const projects = useQuery(projectsQueryOptions);
 
   const items = posts.data?.items ?? [];
   const labels = [...items.flatMap((p) => p.labels).reduce((m, l) => m.set(l, (m.get(l) ?? 0) + 1), new Map<string, number>())];
+  const unreadCount = items.filter((p) => !read.has(p.slug) && !triage.isArchived(p.slug)).length;
+  const vistaCount = { "nao-lidas": unreadCount, favoritos: triage.starredCount, "ler-depois": undefined } as const;
 
   const folders: Array<Folder> = [
     { id: "posts", label: "Posts", icon: ICON.posts, to: "/", count: items.length },
@@ -43,7 +52,8 @@ export function AppSidebar() {
   // the archive is only simulated, so it never is. The router's own "active" cannot say this
   // (Posts and Arquivo share the inbox route).
   const current =
-    pathname === "/" || pathname.startsWith("/posts") ? "posts"
+    (pathname === "/" || pathname.startsWith("/posts")) && vista ? vista
+    : pathname === "/" || pathname.startsWith("/posts") ? "posts"
     : pathname.startsWith("/projetos") ? "projetos"
     : pathname.startsWith("/sobre") ? "sobre"
     : pathname.startsWith("/contato") ? "contato"
@@ -167,22 +177,34 @@ export function AppSidebar() {
         </nav>
       ) : null}
 
+      <nav aria-label="Vistas" className="flex flex-col gap-0.5 px-2 pt-2.5">
+        {collapsed ? null : <div className={sectionLabel}>Vistas</div>}
+        {VISTAS.map((v) => (
+          <Link
+            key={v.id}
+            to="/"
+            search={{ vista: v.id }}
+            aria-label={v.label}
+            aria-current={current === v.id ? "page" : undefined}
+            data-tip={collapsed ? v.label : undefined}
+            className={row(v.id)}
+          >
+            <PathIcon d={v.d} className="shrink-0" />
+            {collapsed ? null : (
+              <>
+                <span className="flex-1 text-sm">{v.label}</span>
+                {vistaCount[v.id] === undefined ? null : <span className="text-dim text-xs">{vistaCount[v.id]}</span>}
+              </>
+            )}
+          </Link>
+        ))}
+      </nav>
+
       {collapsed ? null : (
-        <nav aria-label="Labels" className="flex flex-col gap-0.5 px-2 pt-2.5">
-          <div className={sectionLabel}>Labels</div>
-          {labels.map(([name, count], i) => (
-            <Link
-              key={name}
-              to="/"
-              search={{ label: name }}
-              className="nav-i text-soft hover:[@media(hover:hover)]:bg-selected flex h-[34px] items-center gap-2.5 rounded-lg px-2.5"
-            >
-              <span className="size-[9px] shrink-0 rounded-full" style={{ background: LABEL_COLORS[i % LABEL_COLORS.length] }} />
-              <span className="flex-1 truncate text-sm">{name}</span>
-              <span className="text-dim text-xs">{count}</span>
-            </Link>
-          ))}
-        </nav>
+        <>
+          <Temas labels={labels.map(([name]) => name)} className="px-[18px] pt-2.5" />
+          <ContinueReading className="mx-3 mt-3.5" />
+        </>
       )}
 
       <div className="flex-1" />

@@ -71,7 +71,7 @@ A primeira rodada do [ciclo de crítica visual](/docs/padroes/git-e-entrega#crí
 
 | Tela | O que difere |
 | --- | --- |
-| Sidebar (01, 03, 04, 09, 11, 14) | faltam VISTAS (Não lidas, Favoritos, Ler depois), TEMAS com `#` e o cartão “Continuar lendo”; o app mostra LABELS e o item “Painel” (decisão da tabela acima) |
+| Sidebar (01, 03, 09, 11) | feito: VISTAS (Não lidas, Favoritos e Ler depois filtram a lista por `?vista=`), TEMAS como `#texto` e o cartão “Continuar lendo” (`components/library-nav.tsx`, `lib/library.ts`; guardados em `localStorage`). Resta o item “Painel”, que o desenho não tem (decisão da tabela acima) |
 | Faixa de dicas do topo (01, 04, 05, 09, 14) | não existe no código |
 | 07 · Lista no celular (nota 5 → 7) | feito: título grande, abas Todos/Não lidas/Favoritos (a label ativa aparece ao lado, e as labels ficam na folha de filtros), grupos por data, labels com ponto colorido. Falta: pílula “1 novo post” e miniatura à direita de cada item |
 | 08 · Leitura no celular (nota 5 → 6) | feito: setas ‹ › no rodapé. Falta: barra de progresso no topo (conferir no início da página), ação “compartilhar” direta no cabeçalho (hoje “⋯” abre as ações, que incluem compartilhar), tempo de leitura na linha do autor. O rodapé mantém “Arquivar”, que o desenho não tem e as provas conferem |
@@ -82,7 +82,7 @@ A primeira rodada do [ciclo de crítica visual](/docs/padroes/git-e-entrega#crí
 | 15b · 404 | texto do desenho (“Este e-mail foi arquivado ou não existe”); mantido “Post não encontrado”, que as provas conferem |
 | 17 · Avatar | o desenho imita os estados com SVG; o app usa o pacote real, então a silhueta difere por desenho |
 
-A tabela acima também mudou por causa da lista: a prova `prove-posts` agora filtra por label pela folha “Filtrar e ordenar” e não pelos chips (que o desenho da prancha 07 retirou). A gaveta (16) subiu de 4 para 5 com o ícone de Projetos do desenho; faltam VISTAS, TEMAS, “Continuar lendo” e o rodapé de visitante.
+A tabela acima também mudou por causa da lista: a prova `prove-posts` agora filtra por label pela folha “Filtrar e ordenar” e não pelos chips (que o desenho da prancha 07 retirou). A gaveta (16) subiu de 4 para 6: ícone de Projetos do desenho, VISTAS, TEMAS e “Continuar lendo”, com as listas rolando e o rodapé fixo. Os estados “Ler depois” e “Continuar lendo” são por navegador (o servidor não guarda isso para visitantes). `prove-vistas` prova o fluxo no stack real.
 
 ## Antes de publicar
 

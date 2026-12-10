@@ -4,6 +4,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 
 import { BottomSheet } from "@/components/bottom-sheet";
 import { PathIcon } from "@/components/path-icon";
+import { toggleReadLater, useReadLater } from "@/lib/library";
 import { archive, toggleStar, unarchive, useTriage } from "@/lib/list-state";
 import { longDay } from "@/lib/dates";
 import { mockAttachments } from "@/lib/mock";
@@ -19,6 +20,7 @@ type Post = { slug: string; subject: string; body: string; labels: Array<string>
 export function ActionsSheet({ open, onClose, post, onAttachments, onPanel }: { open: boolean; onClose: () => void; post: Post; onAttachments: () => void; onPanel: (p: "sumario" | "texto" | "compartilhar") => void }) {
   const navigate = useNavigate();
   const starred = useTriage().isStarred(post.slug);
+  const readLater = useReadLater().has(post.slug);
   const attachments = mockAttachments(post.slug).length;
   const sections = outlineOf(post.body).filter((i) => i.depth === 2);
   const label = post.labels[0];
@@ -55,6 +57,10 @@ export function ActionsSheet({ open, onClose, post, onAttachments, onPanel }: { 
         </button>
       </div>
       <div className="border-line border-t">
+        <button type="button" onClick={() => { toggleReadLater(post.slug); toast.success(readLater ? "Removido de Ler depois" : "Salvo em Ler depois"); onClose(); }} className={`${act} border-line w-full border-b text-left`}>
+          <PathIcon d="M6 3h12v18l-6-4-6 4z" size={20} className="text-dim" fill={readLater ? "currentColor" : "none"} />
+          <span className="flex-1">Ler depois</span><span className="text-dim text-[13px]">{readLater ? "salvo" : ""}</span>
+        </button>
         <button type="button" onClick={() => { onClose(); onAttachments(); }} className={`${act} border-line w-full border-b text-left`}>
           <PathIcon d="M21 12l-9 9a6 6 0 01-9-9l9-9a4 4 0 016 6l-9 9a2 2 0 01-3-3l8-8" size={20} className="text-dim" />
           <span className="flex-1">Ver anexos</span><span className="text-dim text-[13px]">{attachments}</span>

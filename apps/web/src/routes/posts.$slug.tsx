@@ -8,14 +8,17 @@ import { ShareSheet, TextSheet, TocSheet } from "@/components/reader-sheets";
 import { PostNotFound as PostMissing } from "@/components/not-found";
 import { ReadingPane } from "@/components/reading-pane";
 import { mockAttachments } from "@/lib/mock";
+import { parseVista } from "@/lib/library";
+import type { Vista } from "@/lib/library";
 import { isNotFound, listPostsOptions, postOptions, usePost, usePosts } from "@/lib/posts";
 
 type Panel = "sumario" | "texto" | "compartilhar";
-type Search = { label?: string; anexo?: string; acoes?: true; painel?: Panel };
+type Search = { label?: string; vista?: Vista; anexo?: string; acoes?: true; painel?: Panel };
 
 export const Route = createFileRoute("/posts/$slug")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     label: typeof s.label === "string" ? s.label : undefined,
+    vista: parseVista(s.vista),
     anexo: typeof s.anexo === "string" ? s.anexo : undefined,
     acoes: s.acoes === true || s.acoes === "true" ? true : undefined,
     painel: s.painel === "sumario" || s.painel === "texto" || s.painel === "compartilhar" ? s.painel : undefined,
@@ -45,9 +48,9 @@ export const Route = createFileRoute("/posts/$slug")({
 
 function PostNotFound() {
   const { slug } = Route.useParams();
-  const { label } = Route.useSearch();
+  const { label, vista } = Route.useSearch();
   return (
-    <Inbox label={label} slug={slug}>
+    <Inbox label={label} vista={vista} slug={slug}>
       <PostMissing title="Post não encontrado" hint="O endereço pode ter mudado, ou o post virou rascunho." />
     </Inbox>
   );
@@ -55,7 +58,7 @@ function PostNotFound() {
 
 function PostPage() {
   const { slug } = Route.useParams();
-  const { label, anexo, acoes, painel } = Route.useSearch();
+  const { label, vista, anexo, acoes, painel } = Route.useSearch();
   const navigate = useNavigate();
   const { data: post } = usePost(slug);
   const { data: list } = usePosts();
@@ -64,9 +67,9 @@ function PostPage() {
   const at = order.indexOf(slug);
   const prev = at > 0 ? order[at - 1] : undefined;
   const next = at >= 0 && at < order.length - 1 ? order[at + 1] : undefined;
-  const close = () => void navigate({ to: ".", search: { label }, replace: true });
+  const close = () => void navigate({ to: ".", search: { label, vista }, replace: true });
   return (
-    <Inbox label={label} slug={slug} panelOpen={Boolean(anexo) || acoes === true || Boolean(painel)}>
+    <Inbox label={label} vista={vista} slug={slug} panelOpen={Boolean(anexo) || acoes === true || Boolean(painel)}>
       <ReadingPane
         post={post}
         prev={prev}

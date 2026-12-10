@@ -10,6 +10,7 @@ import { authClient } from "@/lib/auth-client";
 import { longDay } from "@/lib/dates";
 import { mockAttachments, mockCoverText } from "@/lib/mock";
 import { archive, toggleStar, unarchive, useTriage } from "@/lib/list-state";
+import { saveProgress, toggleReadLater, useReadLater } from "@/lib/library";
 import { markRead } from "@/lib/read-state";
 import { readerVars, useReaderPrefs } from "@/lib/reader-prefs";
 import { setViewAsAuthor, useViewAsAuthor } from "@/lib/view-as";
@@ -49,7 +50,7 @@ function useActiveHeading(ids: Array<string>) {
  * <main>. It owns its state, so a scroll re-renders only this bar, never the post (and its
  * highlighted code); one update per frame.
  */
-function ProgressBar({ scope, reset }: { scope: React.RefObject<HTMLElement | null>; reset: string }) {
+function ProgressBar({ scope, reset, post }: { scope: React.RefObject<HTMLElement | null>; reset: string; post: { slug: string; subject: string; body: string } }) {
   const [progress, setProgress] = useState(0);
   useEffect(() => {
     const el = scope.current?.closest("main");
@@ -58,7 +59,10 @@ function ProgressBar({ scope, reset }: { scope: React.RefObject<HTMLElement | nu
     const update = () => {
       frame = 0;
       const max = el.scrollHeight - el.clientHeight;
-      setProgress(max > 0 ? Math.min(1, el.scrollTop / max) : 0);
+      const ratio = max > 0 ? Math.min(1, el.scrollTop / max) : 0;
+      setProgress(ratio);
+      // "Continuar lendo" (sidebar and drawer) remembers how far the person got.
+      saveProgress(post, ratio, readingMinutes(post.body));
     };
     const onScroll = () => {
       if (frame === 0) {frame = requestAnimationFrame(update);}
@@ -69,6 +73,8 @@ function ProgressBar({ scope, reset }: { scope: React.RefObject<HTMLElement | nu
       el.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(frame);
     };
+    // `post` is a new object each render; `reset` (the slug) is what says the post changed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scope, reset]);
   return (
     <div aria-hidden="true" className="bg-line h-[3px]">
@@ -104,6 +110,7 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
   const isAuthor = Boolean(session) || viewAsAuthor;
   const triage = useTriage();
   const starred = triage.isStarred(post.slug);
+  const later = useReadLater().has(post.slug);
   const archiveThis = () => {
     archive(post.slug);
     toast.success("Post arquivado", { action: { label: "Desfazer", onAction: () => unarchive(post.slug) } });
@@ -141,6 +148,9 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
         <button type="button" aria-label="Favoritar" aria-pressed={starred} onClick={() => toggleStar(post.slug)} className={iconButton}>
           <PathIcon d={ICON.star} fill={starred ? "currentColor" : "none"} className={starred ? "text-signal" : ""} />
         </button>
+        <button type="button" aria-label="Ler depois" aria-pressed={later} onClick={() => toggleReadLater(post.slug)} className={iconButton}>
+          <PathIcon d="M6 3h12v18l-6-4-6 4z" fill={later ? "currentColor" : "none"} className={later ? "text-signal" : ""} />
+        </button>
         <button type="button" aria-label="Copiar link" onClick={copyLink} className={iconButton}>
           <PathIcon d={ICON.link} />
         </button>
@@ -159,7 +169,7 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
 
       {/* phone header: stays on top while the post scrolls, with the reading progress above it */}
       <div className="bg-background sticky top-0 z-10 md:hidden">
-      <ProgressBar scope={root} reset={post.slug} />
+      <ProgressBar scope={root} reset={post.slug} post={post} />
       <header className="border-line flex items-center gap-1 border-b px-2 py-2.5">
         <Link to="/" search={{}} aria-label="Voltar para a caixa de entrada" className="flex size-11 items-center justify-center">
           <PathIcon d="M15 5l-7 7 7 7" size={22} strokeWidth={2} />

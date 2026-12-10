@@ -14,6 +14,8 @@ import { EmptyListState, btnGhost } from "@/components/states";
 import { SwipeRow } from "@/components/swipe-row";
 import { archive, toggleStar, unarchive, useOnline, useTriage } from "@/lib/list-state";
 import { LABEL_COLORS, mockAttachments } from "@/lib/mock";
+import { useReadLater } from "@/lib/library";
+import type { Vista } from "@/lib/library";
 import { dayOf, listPostsOptions, usePosts } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
 import { useReadSlugs } from "@/lib/read-state";
@@ -35,8 +37,10 @@ function Row({
   offline,
   saved,
   colorOf,
+  vista,
 }: {
   post: Post;
+  vista?: Vista;
   selected: boolean;
   unread: boolean;
   label?: string;
@@ -51,7 +55,7 @@ function Row({
     <Link
       to="/posts/$slug"
       params={{ slug: post.slug }}
-      search={{ label }}
+      search={{ label, vista }}
       aria-current={selected ? "page" : undefined}
       data-unread={unread || undefined}
       className={`border-line flex flex-col gap-1 px-4 py-4 max-md:border-b-0 md:border-b md:py-3.5 ${
@@ -102,12 +106,15 @@ function Row({
 
 export function Inbox({
   label,
+  vista,
   slug,
   shortcuts = true,
   panelOpen = false,
   children,
 }: {
   label?: string;
+  /** One of the sidebar's views (board 01): only unread, starred or saved-for-later posts. */
+  vista?: Vista;
   slug?: string;
   /** Off while something sits over the list and owns the keyboard but not Esc (the compose window). */
   shortcuts?: boolean;
@@ -117,6 +124,7 @@ export function Inbox({
 }) {
   const { data: posts } = usePosts();
   const read = useReadSlugs();
+  const later = useReadLater();
   const triage = useTriage();
   const labels = [...new Set(posts.flatMap((p) => p.labels))];
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -132,6 +140,7 @@ export function Inbox({
     .filter((p) => (label ? p.labels.includes(label) : true))
     .filter((p) => (unreadOnly ? !read.has(p.slug) : true))
     .filter((p) => (starredOnly ? triage.isStarred(p.slug) : true))
+    .filter((p) => (vista === "nao-lidas" ? !read.has(p.slug) : vista === "favoritos" ? triage.isStarred(p.slug) : vista === "ler-depois" ? later.has(p.slug) : true))
     .filter((p) => (needle ? `${p.subject} ${p.preview}`.toLowerCase().includes(needle) : true));
   const navigate = useNavigate();
   const router = useRouter();
@@ -178,7 +187,7 @@ export function Inbox({
   const index = rows.findIndex((r) => r.original.slug === slug);
   const open = (i: number) => {
     const row = rows[i];
-    if (row) {void navigate({ to: "/posts/$slug", params: { slug: row.original.slug }, search: { label } });}
+    if (row) {void navigate({ to: "/posts/$slug", params: { slug: row.original.slug }, search: { label, vista } });}
   };
   // While a panel (search, help, drawer) or the compose window is open, the list's keys stand down:
   // they would change the page under it.
@@ -191,7 +200,7 @@ export function Inbox({
   useHotkey("J", () => open(index < 0 ? 0 : Math.min(index + 1, rows.length - 1)), { enabled: !covered, meta: { name: "Próximo e-mail" } });
   useHotkey("K", () => open(Math.max(index - 1, 0)), { enabled: !covered, meta: { name: "E-mail anterior" } });
   // Esc stays on while the compose window is open (it closes by going home); a panel owns it otherwise.
-  useHotkey("Escape", () => void navigate({ to: "/", search: { label } }), { enabled: !owned, meta: { name: "Voltar à lista" } });
+  useHotkey("Escape", () => void navigate({ to: "/", search: { label, vista } }), { enabled: !owned, meta: { name: "Voltar à lista" } });
   useHotkey("/", () => searchField.current?.focus(), { enabled: !covered, preventDefault: true, meta: { name: "Buscar nesta lista" } });
 
   const colorOf = (l: string) => LABEL_COLORS[Math.max(labels.indexOf(l), 0) % LABEL_COLORS.length]!;
@@ -380,6 +389,7 @@ export function Inbox({
                     selected={false}
                     unread={!read.has(row.original.slug)}
                     label={label}
+                    vista={vista}
                     bottomNav
                     offline={!online}
                     saved={i < 2}
@@ -388,7 +398,7 @@ export function Inbox({
                 </SwipeRow>
               </div>
               <div className="max-md:hidden">
-                <Row post={row.original} selected={row.original.slug === slug} unread={!read.has(row.original.slug)} label={label} />
+                <Row post={row.original} selected={row.original.slug === slug} unread={!read.has(row.original.slug)} label={label} vista={vista} />
               </div>
             </li>
           ))}

@@ -4,22 +4,29 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
 import { BotAvatar } from "@/components/bot-avatar";
+import { ContinueReading, Temas, VISTAS } from "@/components/library-nav";
 import { ICON, PathIcon } from "@/components/path-icon";
 import { authClient } from "@/lib/auth-client";
 import { closeDrawer, openDrawer, useDrawerOpen } from "@/lib/drawer";
-import { LABEL_COLORS, MOCK_COUNTS } from "@/lib/mock";
+import { useTriage } from "@/lib/list-state";
+import { MOCK_COUNTS } from "@/lib/mock";
 import { listPostsOptions } from "@/lib/posts";
 import { projectsQueryOptions } from "@/lib/projects";
+import { useReadSlugs } from "@/lib/read-state";
 import { openSearch } from "@/lib/search-panel";
 import { useTRPC } from "@/utils/trpc";
 
 // The icons of the design (path data shared with the sidebar), not a second icon set.
-const pathIcon = (d: string) => (props: { size: number; "aria-hidden"?: "true" }) => <PathIcon d={d} size={props.size} />;
+type FolderIconProps = { size: number; "aria-hidden"?: "true" };
+const PostsIcon = ({ size }: FolderIconProps) => <PathIcon d={ICON.posts} size={size} />;
+const ProjectsIcon = ({ size }: FolderIconProps) => <PathIcon d={ICON.projects} size={size} />;
+const AboutIcon = ({ size }: FolderIconProps) => <PathIcon d={ICON.about} size={size} />;
+const ContactIcon = ({ size }: FolderIconProps) => <PathIcon d={ICON.contact} size={size} />;
 const folders = [
-  { to: "/", label: "Posts", icon: pathIcon(ICON.posts) },
-  { to: "/projetos", label: "Projetos", icon: pathIcon(ICON.projects) },
-  { to: "/sobre", label: "Sobre", icon: pathIcon(ICON.about) },
-  { to: "/contato", label: "Contato", icon: pathIcon(ICON.contact) },
+  { to: "/", label: "Posts", icon: PostsIcon },
+  { to: "/projetos", label: "Projetos", icon: ProjectsIcon },
+  { to: "/sobre", label: "Sobre", icon: AboutIcon },
+  { to: "/contato", label: "Contato", icon: ContactIcon },
 ] as const;
 
 /** The header button that opens the drawer. Phones only: the desktop has the side navigation. */
@@ -49,6 +56,9 @@ export function MobileDrawer() {
   const items = posts.data?.items ?? [];
   const labels = [...items.flatMap((p) => p.labels).reduce((m, l) => m.set(l, (m.get(l) ?? 0) + 1), new Map<string, number>())];
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const read = useReadSlugs();
+  const triage = useTriage();
+  const vistaCount = { "nao-lidas": items.filter((p) => !read.has(p.slug) && !triage.isArchived(p.slug)).length, favoritos: triage.starredCount, "ler-depois": undefined } as const;
 
   useEffect(() => {
     const el = dialog.current;
@@ -107,6 +117,8 @@ export function MobileDrawer() {
             Buscar em tudo
           </button>
         </div>
+        {/* The lists scroll; the header, the search and the account at the foot stay in place. */}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <nav aria-label="Pastas" className="flex flex-col gap-0.5 px-2.5">
           <div className="text-muted-foreground px-2 pt-2 pb-1.5 text-[11px] tracking-wider uppercase">Pastas</div>
           {folders.map(({ to, label, icon: Icon }) => {
@@ -126,18 +138,18 @@ export function MobileDrawer() {
             <span className="text-dim text-xs">{MOCK_COUNTS.archive}</span>
           </Link>
         </nav>
-        {labels.length > 0 ? (
-          <nav aria-label="Labels" className="flex flex-col gap-0.5 px-2.5 pt-2.5">
-            <div className="text-faint px-2 pt-2 pb-1.5 text-[11px] tracking-[0.06em] uppercase">Labels</div>
-            {labels.slice(0, 5).map(([name, count], i) => (
-              <Link key={name} to="/" search={{ label: name }} onClick={closeDrawer} className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-soft">
-                <span className="size-[9px] rounded-full" style={{ background: LABEL_COLORS[i % LABEL_COLORS.length] }} />
-                <span className="flex-1 truncate">{name}</span>
-                <span className="text-dim text-xs">{count}</span>
-              </Link>
-            ))}
-          </nav>
-        ) : null}
+        <nav aria-label="Vistas" className="flex flex-col gap-0.5 px-2.5 pt-2.5">
+          <div className="text-faint px-2 pt-2 pb-1.5 text-[11px] tracking-[0.06em] uppercase">Vistas</div>
+          {VISTAS.map((v) => (
+            <Link key={v.id} to="/" search={{ vista: v.id }} onClick={closeDrawer} className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-soft">
+              <PathIcon d={v.d} size={20} strokeWidth={1.8} />
+              <span className="flex-1">{v.label}</span>
+              {vistaCount[v.id] === undefined ? null : <span className="text-dim text-xs">{vistaCount[v.id]}</span>}
+            </Link>
+          ))}
+        </nav>
+        <Temas labels={labels.map(([name]) => name)} onNavigate={closeDrawer} touch className="px-[18px] pt-2.5" />
+        <ContinueReading onNavigate={closeDrawer} className="mx-3 mt-3.5" />
         {session ? (
           <nav aria-label="Autor" className="flex flex-col gap-0.5 px-2.5 pt-3">
             <div className="text-muted-foreground px-2 pt-2 pb-1.5 text-[11px] tracking-wider uppercase">Autor</div>
@@ -146,7 +158,7 @@ export function MobileDrawer() {
             <Link to="/dashboard" className={row} onClick={closeDrawer}>Dashboard</Link>
           </nav>
         ) : null}
-        <div className="flex-1" />
+        </div>
         <div className="flex items-center gap-2.5 border-t px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
           <p className="text-muted-foreground flex-1 text-xs leading-snug">
             {session ? `Conectado como ${session.user.name}.` : "Autor? Entre para escrever e ver rascunhos."}

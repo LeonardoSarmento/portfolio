@@ -76,7 +76,7 @@ export async function openBrowser({ baseUrl, outDir, name, firstVisit = false })
       );
     } else if (message.method === "Runtime.exceptionThrown") {
       const details = message.params.exceptionDetails;
-      consoleErrors.push(`${details.text} ${String(details.exception?.description ?? "").slice(0, 200)}`);
+      consoleErrors.push(`${details.text} ${String(details.exception?.description ?? "").slice(0, 1800)}`);
     }
   };
   const send = (method, params = {}) =>
