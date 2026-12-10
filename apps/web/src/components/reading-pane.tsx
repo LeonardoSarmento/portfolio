@@ -249,11 +249,11 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
       {/* phone footer */}
       <footer className="border-line bg-side sticky bottom-0 mt-auto flex gap-2.5 border-t px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:hidden">
         <button type="button" aria-label="Post anterior" disabled={!prev} onClick={() => go(prev)} className="border-line-3 flex size-12 flex-none items-center justify-center rounded-[10px] border disabled:opacity-40">
-          <PathIcon d="M6 15l6-6 6 6" size={20} strokeWidth={2} />
+          <PathIcon d="M15 6l-6 6 6 6" size={20} strokeWidth={2} />
         </button>
         <Link to="/contato" data-press className="bg-cta flex h-12 flex-1 items-center justify-center rounded-[10px] font-semibold text-white active:scale-[0.97]">Responder</Link>
         <button type="button" aria-label="Próximo post" disabled={!next} onClick={() => go(next)} className="border-line-3 flex size-12 flex-none items-center justify-center rounded-[10px] border disabled:opacity-40">
-          <PathIcon d="M6 9l6 6 6-6" size={20} strokeWidth={2} />
+          <PathIcon d="M9 6l6 6-6 6" size={20} strokeWidth={2} />
         </button>
         <button type="button" aria-label="Arquivar" onClick={archiveThis} className="border-line-3 flex size-12 flex-none items-center justify-center rounded-[10px] border active:scale-[0.97]">
           <PathIcon d={ICON.archive} size={20} />

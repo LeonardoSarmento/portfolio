@@ -57,25 +57,31 @@ try {
   await go("/", hasText("Por que escolhi"));
   check("mostra a lista de posts", (await text()).includes("Wordle"));
   check("a leitura não aparece junto da lista", await mainHidden());
-  const chips = `[...document.querySelectorAll('section[aria-label="Lista de posts"] a')].filter((a) => a.href.includes('label=') && a.offsetParent)`;
-  check("chips de label visíveis", await evaluate(`${chips}.length > 0`));
+  // Board 07: the phone list has the tabs Todos / Não lidas / Favoritos; labels live in the filter sheet.
+  check("a lista do celular tem as abas Todos, Não lidas e Favoritos", await evaluate(`["Todos","Não lidas","Favoritos"].every((t) => [...document.querySelectorAll('[role=tab]')].some((x) => x.offsetParent && x.textContent.includes(t)))`));
   check("sem rolagem horizontal", await noHScroll());
   check("nenhum texto cortado à direita", await textFits());
   await shot("1-lista-celular");
 
-  console.log("Celular: filtro por label");
-  await evaluate(`${chips}.find((a) => a.textContent === 'games').click()`);
+  console.log("Celular: filtro por label (folha Filtrar e ordenar)");
+  const sheetButton = (start) => `[...document.querySelectorAll('dialog[open] button')].find((x) => x.textContent.trim().startsWith('${start}'))`;
+  await evaluate(`document.querySelector('button[aria-label="Filtrar e ordenar"]').click()`);
+  await sleep(600);
+  check("a folha lista as labels", await evaluate(`!!(${sheetButton("games")})`));
+  await evaluate(`${sheetButton("games")}.click()`);
   await sleep(800);
   check("URL com label=games", (await evaluate(`location.search`)).includes("label=games"));
+  await evaluate(`${sheetButton("Ver ")}.click()`);
+  await sleep(500);
   check("só posts de games", !(await text()).includes("Por que escolhi") && (await text()).includes("Wordle"));
   await shot("2-filtro-games-celular");
 
-  console.log("Celular: chip ativo");
+  console.log("Celular: label ativa");
   await go("/?label=games", hasText("Wordle"));
   check(
-    "só o chip games está ativo (não o Todos)",
+    "a label ativa (games) aparece na lista, com como limpar",
     await evaluate(`(() => {
-      const on = [...document.querySelectorAll('section[aria-label="Lista de posts"] a')].filter((a) => a.offsetParent && a.className.includes('border-signal') && !a.className.includes('border-l-signal')).map((a) => a.textContent);
+      const on = [...document.querySelectorAll('section[aria-label="Lista de posts"] [role=tablist] a')].filter((a) => a.offsetParent).map((a) => a.textContent.trim());
       return on.length === 1 && on[0] === 'games';
     })()`),
   );

@@ -13,8 +13,8 @@ import { ICON, PathIcon } from "@/components/path-icon";
 import { EmptyListState, btnGhost } from "@/components/states";
 import { SwipeRow } from "@/components/swipe-row";
 import { archive, toggleStar, unarchive, useOnline, useTriage } from "@/lib/list-state";
-import { mockAttachments } from "@/lib/mock";
-import { listPostsOptions, usePosts } from "@/lib/posts";
+import { LABEL_COLORS, mockAttachments } from "@/lib/mock";
+import { dayOf, listPostsOptions, usePosts } from "@/lib/posts";
 import type { Post } from "@/lib/posts";
 import { useReadSlugs } from "@/lib/read-state";
 import { useDrawerOpen } from "@/lib/drawer";
@@ -34,6 +34,7 @@ function Row({
   bottomNav,
   offline,
   saved,
+  colorOf,
 }: {
   post: Post;
   selected: boolean;
@@ -42,6 +43,8 @@ function Row({
   bottomNav?: boolean;
   offline?: boolean;
   saved?: boolean;
+  /** The dot colour of a label, the same one the sidebar gives it. */
+  colorOf?: (label: string) => string;
 }) {
   const attachments = mockAttachments(post.slug).length;
   return (
@@ -78,6 +81,13 @@ function Row({
               {l}
             </span>
           ))}
+          {/* Phone (board 07): a coloured dot and the label, no frame. */}
+          {post.labels.slice(0, 2).map((l) => (
+            <span key={`dot-${l}`} className="text-dim inline-flex items-center gap-[5px] text-xs md:hidden">
+              <span className="size-1.5 flex-none rounded-full" style={{ background: colorOf?.(l) ?? "#737373" }} />
+              {l}
+            </span>
+          ))}
           {attachments > 0 ? (
             <span className="text-dim hidden items-center gap-1 text-xs md:flex">
               <PathIcon d={ICON.clip} size={13} strokeWidth={2} />
@@ -110,6 +120,7 @@ export function Inbox({
   const triage = useTriage();
   const labels = [...new Set(posts.flatMap((p) => p.labels))];
   const [unreadOnly, setUnreadOnly] = useState(false);
+  const [starredOnly, setStarredOnly] = useState(false);
   const [term, setTerm] = useState("");
   const [sort, setSort] = useState<Sort>("recent");
   const [filters, setFilters] = useState(false);
@@ -120,6 +131,7 @@ export function Inbox({
     .filter((p) => !triage.isArchived(p.slug))
     .filter((p) => (label ? p.labels.includes(label) : true))
     .filter((p) => (unreadOnly ? !read.has(p.slug) : true))
+    .filter((p) => (starredOnly ? triage.isStarred(p.slug) : true))
     .filter((p) => (needle ? `${p.subject} ${p.preview}`.toLowerCase().includes(needle) : true));
   const navigate = useNavigate();
   const router = useRouter();
@@ -182,6 +194,19 @@ export function Inbox({
   useHotkey("Escape", () => void navigate({ to: "/", search: { label } }), { enabled: !owned, meta: { name: "Voltar à lista" } });
   useHotkey("/", () => searchField.current?.focus(), { enabled: !covered, preventDefault: true, meta: { name: "Buscar nesta lista" } });
 
+  const colorOf = (l: string) => LABEL_COLORS[Math.max(labels.indexOf(l), 0) % LABEL_COLORS.length]!;
+  const unreadCount = posts.filter((p) => !triage.isArchived(p.slug) && !read.has(p.slug)).length;
+  // The phone tabs (board 07): Todos, Não lidas and Favoritos. They drive the same two filters as the sheet.
+  const tab = unreadOnly ? "unread" : starredOnly ? "starred" : "all";
+  const pickTab = (t: "all" | "unread" | "starred") => {
+    setUnreadOnly(t === "unread");
+    setStarredOnly(t === "starred");
+  };
+  const today = dayOf(new Date().toISOString());
+  const groupOf = (day: string) => {
+    const age = (Date.parse(today) - Date.parse(day)) / 86_400_000;
+    return age <= 0 ? "Hoje" : age <= 7 ? "Esta semana" : "Mais antigos";
+  };
   const filterChip = (active: boolean, mobile: boolean) =>
     `rounded-full border whitespace-nowrap ${mobile ? "px-3.5 py-1.5 text-[13px]" : "px-2.5 py-[3px] text-xs"} ${
       active ? "border-signal text-signal-soft" : "border-line-3 text-soft"
@@ -211,9 +236,9 @@ export function Inbox({
           </label>
         </header>
         {/* phone header */}
-        <header className="flex items-center gap-2 px-3 pt-3 pb-2 md:hidden">
+        <header className="flex items-center gap-1 px-2 pt-2.5 pb-1 md:hidden">
           <MenuButton />
-          <h1 className="font-display m-0 flex-1 text-[22px] font-extrabold">Caixa de entrada</h1>
+          <span className="flex-1" />
           <button
             type="button"
             onClick={() => setFilters(true)}
@@ -241,6 +266,7 @@ export function Inbox({
           </label>
         </div>
         <div className="px-4 pb-2.5 md:hidden">
+          <h1 className="font-display m-0 mb-2 text-[26px] leading-[1.1] font-extrabold">Caixa de entrada</h1>
           <button
             type="button"
             onClick={openSearch}
@@ -259,11 +285,8 @@ export function Inbox({
         ) : null}
 
         {/* label chips */}
-        <div className="no-scrollbar border-line flex gap-1.5 overflow-x-auto border-b px-4 pb-3 md:py-2.5 max-md:gap-2 max-md:border-b-0 max-md:pt-1">
+        <div className="no-scrollbar border-line flex gap-1.5 overflow-x-auto border-b px-4 pb-3 md:py-2.5 max-md:hidden">
           <Link to="/" search={{}} activeOptions={{ exact: true, includeSearch: true }} className={`${filterChip(!label, false)} hidden md:inline-block`}>
-            todos
-          </Link>
-          <Link to="/" search={{}} activeOptions={{ exact: true, includeSearch: true }} className={`${filterChip(!label, true)} md:hidden`}>
             todos
           </Link>
           {labels.map((l) => (
@@ -271,11 +294,27 @@ export function Inbox({
               {l}
             </Link>
           ))}
-          {labels.map((l) => (
-            <Link key={`m-${l}`} to="/" search={{ label: l }} className={`${filterChip(label === l, true)} md:hidden`}>
-              {l}
-            </Link>
+        </div>
+        {/* phone tabs (board 07) */}
+        <div role="tablist" className="border-line flex gap-5 border-b px-4 md:hidden">
+          {([["all", "Todos"], ["unread", "Não lidas"], ["starred", "Favoritos"]] as const).map(([id, text]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => pickTab(id)}
+              className={`-mb-px flex min-h-11 items-center gap-1.5 border-b-2 text-sm ${tab === id ? "border-signal font-semibold" : "text-dim border-transparent"}`}
+            >
+              {text}
+              {id === "unread" ? <span className="text-faint text-xs font-normal">{unreadCount}</span> : null}
+            </button>
           ))}
+          {label ? (
+            <Link to="/" search={{}} className="text-signal-soft ml-auto flex min-h-11 items-center gap-1 text-xs">
+              {label} <PathIcon d={ICON.close} size={12} strokeWidth={2} />
+            </Link>
+          ) : null}
         </div>
 
         {refreshing || pull > 0 ? (
@@ -327,6 +366,9 @@ export function Inbox({
           ) : null}
           {rows.map((row, i) => (
             <li key={row.id}>
+              {sort === "recent" && (i === 0 || groupOf(row.original.date) !== groupOf(rows[i - 1]!.original.date)) ? (
+                <div className="text-faint bg-background px-4 pt-2 pb-1 text-[11px] tracking-[0.06em] uppercase md:hidden">{groupOf(row.original.date)}</div>
+              ) : null}
               <div className="md:hidden">
                 <SwipeRow
                   starred={triage.isStarred(row.original.slug)}
@@ -341,6 +383,7 @@ export function Inbox({
                     bottomNav
                     offline={!online}
                     saved={i < 2}
+                    colorOf={colorOf}
                   />
                 </SwipeRow>
               </div>

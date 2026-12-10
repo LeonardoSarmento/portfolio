@@ -1,4 +1,4 @@
-import { EnvelopeSimpleIcon, FolderOpenIcon, MagnifyingGlassIcon, TrayIcon, UserIcon, XIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
@@ -13,11 +13,13 @@ import { projectsQueryOptions } from "@/lib/projects";
 import { openSearch } from "@/lib/search-panel";
 import { useTRPC } from "@/utils/trpc";
 
+// The icons of the design (path data shared with the sidebar), not a second icon set.
+const pathIcon = (d: string) => (props: { size: number; "aria-hidden"?: "true" }) => <PathIcon d={d} size={props.size} />;
 const folders = [
-  { to: "/", label: "Posts", icon: TrayIcon },
-  { to: "/projetos", label: "Projetos", icon: FolderOpenIcon },
-  { to: "/sobre", label: "Sobre", icon: UserIcon },
-  { to: "/contato", label: "Contato", icon: EnvelopeSimpleIcon },
+  { to: "/", label: "Posts", icon: pathIcon(ICON.posts) },
+  { to: "/projetos", label: "Projetos", icon: pathIcon(ICON.projects) },
+  { to: "/sobre", label: "Sobre", icon: pathIcon(ICON.about) },
+  { to: "/contato", label: "Contato", icon: pathIcon(ICON.contact) },
 ] as const;
 
 /** The header button that opens the drawer. Phones only: the desktop has the side navigation. */
