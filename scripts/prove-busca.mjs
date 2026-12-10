@@ -15,7 +15,7 @@ console.log(`pilha real: web ${stack.webUrl}, servidor ${stack.serverUrl} (${sta
 let b;
 try {
   b = await openBrowser({ baseUrl: stack.webUrl, outDir: "proof/busca", name: "busca" });
-  const { text, go, shot, evaluate, viewport, noHScroll, textFits, press, insertText } = b;
+  const { text, go, shot, evaluate, viewport, noHScroll, textFits, press, insertText, waitFor } = b;
   const trpc = async (path, input) => {
     const url = `${stack.serverUrl}/trpc/${path}?batch=1&input=${encodeURIComponent(JSON.stringify({ 0: input }))}`;
     const response = await fetch(url);
@@ -53,7 +53,9 @@ try {
   await ctrlK();
   check("Ctrl K abre a busca", await isOpen());
   check("o campo recebe o foco", await evaluate(`document.activeElement === document.querySelector('dialog[aria-label="Busca global"] input')`));
-  check("sem termo, pede ao menos 2 caracteres", (await text()).includes("ao menos 2 caracteres"));
+  await waitFor(`document.querySelectorAll('dialog[aria-label="Busca global"] [role=option]').length > 0`);
+  check("sem termo, lista tudo: posts, projetos e labels, sem pedir caracteres", await evaluate(`(() => { const d = document.querySelector('dialog[aria-label="Busca global"]'); const g = [...d.querySelectorAll('[role=group]')].map((x) => x.getAttribute('aria-label')); return ['Posts', 'Projetos', 'Labels'].every((n) => g.includes(n)) && !d.innerText.includes('ao menos 2 caracteres'); })()`));
+  check("as abas mostram as contagens reais, não zero", await evaluate(`[...document.querySelectorAll('dialog[aria-label="Busca global"] button[aria-pressed]')].slice(0, 4).every((b) => Number(b.querySelector('span').textContent) > 0)`));
   await shot("1-aberta-vazia");
 
   console.log("Resultados");

@@ -23,6 +23,8 @@ type Entry =
   | { type: "action"; key: string; title: string; hint: string };
 
 const TABS: Array<[Tab, string]> = [["all", "Tudo"], ["posts", "Posts"], ["projects", "Projetos"], ["labels", "Labels"], ["actions", "Ações"]];
+/** How many of the newest posts the panel lists before anything is typed. */
+const BROWSE_POSTS = 8;
 const GROUP: Record<Entry["type"], string> = { post: "Posts", project: "Projetos", label: "Labels", action: "Ações" };
 
 /** The term wrapped in <mark>, matched case-insensitively and literally (no regex from user text). */
@@ -84,16 +86,19 @@ export function SearchPanel() {
   const projects = useQuery({ ...projectsQueryOptions, enabled: isOpen });
 
   const needle = term.toLowerCase();
-  const entries: Array<Entry> = ready
-    ? [
-        ...(search.data ?? []).map((p): Entry => ({ type: "post", key: `p-${p.slug}`, slug: p.slug, subject: p.subject, excerpt: previewOf(p.excerpt), labels: p.labels, day: shortDay(p.publishedAt?.slice(0, 10) ?? "") })),
-        ...(projects.data ?? []).filter((p) => `${p.title} ${p.summary} ${p.stack.join(" ")}`.toLowerCase().includes(needle)).map((p): Entry => ({ type: "project", key: `j-${p.slug}`, slug: p.slug, title: p.title, summary: p.summary })),
+  // Nothing typed yet (or too short to search): browse everything instead of an empty panel. The
+  // newest posts, every project and every label; typing narrows them down.
+  const browsing = !ready;
+  const entries: Array<Entry> = [
+        ...(browsing ? (posts.data?.items ?? []).slice(0, BROWSE_POSTS) : (search.data ?? [])).map((p): Entry => ({ type: "post", key: `p-${p.slug}`, slug: p.slug, subject: p.subject, excerpt: previewOf(p.excerpt), labels: p.labels, day: shortDay(p.publishedAt?.slice(0, 10) ?? "") })),
+        ...(projects.data ?? []).filter((p) => browsing || `${p.title} ${p.summary} ${p.stack.join(" ")}`.toLowerCase().includes(needle)).map((p): Entry => ({ type: "project", key: `j-${p.slug}`, slug: p.slug, title: p.title, summary: p.summary })),
         ...[...(posts.data?.items ?? []).flatMap((p) => p.labels).reduce((m, l) => m.set(l, (m.get(l) ?? 0) + 1), new Map<string, number>())]
-          .filter(([name]) => name.toLowerCase().includes(needle))
+          .filter(([name]) => browsing || name.toLowerCase().includes(needle))
           .map(([name, count], i): Entry => ({ type: "label", key: `l-${name}`, name, count, color: LABEL_COLORS[i % LABEL_COLORS.length] })),
-        ...(session || viewAsAuthor ? [{ type: "action", key: "a-write", title: `Escrever post sobre “${term}”`, hint: "Abre o editor com o assunto preenchido" } as Entry] : []),
-      ]
-    : [];
+        ...(session || viewAsAuthor
+          ? [{ type: "action", key: "a-write", title: browsing ? "Escrever um post novo" : `Escrever post sobre “${term}”`, hint: browsing ? "Abre o editor em branco" : "Abre o editor com o assunto preenchido" } as Entry]
+          : []),
+  ];
   const counts: Record<Tab, number> = {
     all: entries.length,
     posts: entries.filter((e) => e.type === "post").length,
@@ -125,7 +130,7 @@ export function SearchPanel() {
     if (entry.type === "post") {void navigate({ to: "/posts/$slug", params: { slug: entry.slug }, search: {} });}
     else if (entry.type === "project") {void navigate({ to: "/projetos/$slug", params: { slug: entry.slug }, search: {} });}
     else if (entry.type === "label") {void navigate({ to: "/", search: { label: entry.name } });}
-    else {void navigate({ to: "/escrever", search: { assunto: term } });}
+    else {void navigate({ to: "/escrever", search: term.length >= POSTS_SEARCH.minTerm ? { assunto: term } : {} });}
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -194,7 +199,7 @@ export function SearchPanel() {
             className={`mr-[18px] flex h-10 items-center gap-1.5 border-0 border-b-2 bg-transparent px-1 text-[13px] ${activeTab === id ? "border-b-signal text-foreground" : "text-dim border-b-transparent"} disabled:text-faint disabled:cursor-default`}
           >
             {label}
-            <span className={`rounded-full px-[7px] text-[11px] leading-[18px] ${activeTab === id ? "bg-callout-line text-signal-softer" : "bg-[#222] text-dim"}`}>{ready ? counts[id] : 0}</span>
+            <span className={`rounded-full px-[7px] text-[11px] leading-[18px] ${activeTab === id ? "bg-callout-line text-signal-softer" : "bg-[#222] text-dim"}`}>{counts[id]}</span>
           </button>
         ))}
         <span className="flex-1" />
@@ -204,11 +209,11 @@ export function SearchPanel() {
       <div className="flex min-h-[440px]">
         <div className="w-full flex-none border-r border-[#222] bg-[#121212] pb-2.5 md:w-[500px]">
           <div aria-live="polite" id="search-results" role={shown.length > 0 ? "listbox" : undefined} aria-label="Resultados" className="max-h-[440px] overflow-y-auto">
-            {!ready ? (
-              <p className="text-dim px-[22px] py-6 text-sm">Digite ao menos {POSTS_SEARCH.minTerm} caracteres.</p>
-            ) : search.isError ? (
+            {browsing && entries.length === 0 && (posts.isPending || projects.isPending) ? (
+              <p className="text-dim px-[22px] py-6 text-sm">Carregando…</p>
+            ) : !browsing && search.isError ? (
               <p role="alert" className="px-[22px] py-6 text-sm">Não foi possível buscar agora. Verifique a conexão e continue digitando para tentar de novo.</p>
-            ) : search.isPending ? (
+            ) : !browsing && search.isPending ? (
               <p className="text-dim px-[22px] py-6 text-sm">Buscando…</p>
             ) : shown.length === 0 ? (
               <NoResultsState
@@ -292,7 +297,7 @@ export function SearchPanel() {
                 <div className="font-serif text-[13.5px] leading-[1.75] text-soft line-clamp-6">{preview.excerpt}</div>
               </div>
               <div className="flex items-center gap-2.5 border-t border-[#222] px-6 py-3.5">
-                <span className="text-faint flex-1 text-xs">Post mais recente com esse termo</span>
+                <span className="text-faint flex-1 text-xs">{browsing ? "Post recente" : "Post mais recente com esse termo"}</span>
                 <button type="button" onClick={() => open(preview)} className="bg-cta inline-flex h-9 items-center gap-2 rounded-[9px] px-3.5 text-[13px] font-semibold text-white active:scale-[0.97]">
                   Abrir post <kbd className="rounded-[5px] border border-white/35 bg-black/25 px-1.5 text-[11px] text-white">↵</kbd>
                 </button>
