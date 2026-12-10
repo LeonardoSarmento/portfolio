@@ -7,7 +7,7 @@ export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): { label?: string } => ({
     label: typeof s.label === "string" ? s.label : undefined,
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(postsQueryOptions),
+  loader: ({ context }) => context.queryClient.query({ ...postsQueryOptions, staleTime: "static" }),
   component: Home,
 });
 

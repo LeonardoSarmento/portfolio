@@ -8,9 +8,18 @@ import z from "zod";
 
 import { authClient } from "@/lib/auth-client";
 
-import Loader from "./loader";
+import { Loader } from "./loader";
 
-export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp?: () => void }) {
+type SignInFormProps = {
+  /**
+   * Chamado ao clicar em "Need an account?". Sem ele o botão não aparece, que é o caso do
+   * cadastro fechado (autor único, ADR 0020).
+   */
+  onSwitchToSignUp?: () => void;
+};
+
+/** Formulário de login por e-mail e senha. Em caso de sucesso, redireciona para `/dashboard`. */
+export function SignInForm({ onSwitchToSignUp }: SignInFormProps) {
   const navigate = useNavigate({
     from: "/",
   });
@@ -62,12 +71,12 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp?: ()
           e.stopPropagation();
           form.handleSubmit();
         }}
-        className="space-y-4"
+        className="flex flex-col gap-4"
       >
         <div>
           <form.Field name="email">
             {(field) => (
-              <div className="space-y-2">
+              <div className="flex flex-col gap-2">
                 <Label htmlFor={field.name}>Email</Label>
                 <Input
                   id={field.name}
@@ -78,7 +87,7 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp?: ()
                   onChange={(e) => field.handleChange(e.target.value)}
                 />
                 {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-red-500">
+                  <p key={error?.message} className="text-destructive">
                     {error?.message}
                   </p>
                 ))}
@@ -90,7 +99,7 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp?: ()
         <div>
           <form.Field name="password">
             {(field) => (
-              <div className="space-y-2">
+              <div className="flex flex-col gap-2">
                 <Label htmlFor={field.name}>Password</Label>
                 <Input
                   id={field.name}
@@ -101,7 +110,7 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp?: ()
                   onChange={(e) => field.handleChange(e.target.value)}
                 />
                 {field.state.meta.errors.map((error) => (
-                  <p key={error?.message} className="text-red-500">
+                  <p key={error?.message} className="text-destructive">
                     {error?.message}
                   </p>
                 ))}
@@ -123,13 +132,9 @@ export default function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp?: ()
 
       <div className="mt-4 text-center">
         {onSwitchToSignUp && (
-        <Button
-          variant="link"
-          onClick={onSwitchToSignUp}
-          className="text-indigo-600 hover:text-indigo-800"
-        >
-          Need an account? Sign Up
-        </Button>
+          <Button variant="link" onClick={onSwitchToSignUp}>
+            Need an account? Sign Up
+          </Button>
         )}
       </div>
     </div>

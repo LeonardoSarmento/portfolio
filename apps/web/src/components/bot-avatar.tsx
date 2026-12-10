@@ -7,11 +7,14 @@ import { useEffect, useRef } from "react";
 type BotAvatarProps = {
   /** Lado em px. O elemento tem tamanho fixo desde o SSR, então não há salto de layout. */
   size?: number;
+  /** Atividade do avatar (ex.: parado, falando). Ignorada quando `still` é verdadeiro. */
   state?: AvatarState;
+  /** Expressão do avatar (ex.: neutro, feliz). */
   mood?: AvatarMood;
   /** Pose fixa, sem animação: use em listas e miniaturas. */
   still?: boolean;
-  color?: string;
+  /** Cor de destaque em hexadecimal (`#rrggbb`). */
+  color?: `#${string}`;
   /**
    * Nome acessível. Vazio (padrão) marca o avatar como decorativo, para uso ao lado do
    * nome da pessoa, que já diz a mesma coisa.
@@ -38,7 +41,9 @@ export function BotAvatar({
   const avatar = useRef<MountedAvatar | null>(null);
 
   useEffect(() => {
-    if (!host.current) {return;}
+    if (!host.current) {
+      return;
+    }
     avatar.current = mountAvatar(host.current, {
       definition,
       color,

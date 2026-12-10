@@ -28,15 +28,20 @@ const columns = col.columns([
   col.accessor("date", { header: "Data" }),
 ]);
 
-export function Inbox({
-  label,
-  slug,
-  children,
-}: {
+type InboxProps = {
+  /** Label usada para filtrar a lista. Sem ela, mostra todos os posts. Vem de `search.label` na URL. */
   label?: string;
+  /** Slug do post aberto, para destacá-lo e para a navegação J/K partir dele. Sem slug, J abre o primeiro. */
   slug?: string;
+  /** Conteúdo do painel de leitura (à direita da lista): o post aberto ou o estado vazio. */
   children: ReactNode;
-}) {
+};
+
+/**
+ * Caixa de entrada em três colunas (labels, lista, leitura). Atalhos: J/K navegam entre posts
+ * e Esc volta à lista, mantendo a label ativa.
+ */
+export function Inbox({ label, slug, children }: InboxProps) {
   const { data: posts } = useSuspenseQuery(postsQueryOptions);
   const labels = [...new Set(posts.flatMap((p) => p.labels))];
   const data = label ? posts.filter((p) => p.labels.includes(label)) : posts;
@@ -53,7 +58,9 @@ export function Inbox({
   const index = rows.findIndex((r) => r.original.slug === slug);
   const open = (i: number) => {
     const row = rows[i];
-    if (row) {void navigate({ to: "/posts/$slug", params: { slug: row.original.slug }, search: { label } });}
+    if (row) {
+      void navigate({ to: "/posts/$slug", params: { slug: row.original.slug }, search: { label } });
+    }
   };
   useHotkey("J", () => open(index < 0 ? 0 : Math.min(index + 1, rows.length - 1)));
   useHotkey("K", () => open(Math.max(index - 1, 0)));
@@ -83,8 +90,9 @@ export function Inbox({
       </nav>
       <ul className="overflow-y-auto border-r">
         <li className="text-muted-foreground flex gap-3 border-b px-3 py-2 text-xs">
-          {table.getHeaderGroups()[0]?.headers
-            .filter((h) => h.column.id === "date")
+          {table
+            .getHeaderGroups()[0]
+            ?.headers.filter((h) => h.column.id === "date")
             .map((h) => (
               <button key={h.id} onClick={h.column.getToggleSortingHandler()}>
                 Ordenar por data {h.column.getIsSorted() === "asc" ? "↑" : "↓"}
@@ -104,7 +112,11 @@ export function Inbox({
                   cell.column.id === "subject" ? null : (
                     <span
                       key={cell.id}
-                      className={cell.column.id === "from" ? "font-semibold" : "text-muted-foreground text-xs"}
+                      className={
+                        cell.column.id === "from"
+                          ? "font-semibold"
+                          : "text-muted-foreground text-xs"
+                      }
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </span>

@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 
-import UserMenu from "./user-menu";
+import { UserMenu } from "./user-menu";
 
-export default function Header() {
+export function Header() {
   const links = [
     { to: "/", label: "Home" },
     { to: "/dashboard", label: "Dashboard" },

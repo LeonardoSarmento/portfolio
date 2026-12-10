@@ -6,7 +6,7 @@ import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import { toast } from "@starter/ui/components/toast";
 
-import Loader from "./components/loader";
+import { Loader } from "./components/loader";
 import { ENV } from "./env.public";
 import { routeTree } from "./routeTree.gen";
 import { TRPCProvider } from "./utils/trpc";

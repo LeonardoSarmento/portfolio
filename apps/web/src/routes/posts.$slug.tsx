@@ -11,8 +11,10 @@ export const Route = createFileRoute("/posts/$slug")({
     label: typeof s.label === "string" ? s.label : undefined,
   }),
   loader: async ({ context, params }) => {
-    const posts = await context.queryClient.ensureQueryData(postsQueryOptions);
-    if (!posts.some((p) => p.slug === params.slug)) {throw notFound();}
+    const posts = await context.queryClient.query({ ...postsQueryOptions, staleTime: "static" });
+    if (!posts.some((p) => p.slug === params.slug)) {
+      throw notFound();
+    }
   },
   component: PostPage,
 });
