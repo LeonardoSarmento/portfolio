@@ -43,11 +43,8 @@ try {
   check("os anexos são os reais: o post de exemplo não tem, e nada simulado aparece", await evaluate(`!document.querySelector('aside[aria-label="Neste e-mail"]').innerText.includes('greeting.ts') && !/Anexos/.test(document.querySelector('aside[aria-label="Neste e-mail"]').innerText)`));
   check("não há cabeçalho superior com links soltos", !(await evaluate(`!!document.querySelector('nav[aria-label=Principal]')`)));
   check("sem rolagem horizontal", await noHScroll());
-  await clickText("button", "Autor");
-  await settle(500);
-  check("“Ver como Autor” mostra Escrever post e Editar", (await text()).includes("Escrever post") && (await text()).includes("Editar"));
-  await shot("01b-post-ver-como-autor");
-  await clickText("button", "Visitante");
+  // RBAC: a visitor never sees the author's controls, nor the "Ver como" switch that previews them (proved with the real author in prove-rbac.mjs).
+  check("visitante: não há “Ver como”, Escrever post nem Editar", await evaluate(`!document.querySelector('[aria-label="Ver como"]') && ![...document.querySelectorAll('a, button')].some((x) => /^(Escrever post|Editar)/.test(x.innerText.trim()))`));
 
   console.log("02 · busca global");
   await key("k", "KeyK", 2);

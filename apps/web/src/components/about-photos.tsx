@@ -10,7 +10,7 @@ import {
   useAboutPhotos,
 } from "@/lib/about-photos";
 import type { AboutPhoto } from "@/lib/about-photos";
-import { authClient } from "@/lib/auth-client";
+import { useAuthorAccess } from "@/lib/author";
 import { AttachmentError, formatSize } from "@/lib/attachments";
 
 const small = "border-line-2 text-soft inline-flex h-8 items-center rounded-md border px-2.5 text-xs hover:text-foreground focus-visible:ring-2 focus-visible:ring-signal outline-none disabled:opacity-50";
@@ -147,11 +147,10 @@ function Editor({ photos }: { photos: Array<AboutPhoto> }) {
  * gallery; the signed-in author also gets "Editar fotos", and sees the section even while it is empty.
  */
 export function AboutPhotos({ className }: { className: string }) {
-  const { data: session } = authClient.useSession();
+  const { author } = useAuthorAccess();
   const { data } = useAboutPhotos();
   const [editing, setEditing] = useState(false);
   const photos = data ?? [];
-  const author = Boolean(session);
   if (photos.length === 0 && !author) {
     return null;
   }

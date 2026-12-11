@@ -2,7 +2,7 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
-import { authClient } from "@/lib/auth-client";
+import { useAuthorAccess } from "@/lib/author";
 import { SHORTCUT_GROUPS } from "@/lib/shortcuts";
 import { closeHelp, toggleHelp, useHelpOpen } from "@/lib/help-panel";
 import { toggleSidebar } from "@/lib/sidebar";
@@ -17,7 +17,7 @@ function Kbd({ children }: { children: string }) {
 // animates (docs: Design → Movimento: keyboard actions do not animate).
 export function GlobalShortcuts() {
   const navigate = useNavigate();
-  const { data: session } = authClient.useSession();
+  const { author: isAuthor } = useAuthorAccess();
   const help = useHelpOpen();
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -28,8 +28,8 @@ export function GlobalShortcuts() {
   useHotkey(["G", "I"], () => void navigate({ to: "/posts", search: {} }), { enabled: behind, meta: { name: "Ir para a caixa de entrada" } });
   useHotkey(["G", "P"], () => void navigate({ to: "/projetos" }), { enabled: behind, meta: { name: "Ir para Projetos" } });
   useHotkey("B", toggleSidebar, { enabled: behind, meta: { name: "Recolher barra lateral" } });
-  // Writing a post needs a session; the server still decides who may write (ADR 0016).
-  useHotkey("N", () => void navigate({ to: "/escrever" }), { enabled: behind && Boolean(session), meta: { name: "Escrever post" } });
+  // Writing a post is for the author only (and the server still decides who may write, ADR 0016).
+  useHotkey("N", () => void navigate({ to: "/escrever" }), { enabled: behind && isAuthor, meta: { name: "Escrever post" } });
   useHotkey("?", toggleHelp, { meta: { name: "Atalhos" } });
 
   useEffect(() => {

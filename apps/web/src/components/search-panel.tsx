@@ -11,8 +11,7 @@ import { listPostsOptions, previewOf } from "@/lib/posts";
 import { projectsQueryOptions } from "@/lib/projects";
 import { closeSearch, openSearch, useSearchOpen } from "@/lib/search-panel";
 import { shortDay } from "@/lib/dates";
-import { authClient } from "@/lib/auth-client";
-import { useViewAsAuthor } from "@/lib/view-as";
+import { useAuthorAccess } from "@/lib/author";
 import { useTRPC } from "@/utils/trpc";
 
 type Tab = "all" | "posts" | "projects" | "labels" | "actions";
@@ -61,8 +60,7 @@ export function SearchPanel() {
   const [active, setActive] = useState(0);
   const navigate = useNavigate();
   const trpc = useTRPC();
-  const { data: session } = authClient.useSession();
-  const viewAsAuthor = useViewAsAuthor();
+  const { author: isAuthor } = useAuthorAccess();
 
   useHotkey("Mod+K", () => (isOpen ? closeSearch() : openSearch()), { preventDefault: true, meta: { name: "Busca global" } });
 
@@ -95,7 +93,7 @@ export function SearchPanel() {
         ...[...(posts.data?.items ?? []).flatMap((p) => p.labels).reduce((m, l) => m.set(l, (m.get(l) ?? 0) + 1), new Map<string, number>())]
           .filter(([name]) => browsing || name.toLowerCase().includes(needle))
           .map(([name, count], i): Entry => ({ type: "label", key: `l-${name}`, name, count, color: LABEL_COLORS[i % LABEL_COLORS.length] })),
-        ...(session || viewAsAuthor
+        ...(isAuthor
           ? [{ type: "action", key: "a-write", title: browsing ? "Escrever um post novo" : `Escrever post sobre “${term}”`, hint: browsing ? "Abre o editor em branco" : "Abre o editor com o assunto preenchido" } as Entry]
           : []),
   ];

@@ -7,6 +7,7 @@ import { BotAvatar } from "@/components/bot-avatar";
 import { ContinueReading, Temas, VISTAS } from "@/components/library-nav";
 import { ICON, PathIcon } from "@/components/path-icon";
 import { authClient } from "@/lib/auth-client";
+import { useAuthorAccess } from "@/lib/author";
 import { closeDrawer, openDrawer, useDrawerOpen } from "@/lib/drawer";
 import { useTriage } from "@/lib/list-state";
 import { MOCK_COUNTS } from "@/lib/mock";
@@ -50,6 +51,7 @@ export function MobileDrawer() {
   const open = useDrawerOpen();
   const dialog = useRef<HTMLDialogElement>(null);
   const { data: session } = authClient.useSession();
+  const { author: isAuthor } = useAuthorAccess();
   const trpc = useTRPC();
   const posts = useQuery({ ...listPostsOptions(trpc), enabled: open });
   const projects = useQuery({ ...projectsQueryOptions, enabled: open });
@@ -150,7 +152,7 @@ export function MobileDrawer() {
         </nav>
         <Temas labels={labels.map(([name]) => name)} onNavigate={closeDrawer} touch className="px-[18px] pt-2.5" />
         <ContinueReading onNavigate={closeDrawer} className="mx-3 mt-3.5" />
-        {session ? (
+        {isAuthor ? (
           <nav aria-label="Autor" className="flex flex-col gap-0.5 px-2.5 pt-3">
             <div className="text-muted-foreground px-2 pt-2 pb-1.5 text-[11px] tracking-wider uppercase">Autor</div>
             <Link to="/rascunhos" className={row} onClick={closeDrawer}>Meus posts</Link>

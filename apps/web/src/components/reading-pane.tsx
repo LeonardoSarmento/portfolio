@@ -6,14 +6,14 @@ import { useEffect, useRef, useState } from "react";
 import { BotAvatar } from "@/components/bot-avatar";
 import { MarkdownBody } from "@/components/markdown";
 import { ICON, PathIcon } from "@/components/path-icon";
-import { authClient } from "@/lib/auth-client";
 import { longDay } from "@/lib/dates";
 import { formatSize, usePublicAttachments } from "@/lib/attachments";
 import { archive, toggleStar, unarchive, useTriage } from "@/lib/list-state";
 import { saveProgress, toggleReadLater, useReadLater } from "@/lib/library";
 import { markRead } from "@/lib/read-state";
 import { readerVars, useReaderPrefs } from "@/lib/reader-prefs";
-import { setViewAsAuthor, useViewAsAuthor } from "@/lib/view-as";
+import { useAuthorAccess } from "@/lib/author";
+import { setPreviewAsVisitor, usePreviewAsVisitor } from "@/lib/view-as";
 import { ABOUT } from "@/lib/about";
 import { AUTHOR_NAME, dayOf } from "@/lib/posts";
 import { cn } from "@/lib/utils";
@@ -84,19 +84,21 @@ function ProgressBar({ scope, reset, post }: { scope: React.RefObject<HTMLElemen
   );
 }
 
-/** The "Ver como" switch (Visitante / Autor): a 200 ms pill slides between two 72 px segments. */
+/** The "Ver como" switch (Visitante / Autor), only for the author: a 200 ms pill slides between two 72 px segments. */
 function ViewAs() {
-  const author = useViewAsAuthor();
+  const { canPreview } = useAuthorAccess();
+  const author = !usePreviewAsVisitor();
+  if (!canPreview) {return null;}
   const seg = (on: boolean) => cn("relative h-[26px] w-[72px] rounded-[7px] text-xs", on ? "text-foreground" : "text-dim");
   return (
     <div role="group" aria-label="Ver como" className="bg-field-2 border-line-2 ml-1 flex flex-none items-center rounded-[9px] border p-0.5 whitespace-nowrap">
       <span className="text-faint px-2 text-[11px]">Ver como</span>
       <div className="relative flex">
         <span data-pill aria-hidden="true" className="bg-line absolute top-0 left-0 h-[26px] w-[72px] rounded-[7px] transition-transform duration-200 ease-[cubic-bezier(0.77,0,0.175,1)]" style={{ transform: `translateX(${author ? 72 : 0}px)` }} />
-        <button type="button" onClick={() => setViewAsAuthor(false)} aria-pressed={!author} className={seg(!author)}>
+        <button type="button" onClick={() => setPreviewAsVisitor(true)} aria-pressed={!author} className={seg(!author)}>
           Visitante
         </button>
-        <button type="button" onClick={() => setViewAsAuthor(true)} aria-pressed={author} className={seg(author)}>
+        <button type="button" onClick={() => setPreviewAsVisitor(false)} aria-pressed={author} className={seg(author)}>
           Autor
         </button>
       </div>
@@ -106,9 +108,7 @@ function ViewAs() {
 
 export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; prev?: string; next?: string; onAttachment: (id: string) => void }) {
   const navigate = useNavigate();
-  const { data: session } = authClient.useSession();
-  const viewAsAuthor = useViewAsAuthor();
-  const isAuthor = Boolean(session) || viewAsAuthor;
+  const { author: isAuthor } = useAuthorAccess();
   const triage = useTriage();
   const starred = triage.isStarred(post.slug);
   const later = useReadLater().has(post.slug);

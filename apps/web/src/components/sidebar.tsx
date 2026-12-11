@@ -13,7 +13,7 @@ import { projectsQueryOptions } from "@/lib/projects";
 import { useReadSlugs } from "@/lib/read-state";
 import { openSearch } from "@/lib/search-panel";
 import { toggleSidebar, useSidebarCollapsed } from "@/lib/sidebar";
-import { useViewAsAuthor } from "@/lib/view-as";
+import { useAuthorAccess } from "@/lib/author";
 import { useTRPC } from "@/utils/trpc";
 
 type Folder = { id: string; label: string; icon: string; to: string; count?: number };
@@ -25,8 +25,7 @@ export function AppSidebar() {
   const collapsed = useSidebarCollapsed();
   const trpc = useTRPC();
   const { data: session } = authClient.useSession();
-  const viewAsAuthor = useViewAsAuthor();
-  const isAuthor = Boolean(session) || viewAsAuthor;
+  const { author: isAuthor } = useAuthorAccess();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const vista = useRouterState({ select: (s) => parseVista((s.location.search as { vista?: unknown }).vista) });
