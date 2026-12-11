@@ -1,3 +1,4 @@
+export * from "./about-media";
 export * from "./attachment";
 export * from "./auth";
 export * from "./message";

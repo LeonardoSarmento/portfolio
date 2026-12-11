@@ -4,6 +4,7 @@ import { EnvelopeSimpleIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { AboutPhotos } from "@/components/about-photos";
 import { BotAvatar } from "@/components/bot-avatar";
 import { MenuButton } from "@/components/mobile-nav";
 import { ICON, PathIcon } from "@/components/path-icon";
@@ -200,6 +201,8 @@ export function AboutView() {
               </div>
             </section>
           ) : null}
+
+          <AboutPhotos className={section} />
 
           <footer aria-label="Assinatura" className="border-callout-line bg-callout rounded-[16px] border p-5">
             <div className="flex flex-wrap items-center gap-4">

@@ -11,6 +11,7 @@ import { cors } from "hono/cors";
 
 import { createContext } from "./context/create-context";
 import { ENV } from "./env.server";
+import { aboutPhotoRoutes } from "./routes/about-photos";
 import { attachmentRoutes } from "./routes/attachments";
 import { createAuth } from "./services/auth";
 
@@ -44,6 +45,7 @@ app.use(
 app.on(["POST", "GET"], "/api/auth/*", (c) => createAuth().handler(c.req.raw));
 
 app.route("/", attachmentRoutes);
+app.route("/", aboutPhotoRoutes);
 
 app.use(
   "/trpc/*",

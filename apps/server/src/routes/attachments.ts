@@ -6,6 +6,7 @@ import {
   checkUpload,
   UPLOAD_FRAMING_BYTES,
 } from "@portfolio/api/schemas/attachment";
+import { findPhotoByKey } from "@portfolio/api/services/about-media";
 import {
   findByKey,
   removeAttachment,
@@ -145,7 +146,19 @@ attachmentRoutes.get("/attachments/:key", async (c) => {
   }
   const found = await findByKey(getDb(), key.data);
   if (!found) {
-    return fail(c, 404, "NOT_FOUND", "Anexo não encontrado");
+    // Not a post's file: it may be a photo of the About page, which is always public.
+    const photo = await findPhotoByKey(getDb(), key.data);
+    const object = photo ? await ENV.ATTACHMENTS.get(key.data) : null;
+    if (!photo || !object) {
+      return fail(c, 404, "NOT_FOUND", "Anexo não encontrado");
+    }
+    return c.body(object.body, 200, {
+      "Content-Type": photo.contentType,
+      "Content-Length": String(object.size),
+      "Content-Disposition": contentDisposition(photo.name, true),
+      "X-Content-Type-Options": "nosniff",
+      "Cache-Control": "public, max-age=3600",
+    });
   }
   const published = found.postStatus === "published";
   if (!published && (await whoIs(c.req.raw.headers)) !== "author") {

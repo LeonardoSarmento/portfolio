@@ -82,10 +82,10 @@ export function problemWith(file: File, kind: AttachmentKind): string | null {
   return null;
 }
 
-const serverUrl = () => ENV.VITE_SERVER_URL.replace(/\/$/, "");
+export const serverUrl = () => ENV.VITE_SERVER_URL.replace(/\/$/, "");
 
 /** The server's error text, `{ error: { message } }`, or a generic one when the body is not that. */
-function messageOf(status: number, body: unknown) {
+export function messageOf(status: number, body: unknown) {
   const message = (body as { error?: { message?: unknown } } | null)?.error?.message;
   if (typeof message === "string" && message) {
     return message;
