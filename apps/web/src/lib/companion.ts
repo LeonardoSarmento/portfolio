@@ -7,12 +7,12 @@ export type Recommendation = { kind: "Livro" | "Artigo" | "Ferramenta" | "Podcas
 
 export const RECOMMENDATIONS: Array<Recommendation> = [];
 
-export type Tip = { text: string; label: string; to?: string; action?: "search" | "shortcuts" };
+export type Tip = { text: string; label: string; to?: string; action?: "search" | "shortcuts" | "contact" };
 
 export const TIPS: Array<Tip> = [
   { text: "Escrevi alguns posts por aqui. Quer ler?", label: "Ler os posts", to: "/posts" },
   { text: "Quer ver o que eu construí?", label: "Ver projetos", to: "/projetos" },
-  { text: "Tem uma proposta ou dúvida?", label: "Escrever mensagem", to: "/contato" },
+  { text: "Tem uma proposta ou dúvida?", label: "Escrever mensagem", action: "contact" },
   { text: "Prefere saber quem sou antes?", label: "Abrir o Sobre", to: "/" },
   { text: "Quer o currículo?", label: "Ver o currículo", to: "/curriculo" },
   { text: "Procurando algo específico?", label: "Buscar (Ctrl K)", action: "search" },

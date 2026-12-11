@@ -3,13 +3,13 @@ import type { ContactFormInput } from "@portfolio/api/schemas/message";
 import { toast } from "@portfolio/ui/components/toast";
 import { useAppForm } from "@portfolio/form/public";
 import { useMutation } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
 import { TRPCClientError } from "@trpc/client";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { BotAvatar } from "@/components/bot-avatar";
 import { PathIcon } from "@/components/path-icon";
 import { clearQueue, enqueueMessage, useQueuedMessage } from "@/lib/contact-queue";
+import { closeContact, useContactSheet } from "@/lib/contact-sheet";
 import { SendErrorBanner } from "@/components/states";
 import { useTRPC } from "@/utils/trpc";
 
@@ -41,20 +41,92 @@ const plainField =
 const underline =
   "[&_input]:h-auto! [&_input]:rounded-none! [&_input]:border-0! [&_input]:border-b! [&_input]:border-line! [&_input]:bg-transparent! [&_input]:px-0! [&_input]:py-2.5! [&_input]:text-sm! [&_input]:shadow-none! [&_input]:ring-0! [&_input:focus]:border-b-signal! [&_textarea]:min-h-[220px]! [&_textarea]:resize-none! [&_textarea]:rounded-none! [&_textarea]:border-0! [&_textarea]:border-b! [&_textarea]:border-line! [&_textarea]:bg-transparent! [&_textarea]:px-0! [&_textarea]:py-2.5! [&_textarea]:text-sm! [&_textarea]:leading-relaxed! [&_textarea]:shadow-none! [&_textarea]:ring-0! [&_textarea:focus]:border-b-signal!";
 
+/** The window's size on a desktop, kept between visits. Docked at the bottom right, it grows up and to the left. */
+const SIZE_KEY = "contact-size";
+const SIZE_MIN = { w: 420, h: 400 };
+type Size = { w: number; h: number };
+
+function clampSize(size: Size): Size {
+  // The window sits 48 px from the right edge (md:right-12) and keeps 16 px free around the rest.
+  const maxW = Math.max(SIZE_MIN.w, window.innerWidth - 48 - 16);
+  const maxH = Math.max(SIZE_MIN.h, window.innerHeight - 16);
+  return { w: Math.round(Math.min(Math.max(size.w, SIZE_MIN.w), maxW)), h: Math.round(Math.min(Math.max(size.h, SIZE_MIN.h), maxH)) };
+}
+
+function readSize(): Size | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SIZE_KEY) ?? "null") as Partial<Size> | null;
+    return raw && typeof raw.w === "number" && typeof raw.h === "number" ? clampSize({ w: raw.w, h: raw.h }) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Design 05: "Nova mensagem", a compose window docked at the bottom right over the inbox, public and
- * without an account. The error never clears what the person typed.
+ * Design 05: "Nova mensagem", a compose window docked at the bottom right over whatever screen is open,
+ * public and without an account. It is a native modal <dialog>: Esc closes it wherever the focus is,
+ * and so do the X button and a click outside it. The error never clears what the person typed.
  */
 export function ContactForm() {
   const trpc = useTRPC();
   const [sent, setSent] = useState(false);
   const [failed, setFailed] = useState(false);
   const send = useMutation(trpc.contact.send.mutationOptions());
-  const navigate = useNavigate();
   const queued = useQueuedMessage();
-  // Esc closes the window: with focus inside it here, outside it through the inbox's own Esc key.
-  const close = () => void navigate({ to: "/posts", search: {} });
+  const sheet = useContactSheet();
+  const dialog = useRef<HTMLDialogElement>(null);
   const ids = { to: useId() };
+  const [size, setSize] = useState<Size | null>(readSize);
+  const resize = (next: Size | null) => {
+    const value = next && clampSize(next);
+    setSize(value);
+    try {
+      if (value) {localStorage.setItem(SIZE_KEY, JSON.stringify(value));}
+      else {localStorage.removeItem(SIZE_KEY);}
+    } catch {
+      // the size just is not kept
+    }
+  };
+  /** Drag the top-left corner: pulling up and to the left makes the window bigger. */
+  const startResize = (event: React.PointerEvent<HTMLDivElement>) => {
+    const el = dialog.current;
+    if (!el) {return;}
+    event.preventDefault();
+    const handle = event.currentTarget;
+    handle.setPointerCapture(event.pointerId);
+    const start = { x: event.clientX, y: event.clientY, ...(({ width, height }) => ({ w: width, h: height }))(el.getBoundingClientRect()) };
+    const move = (e: PointerEvent) => resize({ w: start.w + (start.x - e.clientX), h: start.h + (start.y - e.clientY) });
+    const stop = () => {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", stop);
+      handle.removeEventListener("pointercancel", stop);
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", stop);
+    handle.addEventListener("pointercancel", stop);
+  };
+  const resizeByKey = (event: React.KeyboardEvent) => {
+    const el = dialog.current;
+    if (!el) {return;}
+    const { width, height } = el.getBoundingClientRect();
+    const step = event.shiftKey ? 96 : 24;
+    const next = {
+      ArrowLeft: { w: width + step, h: height },
+      ArrowRight: { w: width - step, h: height },
+      ArrowUp: { w: width, h: height + step },
+      ArrowDown: { w: width, h: height - step },
+    }[event.key];
+    if (next) {
+      event.preventDefault();
+      resize(next);
+    }
+  };
+  // The window must stay inside the screen when the screen shrinks.
+  useEffect(() => {
+    const onResize = () => setSize((current) => (current ? clampSize(current) : current));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   // `from` is the single "De" field of the design; name and e-mail are derived from it.
   const defaultValues: ContactFormInput = { name: "", email: "", subject: "", body: "", website: "", from: "" };
@@ -81,6 +153,21 @@ export function ContactForm() {
     },
   });
 
+  // The store says when to show it; the dialog does the rest (focus trap, Esc, backdrop).
+  useEffect(() => {
+    const el = dialog.current;
+    if (!el) {return;}
+    if (sheet.open && !el.open) {
+      el.showModal();
+      if (sheet.subject && !form.getFieldValue("subject")) {form.setFieldValue("subject", sheet.subject);}
+      // The person is here to write: start on the first field (not on "Copiar e-mail").
+      document.getElementById("from")?.focus();
+    }
+    if (!sheet.open && el.open) {el.close();}
+    // `form` is stable for the life of the component.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheet.open, sheet.subject]);
+
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText("contato@leosarmento.com");
@@ -92,20 +179,47 @@ export function ContactForm() {
 
   return (
     <>
-      <div aria-hidden="true" className="contact-scrim fixed inset-0 z-40 bg-black/55" />
-      <section
-        role="dialog"
-        aria-modal="true"
+      <dialog
+        ref={dialog}
         aria-label="Nova mensagem"
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {close();}
+        // Only a close the person made (Esc, X, backdrop): the store already knows when it asked.
+        onClose={() => {
+          closeContact();
+          // After a send, the next opening starts a new message.
+          if (sent) {
+            form.reset();
+            setSent(false);
+          }
         }}
-        className="contact-window bg-card border-line-2 font-ui fixed right-0 bottom-0 z-50 w-full border border-b-0 shadow-[0_-8px_40px_rgba(0,0,0,0.5)] md:right-12 md:w-[560px] md:rounded-t-[14px]"
+        onClick={(event) => {
+          if (event.target === dialog.current) {closeContact();}
+        }}
+        style={size ? ({ "--cw": `${size.w}px`, "--ch": `${size.h}px` } as React.CSSProperties) : undefined}
+        className="contact-window bg-card border-line-2 font-ui text-foreground fixed top-auto right-0 bottom-0 left-auto m-0 max-h-[96svh] w-full max-w-none overflow-y-auto border border-b-0 p-0 shadow-[0_-8px_40px_rgba(0,0,0,0.5)] outline-none backdrop:bg-black/55 open:flex open:flex-col md:right-12 md:h-(--ch,auto) md:w-(--cw,560px) md:rounded-t-[14px]"
       >
-        <header className="border-line flex items-center border-b px-[18px] py-3">
+        {/* Resize handle (desktop): drag the top-left corner, or use the arrow keys (Shift for bigger steps); double click resets. */}
+        <div
+          role="separator"
+          tabIndex={0}
+          aria-label="Redimensionar a mensagem"
+          aria-orientation="vertical"
+          aria-valuenow={Math.round(size?.w ?? 560)}
+          aria-valuemin={SIZE_MIN.w}
+          title="Arraste para redimensionar (duplo clique restaura)"
+          onPointerDown={startResize}
+          onKeyDown={resizeByKey}
+          onDoubleClick={() => resize(null)}
+          className="focus-visible:ring-signal group absolute top-0 left-0 z-10 flex size-6 cursor-nwse-resize touch-none items-start justify-start rounded-tl-[14px] outline-none focus-visible:ring-2 max-md:hidden"
+        >
+          <span aria-hidden="true" className="border-line-3 group-hover:border-signal group-focus-visible:border-signal mt-1.5 ml-1.5 size-2.5 border-t-2 border-l-2 transition-colors" />
+        </div>
+        <header className="border-line flex shrink-0 items-center border-b py-3 pr-[18px] pl-[18px] md:pl-7">
           <h2 className="font-display m-0 flex-1 text-[15px] font-extrabold">Nova mensagem</h2>
           <button type="button" onClick={copyEmail} className="border-line-3 text-soft mr-2.5 h-7 rounded-[7px] border bg-transparent px-2.5 text-xs active:scale-[0.97]">Copiar e-mail</button>
-          <Link to="/posts" search={{}} className="text-dim text-xs">Esc para fechar</Link>
+          <span aria-hidden="true" className="text-dim mr-1 text-xs max-md:hidden">Esc</span>
+          <button type="button" aria-label="Fechar" onClick={closeContact} className="text-dim hover:text-foreground focus-visible:ring-signal flex size-8 items-center justify-center rounded-lg outline-none focus-visible:ring-2 active:scale-[0.97]">
+            <PathIcon d="M6 6l12 12M18 6L6 18" size={16} strokeWidth={2} />
+          </button>
         </header>
 
         {queued ? (
@@ -120,7 +234,7 @@ export function ContactForm() {
               <div className="truncate font-semibold">{queued.subject}</div>
             </div>
             <div className="mt-1.5 flex w-full flex-col gap-2.5">
-              <Link to="/posts" search={{}} className="bg-cta flex h-[52px] items-center justify-center rounded-[10px] text-base font-semibold text-white active:scale-[0.97]">Voltar à caixa de entrada</Link>
+              <button type="button" onClick={closeContact} className="bg-cta flex h-[52px] items-center justify-center rounded-[10px] text-base font-semibold text-white active:scale-[0.97]">Fechar e continuar navegando</button>
               <button type="button" onClick={clearQueue} className="border-line-3 text-foreground h-[52px] rounded-[10px] border bg-transparent text-base active:scale-[0.97]">Cancelar envio</button>
             </div>
           </div>
@@ -148,7 +262,7 @@ export function ContactForm() {
               event.stopPropagation();
               void form.handleSubmit();
             }}
-            className="px-[18px] pt-1.5 pb-[18px]"
+            className="flex min-h-0 flex-1 flex-col px-[18px] pt-1.5 pb-[18px]"
           >
             {failed ? <div className="pt-3"><SendErrorBanner /></div> : null}
             <div className="flex items-center gap-3">
@@ -197,7 +311,7 @@ export function ContactForm() {
             <form.AppField name="body">
               {(f) => (
                 <>
-                  <f.TextareaField label="Mensagem" hideLabel className={`${underline} mt-1.5`} rows={9} placeholder="Escreva sua mensagem (aceita markdown)" onModEnter={() => void form.handleSubmit()} />
+                  <f.TextareaField label="Mensagem" hideLabel className={`${underline} mt-1.5 flex min-h-40 flex-1 flex-col [&_textarea]:field-sizing-fixed! [&_textarea]:flex-1! [&_textarea]:resize-none!`} rows={9} placeholder="Escreva sua mensagem (aceita markdown)" onModEnter={() => void form.handleSubmit()} />
                   <div className="text-faint mt-2 flex gap-2 text-xs">
                     <span className="flex-1">Aceita Markdown</span>
                     <span className="tabular-nums">{f.state.value.length} / {MAX_BODY}</span>
@@ -225,7 +339,7 @@ export function ContactForm() {
             </div>
           </form>
         )}
-      </section>
+      </dialog>
     </>
   );
 }

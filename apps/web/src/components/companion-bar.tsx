@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { RECOMMENDATIONS, TIPS } from "@/lib/companion";
 import type { Tip } from "@/lib/companion";
 import { openHelp } from "@/lib/help-panel";
+import { openContact } from "@/lib/contact-sheet";
 import { openSearch } from "@/lib/search-panel";
 
 // The thin bar over the desktop shell (prototype component "Barra do companheiro"): a little bot that
@@ -123,6 +124,7 @@ export function CompanionBar() {
       if (!tip) {return;}
       if (tip.action === "search") {openSearch();}
       else if (tip.action === "shortcuts") {openHelp();}
+      else if (tip.action === "contact") {openContact();}
       else if (tip.to) {void navigate({ to: tip.to });}
     };
 

@@ -19,6 +19,7 @@ import type { Vista } from "@/lib/library";
 import { dayOf, labelsOf, listPostsOptions, usePosts } from "@/lib/posts";
 import type { ListSearch, Post } from "@/lib/posts";
 import { PeriodFilter } from "@/components/period-filter";
+import { useContactSheet } from "@/lib/contact-sheet";
 import { useReadSlugs } from "@/lib/read-state";
 import { cn } from "@/lib/utils";
 import { useDrawerOpen } from "@/lib/drawer";
@@ -251,11 +252,12 @@ export function Inbox({
   const searchOpen = useSearchOpen();
   const helpOpen = useHelpOpen();
   const drawerOpen = useDrawerOpen();
-  const owned = searchOpen || helpOpen || drawerOpen || panelOpen || filters;
+  const contactOpen = useContactSheet().open;
+  const owned = searchOpen || helpOpen || drawerOpen || panelOpen || filters || contactOpen;
   const covered = owned || !shortcuts;
   useHotkey("J", () => open(index < 0 ? 0 : Math.min(index + 1, rows.length - 1)), { enabled: !covered, meta: { name: "Próximo e-mail" } });
   useHotkey("K", () => open(Math.max(index - 1, 0)), { enabled: !covered, meta: { name: "E-mail anterior" } });
-  // Esc stays on while the compose window is open (it closes by going home); a panel owns it otherwise.
+  // A panel owns Esc, the contact sheet included (it closes itself).
   useHotkey("Escape", () => void navigate({ to: "/posts", search: filtro }), { enabled: !owned, meta: { name: "Voltar à lista" } });
   useHotkey("/", () => searchField.current?.focus(), { enabled: !covered, preventDefault: true, meta: { name: "Buscar nesta lista" } });
 

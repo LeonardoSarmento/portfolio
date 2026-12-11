@@ -1,30 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ContactForm } from "@/components/contact-form";
-import { EmptyReading } from "@/components/empty-reading";
-import { Inbox } from "@/components/inbox";
-import { parseVista } from "@/lib/library";
-import type { Vista } from "@/lib/library";
-import { listPostsOptions } from "@/lib/posts";
+import { ContactPage } from "@/components/contact-page";
 
+// Contato is its own screen (not a window over the inbox). The "Nova mensagem" sheet that writes the
+// message lives in the root and opens from any screen, this one included (docs: Telas → Contato).
 export const Route = createFileRoute("/contato")({
-  head: () => ({ meta: [{ title: "Nova mensagem" }] }),
-  validateSearch: (s: Record<string, unknown>): { label?: string; vista?: Vista } => ({
-    label: typeof s.label === "string" ? s.label : undefined,
-    vista: parseVista(s.vista),
-  }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(listPostsOptions(context.trpc)),
-  component: Contact,
+  head: () => ({ meta: [{ title: "Contato" }] }),
+  component: ContactPage,
 });
-
-// The compose window docks over the inbox, which stays behind it, dimmed (design 05).
-function Contact() {
-  return (
-    <>
-      <Inbox shortcuts={false}>
-        <EmptyReading kind="post" />
-      </Inbox>
-      <ContactForm />
-    </>
-  );
-}

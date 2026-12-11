@@ -54,7 +54,7 @@ try {
     ["lista de posts", "/posts", "Caixa de entrada"],
     ["um post", `/posts/${slug}`, "Caixa de entrada"],
     ["projetos", "/projetos", "Projetos"],
-    ["contato", "/contato", "Caixa de entrada"],
+    ["contato", "/contato", "Vamos conversar?"],
   ]) {
     await visitor.go(path, hasText(ready));
     await sleep(600);

@@ -12,6 +12,7 @@ import { projectsQueryOptions } from "@/lib/projects";
 import { closeSearch, openSearch, useSearchOpen } from "@/lib/search-panel";
 import { shortDay } from "@/lib/dates";
 import { useAuthorAccess } from "@/lib/author";
+import { openContact } from "@/lib/contact-sheet";
 import { useTRPC } from "@/utils/trpc";
 
 type Tab = "all" | "posts" | "projects" | "labels" | "actions";
@@ -219,7 +220,7 @@ export function SearchPanel() {
                 suggestions={(posts.data?.items ?? []).flatMap((p) => p.labels).filter((l, i, all) => all.indexOf(l) === i).slice(0, 3).map((l) => (
                   <button key={l} type="button" onClick={() => setText(l)} className="border-line-2 text-soft rounded-full border px-2.5 py-0.5 text-xs">{l}</button>
                 ))}
-                action={<a href="/contato" onClick={() => closeSearch()} className="border-line-3 text-foreground inline-flex h-9 items-center rounded-lg border px-4 text-[13px] font-semibold">Sugerir este tema ao autor</a>}
+                action={<button type="button" onClick={() => { closeSearch(); openContact({ subject: `Sugestão de tema: ${term}` }); }} className="border-line-3 text-foreground inline-flex h-9 items-center rounded-lg border px-4 text-[13px] font-semibold">Sugerir este tema ao autor</button>}
               />
             ) : (
               groups.map(([type, list]) => (

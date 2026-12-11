@@ -47,9 +47,11 @@ try {
 
   console.log("Navegação");
   check("a lateral tem a pasta Sobre, apontando para a página inicial (/) e ativa", (await evaluate(`[...document.querySelectorAll('a[href="/"][aria-label="Sobre"]')].some((a) => a.getAttribute("aria-current") === "page")`)));
-  await evaluate(`[...document.querySelectorAll('main a')].find((a) => a.textContent.trim() === 'Responder').click()`);
+  await evaluate(`[...document.querySelectorAll('main a, main button')].find((a) => a.textContent.trim() === 'Responder').click()`);
   await sleep(1200);
-  check("Responder leva ao formulário de contato", (await evaluate(`location.pathname`)) === "/contato");
+  check("Responder abre a mensagem sobre a própria página, sem sair dela", (await evaluate(`location.pathname`)) === "/" && (await evaluate(`!!document.querySelector('dialog[aria-label="Nova mensagem"][open]')`)));
+  await evaluate(`document.querySelector('dialog[aria-label="Nova mensagem"] button[aria-label="Fechar"]').click()`);
+  await sleep(400);
   await go("/posts", hasText("Wordle"));
   await evaluate(`document.querySelector('nav a[href="/"]').click()`);
   await sleep(1200);

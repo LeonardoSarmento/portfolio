@@ -46,17 +46,17 @@ try {
   check("G depois P vai para Projetos", (await path()) === "/projetos");
   await key("c");
   await sleep(900);
-  check("C abre a nova mensagem (Contato)", (await path()) === "/contato");
+  check("C abre a nova mensagem sobre a tela atual, sem sair dela", (await path()) === "/projetos" && (await evaluate(`!!document.querySelector('dialog[aria-label="Nova mensagem"][open]')`)));
 
   console.log("Atalhos não disparam enquanto se digita");
-  await evaluate(`document.querySelector('input').focus()`);
+  await evaluate(`document.getElementById('from').focus()`);
   await key("g");
   await key("i");
   await key("b");
   await key("?");
   await sleep(500);
-  check("digitar g i b ? num campo não navega nem abre a ajuda", (await path()) === "/contato" && !(await helpOpen()));
-  check("e as letras entraram no campo", (await evaluate(`document.querySelector('input').value`)).includes("gib?"));
+  check("digitar g i b ? num campo não navega nem abre a ajuda", (await path()) === "/projetos" && !(await helpOpen()));
+  check("e as letras entraram no campo", (await evaluate(`document.getElementById('from').value`)).includes("gib?"));
 
   console.log("Ajuda (?)");
   await go("/posts", hasText("Wordle"));

@@ -66,7 +66,9 @@ try {
   await shot("50-nao-encontrado");
 
   console.log("52 · contato na fila, sem conexão");
-  await go("/contato", hasText("Nova mensagem"));
+  await go("/contato", hasText("Escrever mensagem"));
+  await evaluate(`[...document.querySelectorAll('main button')].find((x) => x.innerText.trim() === 'Escrever mensagem').click()`);
+  await sleep(700);
   const fill = (id, value) =>
     evaluate(`(() => {
       const el = document.getElementById('${id}');
@@ -94,7 +96,9 @@ try {
   check("e sai da fila", !(await text()).includes("Na fila para enviar"));
 
   console.log("cancelar o envio");
-  await go("/contato", hasText("Nova mensagem"));
+  await go("/contato", hasText("Escrever mensagem"));
+  await evaluate(`[...document.querySelectorAll('main button')].find((x) => x.innerText.trim() === 'Escrever mensagem').click()`);
+  await sleep(700);
   await send("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   await fill("from", "Ana Souza <ana@example.com>");
   await fill("subject", "Vai ser cancelada");

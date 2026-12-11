@@ -10,6 +10,7 @@ import { MenuButton } from "@/components/mobile-nav";
 import { ICON, PathIcon } from "@/components/path-icon";
 import { AmbientBackground } from "@/components/ambient";
 import { ABOUT, formatPeriod } from "@/lib/about";
+import { openContact } from "@/lib/contact-sheet";
 import { projectsQueryOptions } from "@/lib/projects";
 
 // The only screen with a staggered entrance (docs: Telas → Sobre): each block rises 8 px and fades
@@ -212,7 +213,7 @@ export function AboutView() {
                 <div className="text-signal-softer text-[13px]">Escreva por aqui ou chame por onde preferir: a resposta chega por e-mail.</div>
               </div>
               <Link to="/curriculo" data-press className="border-line-3 inline-flex h-9 items-center rounded-lg border px-3.5 text-[13px] active:scale-[0.97] hover:[@media(hover:hover)]:bg-row-hover">Currículo (PDF)</Link>
-              <Link to="/contato" data-press className="bg-cta inline-flex h-9 items-center rounded-lg px-4 text-[13px] font-semibold text-white active:scale-[0.97]">Responder</Link>
+              <button type="button" onClick={() => openContact()} data-press className="bg-cta inline-flex h-9 items-center rounded-lg px-4 text-[13px] font-semibold text-white active:scale-[0.97]">Responder</button>
             </div>
             <ul className="m-0 mt-4 grid list-none grid-cols-[minmax(0,1fr)] gap-3 p-0 sm:grid-cols-2">
               {contacts.map((c) => (

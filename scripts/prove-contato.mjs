@@ -27,10 +27,23 @@ const messages = () => withD1((db) => db.prepare("select * from message order by
 let b;
 try {
   b = await openBrowser({ baseUrl: stack.webUrl, outDir: "proof/contato", name: "contato" });
-  const { text, go, shot, evaluate, viewport, waitFor } = b;
+  const { text, go, shot, evaluate, viewport, waitFor, send, press } = b;
   await viewport(1280, 800, false);
 
-  const openForm = () => go("/contato", hasText("Nova mensagem"));
+  const DIALOG = 'dialog[aria-label="Nova mensagem"]';
+  const isOpen = () => evaluate(`!!document.querySelector('${DIALOG}[open]')`);
+  const path = () => evaluate("location.pathname");
+  /** A real key press, like the shortcuts proof: C opens the sheet from any screen. */
+  const pressC = async () => {
+    for (const type of ["keyDown", "keyUp"]) {
+      await send("Input.dispatchKeyEvent", { type, key: "c", code: "KeyC", windowsVirtualKeyCode: 67, text: type === "keyDown" ? "c" : undefined });
+    }
+  };
+  const openForm = async () => {
+    await go("/posts", hasText("Caixa de entrada"));
+    await pressC();
+    await waitFor(`!!document.querySelector('${DIALOG}[open]')`);
+  };
   const fill = (id, value) =>
     evaluate(`(() => {
       const el = document.getElementById('${id}');
@@ -65,7 +78,7 @@ try {
   console.log("1. Formulário vazio");
   await openForm();
   check("título 'Nova mensagem'", (await text()).includes("Nova mensagem"));
-  check("link Contato no cabeçalho", (await text()).includes("Contato"));
+  check("o sheet abre sobre a caixa de entrada, sem trocar de página", (await path()) === "/posts");
   await shot("1-formulario");
 
   console.log("2. Enviar vazio mostra erros por campo e não chega ao servidor");
@@ -132,6 +145,128 @@ try {
   await openForm();
   check("sem rolagem horizontal", await b.noHScroll());
   await shot("6-formulario-celular");
+
+  console.log("7. O sheet abre em qualquer tela e fecha de três jeitos");
+  await viewport(1280, 800, false);
+  await go("/posts", hasText("Caixa de entrada"));
+  const slug = await evaluate(`document.querySelector('a[href^="/posts/"]').getAttribute('href').split('?')[0].split('/')[2]`);
+  const screens = [["Sobre", "/", "Trajetória"], ["um post", `/posts/${slug}`, "Caixa de entrada"], ["Projetos", "/projetos", "Projetos"], ["Contato", "/contato", "Vamos conversar?"]];
+  for (const [name, route, ready] of screens) {
+    await go(route, hasText(ready));
+    await pressC();
+    check(`${name}: C abre o sheet e a tela de trás fica onde está`, (await waitFor(`!!document.querySelector('${DIALOG}[open]')`)) && (await path()) === route);
+    await evaluate(`document.querySelector('${DIALOG} button[aria-label="Fechar"]').click()`);
+    check(`${name}: o botão X fecha`, await waitFor(`!document.querySelector('${DIALOG}[open]')`));
+  }
+  await go("/posts", hasText("Caixa de entrada"));
+  await pressC();
+  await waitFor(`!!document.querySelector('${DIALOG}[open]')`);
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x: 120, y: 120, button: "left", clickCount: 1 });
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: 120, y: 120, button: "left", clickCount: 1 });
+  check("um clique fora do sheet fecha", await waitFor(`!document.querySelector('${DIALOG}[open]')`));
+  await pressC();
+  await waitFor(`!!document.querySelector('${DIALOG}[open]')`);
+  await evaluate(`document.getElementById('subject').focus()`);
+  await press("Escape");
+  check("Esc fecha com o foco num campo do sheet", await waitFor(`!document.querySelector('${DIALOG}[open]')`) && (await path()) === "/posts");
+  await pressC();
+  await waitFor(`!!document.querySelector('${DIALOG}[open]')`);
+  await evaluate(`document.activeElement?.blur(); document.querySelector('${DIALOG} [aria-label="Fechar"]').blur()`);
+  await press("Escape");
+  check("Esc fecha também sem foco em campo nenhum", await waitFor(`!document.querySelector('${DIALOG}[open]')`));
+  check("depois de fechar, a página de trás responde (nada travado)", await evaluate(`(() => { const a = document.querySelector('a[href="/projetos"]'); return !!a && document.elementFromPoint(a.getBoundingClientRect().x + 4, a.getBoundingClientRect().y + 4) !== null; })()`));
+
+  console.log("8. Responder e a busca abrem o mesmo sheet");
+  await go(`/posts/${slug}`, hasText("Responder"));
+  await evaluate(`[...document.querySelectorAll('button')].find((x) => x.innerText.trim() === 'Responder').click()`);
+  check("Responder, no post, abre o sheet sem sair do post", (await waitFor(`!!document.querySelector('${DIALOG}[open]')`)) && (await path()) === `/posts/${slug}`);
+  await shot("7-sheet-sobre-o-post");
+  await press("Escape");
+  await waitFor(`!document.querySelector('${DIALOG}[open]')`);
+  await go("/posts", hasText("Caixa de entrada"));
+  await evaluate(`[...document.querySelectorAll('button')].find((x) => x.innerText.includes('Buscar em tudo')).click()`);
+  await sleep(500);
+  await b.insertText("zzzxqkw");
+  check("a busca sem resultado oferece sugerir o tema", await waitFor(`[...document.querySelectorAll('button')].some((x) => x.innerText.includes('Sugerir este tema ao autor'))`));
+  await evaluate(`[...document.querySelectorAll('button')].find((x) => x.innerText.includes('Sugerir este tema ao autor')).click()`);
+  check("Sugerir o tema abre o sheet com o assunto preenchido", (await waitFor(`!!document.querySelector('${DIALOG}[open]')`)) && (await evaluate(`document.getElementById('subject').value`)) === "Sugestão de tema: zzzxqkw");
+  await shot("8-sheet-com-assunto-sugerido");
+  await press("Escape");
+
+  console.log("10. O sheet é redimensionável (desktop)");
+  await viewport(1280, 800, false);
+  await go("/posts", hasText("Caixa de entrada"));
+  await evaluate("localStorage.removeItem('contact-size')");
+  await go("/posts", hasText("Caixa de entrada"));
+  await pressC();
+  await waitFor(`!!document.querySelector('${DIALOG}[open]')`);
+  const box = () => evaluate(`(() => { const r = document.querySelector('${DIALOG}').getBoundingClientRect(); const t = document.getElementById('body').getBoundingClientRect(); return JSON.stringify({ w: Math.round(r.width), h: Math.round(r.height), l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), th: Math.round(t.height) }); })()`).then(JSON.parse);
+  const handle = () => evaluate(`(() => { const r = document.querySelector('${DIALOG} [role=separator]').getBoundingClientRect(); return JSON.stringify({ x: r.left + 6, y: r.top + 6 }); })()`).then(JSON.parse);
+  const before = await box();
+  check("a janela abre com a largura padrão (560 px) e há uma alça para redimensionar", before.w === 560 && (await evaluate(`!!document.querySelector('${DIALOG} [role=separator][aria-label="Redimensionar a mensagem"]')`)));
+  const drag = async (dx, dy) => {
+    const h = await handle();
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: h.x, y: h.y });
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x: h.x, y: h.y, button: "left", clickCount: 1 });
+    for (const k of [0.25, 0.5, 0.75, 1]) {
+      await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: h.x + dx * k, y: h.y + dy * k, button: "left", buttons: 1 });
+    }
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: h.x + dx, y: h.y + dy, button: "left", clickCount: 1 });
+    await sleep(200);
+  };
+  await drag(-140, -90);
+  const bigger = await box();
+  check("arrastar a alça para cima e para a esquerda aumenta a janela (largura e altura)", Math.abs(bigger.w - (before.w + 140)) <= 2 && Math.abs(bigger.h - (before.h + 90)) <= 2);
+  check("o campo da mensagem cresce junto com a janela", bigger.th > before.th + 60);
+  check("a janela continua colada no canto de baixo à direita e dentro da tela", bigger.r === before.r && bigger.b === before.b && bigger.l >= 0 && bigger.t >= 0);
+  await shot("12-sheet-maior");
+  await drag(900, 700);
+  const small = await box();
+  check("encolher demais para no tamanho mínimo (420 × 400)", small.w === 420 && small.h >= 400 && small.h <= 402);
+  await drag(-2000, -2000);
+  const huge = await box();
+  check("crescer demais para antes de sair da tela", huge.l >= 0 && huge.t >= 0 && huge.r === before.r);
+  await shot("13-sheet-no-maximo");
+  await evaluate(`document.querySelector('${DIALOG} [role=separator]').focus()`);
+  const w0 = (await box()).w;
+  await press("ArrowRight");
+  check("pelo teclado, a seta para a direita encolhe 24 px", (await box()).w === w0 - 24);
+  await press("ArrowLeft");
+  check("e a seta para a esquerda cresce 24 px", (await box()).w === w0);
+  await press("Escape");
+  await waitFor(`!document.querySelector('${DIALOG}[open]')`);
+  await go("/posts", hasText("Caixa de entrada"));
+  await pressC();
+  await waitFor(`!!document.querySelector('${DIALOG}[open]')`);
+  check("o tamanho escolhido é lembrado na próxima visita", (await box()).w === w0);
+  await evaluate(`(() => { const el = document.querySelector('${DIALOG} [role=separator]'); el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); })()`);
+  await sleep(200);
+  const reset = await box();
+  check("duplo clique na alça restaura o tamanho padrão", reset.w === 560);
+  await press("Escape");
+  await viewport(390, 844, true);
+  await go("/posts", hasText("Caixa de entrada"));
+  await pressC();
+  await waitFor(`!!document.querySelector('${DIALOG}[open]')`);
+  check("no celular não há alça e o sheet ocupa a largura toda", await evaluate(`getComputedStyle(document.querySelector('${DIALOG} [role=separator]')).display === 'none' && Math.round(document.querySelector('${DIALOG}').getBoundingClientRect().width) === innerWidth`));
+  await shot("14-sheet-celular");
+  await press("Escape");
+  await viewport(1280, 800, false);
+
+  console.log("9. A rota Contato é uma tela própria");
+  await go("/contato", hasText("Vamos conversar?"));
+  check("é uma página própria: sem a caixa de entrada atrás e sem o sheet aberto", await evaluate(`!!document.querySelector('[data-testid=contact-page]') && !document.querySelector('section[aria-label="Lista de posts"]') && !document.querySelector('${DIALOG}[open]')`));
+  check("tem as quatro mídias sociais, com endereços reais e rel seguro", await evaluate(`(() => { const l = [...document.querySelectorAll('section[aria-label="Mídias sociais"] a')]; const ok = (n, rx) => l.some((a) => a.innerText.includes(n) && rx.test(a.href)); return l.length === 4 && ok('Instagram', /instagram\.com/) && ok('LinkedIn', /linkedin\.com/) && ok('GitHub', /github\.com/) && ok('Gmail', /^mailto:/) && l.filter((a) => a.target === '_blank').every((a) => /noopener/.test(a.rel)); })()`));
+  check("o texto antigo de janela sobre a caixa de entrada não existe mais", await evaluate(`!document.body.innerText.includes('Selecione um e-mail para ler')`));
+  await shot("9-pagina-contato");
+  await evaluate(`[...document.querySelectorAll('[data-testid=contact-page] button')].find((x) => x.innerText.trim() === 'Escrever mensagem').click()`);
+  check("“Escrever mensagem” abre o sheet sobre a própria página de Contato", (await waitFor(`!!document.querySelector('${DIALOG}[open]')`)) && (await path()) === "/contato");
+  await shot("10-contato-com-sheet");
+  await press("Escape");
+  await viewport(390, 844, true);
+  await go("/contato", hasText("Vamos conversar?"));
+  check("a página de Contato cabe no celular, sem rolagem horizontal", await b.noHScroll());
+  await shot("11-contato-celular");
 
   check("sem exceções no console", b.consoleErrors.length === 0);
 } finally {

@@ -83,7 +83,7 @@ try {
   await go("/", hasText("Oi, eu sou"));
   await settle(900);
   await shot("14-sobre");
-  await go("/contato", hasText("Nova mensagem"));
+  await go("/contato", hasText("Vamos conversar?"));
   await settle(900);
   await shot("05-contato");
   await go("/design/estados", hasText("Vazio, carregando"));

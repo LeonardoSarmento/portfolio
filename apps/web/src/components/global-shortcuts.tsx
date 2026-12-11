@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
 import { useAuthorAccess } from "@/lib/author";
+import { openContact, useContactSheet } from "@/lib/contact-sheet";
 import { SHORTCUT_GROUPS } from "@/lib/shortcuts";
 import { closeHelp, toggleHelp, useHelpOpen } from "@/lib/help-panel";
 import { toggleSidebar } from "@/lib/sidebar";
@@ -23,8 +24,9 @@ export function GlobalShortcuts() {
 
   // While the help panel is open the keys behind it stand down: the panel is modal, and a page
   // changing under it would leave it covering the new page.
-  const behind = !help;
-  useHotkey("C", () => void navigate({ to: "/contato" }), { enabled: behind, meta: { name: "Nova mensagem" } });
+  const contact = useContactSheet();
+  const behind = !help && !contact.open;
+  useHotkey("C", () => openContact(), { enabled: behind, meta: { name: "Nova mensagem" } });
   useHotkey(["G", "I"], () => void navigate({ to: "/posts", search: {} }), { enabled: behind, meta: { name: "Ir para a caixa de entrada" } });
   useHotkey(["G", "P"], () => void navigate({ to: "/projetos" }), { enabled: behind, meta: { name: "Ir para Projetos" } });
   useHotkey("B", toggleSidebar, { enabled: behind, meta: { name: "Recolher barra lateral" } });

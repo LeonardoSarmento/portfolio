@@ -9,6 +9,7 @@ import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import { CompanionBar } from "../components/companion-bar";
 import { SPLASH_HEAD_SCRIPT, WelcomeSplash } from "../components/welcome-splash";
 import { ContactQueueFlusher } from "../components/contact-queue-flusher";
+import { ContactSheetHost } from "../components/contact-sheet";
 import { MobileDrawer, MobileTopBar } from "../components/mobile-nav";
 import { AppSidebar } from "../components/sidebar";
 import { GlobalShortcuts } from "../components/global-shortcuts";
@@ -81,6 +82,7 @@ function RootDocument() {
         <WelcomeSplash />
         <GlobalShortcuts />
         <SearchPanel />
+        <ContactSheetHost />
         <ContactQueueFlusher />
         <ServiceWorkerRegister />
         <SessionExpiredSheet />
