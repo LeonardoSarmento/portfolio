@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { CheckboxIndicator, Checkbox as CheckboxPrimitive } from "@ui-sdk/react/checkbox";
+import { CheckboxGroup as CheckboxGroupPrimitive, CheckboxIndicator, Checkbox as CheckboxPrimitive } from "@ui-sdk/react/checkbox";
 import { cn } from "cn";
 import { CheckIcon } from "@phosphor-icons/react";
 
@@ -21,4 +21,10 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
   );
 }
 
-export { Checkbox };
+// A group keeps one list of checked values (ui-sdk): each Checkbox inside it supplies its `value`.
+// Name it with aria-labelledby or aria-label; it adds no markup of its own.
+function CheckboxGroup(props: React.ComponentProps<typeof CheckboxGroupPrimitive>) {
+  return <CheckboxGroupPrimitive data-slot="checkbox-group" {...props} />;
+}
+
+export { Checkbox, CheckboxGroup };

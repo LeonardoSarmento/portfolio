@@ -25,10 +25,14 @@ import { Toolbar, ToolbarButton, ToolbarSeparator } from "@ui-sdk/react/toolbar"
 import { cn } from "cn";
 import * as React from "react";
 
+import { applyEditorLink } from "../lib/editor-link";
 import { editorExtensions, survivesTheEditor } from "../lib/markdown-fidelity";
 import { restoreEntities } from "../lib/markdown-source";
+import { BubbleToolbar } from "./bubble-toolbar";
 import { Button } from "./button";
 import { Input } from "./input";
+import { PhoneToolbar } from "./phone-toolbar";
+import { SlashMenu } from "./slash-menu";
 
 type Mode = "visual" | "markdown" | "preview";
 
@@ -83,9 +87,6 @@ function loadText(editor: Editor, markdown: string) {
 
 const itemClass =
   "inline-flex size-7 items-center justify-center rounded-md text-foreground outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/30 data-[pressed]:bg-primary data-[pressed]:text-primary-foreground disabled:opacity-40 aria-disabled:opacity-40 [&_svg]:size-4";
-
-/** Only addresses a reader can safely follow: web, mail, or inside the site. */
-const safeLink = /^(https?:\/\/|mailto:|\/|#)/i;
 
 // A visual editor over Markdown, built from ui-sdk parts: the toolbar, its toggles, the block
 // selector and the link popover are ui-sdk components (named, keyboard-ready and visible to
@@ -253,8 +254,11 @@ export function RichTextEditor({
         <>
           {editor ? <FormattingToolbar editor={editor} design={design} /> : null}
           {beforeContent}
+          {editor ? <SlashMenu editor={editor} /> : null}
+          {editor && design ? <PhoneToolbar editor={editor} /> : null}
+          {editor && design ? <BubbleToolbar editor={editor} /> : null}
           {design ? (
-            <div className="mx-auto w-full max-w-[660px] px-5 pt-5 pb-16 md:px-0">
+            <div className="mx-auto w-full max-w-[660px] px-5 pt-5 pb-28 md:px-0 md:pb-16">
               <EditorContent editor={editor} />
             </div>
           ) : (
@@ -360,19 +364,9 @@ function FormattingToolbar({ editor, design = false }: { editor: Editor; design?
   };
 
   const applyLink = () => {
-    const address = href.trim();
-    if (!safeLink.test(address)) {
-      setLinkError("Use um endereço que comece com https://, mailto:, / ou #.");
-      return false;
-    }
-    // A link needs the text it wraps: with nothing selected and no link under the cursor,
-    // setLink would do nothing and say nothing.
-    if (editor.state.selection.empty && !editor.isActive("link")) {
-      setLinkError("Selecione o texto que vira o link.");
-      return false;
-    }
-    setLinkError(null);
-    run().extendMarkRange("link").setLink({ href: address }).run();
+    const error = applyEditorLink(editor, href.trim());
+    setLinkError(error);
+    if (error) {return false;}
     setLinkOpen(false);
     return true;
   };
@@ -382,7 +376,7 @@ function FormattingToolbar({ editor, design = false }: { editor: Editor; design?
       aria-label="Formatação do texto"
       className={
         design
-          ? "sticky top-0 z-[3] flex flex-wrap items-center gap-0.5 border-b border-line md:flex-nowrap md:overflow-x-auto bg-[rgba(10,10,10,0.78)] px-5 py-2 backdrop-blur-[14px] backdrop-saturate-[1.6] [scrollbar-width:none] [&>*]:shrink-0"
+          ? "sticky top-0 z-[3] flex flex-wrap items-center max-md:hidden gap-0.5 border-b border-line md:flex-nowrap md:overflow-x-auto bg-[rgba(10,10,10,0.78)] px-5 py-2 backdrop-blur-[14px] backdrop-saturate-[1.6] [scrollbar-width:none] [&>*]:shrink-0"
           : "flex flex-wrap items-center gap-1 rounded-md border bg-input/20 p-1"
       }
     >
@@ -494,6 +488,10 @@ function FormattingToolbar({ editor, design = false }: { editor: Editor; design?
       ) : null}
       {design ? (
         <>
+          <span className="flex-1" />
+          <span className="text-faint hidden items-center gap-1.5 text-xs md:flex">
+            Digite <kbd className="border-line-3 rounded-[5px] border border-b-2 bg-[#1f1f1f] px-1.5 text-[11px] font-semibold text-soft">/</kbd> no começo da linha para inserir blocos
+          </span>
         </>
       ) : null}
     </Toolbar>
