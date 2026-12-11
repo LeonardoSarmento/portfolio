@@ -11,6 +11,7 @@ import { cors } from "hono/cors";
 
 import { createContext } from "./context/create-context";
 import { ENV } from "./env.server";
+import { attachmentRoutes } from "./routes/attachments";
 import { createAuth } from "./services/auth";
 
 initLogger({
@@ -34,13 +35,15 @@ app.use(
   "/*",
   cors({
     origin: ENV.CORS_ORIGIN,
-    allowMethods: ["GET", "POST", "OPTIONS"],
+    allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
     credentials: true,
   }),
 );
 
 app.on(["POST", "GET"], "/api/auth/*", (c) => createAuth().handler(c.req.raw));
+
+app.route("/", attachmentRoutes);
 
 app.use(
   "/trpc/*",

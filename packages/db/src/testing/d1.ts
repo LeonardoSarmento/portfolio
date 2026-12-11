@@ -41,7 +41,28 @@ function createD1Shim(sqlite: DatabaseSync) {
     };
     return api;
   }
-  return { prepare, exec: async (sql: string) => sqlite.exec(sql) };
+  return {
+    prepare,
+    exec: async (sql: string) => sqlite.exec(sql),
+    /**
+     * D1 `batch`: in order, all or nothing. The transaction is opened here, on the in-memory
+     * SQLite, because the real binding rejects BEGIN/COMMIT (ADR 0033).
+     */
+    async batch(statements: Array<{ all(): Promise<unknown> }>) {
+      sqlite.exec("BEGIN");
+      try {
+        const results: Array<unknown> = [];
+        for (const statement of statements) {
+          results.push(await statement.all());
+        }
+        sqlite.exec("COMMIT");
+        return results;
+      } catch (error) {
+        sqlite.exec("ROLLBACK");
+        throw error;
+      }
+    },
+  };
 }
 
 /** Applies every generated migration, in folder-name order, like the Alchemy deploy does. */

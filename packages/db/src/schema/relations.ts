@@ -1,10 +1,12 @@
 import { defineRelations } from "drizzle-orm";
 
+import * as attachment from "./attachment";
 import * as auth from "./auth";
 import * as message from "./message";
 import * as post from "./post";
+import * as postVersion from "./post-version";
 
-const schema = { ...auth, ...message, ...post };
+const schema = { ...attachment, ...auth, ...message, ...post, ...postVersion };
 
 export const relations = {
   ...defineRelations(schema),

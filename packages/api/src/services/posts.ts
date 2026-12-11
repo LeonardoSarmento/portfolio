@@ -1,9 +1,12 @@
 import type { Database } from "@portfolio/db";
+import { attachment } from "@portfolio/db/schema/attachment";
 import { post } from "@portfolio/db/schema/post";
 import { and, eq, ne, sql } from "drizzle-orm";
 
 import { POSTS_SEARCH } from "../schemas/post";
-import type { PostCursor, PostInput, PostListInput } from "../schemas/post";
+import type { PostInput, PostListInput } from "../schemas/post";
+import { toPage } from "./paging";
+import { pruneVersions, slugFree, snapshotVersion } from "./post-versions";
 
 /** Length of the list preview, cut in SQL so list rows never carry whole bodies. */
 const EXCERPT_LENGTH = 200;
@@ -18,22 +21,15 @@ const listColumns = {
   updatedAt: true,
 } as const;
 
+/** Per list row: the cover's object key (null without one) and how many files it carries (cover and inline images not counted). */
+const attachmentExtras = {
+  coverKey: (t: { id: unknown }) =>
+    sql<string | null>`(select ${attachment.key} from ${attachment} where ${attachment.postId} = ${t.id} and ${attachment.kind} = 'cover')`.as("cover_key"),
+  attachmentCount: (t: { id: unknown }) =>
+    sql<number>`(select count(*) from ${attachment} where ${attachment.postId} = ${t.id} and ${attachment.kind} = 'file')`.as("attachment_count"),
+};
+
 export type PostSummary = Awaited<ReturnType<typeof listPublished>>["items"][number];
-
-type Page<T> = { items: Array<T>; nextCursor: PostCursor | null };
-
-/** Fetch one extra row to know whether another page exists, then drop it. */
-function toPage<T extends { id: string }>(
-  rows: Array<T>,
-  limit: number,
-  at: (row: T) => Date | null,
-): Page<T> {
-  const items = rows.slice(0, limit);
-  const last = items.at(-1);
-  const lastAt = last ? at(last) : null;
-  const hasMore = rows.length > limit && last !== undefined && lastAt !== null;
-  return { items, nextCursor: hasMore ? { at: lastAt.getTime(), id: last.id } : null };
-}
 
 /** Public: published posts, newest first, one capped page at a time. Drafts are filtered in SQL. */
 export async function listPublished(db: Database, { limit, cursor }: PostListInput) {
@@ -41,6 +37,7 @@ export async function listPublished(db: Database, { limit, cursor }: PostListInp
     columns: listColumns,
     extras: {
       excerpt: (t) => sql<string>`substr(${t.body}, 1, ${EXCERPT_LENGTH})`.as("excerpt"),
+      ...attachmentExtras,
     },
     where: {
       status: "published",
@@ -94,6 +91,7 @@ export async function listAll(db: Database, { limit, cursor }: PostListInput) {
     columns: listColumns,
     extras: {
       excerpt: (t) => sql<string>`substr(${t.body}, 1, ${EXCERPT_LENGTH})`.as("excerpt"),
+      ...attachmentExtras,
     },
     where: {
       ...(cursor && {
@@ -135,17 +133,17 @@ export async function updatePost(
   input: PostInput,
   now: Date = new Date(),
 ): Promise<UpdateResult> {
-  const rows = await db
-    .update(post)
-    .set({ ...input, updatedAt: now })
-    .where(
-      and(
-        eq(post.id, id),
-        sql`not exists (select 1 from ${post} where ${post.slug} = ${input.slug} and ${post.id} <> ${id})`,
-      ),
-    )
-    .returning({ id: post.id });
-  if (rows.length > 0) {
+  // One batch (ADR 0033): the previous state becomes a version only if this save changes the content and applies.
+  const [, updated] = await db.batch([
+    snapshotVersion(db, id, input),
+    db
+      .update(post)
+      .set({ ...input, updatedAt: now })
+      .where(and(eq(post.id, id), slugFree(input.slug, id)))
+      .returning({ id: post.id }),
+    pruneVersions(db, id),
+  ]);
+  if ((updated as Array<{ id: string }>).length > 0) {
     return { ok: true };
   }
   // Only to pick the message: nothing is written here.

@@ -10,6 +10,9 @@ export const db = Cloudflare.D1.Database("database", {
   migrations: "../../packages/db/src/migrations",
 });
 
+/** Post files and images, and covers (decision 11: R2). Dev uses the local R2 simulator: no credentials. */
+export const attachments = Cloudflare.R2.Bucket("attachments");
+
 /** `alchemy dev` stages (`dev_<user>`) log locally; only other stages ship logs to Axiom. */
 const isDevStage = (stage: string) => stage.startsWith("dev");
 
@@ -64,6 +67,7 @@ export const server = Cloudflare.Worker("server", {
   },
   env: {
     DB: db,
+    ATTACHMENTS: attachments,
     CORS_ORIGIN: Config.String("CORS_ORIGIN"),
     BETTER_AUTH_SECRET: Config.Redacted("BETTER_AUTH_SECRET"),
     BETTER_AUTH_URL: Cloudflare.Worker.URL,

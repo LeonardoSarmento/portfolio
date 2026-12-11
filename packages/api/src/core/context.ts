@@ -1,6 +1,8 @@
 import type { Session } from "@portfolio/auth";
 import type { Database } from "@portfolio/db";
 
+import type { ObjectStore } from "./storage";
+
 export type Context = {
   session: Session | null;
   db: Database;
@@ -8,4 +10,8 @@ export type Context = {
   clientHash: string;
   /** Whether this user is the site author (compares with AUTHOR_EMAIL). */
   isAuthor: (user: { email: string } | null | undefined) => boolean;
+  /** Object storage for attachments (R2 in the server, an in-memory fake in tests). */
+  storage: ObjectStore;
+  /** Absolute URL of an attachment served by the server, from its object key. */
+  attachmentUrl: (key: string) => string;
 };

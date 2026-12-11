@@ -1,3 +1,4 @@
+import { POST_VERSIONS_MAX } from "@portfolio/db/schema/post-version";
 import { z } from "zod";
 
 import { hasUnsafeChars, noUnsafe } from "./text";
@@ -91,6 +92,18 @@ export const postPublishInput = z.object({
     .refine((value) => Date.parse(value) <= Date.now() + 60_000, "A data não pode estar no futuro")
     .optional(),
 });
+/** Version history: the list pages at most as big as the store keeps per post. */
+export const POST_VERSIONS_PAGE = { default: 20, max: POST_VERSIONS_MAX } as const;
+
+export const postVersionsInput = z.object({
+  id: z.uuid(),
+  limit: z.number().int().min(1).max(POST_VERSIONS_PAGE.max).default(POST_VERSIONS_PAGE.default),
+  cursor: postCursor.optional(),
+});
+
+/** One version, always read through its post (a version id alone is not enough, RPC7). */
+export const postVersionRef = z.object({ postId: z.uuid(), id: z.uuid() });
+
 export const postSlug = z.object({ slug });
 export const postUpdateInput = postInput.extend({ id: z.uuid() });
 

@@ -4,6 +4,7 @@ import { isAuthor } from "@portfolio/auth";
 import type { Context as HonoContext } from "hono";
 
 import { ENV } from "../env.server";
+import { attachmentUrl } from "../services/attachment-url";
 import { createAuth } from "../services/auth";
 import { getDb } from "../services/db";
 
@@ -32,5 +33,7 @@ export async function createContext({ context }: CreateContextOptions): Promise<
     clientHash,
     session,
     isAuthor: (user) => isAuthor(user, ENV),
+    storage: ENV.ATTACHMENTS,
+    attachmentUrl,
   };
 }
