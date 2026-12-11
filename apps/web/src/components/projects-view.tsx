@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 
 import { MenuButton } from "@/components/mobile-nav";
 import { AmbientBackground } from "@/components/ambient";
-import { ICON, PathIcon } from "@/components/path-icon";
 import { projectsQueryOptions } from "@/lib/projects";
 
 const chip = (on: boolean) =>
@@ -58,9 +57,6 @@ export function ProjectsView({ children }: { children: ReactNode }) {
                     </div>
                     <div className="min-w-0 truncate font-semibold">Estudo de caso</div>
                     <div className="text-dim line-clamp-2 text-xs leading-normal [overflow-wrap:anywhere]">{project.summary}</div>
-                    <div className="text-dim mt-0.5 flex items-center gap-1.5 text-xs">
-                      <PathIcon d={ICON.clip} size={14} strokeWidth={2} />3 anexos
-                    </div>
                   </Link>
                 </li>
               );

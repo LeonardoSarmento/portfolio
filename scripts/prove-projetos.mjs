@@ -34,7 +34,7 @@ try {
     const list = await text();
     check("lista mostra os projetos importados", list.includes("Um DataTable") && list.includes("Vários jogos"));
     check("lista com 7 projetos", (await evaluate(`document.querySelectorAll('a[href^="/projetos/"]').length`)) >= 7);
-    check("cada projeto aparece como estudo de caso com anexos", list.includes("Estudo de caso") && list.includes("3 anexos"));
+    check("cada projeto aparece como estudo de caso, sem anexos inventados (projetos ainda não têm anexos reais)", list.includes("Estudo de caso") && !list.includes("3 anexos"));
     check("sem link javascript:", !(await evaluate(`!!document.querySelector('a[href^="javascript:"]')`)));
     if (mobile) {
       check("a leitura não aparece junto da lista", await evaluate(`document.querySelector('main').offsetParent === null`));

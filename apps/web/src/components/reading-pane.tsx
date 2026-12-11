@@ -13,6 +13,7 @@ import { saveProgress, toggleReadLater, useReadLater } from "@/lib/library";
 import { markRead } from "@/lib/read-state";
 import { readerVars, useReaderPrefs } from "@/lib/reader-prefs";
 import { useAuthorAccess } from "@/lib/author";
+import { openContact } from "@/lib/contact-sheet";
 import { setPreviewAsVisitor, usePreviewAsVisitor } from "@/lib/view-as";
 import { ABOUT } from "@/lib/about";
 import { AUTHOR_NAME, dayOf } from "@/lib/posts";
@@ -92,7 +93,7 @@ function ViewAs() {
   const seg = (on: boolean) => cn("relative h-[26px] w-[72px] rounded-[7px] text-xs", on ? "text-foreground" : "text-dim");
   return (
     <div role="group" aria-label="Ver como" className="bg-field-2 border-line-2 ml-1 flex flex-none items-center rounded-[9px] border p-0.5 whitespace-nowrap">
-      <span className="text-faint px-2 text-[11px]">Ver como</span>
+      <span className="text-faint px-2 text-[11px] max-2xl:sr-only">Ver como</span>
       <div className="relative flex">
         <span data-pill aria-hidden="true" className="bg-line absolute top-0 left-0 h-[26px] w-[72px] rounded-[7px] transition-transform duration-200 ease-[cubic-bezier(0.77,0,0.175,1)]" style={{ transform: `translateX(${author ? 72 : 0}px)` }} />
         <button type="button" onClick={() => setPreviewAsVisitor(true)} aria-pressed={!author} className={seg(!author)}>
@@ -144,8 +145,8 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
       {/* desktop toolbar */}
       <div className="border-line text-dim hidden items-center gap-1.5 border-b px-5 py-2 text-[13px] md:flex">
         <span className="flex min-w-0 flex-1 items-center gap-1.5">
-          <Link to="/posts" search={{}} className="hover:underline">Posts</Link>
-          <span aria-hidden="true">/</span>
+          <Link to="/posts" search={{}} className="shrink-0 hover:underline">Posts</Link>
+          <span aria-hidden="true" className="shrink-0">/</span>
           <span className="text-foreground truncate">{shortTitle(post.subject)}</span>
         </span>
         <button type="button" aria-label="Favoritar" aria-pressed={starred} onClick={() => toggleStar(post.slug)} className={iconButton}>
@@ -162,12 +163,12 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
         </button>
         {isAuthor ? (
           <Link to="/escrever/$id" params={{ id: post.id }} data-press className="border-line-3 text-foreground inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[13px] active:scale-[0.97]">
-            Editar<span className="text-dim text-[11px]">só autor</span>
+            Editar<span className="text-dim text-[11px] max-2xl:hidden">só autor</span>
           </Link>
         ) : null}
         <ViewAs />
-        <span aria-hidden="true" className="bg-line mx-1.5 h-5 w-px" />
-        <span className="flex-none text-xs whitespace-nowrap">J ↓ &nbsp; K ↑ &nbsp; Esc</span>
+        <span aria-hidden="true" className="bg-line mx-1.5 h-5 w-px max-2xl:hidden" />
+        <span className="flex-none text-xs whitespace-nowrap max-2xl:hidden">J ↓ &nbsp; K ↑ &nbsp; Esc</span>
       </div>
 
       {/* phone header: stays on top while the post scrolls, with the reading progress above it */}
@@ -228,7 +229,7 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
               <div className="font-semibold">{AUTHOR_NAME}</div>
               <div className="text-dim text-[13px]">{ABOUT.tagline ?? "[Uma linha sobre você]"}</div>
             </div>
-            <Link to="/contato" data-press className="bg-cta inline-flex h-10 items-center rounded-lg px-[18px] font-semibold text-white active:scale-[0.97]">Responder</Link>
+            <button type="button" onClick={() => openContact()} data-press className="bg-cta inline-flex h-10 items-center rounded-lg px-[18px] font-semibold text-white active:scale-[0.97]">Responder</button>
           </div>
         </article>
 
@@ -279,7 +280,7 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
         <button type="button" aria-label="Post anterior" disabled={!prev} onClick={() => go(prev)} className="border-line-3 flex size-12 flex-none items-center justify-center rounded-[10px] border disabled:opacity-40">
           <PathIcon d="M15 6l-6 6 6 6" size={20} strokeWidth={2} />
         </button>
-        <Link to="/contato" data-press className="bg-cta flex h-12 flex-1 items-center justify-center rounded-[10px] font-semibold text-white active:scale-[0.97]">Responder</Link>
+        <button type="button" onClick={() => openContact()} data-press className="bg-cta flex h-12 flex-1 items-center justify-center rounded-[10px] font-semibold text-white active:scale-[0.97]">Responder</button>
         <button type="button" aria-label="Próximo post" disabled={!next} onClick={() => go(next)} className="border-line-3 flex size-12 flex-none items-center justify-center rounded-[10px] border disabled:opacity-40">
           <PathIcon d="M9 6l6 6-6 6" size={20} strokeWidth={2} />
         </button>

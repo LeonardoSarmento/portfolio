@@ -27,12 +27,6 @@ export const Route = createFileRoute("/projetos/$slug")({
   component: ProjectPage,
 });
 
-const MOCK_ATTACHMENTS = [
-  { name: "tela-inicial.png", label: "[captura 1]" },
-  { name: "fluxo.png", label: "[captura 2]" },
-  { name: "Ver código · GitHub", label: "[link]" },
-] as const;
-
 function ProjectPage() {
   const { slug } = Route.useParams();
   const { ficha } = Route.useSearch();
@@ -98,18 +92,6 @@ function ProjectPage() {
         </div>
 
         <MarkdownBody variant="inbox">{project.body}</MarkdownBody>
-
-        <section aria-label="Anexos" className="border-line mt-7 border-t pt-[18px]">
-          <div className="text-dim mb-2.5 text-xs uppercase">3 anexos</div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {MOCK_ATTACHMENTS.map((a) => (
-              <div key={a.name} className="border-line bg-field overflow-hidden rounded-[10px] border">
-                <div className="bg-[#171717] flex h-24 items-center justify-center text-xs text-faint">{a.label}</div>
-                <div className="px-2.5 py-2 text-xs">{a.name}</div>
-              </div>
-            ))}
-          </div>
-        </section>
 
         {related.length > 0 ? (
           <section aria-label="Projetos relacionados" className="border-line mt-8 border-t pt-[18px]">
