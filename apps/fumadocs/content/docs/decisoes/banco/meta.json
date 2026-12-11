@@ -7,6 +7,7 @@
     "0032-migracoes-gerar-e-aplicar",
     "0033-escritas-atomicas-no-d1",
     "0034-acesso-a-dados",
-    "0035-ambientes-backup-e-recuperacao"
+    "0035-ambientes-backup-e-recuperacao",
+    "0039-anexos-no-r2-e-historico-de-versoes"
   ]
 }

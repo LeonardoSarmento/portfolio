@@ -4,7 +4,7 @@ description: "O que ainda precisa ser decidido, com a recomendação atual e o q
 icon: CircleHelp
 ---
 
-Cada item tem uma **recomendação** e o que ela destrava. Quando decidir, mova o item para um ADR e apague daqui. Os números não são reaproveitados: as lacunas (4, 10 e 17) são decisões já tomadas: [ADR 0036](/docs/decisoes/frontend/0036-editor-de-texto-rico) (editor) e [ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao) (cadastro e autor).
+Cada item tem uma **recomendação** e o que ela destrava. Quando decidir, mova o item para um ADR e apague daqui. Os números não são reaproveitados: as lacunas (4, 10, 11 e 17) são decisões já tomadas: [ADR 0036](/docs/decisoes/frontend/0036-editor-de-texto-rico) (editor) e [ADR 0020](/docs/decisoes/auth/0020-autor-unico-cadastro-e-recuperacao) (cadastro e autor) e [ADR 0039](/docs/decisoes/banco/0039-anexos-no-r2-e-historico-de-versoes) (anexos no R2).
 
 | # | Pergunta | Recomendação atual | Bloqueia |
 | --- | --- | --- | --- |
@@ -16,7 +16,6 @@ Cada item tem uma **recomendação** e o que ela destrava. Quando decidir, mova 
 | 7 | Contato por formulário com e-mail transacional, ou só um link de e-mail? | Formulário, com limite de envios e anti-spam | F1 |
 | 8 | Quais labels existem no lançamento? | Poucas (3 a 5), criadas a partir dos posts reais | Lista e filtros |
 | 9 | Segundo idioma (inglês) para avaliadores de fora do Brasil? | Preparar a estrutura, traduzir só o essencial | Textos fixos |
-| 11 | Onde guardar imagens e anexos? | R2 da Cloudflare | Editor, Projetos |
 | 12 | Onde hospedar esta documentação? O build do `apps/fumadocs` usa hoje o preset do Nitro para a Vercel | Como terceiro Worker no Alchemy (trocando o preset para Cloudflare), ou manter na Vercel | Compartilhar docs |
 | 13 | O que fazer com o deploy antigo da Vercel quando a v2 entrar na `main`? | Manter em endereço secundário por um período | Merge da `v2` |
 | 14 | Silhueta do avatar: bolha de chat do app ou quadrado do protótipo? | Ficar com a do pacote e redesenhar o SVG do protótipo | Alinhamento visual |
