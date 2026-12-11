@@ -76,7 +76,8 @@ export const server = Cloudflare.Worker("server", {
     ...observabilityBindings,
   },
   dev: {
-    port: 3000,
+    // Overridable so a second stack (the e2e proofs) can run beside a dev server without clashing on ports.
+    port: Number(process.env.SERVER_PORT ?? 3000),
   },
 });
 
@@ -101,7 +102,7 @@ export default Alchemy.Stack(
         VITE_SERVER_URL: serverWorker.url.as<string>(),
       },
       dev: {
-        port: 3001,
+        port: Number(process.env.WEB_PORT ?? 3001),
       },
     });
 

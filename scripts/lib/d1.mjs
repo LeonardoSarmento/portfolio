@@ -4,7 +4,9 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
-const D1_DIR = "packages/infra/.alchemy/local/d1/cloudflare-runtime-D1DatabaseObject";
+import { ALCHEMY_DIR } from "./proof-env.mjs";
+
+const D1_DIR = join(ALCHEMY_DIR, "local/d1/cloudflare-runtime-D1DatabaseObject");
 
 export function openD1() {
   const file = readdirSync(D1_DIR).find(

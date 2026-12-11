@@ -110,10 +110,11 @@ export async function openBrowser({ baseUrl, outDir, name, firstVisit = false, s
     dialog,
     /** Types text into whatever has focus, the way an input method would (reaches contenteditable). */
     insertText: (text) => send("Input.insertText", { text }),
-    /** A real key press (down and up), e.g. press("Enter"). */
+    /** A real key press (down and up), e.g. press("Enter"). Special keys carry their virtual key code, or Chrome ignores them (Esc on a dialog, for one). */
     async press(key, code = key) {
+      const KEYS = { Backspace: 8, Tab: 9, Enter: 13, Escape: 27, End: 35, Home: 36, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Delete: 46 };
       for (const type of ["keyDown", "keyUp"]) {
-        await send("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: key === "Enter" ? 13 : 0 });
+        await send("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: KEYS[key] ?? 0 });
       }
     },
     text: () => evaluate(`document.body.innerText`),

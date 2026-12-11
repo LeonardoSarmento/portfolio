@@ -45,6 +45,7 @@ lerna-debug.log*
 
 # Better-T-Stack
 .alchemy
+.alchemy-proof-*
 .vercel
 
 # Testing
