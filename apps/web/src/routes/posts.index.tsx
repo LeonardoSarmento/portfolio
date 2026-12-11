@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { EmptyReading } from "@/components/empty-reading";
 import { Inbox } from "@/components/inbox";
 import { parseVista } from "@/lib/library";
 import type { Vista } from "@/lib/library";
@@ -20,7 +21,7 @@ function Home() {
   const { labels, de, ate, vista } = Route.useSearch();
   return (
     <Inbox labels={labels} de={de} ate={ate} vista={vista}>
-      <p className="px-12 py-8 text-faint">Selecione um e-mail para ler.</p>
+      <EmptyReading kind="post" />
     </Inbox>
   );
 }

@@ -38,7 +38,7 @@ try {
   check("há dados para provar (um par de labels em comum e mais de um dia)", Boolean(pair) && days.length > 1);
 
   b = await openBrowser({ baseUrl: stack.webUrl, outDir: "proof/filtros", name: "filtros" });
-  const { go, shot, evaluate, viewport, noHScroll, text } = b;
+  const { go, shot, evaluate, viewport, noHScroll, text, waitFor } = b;
   const listed = () =>
     evaluate(`[...document.querySelectorAll('section[aria-label="Lista de posts"] a[href^="/posts/"]')].filter((a) => a.offsetParent).map((a) => a.getAttribute('href').replace('/posts/', '').split('?')[0]).sort()`);
   const same = (a, c) => JSON.stringify([...a].sort()) === JSON.stringify([...c].sort());
@@ -80,7 +80,13 @@ try {
   await go(`/posts?de=${from}&ate=${to}`, hasText("Caixa de entrada"));
   await sleep(500);
   check(`de=${from}&ate=${to} lista só os posts do período (pontas incluídas)`, same(await listed(), posts.filter(inRange).map((p) => p.slug)));
-  check("os campos De e Até mostram o período", await evaluate(`!!document.querySelector('[aria-label="De"]') && !!document.querySelector('[aria-label="Até"]')`));
+  check("o botão Período descreve o período em palavras (não são mais dois campos)", await evaluate(`(() => { const b = document.querySelector('button[aria-label="Período"]'); return !!b && /–/.test(b.innerText) && !document.querySelector('input[aria-label="De"]'); })()`));
+  console.log("Período: o popover, com atalhos e calendário");
+  await evaluate(`document.querySelector('button[aria-label="Período"]').click()`);
+  check("o popover abre com atalhos, calendário de intervalo e “Limpar período”", await waitFor(`!!document.querySelector('[aria-label="Atalhos de período"]') && document.querySelectorAll('[role=grid], table').length >= 1 && [...document.querySelectorAll('button')].some((x) => x.innerText.trim() === 'Limpar período')`));
+  await shot("2b-periodo-popover");
+  await evaluate(`[...document.querySelectorAll('button')].find((x) => x.innerText.trim() === 'Limpar período').click()`);
+  check("Limpar período tira de e ate da URL e lista tudo", await waitFor(`!location.search.includes('de=') && !location.search.includes('ate=')`) && same(await listed(), posts.map((p) => p.slug)));
   await shot("2-periodo-desktop");
   await go(`/posts?de=${to}&ate=${to}`, hasText("Caixa de entrada"));
   await sleep(500);
@@ -104,7 +110,7 @@ try {
   await sleep(700);
   check("a folha tem as labels como caixas de seleção", await evaluate(`document.querySelectorAll('dialog[open] input[type=checkbox], dialog[open] [role=checkbox]').length >= 2`));
   check("a folha explica que a seleção pede todas as labels", (await text()).includes("todas as labels"));
-  check("a folha tem o Período com De e Até", await evaluate(`!!document.querySelector('dialog[open] [aria-label="De"]') && !!document.querySelector('dialog[open] [aria-label="Até"]')`));
+  check("a folha tem o botão Período", await evaluate(`!!document.querySelector('dialog[open] button[aria-label="Período"]')`));
   await evaluate(`${sheet(la)}.click()`);
   await sleep(500);
   await evaluate(`${sheet(lc)}.click()`);
