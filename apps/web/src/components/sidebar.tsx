@@ -41,21 +41,21 @@ export function AppSidebar() {
   const vistaCount = { "nao-lidas": unreadCount, favoritos: triage.starredCount, "ler-depois": undefined } as const;
 
   const folders: Array<Folder> = [
-    { id: "posts", label: "Posts", icon: ICON.posts, to: "/", count: items.length },
+    { id: "posts", label: "Posts", icon: ICON.posts, to: "/posts", count: items.length },
     { id: "projetos", label: "Projetos", icon: ICON.projects, to: "/projetos", count: projects.data?.length },
-    { id: "sobre", label: "Sobre", icon: ICON.about, to: "/sobre" },
+    { id: "sobre", label: "Sobre", icon: ICON.about, to: "/" },
     { id: "contato", label: "Contato", icon: ICON.contact, to: "/contato" },
-    { id: "arquivo", label: "Arquivo", icon: ICON.archive, to: "/", count: MOCK_COUNTS.archive },
+    { id: "arquivo", label: "Arquivo", icon: ICON.archive, to: "/posts", count: MOCK_COUNTS.archive },
   ];
 
   // One folder is current, as in the design: Posts covers the list, a label filter and a post;
   // the archive is only simulated, so it never is. The router's own "active" cannot say this
   // (Posts and Arquivo share the inbox route).
   const current =
-    (pathname === "/" || pathname.startsWith("/posts")) && vista ? vista
-    : pathname === "/" || pathname.startsWith("/posts") ? "posts"
+    pathname.startsWith("/posts") && vista ? vista
+    : pathname.startsWith("/posts") ? "posts"
     : pathname.startsWith("/projetos") ? "projetos"
-    : pathname.startsWith("/sobre") ? "sobre"
+    : pathname === "/" || pathname.startsWith("/sobre") ? "sobre"
     : pathname.startsWith("/contato") ? "contato"
     : pathname.startsWith("/rascunhos") || pathname.startsWith("/escrever") ? "rascunhos"
     : pathname.startsWith("/mensagens") ? "mensagens"
@@ -71,7 +71,7 @@ export function AppSidebar() {
     <Link
       key={f.id}
       to={f.to}
-      search={f.to === "/" ? {} : undefined}
+      search={f.to === "/posts" ? {} : undefined}
       aria-label={f.label}
       aria-current={current === f.id ? "page" : undefined}
       data-tip={collapsed ? f.label : undefined}
@@ -93,7 +93,7 @@ export function AppSidebar() {
     <aside
       aria-label="Barra lateral"
       data-collapsed={collapsed}
-      className={`bg-side border-line text-foreground font-ui hidden h-svh flex-none flex-col overflow-y-auto border-r md:flex ${collapsed ? "w-16" : "w-68"}`}
+      className={`bg-side border-line text-foreground font-ui hidden h-full flex-none flex-col overflow-y-auto border-r md:flex ${collapsed ? "w-16" : "w-68"}`}
     >
       {collapsed ? (
         <div className="flex flex-col items-center gap-2 pt-3.5 pb-2.5">
@@ -182,7 +182,7 @@ export function AppSidebar() {
         {VISTAS.map((v) => (
           <Link
             key={v.id}
-            to="/"
+            to="/posts"
             search={{ vista: v.id }}
             aria-label={v.label}
             aria-current={current === v.id ? "page" : undefined}

@@ -38,7 +38,7 @@ export function AuthorRouteError(props: ErrorComponentProps) {
         <p className="text-muted-foreground mt-2 text-sm">
           Esta área é só para o autor do site. Você entrou com uma conta que não é a dele.
         </p>
-        <Link to="/" search={{}} className="mt-4 inline-block text-sm underline">
+        <Link to="/posts" search={{}} className="mt-4 inline-block text-sm underline">
           Voltar ao início
         </Link>
       </div>

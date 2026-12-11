@@ -26,7 +26,7 @@ try {
   const count = () => evaluate(`document.querySelectorAll('section[aria-label="Lista de posts"] [class~="md:hidden"] a[href^="/posts/"]').length`);
 
   await viewport(390, 844, true);
-  await go("/", hasText("Caixa de entrada"));
+  await go("/posts", hasText("Caixa de entrada"));
   await sleep(900);
   const before = await count();
   const row = await rowBox();
@@ -36,7 +36,7 @@ try {
   await end();
   await sleep(500);
   check("o gesto abre Favoritar e Arquivar", await evaluate(`[...document.querySelectorAll('button')].some((x) => x.innerText.trim() === 'Arquivar' && x.getBoundingClientRect().width === 88)`));
-  check("o gesto não abriu o post", (await evaluate(`location.pathname`)) === "/");
+  check("o gesto não abriu o post", (await evaluate(`location.pathname`)) === "/posts");
   await shot("41-deslizar");
 
   console.log("42 · arquivar com desfazer");
@@ -69,8 +69,8 @@ try {
   await sleep(600);
   await evaluate(`[...document.querySelectorAll('footer button')].find((x) => x.getAttribute('aria-label') === 'Arquivar').click()`);
   await sleep(800);
-  check("arquivar na leitura volta à lista sem o post", (await evaluate(`location.pathname`)) === "/" && !(await evaluate(`!!document.querySelector('section[aria-label="Lista de posts"] [class~="md:hidden"] a[href="/posts/wordle"]')`)));
-  await go("/", hasText("Caixa de entrada"));
+  check("arquivar na leitura volta à lista sem o post", (await evaluate(`location.pathname`)) === "/posts" && !(await evaluate(`!!document.querySelector('section[aria-label="Lista de posts"] [class~="md:hidden"] a[href="/posts/wordle"]')`)));
+  await go("/posts", hasText("Caixa de entrada"));
   await sleep(600);
 
   console.log("44 · sem conexão");

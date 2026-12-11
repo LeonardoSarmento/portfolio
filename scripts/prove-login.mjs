@@ -34,34 +34,37 @@ try {
 
   await viewport(1280, 800, false);
   console.log("Login abre em 'entrar', sem convite ao cadastro");
-  await go("/login", hasText("Sign In"));
+  await go("/login", hasText("Entre para escrever"));
   const login = await text();
-  check("mostra o formulário de entrada", login.includes("Sign In"));
-  check("não oferece 'Sign Up' nem 'Need an account'", !login.includes("Sign Up") && !login.includes("Need an account"));
+  check("mostra o formulário de entrada, em português", login.includes("Entre para escrever.") && login.includes("Esqueci a senha") && !login.includes("Sign In") && !login.includes("Welcome"));
+  check("a barra lateral não aparece na tela de entrada", !login.includes("Portfólio · inbox"));
+  check("não oferece 'Criar conta' (cadastro fechado)", !login.includes("Criar conta"));
   check("não mostra o campo de nome do cadastro", !(await evaluate(`!!document.querySelector('input[name=name]')`)));
   check("a URL continua /login (sem ?cadastro=false)", (await evaluate(`location.pathname + location.search`)) === "/login");
   await shot("1-login-sem-cadastro");
 
   console.log("Cadastro só aparece na janela de bootstrap (?cadastro)");
-  await go("/login?cadastro", hasText("Already have an account"));
-  check("com ?cadastro a tela abre no formulário de cadastro", (await text()).includes("Already have an account"));
-  check("o formulário de cadastro tem o campo de nome", await evaluate(`!!document.querySelector('input[name=name]')`));
+  await go("/login?cadastro", hasText("Criar conta"));
+  check("com ?cadastro aparecem as abas Entrar e Criar conta", (await text()).includes("Criar conta") && (await evaluate(`!!document.querySelector('[role=group][aria-label=Modo]')`)));
+  await evaluate(`[...document.querySelectorAll('button')].find((x) => x.innerText.trim() === 'Criar conta').click()`);
+  await sleep(400);
+  check("a aba Criar conta mostra o campo de nome", await evaluate(`!!document.querySelector('input[name=name]')`));
   await shot("2-login-bootstrap");
 
   console.log("Navegar entre /login e /login?cadastro sem recarregar a página");
-  await go("/login", hasText("Welcome Back"));
+  await go("/login", hasText("Entre para escrever"));
   await evaluate(`window.__marker = 1`);
   await evaluate(`(() => { history.pushState({}, '', '/login?cadastro'); window.dispatchEvent(new PopStateEvent('popstate')); })()`);
   await sleep(800);
-  check("trocou para o cadastro na mesma página", (await text()).includes("Create Account") && (await evaluate(`window.__marker === 1`)));
+  check("trocou para o cadastro na mesma página", (await evaluate(`!!document.querySelector('[role=group][aria-label=Modo]')`)) && (await evaluate(`window.__marker === 1`)));
   await evaluate(`(() => { history.pushState({}, '', '/login'); window.dispatchEvent(new PopStateEvent('popstate')); })()`);
   await sleep(800);
-  check("voltou para a entrada na mesma página", (await text()).includes("Welcome Back") && (await evaluate(`window.__marker === 1`)));
+  check("voltou para a entrada na mesma página, sem abas", !(await evaluate(`!!document.querySelector('[role=group][aria-label=Modo]')`)) && (await evaluate(`window.__marker === 1`)));
 
   console.log("Celular");
   await viewport(390, 844, true);
-  await go("/login", hasText("Sign In"));
-  check("login no celular sem 'Sign Up'", !(await text()).includes("Sign Up"));
+  await go("/login", hasText("Bem-vindo de volta"));
+  check("login no celular: título, formulário e sem cadastro", (await text()).includes("Entrar") && !(await text()).includes("Criar conta"));
   check("sem rolagem horizontal", await noHScroll());
   await shot("3-login-celular");
 

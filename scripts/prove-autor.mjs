@@ -53,7 +53,7 @@ try {
   await viewport(1280, 800, false);
 
   console.log("Sem sessão, as telas do autor mandam para o login");
-  await go("/escrever", hasText("Welcome Back"));
+  await go("/escrever", hasText("Esqueci a senha"));
   check("/escrever sem sessão redireciona para /login", (await evaluate(`location.pathname`)) === "/login");
   const anonymous = await fetch(`${stack.serverUrl}/trpc/post.adminList?batch=1&input=${encodeURIComponent(JSON.stringify({ 0: { limit: 50 } }))}`);
   check("a API do autor recusa quem não tem sessão (401)", anonymous.status === 401);
@@ -62,18 +62,18 @@ try {
   await fill("email", author.email);
   await fill("password", author.password);
   await evaluate(`document.querySelector('button[type=submit]').click()`);
-  check("depois de entrar, abre o painel", await waitText("Welcome Autor"));
+  check("depois de entrar, abre o painel", await waitText("Olá, Autor"));
   check("a barra lateral mostra 'Rascunhos' ao autor", (await text()).includes("Rascunhos"));
   await shot("1-painel-logado");
 
-  console.log("Meus posts");
+  console.log("Rascunhos");
   await clickText("Rascunhos");
   check("lista os posts existentes com o status", await waitText("Publicado"));
-  check("há o botão 'Novo post'", (await text()).includes("Novo post"));
+  check("há o botão 'Escrever post'", (await text()).includes("Escrever post"));
   await shot("2-meus-posts");
 
   console.log("Novo post: validação antes de salvar");
-  await clickText("Novo post");
+  await clickText("Escrever post");
   check("abre o editor", await waitFor(`!!document.getElementById('subject') && document.body.innerText.includes('Markdown')`));
   const before = posts().length;
   await evaluate(`document.querySelector('button[type=submit]').click()`);
@@ -110,9 +110,12 @@ try {
 
   console.log("Endereço repetido");
   await clickText("Rascunhos");
-  await waitText("Novo post");
-  await clickText("Novo post");
-  await waitFor(`!!document.getElementById('subject')`);
+  await waitText("Escrever post");
+  await clickText("Escrever post");
+  // The route swaps to a NEW editor: wait for it, or the text is typed into the old one and lost.
+  await waitFor(`location.pathname === "/escrever"`);
+  await waitFor(`!!document.getElementById("subject")`);
+  await sleep(300);
   const totalBefore = posts().length;
   await fill("subject", "Outro assunto");
   await fill("slug", "wordle");
@@ -206,7 +209,7 @@ try {
   console.log("Sair");
   await viewport(1280, 800, false);
   await b.clearCookies();
-  await go("/escrever", hasText("Welcome Back"));
+  await go("/escrever", hasText("Esqueci a senha"));
   check("sem a sessão, o editor não abre", (await evaluate(`location.pathname`)) === "/login");
 
   check("sem exceções no console", b.consoleErrors.length === 0);

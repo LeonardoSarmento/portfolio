@@ -17,6 +17,10 @@ export type Post = {
   date: string;
   labels: Array<string>;
   preview: string;
+  /** The cover's URL; null when the post has none (the list then draws the gradient). */
+  cover: string | null;
+  /** Files attached to the post (the cover and inline images are not counted). */
+  attachments: number;
 };
 
 type Trpc = TRPCOptionsProxy<AppRouter>;
@@ -41,7 +45,55 @@ export function dayOf(iso: string | null) {
   return iso ? new Date(iso).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }) : "";
 }
 
-type Row = { slug: string; subject: string; labels: Array<string>; publishedAt: string | null; excerpt: string };
+/**
+ * The list's filters, in the URL (ADR 0014). `labels` is a comma-separated list (AND: a post must have every
+ * one), `de` and `ate` are ISO days (yyyy-mm-dd, both ends included). Labels are lowercase with no commas
+ * (the server's label schema), so a comma is a safe separator.
+ */
+export type ListSearch = {
+  labels?: string;
+  de?: string;
+  ate?: string;
+  /**
+   * Input alias only: the old `?label=x` links (the reader's label chips still build it). parseListSearch
+   * merges it into `labels`, and the list never writes it. Kept in the type so those links still type-check.
+   */
+  label?: string;
+};
+
+/** The labels in a `labels` search value, in the order the URL gives them. */
+export const labelsOf = (labels?: string): Array<string> => (labels ? labels.split(",") : []);
+
+/** A yyyy-mm-dd that is a real calendar day. Anything else (typos, 31 de fevereiro) is ignored. */
+export function parseDay(value: unknown): string | undefined {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {return undefined;}
+  const [year, month, day] = value.split("-").map(Number) as [number, number, number];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const real = date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  return real ? value : undefined;
+}
+
+/**
+ * `labels=a,b` is canonical. The old `label=a` (links from before several labels, the reader's chips) is still
+ * read, and merged in, so those links keep filtering.
+ */
+export function parseListSearch(s: Record<string, unknown>): ListSearch {
+  const names = [s.labels, s.label]
+    .flatMap((v) => (typeof v === "string" ? v.split(",") : []))
+    .map((name) => name.trim().toLowerCase())
+    .filter((name, i, all) => name !== "" && all.indexOf(name) === i);
+  return { labels: names.length > 0 ? names.join(",") : undefined, de: parseDay(s.de), ate: parseDay(s.ate) };
+}
+
+type Row = {
+  slug: string;
+  subject: string;
+  labels: Array<string>;
+  publishedAt: string | null;
+  excerpt: string;
+  cover: string | null;
+  attachmentCount: number;
+};
 
 function toPost(row: Row): Post {
   return {
@@ -52,6 +104,8 @@ function toPost(row: Row): Post {
     date: dayOf(row.publishedAt),
     labels: row.labels,
     preview: previewOf(row.excerpt),
+    cover: row.cover,
+    attachments: row.attachmentCount,
   };
 }
 

@@ -22,7 +22,7 @@ try {
 
     if (mobile) {
       console.log("Celular: o cabeçalho leva a Projetos");
-      await go("/", hasText("Olá, mundo"));
+      await go("/posts", hasText("Olá, mundo"));
       check(
         "link Projetos na barra inferior",
         await evaluate(`!!document.querySelector('nav[aria-label="Navegação inferior"] a[href="/projetos"]')`),

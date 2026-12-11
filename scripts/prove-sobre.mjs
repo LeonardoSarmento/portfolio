@@ -21,7 +21,7 @@ try {
   check("o HTML do servidor já traz o título", html.includes("Oi, eu sou o Leonardo"));
 
   await viewport(1280, 800, false);
-  await go("/sobre", hasText("Oi, eu sou o Leonardo"));
+  await go("/", hasText("Oi, eu sou o Leonardo"));
   await sleep(700); // let the entrance finish before capturing
   const page = await text();
   check("título, disponibilidade e seções", page.includes("Oi, eu sou o Leonardo") && page.includes("Disponível para") && page.includes("No que trabalho") && page.includes("Ferramentas") && page.includes("Trajetória") && page.includes("Vamos conversar?"));
@@ -37,7 +37,7 @@ try {
   check("os contatos levam aos endereços reais, com rel seguro", await evaluate(`(() => { const a = (t) => [...document.querySelectorAll('footer a')].find((x) => x.textContent.includes(t)); return a('GitHub')?.href === 'https://github.com/LeonardoSarmento' && a('LinkedIn')?.href === 'https://linkedin.com/in/leonardo-araujo-sarmento' && a('Instagram')?.href === 'https://instagram.com/leonardo.a.sarmento' && a('Gmail')?.href.startsWith('mailto:') && a('GitHub').rel.includes('noopener'); })()`));
   check("o avatar grande (112 px) está na página", await evaluate(`[...document.querySelectorAll('main article div')].some((d) => d.getBoundingClientRect().width === 112 && d.getBoundingClientRect().height === 112 && d.childElementCount > 0)`));
   check("a assinatura está presente", page.includes("Leonardo Sarmento"));
-  check("o título da página é Sobre", (await evaluate(`document.title`)) === "Sobre");
+  check("o título da página é o da página inicial", (await evaluate(`document.title`)) === "Leonardo Sarmento · Desenvolvedor de Software");
   await shot("1-sobre-desktop");
   // The whole page, tall enough to show every block (the critique compares this one).
   await viewport(1360, 2500, false);
@@ -46,28 +46,28 @@ try {
   await viewport(1280, 800, false);
 
   console.log("Navegação");
-  check("o cabeçalho e a lateral têm o link Sobre", (await evaluate(`[...document.querySelectorAll('a[href="/sobre"]')].length`)) >= 2);
+  check("a lateral tem a pasta Sobre, apontando para a página inicial (/) e ativa", (await evaluate(`[...document.querySelectorAll('a[href="/"][aria-label="Sobre"]')].some((a) => a.getAttribute("aria-current") === "page")`)));
   await evaluate(`[...document.querySelectorAll('main a')].find((a) => a.textContent.trim() === 'Responder').click()`);
   await sleep(1200);
   check("Responder leva ao formulário de contato", (await evaluate(`location.pathname`)) === "/contato");
-  await go("/", hasText("Wordle"));
-  await evaluate(`document.querySelector('nav a[href="/sobre"]').click()`);
+  await go("/posts", hasText("Wordle"));
+  await evaluate(`document.querySelector('nav a[href="/"]').click()`);
   await sleep(1200);
-  check("o link Sobre da lateral abre a página", (await evaluate(`location.pathname`)) === "/sobre");
+  check("o link Sobre da lateral abre a página", (await evaluate(`location.pathname`)) === "/");
 
   console.log("Movimento");
-  await go("/sobre", hasText("Oi, eu sou o Leonardo"));
+  await go("/", hasText("Oi, eu sou o Leonardo"));
   check("só a entrada escalonada anima (animation-name definido)", await evaluate(`getComputedStyle(document.querySelector('article > *:nth-child(2)')).animationName !== 'none'`));
 
   console.log("Celular");
   await viewport(390, 844, true);
-  await go("/sobre", hasText("Oi, eu sou o Leonardo"));
+  await go("/", hasText("Oi, eu sou o Leonardo"));
   await sleep(700);
   check("sem rolagem horizontal", await noHScroll());
   check("nenhum texto cortado à direita", await textFits());
   await shot("2-sobre-celular");
   await viewport(320, 640, true);
-  await go("/sobre", hasText("Oi, eu sou o Leonardo"));
+  await go("/", hasText("Oi, eu sou o Leonardo"));
   await sleep(700);
   check("sem rolagem horizontal a 320 px", await noHScroll());
   check("nenhum texto cortado a 320 px", await textFits());

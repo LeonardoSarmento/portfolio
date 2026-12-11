@@ -8,7 +8,7 @@ import { MarkdownBody } from "@/components/markdown";
 import { ICON, PathIcon } from "@/components/path-icon";
 import { authClient } from "@/lib/auth-client";
 import { longDay } from "@/lib/dates";
-import { mockAttachments, mockCoverText } from "@/lib/mock";
+import { formatSize, usePublicAttachments } from "@/lib/attachments";
 import { archive, toggleStar, unarchive, useTriage } from "@/lib/list-state";
 import { saveProgress, toggleReadLater, useReadLater } from "@/lib/library";
 import { markRead } from "@/lib/read-state";
@@ -16,8 +16,9 @@ import { readerVars, useReaderPrefs } from "@/lib/reader-prefs";
 import { setViewAsAuthor, useViewAsAuthor } from "@/lib/view-as";
 import { ABOUT } from "@/lib/about";
 import { AUTHOR_NAME, dayOf } from "@/lib/posts";
+import { cn } from "@/lib/utils";
 
-type Full = { id: string; slug: string; subject: string; body: string; labels: Array<string>; publishedAt: string | null };
+type Full = { id: string; slug: string; subject: string; body: string; labels: Array<string>; publishedAt: string | null; cover: string | null };
 
 const iconButton =
   "text-soft flex size-9 items-center justify-center rounded-lg hover:[@media(hover:hover)]:bg-selected active:scale-[0.97]";
@@ -86,7 +87,7 @@ function ProgressBar({ scope, reset, post }: { scope: React.RefObject<HTMLElemen
 /** The "Ver como" switch (Visitante / Autor): a 200 ms pill slides between two 72 px segments. */
 function ViewAs() {
   const author = useViewAsAuthor();
-  const seg = (on: boolean) => `relative h-[26px] w-[72px] rounded-[7px] text-xs ${on ? "text-foreground" : "text-dim"}`;
+  const seg = (on: boolean) => cn("relative h-[26px] w-[72px] rounded-[7px] text-xs", on ? "text-foreground" : "text-dim");
   return (
     <div role="group" aria-label="Ver como" className="bg-field-2 border-line-2 ml-1 flex flex-none items-center rounded-[9px] border p-0.5 whitespace-nowrap">
       <span className="text-faint px-2 text-[11px]">Ver como</span>
@@ -103,7 +104,7 @@ function ViewAs() {
   );
 }
 
-export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; prev?: string; next?: string; onAttachment: (name: string) => void }) {
+export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; prev?: string; next?: string; onAttachment: (id: string) => void }) {
   const navigate = useNavigate();
   const { data: session } = authClient.useSession();
   const viewAsAuthor = useViewAsAuthor();
@@ -114,12 +115,14 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
   const archiveThis = () => {
     archive(post.slug);
     toast.success("Post arquivado", { action: { label: "Desfazer", onAction: () => unarchive(post.slug) } });
-    void navigate({ to: "/", search: {} });
+    void navigate({ to: "/posts", search: {} });
   };
   const day = dayOf(post.publishedAt);
   const outline = outlineOf(post.body).filter((i) => i.depth === 2);
   const active = useActiveHeading(outline.map((i) => i.id));
-  const attachments = mockAttachments(post.slug);
+  // The cover is not an attachment to list: it has its own figure above the text.
+  const attachmentsQuery = usePublicAttachments(post.slug);
+  const attachments = (attachmentsQuery.data ?? []).filter((a) => a.kind !== "cover");
   const prefs = useReaderPrefs();
 
   const root = useRef<HTMLDivElement>(null);
@@ -141,7 +144,7 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
       {/* desktop toolbar */}
       <div className="border-line text-dim hidden items-center gap-1.5 border-b px-5 py-2 text-[13px] md:flex">
         <span className="flex min-w-0 flex-1 items-center gap-1.5">
-          <Link to="/" search={{}} className="hover:underline">Posts</Link>
+          <Link to="/posts" search={{}} className="hover:underline">Posts</Link>
           <span aria-hidden="true">/</span>
           <span className="text-foreground truncate">{shortTitle(post.subject)}</span>
         </span>
@@ -171,7 +174,7 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
       <div className="bg-background sticky top-0 z-10 md:hidden">
       <ProgressBar scope={root} reset={post.slug} post={post} />
       <header className="border-line flex items-center gap-1 border-b px-2 py-2.5">
-        <Link to="/" search={{}} aria-label="Voltar para a caixa de entrada" className="flex size-11 items-center justify-center">
+        <Link to="/posts" search={{}} aria-label="Voltar para a caixa de entrada" className="flex size-11 items-center justify-center">
           <PathIcon d="M15 5l-7 7 7 7" size={22} strokeWidth={2} />
         </Link>
         <Link to="." search={(prev) => ({ label: prev.label, painel: "sumario" })} aria-label="Abrir o sumário" className="text-soft flex min-h-11 min-w-0 flex-1 items-center truncate px-2 text-[13px]">
@@ -179,6 +182,9 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
         </Link>
         <Link to="." search={(prev) => ({ label: prev.label, painel: "texto" })} aria-label="Ajustar texto" className="flex size-11 items-center justify-center text-[15px] font-semibold">
           Aa
+        </Link>
+        <Link to="." search={(prev) => ({ label: prev.label, painel: "compartilhar" })} aria-label="Compartilhar" className="flex size-11 items-center justify-center">
+          <PathIcon d="M12 16V4M7 9l5-5 5 5M5 14v5h14v-5" size={20} />
         </Link>
         <Link to="." search={(prev) => ({ label: prev.label, acoes: true })} aria-label="Mais ações" className="flex size-11 items-center justify-center">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg>
@@ -188,14 +194,13 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
 
       <div className="flex items-start gap-10 px-[18px] py-5 md:px-10 md:pt-6 md:pb-10">
         <article className="min-w-0 max-w-[700px] flex-1">
-          {/* cover (simulated) */}
-          <figure className="mb-7 hidden md:block">
-            <div className="border-line relative aspect-[700/190] overflow-hidden rounded-[14px] border bg-[linear-gradient(135deg,#14532d_0%,#0a2e18_45%,#0a0a0a_100%)]">
-              <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] bg-[length:32px_32px]" />
-              <div className="font-display absolute bottom-5 left-6 text-[44px] leading-none font-extrabold text-white/90">{mockCoverText(post.subject)}</div>
-            </div>
-            <figcaption className="text-dim mt-2 text-xs">Capa do post · 16:6 · enviada no editor</figcaption>
-          </figure>
+          {/* cover: the one the author sent in the editor; no cover, no figure (also on the phone) */}
+          {post.cover ? (
+            <figure className="mb-7 hidden md:block">
+              <img src={post.cover} alt={`Capa de ${post.subject}`} className="border-line aspect-[16/6] w-full rounded-[14px] border object-cover" />
+              <figcaption className="text-dim mt-2 text-xs">Capa do post · 16:6</figcaption>
+            </figure>
+          ) : null}
 
           <h1 className="font-display m-0 mb-4 text-2xl leading-tight font-extrabold tracking-tight text-balance md:text-[32px] md:leading-[1.15]">{post.subject}</h1>
           <div className="border-line mb-5 flex items-center gap-3 md:mb-7 md:border-b md:pb-5">
@@ -203,12 +208,12 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
             <div className="min-w-0 flex-1">
               <div className="font-semibold">{AUTHOR_NAME}</div>
               <div className="text-dim text-xs tabular-nums">
-                para: você · {longDay(day)} <span className="hidden md:inline" data-testid="reading-time">· {readingMinutes(post.body)} min de leitura</span>
+                para: você · {longDay(day)} <span data-testid="reading-time">· {readingMinutes(post.body)} min de leitura</span>
               </div>
             </div>
             <span className="hidden gap-1.5 md:flex">
               {post.labels.slice(0, 3).map((l) => (
-                <Link key={l} to="/" search={{ label: l }} className={chip}>{l}</Link>
+                <Link key={l} to="/posts" search={{ label: l }} className={chip}>{l}</Link>
               ))}
             </span>
           </div>
@@ -233,25 +238,38 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
               <div className="text-faint mb-2.5 text-[11px] tracking-[0.06em] uppercase">Neste e-mail</div>
               <div className="border-line flex flex-col gap-0.5 border-l">
                 {outline.map((item) => (
-                  <a key={item.id} href={`#${item.id}`} aria-current={active === item.id ? "location" : undefined} className={`-ml-px px-3 py-[5px] ${active === item.id ? "border-l-signal text-foreground border-l-2" : "text-dim"}`}>
+                  <a key={item.id} href={`#${item.id}`} aria-current={active === item.id ? "location" : undefined} className={cn("-ml-px px-3 py-[5px]", active === item.id ? "border-l-signal text-foreground border-l-2" : "text-dim")}>
                     {item.text}
                   </a>
                 ))}
               </div>
             </>
           ) : null}
-          {attachments.length > 0 ? (
+          {attachmentsQuery.isPending || attachmentsQuery.isError || attachments.length > 0 ? (
             <>
               <div className="text-faint mt-[22px] mb-2 text-[11px] tracking-[0.06em] uppercase">Anexos</div>
-              <div className="flex flex-col gap-1.5">
-                {attachments.map((a) => (
-                  <button key={a.name} type="button" onClick={() => onAttachment(a.name)} className="border-line text-foreground flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs">
-                    <span className="flex-1 truncate">{a.name}</span>
-                    <span className="text-dim">{a.size}</span>
-                  </button>
-                ))}
-              </div>
+              {attachmentsQuery.isPending ? (
+                <div className="flex flex-col gap-1.5" role="status" aria-label="Carregando os anexos">
+                  <div className="bg-field-2 h-9 animate-pulse rounded-lg" />
+                  <div className="bg-field-2 h-9 animate-pulse rounded-lg" />
+                </div>
+              ) : attachmentsQuery.isError ? (
+                <button type="button" onClick={() => void attachmentsQuery.refetch()} className="text-dim border-line rounded-lg border px-2.5 py-2 text-left text-xs">
+                  Não foi possível carregar os anexos. Tentar de novo
+                </button>
+              ) : (
+                <div className="flex flex-col gap-1.5">
+                  {attachments.map((a) => (
+                    <button key={a.id} type="button" onClick={() => onAttachment(a.id)} className="border-line text-foreground flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs">
+                      <span className="flex-1 truncate" title={a.name}>{a.name}</span>
+                      <span className="text-dim flex-none">{formatSize(a.size)}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </>
+          ) : attachmentsQuery.data ? (
+            <p className="text-dim mt-[22px] m-0 text-xs">Sem anexos neste post.</p>
           ) : null}
         </aside>
       </div>

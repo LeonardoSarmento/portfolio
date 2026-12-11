@@ -1,11 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { AboutView } from "@/components/about-view";
-import { projectsQueryOptions } from "@/lib/projects";
-
+// The About moved to the front page; old links to /sobre keep working.
 export const Route = createFileRoute("/sobre")({
-  head: () => ({ meta: [{ title: "Sobre" }] }),
-  // The featured works are on the page: loaded with it, so the server's HTML already has them.
-  loader: ({ context }) => context.queryClient.ensureQueryData(projectsQueryOptions),
-  component: AboutView,
+  beforeLoad: () => {
+    throw redirect({ to: "/", statusCode: 301 });
+  },
 });

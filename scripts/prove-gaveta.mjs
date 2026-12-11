@@ -25,7 +25,7 @@ try {
 
   console.log("Celular");
   await viewport(390, 844, true);
-  await go("/", hasText("Wordle"));
+  await go("/posts", hasText("Wordle"));
   check("o botão de menu aparece", await visible('button[aria-label="Abrir menu"]'));
   check("a barra lateral de desktop some no celular", !(await visible('aside[aria-label="Barra lateral"]')));
   check("a barra inferior tem as quatro pastas", await evaluate(`[...document.querySelectorAll('nav[aria-label="Navegação inferior"] a')].map((a) => a.innerText.trim()).join() === 'Posts,Projetos,Sobre,Contato'`));
@@ -50,7 +50,7 @@ try {
   console.log("Fechar");
   await esc();
   check("Esc fecha a gaveta", !(await drawerOpen()));
-  check("e continua na mesma página", (await path()) === "/");
+  check("e continua na mesma página", (await path()) === "/posts");
   await evaluate(`document.querySelector('button[aria-label="Abrir menu"]').click()`);
   await sleep(500);
   await evaluate(`document.querySelector('button[aria-label="Fechar menu"]').click()`);
@@ -62,7 +62,7 @@ try {
   await sleep(500);
   await evaluate(`[...document.querySelectorAll('dialog[aria-label=Menu] a')].find((a) => a.innerText.trim() === 'Sobre').click()`);
   await sleep(1200);
-  check("um link leva à página", (await path()) === "/sobre");
+  check("um link leva à página", (await path()) === "/");
   check("e a gaveta fecha sozinha, sem cobrir a nova página", !(await drawerOpen()));
   check("a página Sobre traz o próprio botão de menu", await visible('button[aria-label="Abrir menu"]'));
   await shot("3-sobre-com-barra-inferior");
@@ -72,7 +72,7 @@ try {
   await sleep(500);
   await evaluate(`[...document.querySelectorAll('dialog[aria-label=Menu] a')].find((a) => a.innerText.trim() === 'Sobre').click()`);
   await sleep(900);
-  check("tocar na pasta onde já está também fecha a gaveta", (await path()) === "/sobre" && !(await drawerOpen()));
+  check("tocar na pasta onde já está também fecha a gaveta", (await path()) === "/" && !(await drawerOpen()));
 
   console.log("Crescer a tela com a gaveta aberta");
   await evaluate(`document.querySelector('button[aria-label="Abrir menu"]').click()`);
@@ -83,7 +83,7 @@ try {
   check("passar do breakpoint fecha a gaveta (a página não fica inerte)", !(await drawerOpen()));
   check("e a página responde a cliques", await evaluate(`(() => { const a = document.querySelector('a[href="/projetos"]'); a.click(); return true; })()`) && (await sleep(1000), (await path()) === "/projetos"));
   await viewport(390, 844, true);
-  await go("/sobre", hasText("Oi, eu sou o Leonardo"));
+  await go("/", hasText("Oi, eu sou o Leonardo"));
 
   console.log("Buscar pela gaveta");
   await evaluate(`document.querySelector('button[aria-label="Abrir menu"]').click()`);
@@ -94,7 +94,7 @@ try {
   await esc();
 
   console.log("Barra inferior");
-  await go("/", hasText("Caixa de entrada"));
+  await go("/posts", hasText("Caixa de entrada"));
   await evaluate(`[...document.querySelectorAll('nav[aria-label="Navegação inferior"] a')].find((a) => a.innerText.trim() === 'Contato').click()`);
   await sleep(1200);
   check("a barra inferior navega", (await path()) === "/contato");
@@ -103,7 +103,7 @@ try {
 
   console.log("320 px");
   await viewport(320, 640, true);
-  await go("/", hasText("Wordle"));
+  await go("/posts", hasText("Wordle"));
   check("sem rolagem horizontal a 320 px", await noHScroll());
   check("nenhum texto cortado a 320 px", await textFits());
   await evaluate(`document.querySelector('button[aria-label="Abrir menu"]').click()`);
@@ -114,7 +114,7 @@ try {
 
   console.log("Desktop continua igual");
   await viewport(1280, 800, false);
-  await go("/", hasText("Wordle"));
+  await go("/posts", hasText("Wordle"));
   check("sem botão de menu nem barra inferior no desktop", !(await visible('button[aria-label="Abrir menu"]')) && !(await visible('nav[aria-label="Navegação inferior"]')));
   check("a barra lateral volta", await visible('aside[aria-label="Barra lateral"]'));
   await shot("6-desktop");

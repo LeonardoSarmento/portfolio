@@ -95,7 +95,7 @@ export function NotFoundState({ title, hint }: { title: string; hint?: string })
       <h1 className="font-display m-0 mb-1.5 text-lg font-extrabold">{title}</h1>
       <p className="text-dim m-0 mb-5 leading-relaxed">{hint ?? "O endereço pode ter mudado. Volte para a caixa de entrada ou busque pelo assunto."}</p>
       <div className="flex flex-wrap justify-center gap-2.5">
-        <Link to="/" search={{}} className={btnPrimary}>Caixa de entrada</Link>
+        <Link to="/posts" search={{}} className={btnPrimary}>Caixa de entrada</Link>
         <button type="button" onClick={() => void import("@/lib/search-panel").then((m) => m.openSearch())} className={btnGhost}>
           Buscar <kbd className="border-line-3 rounded-sm border px-1.5 text-[11px]">Ctrl K</kbd>
         </button>

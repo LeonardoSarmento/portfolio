@@ -2,13 +2,17 @@ import { toast } from "@portfolio/ui/components/toast";
 import { outlineOf, readingMinutes } from "@portfolio/ui/lib/markdown-outline";
 import { Link, useNavigate } from "@tanstack/react-router";
 
+import { Checkbox, CheckboxGroup } from "@portfolio/ui/components/checkbox";
+
 import { BottomSheet } from "@/components/bottom-sheet";
 import { PathIcon } from "@/components/path-icon";
+import { PeriodFilter } from "@/components/period-filter";
 import { toggleReadLater, useReadLater } from "@/lib/library";
 import { archive, toggleStar, unarchive, useTriage } from "@/lib/list-state";
 import { longDay } from "@/lib/dates";
-import { mockAttachments } from "@/lib/mock";
+import { usePublicAttachments } from "@/lib/attachments";
 import { dayOf } from "@/lib/posts";
+import { cn } from "@/lib/utils";
 
 const act = "flex min-h-[52px] items-center gap-3.5 px-1 text-[15px] text-foreground";
 const squareLabel = "text-soft flex flex-col items-center gap-1.5 text-xs";
@@ -21,7 +25,8 @@ export function ActionsSheet({ open, onClose, post, onAttachments, onPanel }: { 
   const navigate = useNavigate();
   const starred = useTriage().isStarred(post.slug);
   const readLater = useReadLater().has(post.slug);
-  const attachments = mockAttachments(post.slug).length;
+  // The post's real attachments (the cover is not one the reader opens).
+  const attachments = (usePublicAttachments(post.slug).data ?? []).filter((a) => a.kind !== "cover").length;
   const sections = outlineOf(post.body).filter((i) => i.depth === 2);
   const label = post.labels[0];
   const copy = async () => {
@@ -52,7 +57,7 @@ export function ActionsSheet({ open, onClose, post, onAttachments, onPanel }: { 
         <button type="button" onClick={() => toggleStar(post.slug)} aria-pressed={starred} className={squareLabel}>
           <span className={square}><PathIcon d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z" size={22} fill={starred ? "currentColor" : "none"} className={starred ? "text-signal" : ""} /></span>Favoritar
         </button>
-        <button type="button" onClick={() => { archive(post.slug); toast.success("Post arquivado", { action: { label: "Desfazer", onAction: () => unarchive(post.slug) } }); onClose(); void navigate({ to: "/", search: {} }); }} className={squareLabel}>
+        <button type="button" onClick={() => { archive(post.slug); toast.success("Post arquivado", { action: { label: "Desfazer", onAction: () => unarchive(post.slug) } }); onClose(); void navigate({ to: "/posts", search: {} }); }} className={squareLabel}>
           <span className={square}><PathIcon d="M3 4h18v5H3zM5 9v10h14V9M10 13h4" size={22} /></span>Arquivar
         </button>
       </div>
@@ -74,7 +79,7 @@ export function ActionsSheet({ open, onClose, post, onAttachments, onPanel }: { 
           <span className="flex-1">Ajustar texto</span>
         </button>
         {label ? (
-          <Link to="/" search={{ label }} onClick={onClose} className={act}>
+          <Link to="/posts" search={{ labels: label }} onClick={onClose} className={act}>
             <PathIcon d="M3 12V3h9l9 9-9 9z" size={20} className="text-dim" />
             <span className="flex-1">Mais posts com “{label}”</span>
           </Link>
@@ -88,15 +93,17 @@ export function ActionsSheet({ open, onClose, post, onAttachments, onPanel }: { 
 export type Sort = "recent" | "old" | "short";
 
 const optRow = "flex min-h-12 items-center gap-3 text-[15px]";
-const pill = (on: boolean) => `inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm ${on ? "border-[#166534] bg-[#052e16] text-signal-softer" : "border-line-3 text-soft"}`;
 
-/** Design 12: the phone filter and sort sheet. */
+/** Design 12: the phone filter and sort sheet. Labels (AND), period, sort and "só não lidos", all applied at once. */
 export function FilterSheet({
   open,
   onClose,
   labels,
-  label,
-  onLabel,
+  selected,
+  onLabels,
+  de,
+  ate,
+  onPeriod,
   sort,
   onSort,
   unreadOnly,
@@ -106,9 +113,14 @@ export function FilterSheet({
 }: {
   open: boolean;
   onClose: () => void;
+  /** Every label of the list, with how many posts have it. */
   labels: Array<[string, number]>;
-  label?: string;
-  onLabel: (label?: string) => void;
+  /** The labels chosen; a post must have all of them. */
+  selected: Array<string>;
+  onLabels: (labels: Array<string>) => void;
+  de?: string;
+  ate?: string;
+  onPeriod: (de: string | undefined, ate: string | undefined) => void;
   sort: Sort;
   onSort: (s: Sort) => void;
   unreadOnly: boolean;
@@ -124,30 +136,41 @@ export function FilterSheet({
         <h2 className="font-display m-0 flex-1 text-xl font-extrabold">Filtrar e ordenar</h2>
         <button type="button" onClick={onClear} className="text-signal-soft flex min-h-11 items-center px-1 text-sm font-semibold">Limpar</button>
       </div>
-      <span className={head}>Labels</span>
-      <div className="mb-[22px] flex flex-wrap gap-2">
+      <span id="filtro-labels" className={head}>Labels</span>
+      <p className="text-dim m-0 mb-2.5 text-[13px] leading-snug">Posts com todas as labels marcadas.</p>
+      <CheckboxGroup aria-labelledby="filtro-labels" value={selected} onValueChange={(next) => onLabels(next)} className="mb-[22px] flex flex-col">
         {labels.map(([name, n]) => (
-          <button key={name} type="button" aria-pressed={label === name} onClick={() => onLabel(label === name ? undefined : name)} className={pill(label === name)}>
-            {name} <span className={`text-xs ${label === name ? "opacity-80" : "text-dim"}`}>{n}</span>
-          </button>
+          <label key={name} className="border-line flex min-h-11 items-center gap-3 border-b text-[15px]">
+            <Checkbox value={name} />
+            <span className="flex-1">{name}</span>
+            <span className="text-dim text-xs">{n}</span>
+          </label>
         ))}
+      </CheckboxGroup>
+      <span id="filtro-periodo" className={head}>Período</span>
+      <div role="group" aria-labelledby="filtro-periodo" className="mb-[22px]">
+        <PeriodFilter de={de} ate={ate} onChange={onPeriod} />
       </div>
       <span className={head}>Ordenar por</span>
-      <div role="radiogroup" aria-label="Ordenar por" className="border-line mb-3 flex flex-col border-t">
+      {/* Segmented control (board 12): real radios underneath, so the keyboard and screen readers keep the group. */}
+      <div role="radiogroup" aria-label="Ordenar por" className="border-line-3 bg-field mb-[22px] flex gap-0.5 rounded-xl border p-0.5">
         {sorts.map(([id, text]) => (
-          <label key={id} className={`${optRow} border-line border-b`}>
+          <label
+            key={id}
+            className={cn(
+              "has-[:focus-visible]:outline-signal flex min-h-11 flex-1 items-center justify-center rounded-[10px] px-1 text-center text-[13px] leading-tight has-[:focus-visible]:outline-2",
+              sort === id ? "bg-line-3 text-foreground font-semibold" : "text-dim",
+            )}
+          >
             <input type="radio" name="sort" checked={sort === id} onChange={() => onSort(id)} className="sr-only" />
-            <span className="flex-1">{text}</span>
-            <span className={`flex size-[22px] items-center justify-center rounded-full border-2 ${sort === id ? "border-signal" : "border-[#525252]"}`}>
-              {sort === id ? <span className="bg-signal size-2.5 rounded-full" /> : null}
-            </span>
+            {text}
           </label>
         ))}
       </div>
-      <label className={`${optRow} mb-[18px]`}>
+      <label className={`${optRow} border-line mb-[18px] border-t`}>
         <span className="flex-1">Só não lidos</span>
-        <button type="button" role="switch" aria-checked={unreadOnly} aria-label="Só não lidos" onClick={() => onUnreadOnly(!unreadOnly)} className={`relative h-7 w-[46px] flex-none rounded-full ${unreadOnly ? "bg-cta" : "bg-line-3"}`}>
-          <span className={`absolute top-[3px] left-0 size-[22px] rounded-full bg-white transition-transform ${unreadOnly ? "translate-x-[21px]" : "translate-x-[3px]"}`} />
+        <button type="button" role="switch" aria-checked={unreadOnly} aria-label="Só não lidos" onClick={() => onUnreadOnly(!unreadOnly)} className={cn("relative h-7 w-[46px] flex-none rounded-full", unreadOnly ? "bg-cta" : "bg-line-3")}>
+          <span className={cn("absolute top-[3px] left-0 size-[22px] rounded-full bg-white transition-transform", unreadOnly ? "translate-x-[21px]" : "translate-x-[3px]")} />
         </button>
       </label>
       <button type="button" onClick={onClose} className="bg-cta flex h-[52px] w-full items-center justify-center rounded-[14px] text-[15px] font-semibold text-white">

@@ -19,7 +19,7 @@ export function Temas({ labels, onNavigate, touch = false, className = "" }: { l
       <div className="text-faint py-2 text-[11px] tracking-[0.06em] uppercase">Temas</div>
       <div className="flex flex-wrap gap-x-3.5 gap-y-0.5">
         {labels.slice(0, 8).map((l) => (
-          <Link key={l} to="/" search={{ label: l }} onClick={onNavigate} className={`text-foreground/85 inline-flex ${touch ? "min-h-11 text-sm" : "min-h-7 text-[13px]"} items-center hover:underline`}>
+          <Link key={l} to="/posts" search={{ labels: l }} onClick={onNavigate} className={`text-foreground/85 inline-flex ${touch ? "min-h-11 text-sm" : "min-h-7 text-[13px]"} items-center hover:underline`}>
             <span className="text-faint mr-px">#</span>
             {l}
           </Link>

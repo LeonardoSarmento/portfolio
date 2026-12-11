@@ -16,11 +16,14 @@ import {
 } from "@ui-sdk/react/alert-dialog";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 
+import { AttachmentsField, CoverField } from "@/components/post-attachments";
 import { BotAvatar } from "@/components/bot-avatar";
+import { BottomSheet } from "@/components/bottom-sheet";
 import { MarkdownBody } from "@/components/markdown";
 import { PathIcon } from "@/components/path-icon";
 import { VersionsSheet } from "@/components/versions-sheet";
-import { markSeen, useSeen } from "@/lib/first-visit";
+import { markSeen, useIsPhone, useSeen } from "@/lib/first-visit";
+import { LABEL_COLORS } from "@/lib/mock";
 import { saveErrorMessage, usePostMutations } from "@/lib/posts-admin";
 
 // The editor brings Tiptap and ProseMirror: load it only on these screens, not on the public site.
@@ -83,12 +86,15 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
   const [labels, setLabels] = useState(post?.labels ?? []);
   const [labelDraft, setLabelDraft] = useState("");
   const tipsSeen = useSeen("editor-tips");
+  // The cover and attachments live in the side panel on a desktop and under the text on a phone: rendered once, never both.
+  const phone = useIsPhone();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>({ kind: "idle" });
   const [mode, setMode] = useState<Mode>("visual");
   const [versions, setVersions] = useState(false);
+  const [confirmingPublish, setConfirmingPublish] = useState(false);
 
   const published = post?.status === "published";
   const slugChanged = published && slug !== post?.slug;
@@ -107,6 +113,8 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
   }, [signature]);
   const savedRef = useRef(signature);
   const idRef = useRef<string | null>(post?.id ?? null);
+  // The id as state too: attachments and the history need it on screen, and a new post gets it on its first save.
+  const [postId, setPostId] = useState<string | null>(post?.id ?? null);
   // One save at a time: an autosave and a click on Save must not both create the post.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const leaving = useRef(false);
@@ -159,6 +167,7 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
       } else {
         const created = await create.mutateAsync(input);
         idRef.current = created.id;
+        setPostId(created.id);
       }
       // What was saved is what was on screen when the save started; typing since then stays unsaved.
       markSaved(atSignature);
@@ -219,6 +228,42 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
     // `persist` and `showFailure` close over refs and setters only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature, published]);
+
+  /**
+   * Attachments need the post's id. A new post is saved as a draft first, and the author is told
+   * why; returns null when the draft cannot be saved yet (the form shows what is missing).
+   */
+  async function ensureSaved() {
+    if (idRef.current) {
+      return idRef.current;
+    }
+    const id = await save();
+    if (id) {
+      toast.success("Rascunho salvo: o anexo fica com ele");
+    }
+    return id;
+  }
+
+  /** After the first attachments of a new post, the address moves to the post's own, as after a first save. */
+  function afterAttachments() {
+    const id = idRef.current;
+    if (!post && id && signatureRef.current === savedRef.current) {
+      void goTo(() => navigate({ to: "/escrever/$id", params: { id }, replace: true }));
+    }
+  }
+
+  /** A restored version becomes the text on the form; the server already holds it, so it counts as saved. */
+  function applyVersion(version: { subject: string; slug: string; labels: Array<string>; body: string }) {
+    setSubject(version.subject);
+    setSlug(version.slug);
+    setSlugTouched(true);
+    setBody(version.body);
+    setLabels(version.labels);
+    setLabelDraft("");
+    setErrors({});
+    markSaved(JSON.stringify([version.subject, version.slug, version.labels.join(", "), version.body]));
+    setSaveState({ kind: "saved", at: new Date(), auto: false });
+  }
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -293,8 +338,28 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
       setLabelDraft("");
     }
   };
+  const onLabelValue = (next: string, details: { source?: string }) => {
+    // An agent that sets the field means the whole list, not one more label.
+    const base = details.source === "agent" ? [] : labels;
+    const parts = next.split(",");
+    const typed = parts.pop() ?? "";
+    // A comma closes a label: what came before it becomes a chip.
+    if (parts.length > 0 || base !== labels) {
+      setLabels(addLabels(base, splitLabels(parts.join(","))));
+    }
+    setLabelDraft(typed.replace(/^\s+/, ""));
+    clearError("labels");
+  };
+  const onLabelKey = (event: React.KeyboardEvent) => {
+    if (event.key === "Enter" && labelDraft.trim()) {
+      event.preventDefault();
+      commitDraft();
+    } else if (event.key === "Backspace" && !event.repeat && !labelDraft && labels.length > 0) {
+      setLabels(labels.slice(0, -1));
+    }
+  };
   const subjectBlock = (
-    <div className="mx-auto w-full max-w-[660px] px-5 pt-9 md:px-0">
+    <div className="mx-auto w-full max-w-[660px] px-5 pt-4 md:px-0 md:pt-9">
       <Label htmlFor="subject" className="sr-only">Assunto</Label>
       <Input
         id="subject"
@@ -311,14 +376,44 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
             clearError("slug");
           }
         }}
-        className="font-display border-line placeholder:text-faint h-auto w-full rounded-none border-0 border-b bg-transparent px-0 pt-0 pb-4 text-[34px] dark:bg-transparent leading-tight font-extrabold text-foreground shadow-none ring-0 outline-none focus-visible:ring-0 md:text-[34px]"
+        className="font-display border-line placeholder:text-faint h-auto w-full rounded-none border-0 border-b bg-transparent px-0 pt-0 pb-4 text-[26px] dark:bg-transparent leading-tight font-extrabold text-foreground shadow-none ring-0 outline-none focus-visible:ring-0 md:text-[34px]"
       />
       {errors.subject ? <p id="subject-error" role="alert" className="text-destructive pt-1 text-sm">{errors.subject}</p> : null}
+      {/* Phone: the labels sit under the title as dots and words (board 29); the desktop has the field in the side panel. */}
+      <div className="flex flex-wrap items-center gap-x-3.5 pt-3 text-xs text-dim md:hidden">
+        {labelList.map((l, i) => (
+          <span key={l} className="inline-flex items-center gap-1.5">
+            <i aria-hidden="true" className="size-1.5 flex-none rounded-full" style={{ background: LABEL_COLORS[i % LABEL_COLORS.length] }} />{l}
+            <button type="button" aria-label={`Remover a label ${l}`} onClick={() => setLabels(labels.filter((x) => x !== l))} className="-mr-1 flex size-6 items-center justify-center text-dim">×</button>
+          </span>
+        ))}
+        <Input
+          id="labels-phone"
+          name="labels-phone"
+          aria-label="Adicionar label"
+          value={labelDraft}
+          placeholder="+ label"
+          enterKeyHint="done"
+          onValueChange={onLabelValue}
+          onKeyDown={onLabelKey}
+          onBlur={commitDraft}
+          className="placeholder:text-signal-soft h-11 w-24 rounded-none border-0 bg-transparent p-0 text-base shadow-none ring-0 outline-none focus-visible:ring-0 dark:bg-transparent md:text-base"
+        />
+      </div>
     </div>
   );
   const modes: Array<[Mode, string]> = [["visual", "Editar"], ["markdown", "Markdown"], ["preview", "Prévia"]];
   const fld = "bg-field-2 dark:bg-field-2 border-line-2 text-foreground h-auto w-full rounded-lg border px-2.5 py-2 text-[13px] outline-none focus-visible:border-signal md:text-[13px]";
   const lbl = "text-faint mb-1.5 block text-[11px] tracking-[0.06em] uppercase";
+  /** The short state of the phone bar: "salvo agora", "não salvo"… */
+  const phoneSaved =
+    saveState.kind === "saving"
+      ? "salvando…"
+      : dirty
+        ? "não salvo"
+        : saveState.kind === "saved"
+          ? saveState.auto ? `salvo às ${clock.format(saveState.at)}` : "salvo agora"
+          : "sem alterações";
   const saveText =
     saveState.kind === "saving"
       ? "Salvando…"
@@ -339,16 +434,38 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
       }}
       className="font-ui flex h-full min-h-0 flex-col text-sm"
     >
+      {/* Phone (board 29 and 30): a slim bar with close, the state and Publicar; the desktop has its own header. */}
+      <header className="border-line flex items-center gap-1 border-b px-2 py-2.5 md:hidden">
+        <Link to="/rascunhos" aria-label="Fechar o editor" className="flex size-11 items-center justify-center rounded-xl active:scale-[0.97]"><PathIcon d="M6 6l12 12M18 6L6 18" size={22} strokeWidth={2} /></Link>
+        <span role="status" aria-live="polite" className={`flex min-w-0 flex-1 items-center gap-1.5 text-[13px] ${saveState.kind === "failed" ? "text-[#f87171]" : "text-dim"}`}>
+          {saveState.kind === "failed" ? <PathIcon d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v5M12 16.5v.5" size={15} strokeWidth={2} /> : <i aria-hidden="true" className={`size-1.5 flex-none rounded-full ${published ? "bg-signal" : "bg-[#fbbf24]"}`} />}
+          <span className="truncate">{saveState.kind === "failed" ? "Não salvou" : `${published ? "Publicado" : "Rascunho"} · ${phoneSaved}`}</span>
+        </span>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => (published ? void onSave() : setConfirmingPublish(true))}
+          className="bg-cta h-10 rounded-[10px] px-4 text-sm font-semibold text-white active:scale-[0.97] disabled:opacity-50"
+        >
+          {published ? "Salvar" : "Publicar"}
+        </button>
+      </header>
+      {saveState.kind === "failed" ? (
+        <div role="alert" className="mx-4 mt-3 flex items-center gap-3 rounded-xl border border-[#7f1d1d] bg-[#220d0d] px-3.5 py-3 text-[13px] leading-snug text-[#fecaca] md:hidden">
+          <span className="min-w-0 flex-1">{saveState.message}</span>
+          <button type="button" onClick={() => void onSave()} className="h-9 flex-none rounded-lg border border-[#7f1d1d] px-3 font-semibold active:scale-[0.97]">Tentar de novo</button>
+        </div>
+      ) : null}
       {tipsSeen ? null : (
-        <div role="note" data-testid="editor-tips" className="border-callout-line bg-callout text-signal-softer flex items-center gap-3 border-b px-5 py-2 text-xs">
+        <div role="note" data-testid="editor-tips" className="border-callout-line bg-callout text-signal-softer flex items-center max-md:hidden gap-3 border-b px-5 py-2 text-xs">
           <span className="min-w-0 flex-1 leading-normal">
             <b className="font-semibold">Dicas.</b>{" "}
-            <kbd className="font-ui">Ctrl B</kbd> negrito · <kbd className="font-ui">Ctrl I</kbd> itálico · <kbd className="font-ui">Ctrl E</kbd> código · o rascunho salva sozinho 2 s depois que você para de digitar.
+            <kbd className="font-ui">Ctrl B</kbd> negrito · <kbd className="font-ui">Ctrl I</kbd> itálico · <kbd className="font-ui">Ctrl E</kbd> código · <kbd className="font-ui">/</kbd> no começo da linha insere blocos · o rascunho salva sozinho 2 s depois que você para de digitar.
           </span>
           <button type="button" onClick={() => markSeen("editor-tips")} className="border-callout-line shrink-0 rounded-md border px-2.5 py-1 hover:bg-white/5">Entendi</button>
         </div>
       )}
-      <header className="border-line flex flex-wrap items-center gap-2.5 border-b px-5 py-2.5 lg:flex-nowrap lg:overflow-hidden">
+      <header className="border-line flex flex-wrap items-center gap-2.5 border-b px-5 py-2.5 max-md:hidden lg:flex-nowrap lg:overflow-hidden">
         <Link to="/rascunhos" className="text-dim shrink-0 text-[13px] hover:underline">Rascunhos</Link>
         <span aria-hidden="true" className="text-dim shrink-0 max-xl:hidden">/</span>
         <span className="max-w-[14rem] max-xl:hidden min-w-[3rem] shrink truncate text-[13px]" title={subject}>{subject || (post ? "Sem título" : "Novo post")}</span>
@@ -358,7 +475,15 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
         <span className="border-line-2 text-dim ml-2 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-[3px] text-xs whitespace-nowrap">
           <span className="max-xl:hidden"><BotAvatar size={18} still /></span>
           <span role="status" aria-live="polite" data-testid="save-status" className="max-w-[13rem] truncate max-xl:max-w-[8rem]" title={saveText}>{saveText}</span>
-          <button type="button" onClick={() => setVersions(true)} title="Ver histórico de versões" className="hover:text-foreground shrink-0">· Histórico</button>
+          <button
+            type="button"
+            onClick={() => setVersions(true)}
+            disabled={!postId}
+            title={postId ? "Ver histórico de versões" : "Salve o rascunho antes: o histórico começa no primeiro salvamento"}
+            className="hover:text-foreground shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            · Histórico
+          </button>
         </span>
         <span className="min-w-0 flex-1" />
         <ToggleGroup
@@ -421,7 +546,14 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
           {errors.body ? <p id="body-error" role="alert" className="text-destructive mx-auto w-full max-w-[660px] px-5 pb-6 text-sm">{errors.body}</p> : null}
         </section>
 
-        <aside aria-label="Detalhes do e-mail" className="border-line flex w-full flex-none flex-col gap-[18px] border-t bg-[#0d0d0d] px-[18px] pt-[18px] pb-7 lg:w-[320px] lg:overflow-y-auto lg:border-t-0 lg:border-l">
+        {phone ? (
+          <section aria-label="Capa e anexos" data-testid="phone-attachments" className="border-line flex flex-none flex-col gap-[18px] border-t px-5 pt-5 pb-28">
+            <CoverField postId={postId} ensureId={ensureSaved} />
+            <AttachmentsField postId={postId} ensureId={ensureSaved} onIdle={afterAttachments} />
+          </section>
+        ) : null}
+
+        <aside aria-label="Detalhes do e-mail" className="border-line flex w-full max-md:hidden flex-none flex-col gap-[18px] border-t bg-[#0d0d0d] px-[18px] pt-[18px] pb-7 lg:w-[320px] lg:overflow-y-auto lg:border-t-0 lg:border-l">
           <div className="font-display text-[15px] font-extrabold">Detalhes do e-mail</div>
           <div>
             <span className={lbl}>Status</span>
@@ -474,46 +606,20 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
                 value={labelDraft}
                 placeholder={labels.length === 0 ? "ex.: notas, stack" : ""}
                 aria-describedby={errors.labels ? "labels-error" : undefined}
-                onValueChange={(next, details) => {
-                  // An agent that sets the field means the whole list, not one more label.
-                  const base = details.source === "agent" ? [] : labels;
-                  const parts = next.split(",");
-                  const typed = parts.pop() ?? "";
-                  // A comma closes a label: what came before it becomes a chip.
-                  if (parts.length > 0 || base !== labels) {
-                    setLabels(addLabels(base, splitLabels(parts.join(","))));
-                  }
-                  setLabelDraft(typed.replace(/^\s+/, ""));
-                  clearError("labels");
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && labelDraft.trim()) {
-                    event.preventDefault();
-                    commitDraft();
-                  } else if (event.key === "Backspace" && !event.repeat && !labelDraft && labels.length > 0) {
-                    setLabels(labels.slice(0, -1));
-                  }
-                }}
+                onValueChange={onLabelValue}
+                onKeyDown={onLabelKey}
                 onBlur={commitDraft}
                 className="placeholder:text-faint h-auto min-w-[6rem] flex-1 rounded-none border-0 bg-transparent p-0 text-[13px] shadow-none ring-0 outline-none focus-visible:ring-0 dark:bg-transparent md:text-[13px]"
               />
             </div>
             {errors.labels ? <p id="labels-error" role="alert" className="text-destructive pt-1 text-xs">{errors.labels}</p> : null}
           </div>
-          <div>
-            <span className={lbl}>Capa</span>
-            <div className="border-line-3 text-dim flex h-24 flex-col items-center justify-center gap-1 rounded-[10px] border border-dashed text-xs">
-              <PathIcon d="M12 16V4M7 9l5-5 5 5M4 20h16" size={20} />Arraste ou clique · 16:6
-            </div>
-          </div>
+          {phone ? null : <CoverField postId={postId} ensureId={ensureSaved} />}
           <div>
             <span className={lbl}>Prévia na lista <span className="float-right tracking-normal">{Math.min(body.replaceAll(/\s+/g, " ").trim().length, 120)} / 120</span></span>
             <div className={`${fld} min-h-14 leading-normal`}>{body.replaceAll(/\s+/g, " ").trim().slice(0, 120) || "A prévia aparece aqui."}</div>
           </div>
-          <div>
-            <span className={lbl}>Anexos</span>
-            <div className="border-line-3 text-dim flex h-11 items-center justify-center rounded-[10px] border border-dashed text-xs">+ arquivo ou imagem</div>
-          </div>
+          {phone ? null : <AttachmentsField postId={postId} ensureId={ensureSaved} onIdle={afterAttachments} />}
           <div className="border-line border-t pt-3.5">
             <span className={lbl}>Pronto para publicar</span>
             <div className="flex flex-col gap-2 text-[13px]">
@@ -537,7 +643,29 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
         </aside>
       </div>
 
-      <VersionsSheet open={versions} onClose={() => setVersions(false)} title={subject} />
+      <BottomSheet open={confirmingPublish} onClose={() => setConfirmingPublish(false)} label="Publicar agora?">
+        <h2 className="font-display m-0 mb-2 text-xl font-extrabold">Publicar agora?</h2>
+        <p className="text-dim m-0 mb-5 leading-relaxed">O post fica visível para todos em /posts/{slug.trim() || "…"}.</p>
+        <div className="flex flex-col gap-3">
+          <button
+            type="button"
+            disabled={busy}
+            data-agent-confirm="Publica o post no site para qualquer visitante"
+            onClick={() => { setConfirmingPublish(false); void onPublish(); }}
+            className="bg-cta h-[52px] rounded-xl text-base font-semibold text-white active:scale-[0.97] disabled:opacity-50"
+          >Publicar</button>
+          <button type="button" onClick={() => setConfirmingPublish(false)} className="border-line-3 h-[52px] rounded-xl border text-base active:scale-[0.97]">Continuar editando</button>
+        </div>
+      </BottomSheet>
+
+      <VersionsSheet
+        open={versions}
+        onClose={() => setVersions(false)}
+        postId={postId}
+        title={subject}
+        published={published}
+        onRestored={applyVersion}
+      />
 
       <AlertDialog
         open={blocker.status === "blocked"}

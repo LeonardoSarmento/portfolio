@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 // What a phone visitor has already been told (boards 48 and 49), kept in localStorage so each
 // sheet shows once per device. Server and first client render assume "seen", so nothing flashes.
 /** "editor-tips" is the author's strip above the editor, not a phone sheet. */
-export type SeenKey = "tips" | "install" | "editor-tips";
+export type SeenKey = "tips" | "install" | "editor-tips" | "splash";
 
 const listeners = new Set<() => void>();
 const memory = new Set<string>();

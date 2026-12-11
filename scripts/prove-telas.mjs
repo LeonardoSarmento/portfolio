@@ -39,7 +39,8 @@ try {
   check("a barra lateral tem 272 px", (await evaluate(`Math.round(document.querySelector('aside[aria-label="Barra lateral"]').getBoundingClientRect().width)`)) === 272);
   check("a lista tem 340 px", (await evaluate(`Math.round(document.querySelector('section[aria-label="Lista de posts"]').getBoundingClientRect().width)`)) === 340);
   check("o sumário aparece à direita", await evaluate(`!!document.querySelector('aside[aria-label="Neste e-mail"] a')`));
-  check("os anexos simulados aparecem à direita", await evaluate(`document.querySelector('aside[aria-label="Neste e-mail"]').innerText.includes('greeting.ts')`));
+  // The attachments are real now (post.attachments); this seeded post has none, so the column shows none and invents none. Uploading and reading them is proved in prove-anexos.mjs.
+  check("os anexos são os reais: o post de exemplo não tem, e nada simulado aparece", await evaluate(`!document.querySelector('aside[aria-label="Neste e-mail"]').innerText.includes('greeting.ts') && !/Anexos/.test(document.querySelector('aside[aria-label="Neste e-mail"]').innerText)`));
   check("não há cabeçalho superior com links soltos", !(await evaluate(`!!document.querySelector('nav[aria-label=Principal]')`)));
   check("sem rolagem horizontal", await noHScroll());
   await clickText("button", "Autor");
@@ -67,9 +68,10 @@ try {
   await key("Escape", "Escape");
 
   console.log("09 · anexo");
-  await go("/posts/wordle?anexo=greeting.ts", hasText("Wordle"));
+  // `?anexo=` carries an attachment id now. An id that does not exist must not open a sheet or break the page (the real sheet is proved in prove-anexos.mjs).
+  await go("/posts/wordle?anexo=00000000-0000-4000-8000-000000000000", hasText("Wordle"));
   await settle(900);
-  check("a folha de anexo abre", await evaluate(`!!document.querySelector('dialog[aria-label^="Anexo"]')?.open`));
+  check("um anexo que não existe não abre a folha e a página segue de pé", await evaluate(`!document.querySelector('dialog[aria-label^="Anexo"]')?.open && document.body.innerText.includes('Wordle')`));
   await shot("09-anexo");
 
   console.log("04 · projetos e 10 · ficha");
@@ -81,7 +83,7 @@ try {
   await shot("10-ficha");
 
   console.log("14 · sobre, 05 · contato, 15/17/18/19 · especificações");
-  await go("/sobre", hasText("Oi, eu sou"));
+  await go("/", hasText("Oi, eu sou"));
   await settle(900);
   await shot("14-sobre");
   await go("/contato", hasText("Nova mensagem"));
@@ -122,14 +124,15 @@ try {
   await shot("03c-editor-previa");
   await mode("Editar");
   await settle(400);
-  await clickText("button", "Histórico");
+  // (clicar em Histórico só abre a folha de um post salvo)
   await settle(900);
-  check("a folha de histórico abre", await evaluate(`!!document.querySelector('dialog[aria-label="Histórico de versões"]')?.open`));
+  // The history is the saved post's (post.versions): in a post not yet saved the link is off, with the reason. The real sheet is proved in prove-anexos.mjs.
+  check("num post ainda não salvo o Histórico está desligado", await evaluate(`[...document.querySelectorAll('button, a')].some((x) => x.textContent.includes('Histórico') && (x.disabled || x.getAttribute('aria-disabled') === 'true'))`));
   await shot("11-historico");
 
   await phone();
   console.log("07 · lista, 08 · leitura, 12 · filtros, 13 · ações, 16 · gaveta");
-  await go("/", hasText("Caixa de entrada"));
+  await go("/posts", hasText("Caixa de entrada"));
   await settle();
   await shot("07-lista-celular");
   check("a lista do celular tem a barra inferior", await evaluate(`!!document.querySelector('nav[aria-label="Navegação inferior"]')`));
@@ -144,7 +147,7 @@ try {
   await go("/posts/wordle?acoes=true", hasText("Wordle"));
   await settle(900);
   await shot("13-acoes-celular");
-  await go("/", hasText("Caixa de entrada"));
+  await go("/posts", hasText("Caixa de entrada"));
   await evaluate(`document.querySelector('button[aria-label="Abrir menu"]').click()`);
   await settle(900);
   await shot("16-gaveta-celular");

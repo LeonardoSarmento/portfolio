@@ -35,7 +35,7 @@ async function waitFor(url, tries = 120) {
 }
 
 /** `firstVisit: true` keeps the phone tips (boards 48-49) pending; otherwise they count as already seen. */
-export async function openBrowser({ baseUrl, outDir, name, firstVisit = false }) {
+export async function openBrowser({ baseUrl, outDir, name, firstVisit = false, splash = false }) {
   mkdirSync(outDir, { recursive: true });
   const port = 9500 + Math.floor(Math.random() * 400);
   const process_ = spawn(
@@ -90,9 +90,11 @@ export async function openBrowser({ baseUrl, outDir, name, firstVisit = false })
       .result.value;
   await send("Page.enable");
   await send("Runtime.enable");
-  if (!firstVisit) {
+  // The welcome envelope (`splash: true` keeps it pending) and, unless `firstVisit`, the phone tips count as seen.
+  const seen = [...(splash ? [] : ["splash"]), ...(firstVisit ? [] : ["tips", "install"])];
+  if (seen.length > 0) {
     await send("Page.addScriptToEvaluateOnNewDocument", {
-      source: "try { localStorage.setItem(\"seen:tips\", \"1\"); localStorage.setItem(\"seen:install\", \"1\"); } catch {}",
+      source: `try { ${seen.map((key) => `localStorage.setItem("seen:${key}", "1");`).join(" ")} } catch {}`,
     });
   }
 

@@ -1,0 +1,12 @@
+{
+  "name": "Leonardo Sarmento · Portfólio",
+  "short_name": "Portfólio",
+  "description": "Posts, projetos e contato de Leonardo Sarmento.",
+  "lang": "pt-BR",
+  "start_url": "/posts",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

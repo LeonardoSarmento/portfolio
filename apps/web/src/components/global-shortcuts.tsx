@@ -25,7 +25,7 @@ export function GlobalShortcuts() {
   // changing under it would leave it covering the new page.
   const behind = !help;
   useHotkey("C", () => void navigate({ to: "/contato" }), { enabled: behind, meta: { name: "Nova mensagem" } });
-  useHotkey(["G", "I"], () => void navigate({ to: "/", search: {} }), { enabled: behind, meta: { name: "Ir para a caixa de entrada" } });
+  useHotkey(["G", "I"], () => void navigate({ to: "/posts", search: {} }), { enabled: behind, meta: { name: "Ir para a caixa de entrada" } });
   useHotkey(["G", "P"], () => void navigate({ to: "/projetos" }), { enabled: behind, meta: { name: "Ir para Projetos" } });
   useHotkey("B", toggleSidebar, { enabled: behind, meta: { name: "Recolher barra lateral" } });
   // Writing a post needs a session; the server still decides who may write (ADR 0016).

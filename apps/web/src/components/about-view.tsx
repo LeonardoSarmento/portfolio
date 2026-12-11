@@ -84,9 +84,19 @@ export function AboutView() {
         <style href="about-entrance" precedence="default">{entrance}</style>
         <article className="about-enter flex max-w-[780px] flex-col gap-10 px-5 py-8 md:px-12">
           <div>
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
-              <BotAvatar size={112} mood="happy" still />
-              <div className="min-w-0">
+            {/* Cover (board 14): the same green gradient and grid as a post cover; the avatar overlaps its edge. */}
+            <div
+              aria-hidden="true"
+              data-testid="about-cover"
+              className="border-line relative h-28 overflow-hidden rounded-[14px] border bg-[linear-gradient(135deg,#14532d_0%,#0a2e18_45%,#0a0a0a_100%)] md:h-36"
+            >
+              <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] bg-[length:32px_32px]" />
+            </div>
+            <div className="flex flex-col gap-5 px-4 sm:flex-row sm:items-start sm:gap-6 md:px-6">
+              <span className="bg-background border-background -mt-12 flex-none self-start rounded-full border-4">
+                <BotAvatar size={112} mood="happy" still />
+              </span>
+              <div className="min-w-0 sm:pt-4">
                 <h1 className="font-display m-0 mb-2 text-[36px] leading-[1.1] font-extrabold tracking-tight text-balance">{ABOUT.name}</h1>
                 <div data-testid="availability" className="text-signal-softer inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
                   <span className="inline-flex items-center gap-2">

@@ -48,9 +48,9 @@ export function removeAuthor(author) {
 
 /** Signs in through the login screen, like the author would. */
 export async function loginThroughTheScreen(browser, author) {
-  await browser.go("/login", (await import("./browser.mjs")).hasText("Welcome Back"));
+  await browser.go("/login", (await import("./browser.mjs")).hasText("Esqueci a senha"));
   await browser.fill("email", author.email);
   await browser.fill("password", author.password);
   await browser.evaluate(`document.querySelector('button[type=submit]').click()`);
-  return browser.waitText("Welcome Autor");
+  return browser.waitText("Olá, Autor");
 }

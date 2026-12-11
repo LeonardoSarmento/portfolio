@@ -53,7 +53,7 @@ export function ContactForm() {
   const navigate = useNavigate();
   const queued = useQueuedMessage();
   // Esc closes the window: with focus inside it here, outside it through the inbox's own Esc key.
-  const close = () => void navigate({ to: "/", search: {} });
+  const close = () => void navigate({ to: "/posts", search: {} });
   const ids = { to: useId() };
 
   // `from` is the single "De" field of the design; name and e-mail are derived from it.
@@ -105,7 +105,7 @@ export function ContactForm() {
         <header className="border-line flex items-center border-b px-[18px] py-3">
           <h2 className="font-display m-0 flex-1 text-[15px] font-extrabold">Nova mensagem</h2>
           <button type="button" onClick={copyEmail} className="border-line-3 text-soft mr-2.5 h-7 rounded-[7px] border bg-transparent px-2.5 text-xs active:scale-[0.97]">Copiar e-mail</button>
-          <Link to="/" search={{}} className="text-dim text-xs">Esc para fechar</Link>
+          <Link to="/posts" search={{}} className="text-dim text-xs">Esc para fechar</Link>
         </header>
 
         {queued ? (
@@ -120,7 +120,7 @@ export function ContactForm() {
               <div className="truncate font-semibold">{queued.subject}</div>
             </div>
             <div className="mt-1.5 flex w-full flex-col gap-2.5">
-              <Link to="/" search={{}} className="bg-cta flex h-[52px] items-center justify-center rounded-[10px] text-base font-semibold text-white active:scale-[0.97]">Voltar à caixa de entrada</Link>
+              <Link to="/posts" search={{}} className="bg-cta flex h-[52px] items-center justify-center rounded-[10px] text-base font-semibold text-white active:scale-[0.97]">Voltar à caixa de entrada</Link>
               <button type="button" onClick={clearQueue} className="border-line-3 text-foreground h-[52px] rounded-[10px] border bg-transparent text-base active:scale-[0.97]">Cancelar envio</button>
             </div>
           </div>

@@ -26,11 +26,11 @@ try {
 
   console.log("48 · dicas de gestos");
   await viewport(1280, 800, false);
-  await go("/", hasText("Caixa de entrada"));
+  await go("/posts", hasText("Caixa de entrada"));
   await sleep(500);
   check("no desktop as dicas não aparecem", !(await evaluate(dialogOpen("Dicas"))));
   await viewport(390, 844, true);
-  await go("/", hasText("Caixa de entrada"));
+  await go("/posts", hasText("Caixa de entrada"));
   await sleep(600);
   check("na primeira visita no celular as dicas abrem", await evaluate(dialogOpen("Dicas")));
   check("mostram as três dicas", await evaluate(`['Deslize para a esquerda','Puxe a lista para baixo','Toque no título ao ler'].every((t) => document.querySelector('dialog[open]').innerText.includes(t))`));
@@ -38,20 +38,20 @@ try {
   await click("Entendi");
   await sleep(300);
   check("Entendi fecha as dicas", !(await evaluate(dialogOpen("Dicas"))));
-  await go("/", hasText("Caixa de entrada"));
+  await go("/posts", hasText("Caixa de entrada"));
   await sleep(500);
   check("e elas não voltam na visita seguinte", !(await evaluate(dialogOpen("Dicas"))));
 
   console.log("49 · instalar como app");
   check("fora do iPhone o passo a passo de instalar não aparece", !(await evaluate(dialogOpen("Instale no seu celular"))));
   await send("Emulation.setUserAgentOverride", { userAgent: IPHONE });
-  await go("/", hasText("Caixa de entrada"));
+  await go("/posts", hasText("Caixa de entrada"));
   await sleep(600);
   check("no iPhone, depois das dicas, abre o passo a passo", await evaluate(dialogOpen("Instale no seu celular")));
   await shot("49-instalar");
   await click("Agora não");
   await sleep(300);
-  await go("/", hasText("Caixa de entrada"));
+  await go("/posts", hasText("Caixa de entrada"));
   await sleep(500);
   check("Agora não fecha e não volta", !(await evaluate(dialogOpen("Instale no seu celular"))));
   await send("Emulation.setUserAgentOverride", { userAgent: "" });

@@ -23,9 +23,9 @@ const ProjectsIcon = ({ size }: FolderIconProps) => <PathIcon d={ICON.projects} 
 const AboutIcon = ({ size }: FolderIconProps) => <PathIcon d={ICON.about} size={size} />;
 const ContactIcon = ({ size }: FolderIconProps) => <PathIcon d={ICON.contact} size={size} />;
 const folders = [
-  { to: "/", label: "Posts", icon: PostsIcon },
+  { to: "/posts", label: "Posts", icon: PostsIcon },
   { to: "/projetos", label: "Projetos", icon: ProjectsIcon },
-  { to: "/sobre", label: "Sobre", icon: AboutIcon },
+  { to: "/", label: "Sobre", icon: AboutIcon },
   { to: "/contato", label: "Contato", icon: ContactIcon },
 ] as const;
 
@@ -132,7 +132,7 @@ export function MobileDrawer() {
               </Link>
             );
           })}
-          <Link to="/" search={{}} className={`${row} data-[status=active]:bg-transparent`} onClick={closeDrawer}>
+          <Link to="/posts" search={{}} className={`${row} data-[status=active]:bg-transparent`} onClick={closeDrawer}>
             <PathIcon d={ICON.archive} size={20} strokeWidth={1.8} />
             <span className="flex-1">Arquivo</span>
             <span className="text-dim text-xs">{MOCK_COUNTS.archive}</span>
@@ -141,7 +141,7 @@ export function MobileDrawer() {
         <nav aria-label="Vistas" className="flex flex-col gap-0.5 px-2.5 pt-2.5">
           <div className="text-faint px-2 pt-2 pb-1.5 text-[11px] tracking-[0.06em] uppercase">Vistas</div>
           {VISTAS.map((v) => (
-            <Link key={v.id} to="/" search={{ vista: v.id }} onClick={closeDrawer} className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-soft">
+            <Link key={v.id} to="/posts" search={{ vista: v.id }} onClick={closeDrawer} className="flex h-11 items-center gap-3 rounded-[10px] px-3 text-soft">
               <PathIcon d={v.d} size={20} strokeWidth={1.8} />
               <span className="flex-1">{v.label}</span>
               {vistaCount[v.id] === undefined ? null : <span className="text-dim text-xs">{vistaCount[v.id]}</span>}

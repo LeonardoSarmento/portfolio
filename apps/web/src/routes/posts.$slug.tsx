@@ -7,17 +7,19 @@ import { ActionsSheet } from "@/components/mobile-sheets";
 import { ShareSheet, TextSheet, TocSheet } from "@/components/reader-sheets";
 import { PostNotFound as PostMissing } from "@/components/not-found";
 import { ReadingPane } from "@/components/reading-pane";
-import { mockAttachments } from "@/lib/mock";
+import { usePublicAttachments } from "@/lib/attachments";
 import { parseVista } from "@/lib/library";
 import type { Vista } from "@/lib/library";
-import { isNotFound, listPostsOptions, postOptions, usePost, usePosts } from "@/lib/posts";
+import { isNotFound, listPostsOptions, parseListSearch, postOptions, usePost, usePosts } from "@/lib/posts";
+import type { ListSearch } from "@/lib/posts";
 
 type Panel = "sumario" | "texto" | "compartilhar";
-type Search = { label?: string; vista?: Vista; anexo?: string; acoes?: true; painel?: Panel };
+/** `anexo` is the attachment's id (ids, not names: two attachments may share a name). */
+type Search = ListSearch & { vista?: Vista; anexo?: string; acoes?: true; painel?: Panel };
 
 export const Route = createFileRoute("/posts/$slug")({
   validateSearch: (s: Record<string, unknown>): Search => ({
-    label: typeof s.label === "string" ? s.label : undefined,
+    ...parseListSearch(s),
     vista: parseVista(s.vista),
     anexo: typeof s.anexo === "string" ? s.anexo : undefined,
     acoes: s.acoes === true || s.acoes === "true" ? true : undefined,
@@ -48,9 +50,9 @@ export const Route = createFileRoute("/posts/$slug")({
 
 function PostNotFound() {
   const { slug } = Route.useParams();
-  const { label, vista } = Route.useSearch();
+  const { labels, de, ate, vista } = Route.useSearch();
   return (
-    <Inbox label={label} vista={vista} slug={slug}>
+    <Inbox labels={labels} de={de} ate={ate} vista={vista} slug={slug}>
       <PostMissing title="Post não encontrado" hint="O endereço pode ter mudado, ou o post virou rascunho." />
     </Inbox>
   );
@@ -58,29 +60,34 @@ function PostNotFound() {
 
 function PostPage() {
   const { slug } = Route.useParams();
-  const { label, vista, anexo, acoes, painel } = Route.useSearch();
+  const { labels, de, ate, vista, anexo, acoes, painel } = Route.useSearch();
+  // The list's filters, kept on every step of the reader (attachment, panels, actions) so the list stays filtered.
+  const filtro = { labels, de, ate, vista };
   const navigate = useNavigate();
   const { data: post } = usePost(slug);
   const { data: list } = usePosts();
+  const { data: attachments } = usePublicAttachments(slug);
+  // The first file or image of the post (the cover is not an attachment to open).
+  const firstAttachment = attachments?.find((a) => a.kind !== "cover");
   // Newest first, like the list: "previous" is the one above, "next" the one below.
   const order = [...list].sort((a, b) => b.date.localeCompare(a.date)).map((p) => p.slug);
   const at = order.indexOf(slug);
   const prev = at > 0 ? order[at - 1] : undefined;
   const next = at >= 0 && at < order.length - 1 ? order[at + 1] : undefined;
-  const close = () => void navigate({ to: ".", search: { label, vista }, replace: true });
+  const close = () => void navigate({ to: ".", search: filtro, replace: true });
   return (
-    <Inbox label={label} vista={vista} slug={slug} panelOpen={Boolean(anexo) || acoes === true || Boolean(painel)}>
+    <Inbox labels={labels} de={de} ate={ate} vista={vista} slug={slug} panelOpen={Boolean(anexo) || acoes === true || Boolean(painel)}>
       <ReadingPane
         post={post}
         prev={prev}
         next={next}
-        onAttachment={(name) => void navigate({ to: ".", search: { label, anexo: name } })}
+        onAttachment={(id) => void navigate({ to: ".", search: { ...filtro, anexo: id } })}
       />
-      <AttachmentSheet slug={slug} name={anexo} onClose={close} onSelect={(name) => void navigate({ to: ".", search: { label, anexo: name }, replace: true })} />
+      <AttachmentSheet slug={slug} id={anexo} onClose={close} onSelect={(id) => void navigate({ to: ".", search: { ...filtro, anexo: id }, replace: true })} />
       <TocSheet open={painel === "sumario"} onClose={close} body={post.body} />
       <TextSheet open={painel === "texto"} onClose={close} />
       <ShareSheet open={painel === "compartilhar"} onClose={close} title={post.subject} path={`/posts/${slug}`} />
-      <ActionsSheet open={acoes === true} onClose={close} onPanel={(p) => void navigate({ to: ".", search: { label, painel: p }, replace: true })} post={post} onAttachments={() => { const first = mockAttachments(slug)[0]; if (first) {void navigate({ to: ".", search: { label, anexo: first.name } });} }} />
+      <ActionsSheet open={acoes === true} onClose={close} onPanel={(p) => void navigate({ to: ".", search: { ...filtro, painel: p }, replace: true })} post={post} onAttachments={() => { if (firstAttachment) {void navigate({ to: ".", search: { ...filtro, anexo: firstAttachment.id } });} }} />
     </Inbox>
   );
 }

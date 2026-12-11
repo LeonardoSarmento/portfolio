@@ -14,16 +14,6 @@ export const MOCK_COUNTS = { archive: 24, drafts: 2 } as const;
 /** The account shown in the sidebar footer when nobody is signed in is not shown at all; this is the signed-in placeholder. */
 export const MOCK_ACCOUNT = { initials: "LS", name: "Leonardo", email: "[seu@email.com]" } as const;
 
-export type MockAttachment = { name: string; size: string; kind: "code" | "image" };
-
-/** Every post carries the same two simulated attachments, so the attachment sheet is reachable. */
-export function mockAttachments(_slug: string): Array<MockAttachment> {
-  return [
-    { name: "greeting.ts", size: "2 KB", kind: "code" },
-    { name: "diagrama.png", size: "84 KB", kind: "image" },
-  ];
-}
-
 /** The big words on a post cover: the first word of the subject, with a full stop. */
 export function mockCoverText(subject: string) {
   const first = subject.split(/[\s:,—-]+/).find((w) => w.length > 2) ?? "Post";

@@ -15,7 +15,7 @@ import { withD1 } from "./lib/d1.mjs";
 import { startStack } from "./lib/stack.mjs";
 
 const RUN_START = Date.now();
-const SLUGS = ["visual-de-verdade", "com-comentario", "autosalvo", "feito-por-agente"];
+const SLUGS = ["visual-de-verdade", "com-comentario", "autosalvo", "feito-por-agente", "post-no-celular"];
 const stack = await startStack({ allowSignup: "true" });
 console.log(`pilha real: web ${stack.webUrl}, servidor ${stack.serverUrl} (cadastro aberto só nesta prova)`);
 
@@ -44,7 +44,7 @@ try {
   await waitFor(`!!document.querySelector('[role=toolbar]') && !!document.getElementById('body')`);
   check("abre no modo visual, com a barra de formatação", await evaluate(`document.querySelector('[role=toolbar]')?.getAttribute('aria-label') === 'Formatação do texto'`));
   console.log("Faixa de dicas, cabeçalho e barra em uma linha, labels como campo");
-  check("a faixa de dicas aparece no topo na primeira vez, com dicas verdadeiras", await evaluate(`(() => { const t = document.querySelector('[data-testid=editor-tips]'); return !!t && t.getBoundingClientRect().top < 4 && t.innerText.includes('Ctrl B') && t.innerText.includes('salva sozinho'); })()`));
+  check("a faixa de dicas aparece no topo na primeira vez, com dicas verdadeiras", await evaluate(`(() => { const t = document.querySelector('[data-testid=editor-tips]'); const bar = document.querySelector("header[aria-label=Companheiro]"); const under = bar ? bar.getBoundingClientRect().bottom : 0; return !!t && Math.abs(t.getBoundingClientRect().top - under) < 4 && t.innerText.includes('Ctrl B') && t.innerText.includes('salva sozinho'); })()`));
   await fill("subject", "Labels como campo");
   await shot("10-faixa-de-dicas");
   check("o cabeçalho cabe em uma linha só (sem quebra de 'só autor' nem do estado)", await evaluate(`(() => { const h = document.querySelector('form > header'); return h.getBoundingClientRect().height < 60 && [...h.children].every((c) => c.getBoundingClientRect().height < 44) && h.scrollWidth <= h.clientWidth + 1; })()`));
@@ -228,6 +228,55 @@ try {
   check("sem permissão, salvar um post no ar é recusado", !edit.ok && dialog.messages.some((message) => message.includes("Atualiza o post que está no ar")));
   check("D1: o post no ar não mudou", row("feito-por-agente").subject === liveSubject);
 
+  console.log("Menu de blocos ('/')");
+  await viewport(1280, 900, false);
+  await go("/escrever", hasText("Editar"));
+  await waitFor(`!!document.querySelector('[role=toolbar]') && !!document.getElementById('body')`);
+  const menu = (q) => evaluate(`(() => { const m = document.querySelector('[data-testid=slash-menu]'); return m ? [...m.querySelectorAll('[role=option]')].map((o) => o.innerText.replace(/\\s+/g, ' ').replace(' ↵', '').trim()) : null; })()`);
+  await evaluate(`document.getElementById('body').focus()`);
+  await insertText("texto e/ou outro");
+  check("'/' no meio da frase não abre o menu", (await menu()) === null);
+  await evaluate(`document.getElementById('body').focus()`);
+  await press("Enter");
+  await insertText("/");
+  await waitFor(`!!document.querySelector('[data-testid=slash-menu]')`);
+  const all = await menu();
+  check("'/' no começo da linha lista todos os blocos", all.length === 9 && all.some((t) => t.startsWith("Tabela")) && all.some((t) => t.startsWith("Divisor")));
+  check("o menu nomeia os blocos (role=listbox, itens com role=option)", await evaluate(`document.querySelector('[data-testid=slash-menu]').getAttribute('aria-label') === 'Blocos' && document.querySelectorAll('[data-testid=slash-menu] [role=option]').length === 9`));
+  await shot("13-menu-de-blocos");
+  await insertText("ta");
+  await waitFor(`document.querySelectorAll('[data-testid=slash-menu] [role=option]').length === 1`);
+  check("digitar filtra: '/ta' deixa só Tabela", (await menu()).join() === "Tabela · 3 × 3, com cabeçalho");
+  await shot("14-menu-filtrado");
+  await press("Enter");
+  check("Enter insere a tabela e apaga o '/ta'", await waitFor(`document.querySelectorAll('#body table').length === 1 && !document.getElementById('body').innerText.includes('/ta') && !document.querySelector('[data-testid=slash-menu]')`));
+  await evaluate(`document.getElementById('body').focus()`);
+  await evaluate(`(() => { const e = document.getElementById('body'); const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); })()`);
+  await press("ArrowDown");
+  await press("Enter");
+  await insertText("/titulo");
+  await waitFor(`document.querySelectorAll('[data-testid=slash-menu] [role=option]').length === 2`);
+  await press("ArrowDown");
+  await press("Enter");
+  await insertText("Seção nova");
+  check("setas escolhem e Enter insere: '/titulo' + ↓ vira título pequeno (h3)", await waitFor(`[...document.querySelectorAll('#body h3')].some((h) => h.innerText === 'Seção nova')`));
+  await press("Enter");
+  await insertText("/");
+  await waitFor(`!!document.querySelector('[data-testid=slash-menu]')`);
+  await press("Escape");
+  check("Esc fecha o menu e deixa o '/' no texto", (await menu()) === null && await evaluate(`document.getElementById('body').innerText.includes('/')`));
+  const md = await markdownOf();
+  check("no Markdown: a tabela e o título pequeno saíram como Markdown comum", /\| *\| *\| *\|/.test(md) && md.includes("### Seção nova"));
+  console.log("Só o autor logado tem o menu");
+  const anon = await fetch(`${stack.webUrl}/escrever`, { redirect: "manual" });
+  const anonBody = anon.status >= 300 && anon.status < 400 ? "" : await anon.text();
+  check("sem login, /escrever não entrega o editor (redireciona ou nega)", (anon.status >= 300 && anon.status < 400) || (!anonBody.includes("Texto do post") && !anonBody.includes("Blocos")));
+  // leave without the unsaved-changes prompt getting in the way of the next section
+  await evaluate(`window.onbeforeunload = null`);
+  // The section above leaves text in the form, so the editor asks "leave without saving?" (beforeunload). The next
+  // sections open /escrever again: without accepting, the page never reloads and keeps the old text and Markdown mode.
+  dialog.accept = true;
+
   console.log("Desktop estreito (1100 px)");
   await viewport(1100, 800, false);
   await go("/escrever", hasText("Editar"));
@@ -237,11 +286,34 @@ try {
 
   console.log("Celular estreito (320 px)");
   await viewport(320, 640, true);
-  await go("/escrever", hasText("Editar"));
-  await waitFor(`!!document.querySelector('[role=toolbar]')`);
+  // On a phone the Editar/Markdown/Prévia switch is not in the header; "Rascunho" is.
+  await go("/escrever", hasText("Rascunho"));
+  // The editor is a lazy chunk of 1.2 MB: on a cold dev server it can take longer than the default 15 s.
+  await waitFor(`!!document.querySelector('[role=toolbar]')`, 60_000);
   check("o editor cabe em 320 px, sem rolagem horizontal", await b.noHScroll());
-  check("a barra de formatação cabe na tela", await evaluate(`document.querySelector('[role=toolbar]').getBoundingClientRect().right <= document.documentElement.clientWidth`));
+  const visibleBar = `[...document.querySelectorAll('[role=toolbar]')].find((t) => t.getBoundingClientRect().width > 0)`;
+  check("a barra de formatação do celular fica no rodapé e cabe na tela", await evaluate(`(() => { const t = ${visibleBar}; const r = t.getBoundingClientRect(); return !!t && r.right <= innerWidth && Math.abs(r.bottom - innerHeight) < 2 && t.querySelectorAll('button').length === 7; })()`));
+  check("o cabeçalho do celular é uma barra só: fechar, estado e Publicar", await evaluate(`(() => { const h = [...document.querySelectorAll('form > header')].find((x) => x.querySelector('a[aria-label="Fechar o editor"]')); if (!h || h.getBoundingClientRect().width === 0) { return false; } const t = h.innerText; return h.getBoundingClientRect().height < 70 && t.includes('Rascunho') && t.includes('Publicar'); })()`));
+  check("o cabeçalho e o painel de detalhes do desktop não aparecem no celular", await evaluate(`[...document.querySelectorAll('form > header')].filter((h) => h.getBoundingClientRect().width > 0).length === 1 && document.querySelector('aside[aria-label="Detalhes do e-mail"]').getBoundingClientRect().width === 0`));
+  await fill("subject", "Post no celular");
+  await evaluate(`document.getElementById('body').focus()`);
+  await insertText("Texto no celular");
+  await evaluate(`(() => { const t = ${visibleBar}; t.querySelector('[aria-label=Negrito]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); t.querySelector('[aria-label=Negrito]').click(); })()`);
+  check("Negrito na barra de baixo marca o botão como pressionado", await waitFor(`${visibleBar}.querySelector('[aria-label=Negrito]').getAttribute('aria-pressed') === 'true'`));
+  await evaluate(`document.getElementById('labels-phone').focus()`);
+  await insertText("celular, ui");
+  await evaluate(`document.getElementById('subject').focus()`);
+  check("as labels aparecem sob o título, com bolinha e ×", await evaluate(`[...document.querySelectorAll('button[aria-label^="Remover a label"]')].filter((b) => b.getBoundingClientRect().width > 0).length === 2`));
+  await evaluate(`document.getElementById('body').focus()`);
+  await evaluate(`${visibleBar}.querySelector('[aria-label="Inserir bloco"]').click()`);
+  check("'+' abre o menu de blocos", await waitFor(`!!document.querySelector('[data-testid=slash-menu]')`));
+  await press("Escape");
   await shot("9-editor-320px");
+  await evaluate(`[...document.querySelectorAll('form > header button')].find((b) => b.innerText.trim() === 'Publicar').click()`);
+  check("'Publicar' no celular pergunta antes: 'Publicar agora?' com o endereço", await waitFor(`!!document.querySelector('dialog[aria-label="Publicar agora?"][open]') && document.querySelector('dialog[aria-label="Publicar agora?"]').innerText.includes('/posts/post-no-celular')`));
+  await shot("15-editor-publicar-celular");
+  await evaluate(`[...document.querySelectorAll('dialog[aria-label="Publicar agora?"] button')].find((b) => b.innerText.trim() === 'Continuar editando').click()`);
+  check("'Continuar editando' fecha a pergunta e nada foi publicado", await waitFor(`!document.querySelector('dialog[aria-label="Publicar agora?"][open]')`) && !withD1((db) => db.prepare("select 1 from post where slug = ? and status = 'published'").get("post-no-celular")));
 
   check("sem exceções não tratadas no console", b.consoleErrors.length === 0);
 } finally {

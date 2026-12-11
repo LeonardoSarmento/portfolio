@@ -129,7 +129,7 @@ export function SearchPanel() {
     closeSearch();
     if (entry.type === "post") {void navigate({ to: "/posts/$slug", params: { slug: entry.slug }, search: {} });}
     else if (entry.type === "project") {void navigate({ to: "/projetos/$slug", params: { slug: entry.slug }, search: {} });}
-    else if (entry.type === "label") {void navigate({ to: "/", search: { label: entry.name } });}
+    else if (entry.type === "label") {void navigate({ to: "/posts", search: { labels: entry.name } });}
     else {void navigate({ to: "/escrever", search: term.length >= POSTS_SEARCH.minTerm ? { assunto: term } : {} });}
   };
 

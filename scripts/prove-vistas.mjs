@@ -23,7 +23,7 @@ try {
 
   await viewport(1360, 1000, false);
   console.log("Sidebar");
-  await go("/", hasText("Caixa de entrada"));
+  await go("/posts", hasText("Caixa de entrada"));
   await sleep(700);
   check("a sidebar tem as três vistas", (await evaluate(`[...document.querySelectorAll("aside[aria-label='Barra lateral'] nav[aria-label=Vistas] a")].map((a) => a.getAttribute('aria-label')).join('|')`)) === "Não lidas|Favoritos|Ler depois");
   check("e os temas como #texto, sem bolinha", await evaluate(`(() => { const t = document.querySelector("aside[aria-label='Barra lateral'] nav[aria-label=Temas]"); return !!t && t.innerText.includes('#') && !t.querySelector('span[style*=background]'); })()`));
@@ -56,7 +56,7 @@ try {
   check("Não lidas não inclui o post já aberto", !(await evaluate(`${rows}.some((a) => a.href.includes('wordle'))`)));
 
   console.log("Persistência");
-  await go("/?vista=favoritos", hasText("Wordle"));
+  await go("/posts?vista=favoritos", hasText("Wordle"));
   await sleep(900);
   check("depois de recarregar, o favorito continua", (await count("Favoritos")) === "1" && (await evaluate(`${rows}.length`)) === 1);
   check("sem erros de hidratação ao recarregar com favoritos salvos", !b.consoleErrors.some((m) => /hydrat/i.test(m)));
@@ -69,7 +69,7 @@ try {
   check("o cartão aparece com o título do post", await evaluate(`(() => { const title = document.querySelector('article h1, main h1')?.innerText ?? ''; const card = document.querySelector("aside[aria-label='Barra lateral'] a[aria-label^='Continuar lendo']"); return title.length > 3 && !!card && card.innerText.includes(title.slice(0, 12)); })()`));
   check("mostra quanto falta", await evaluate(`/Faltam [0-9]+ min/.test(document.querySelector("aside[aria-label='Barra lateral'] a[aria-label^='Continuar lendo']")?.innerText ?? '')`));
   await shot("3-continuar-lendo");
-  await go("/", hasText("Caixa de entrada"));
+  await go("/posts", hasText("Caixa de entrada"));
   await sleep(800);
   check("o cartão continua em outra tela e depois de recarregar", await evaluate(`!!document.querySelector("aside[aria-label='Barra lateral'] a[aria-label^='Continuar lendo']")`));
   await evaluate(`document.querySelector("aside[aria-label='Barra lateral'] a[aria-label^='Continuar lendo']").click()`);
@@ -78,7 +78,7 @@ try {
 
   console.log("Gaveta no celular");
   await viewport(390, 844, true);
-  await go("/", hasText("Caixa de entrada"));
+  await go("/posts", hasText("Caixa de entrada"));
   await sleep(700);
   await evaluate(`document.querySelector('button[aria-label="Abrir menu"]').click()`);
   await sleep(900);

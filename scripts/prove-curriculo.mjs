@@ -64,7 +64,7 @@ try {
 
   console.log("Do Sobre para o currículo");
   await viewport(1280, 800, false);
-  await go("/sobre", hasText("Oi, eu sou o Leonardo"));
+  await go("/", hasText("Oi, eu sou o Leonardo"));
   await evaluate(`[...document.querySelectorAll('footer a')].find((a) => a.textContent.includes('Currículo')).click()`);
   await waitFor(`location.pathname === '/curriculo'`, 8000);
   check("o botão Currículo do Sobre abre a página", (await evaluate(`location.pathname`)) === "/curriculo");

@@ -54,7 +54,7 @@ try {
   // ---- phone ----
   await viewport(390, 844, true);
   console.log("Celular: lista");
-  await go("/", hasText("Por que escolhi"));
+  await go("/posts", hasText("Por que escolhi"));
   check("mostra a lista de posts", (await text()).includes("Wordle"));
   check("a leitura não aparece junto da lista", await mainHidden());
   // Board 07: the phone list has the tabs Todos / Não lidas / Favoritos; labels live in the filter sheet.
@@ -65,19 +65,21 @@ try {
 
   console.log("Celular: filtro por label (folha Filtrar e ordenar)");
   const sheetButton = (start) => `[...document.querySelectorAll('dialog[open] button')].find((x) => x.textContent.trim().startsWith('${start}'))`;
+  // Labels are a multicheck now: each one is a <label> wrapping a checkbox (the label's text is the name and count).
+  const sheetLabel = (start) => `[...document.querySelectorAll('dialog[open] label')].find((x) => x.textContent.trim().startsWith('${start}'))`;
   await evaluate(`document.querySelector('button[aria-label="Filtrar e ordenar"]').click()`);
   await sleep(600);
-  check("a folha lista as labels", await evaluate(`!!(${sheetButton("games")})`));
-  await evaluate(`${sheetButton("games")}.click()`);
+  check("a folha lista as labels", await evaluate(`!!(${sheetLabel("games")})`));
+  await evaluate(`${sheetLabel("games")}.click()`);
   await sleep(800);
-  check("URL com label=games", (await evaluate(`location.search`)).includes("label=games"));
+  check("URL com labels=games", (await evaluate(`location.search`)).includes("labels=games"));
   await evaluate(`${sheetButton("Ver ")}.click()`);
   await sleep(500);
   check("só posts de games", !(await text()).includes("Por que escolhi") && (await text()).includes("Wordle"));
   await shot("2-filtro-games-celular");
 
   console.log("Celular: label ativa");
-  await go("/?label=games", hasText("Wordle"));
+  await go("/posts?label=games", hasText("Wordle"));
   check(
     "a label ativa (games) aparece na lista, com como limpar",
     await evaluate(`(() => {
@@ -156,7 +158,7 @@ try {
   check("K abre o post mais novo da lista", afterK !== "/posts/bem-vindo-ao-portfolio" && afterK.startsWith("/posts/"));
 
   console.log("Desktop: label sem posts");
-  await go("/?label=inexistente", hasText("Nenhum e-mail com essa label"));
+  await go("/posts?label=inexistente", hasText("Nenhum e-mail com essa label"));
   check("estado vazio com o botão de limpar o filtro", (await text()).includes("Limpar filtro"));
   await shot("7-vazio-desktop");
 

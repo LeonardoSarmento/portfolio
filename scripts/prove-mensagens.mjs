@@ -56,12 +56,12 @@ try {
   const { text, go, shot, evaluate, viewport, fill, clickText, waitText, waitFor, noHScroll } = b;
   await viewport(1280, 800, false);
 
-  await go("/mensagens", hasText("Welcome Back"));
+  await go("/mensagens", hasText("Esqueci a senha"));
   check("sem sessão, /mensagens manda para o login", (await evaluate(`location.pathname`)) === "/login");
   await fill("email", author.email);
   await fill("password", author.password);
   await evaluate(`document.querySelector('button[type=submit]').click()`);
-  await waitText("Welcome Autor");
+  await waitText("Olá, Autor");
 
   console.log("Lista");
   await clickText("Mensagens");

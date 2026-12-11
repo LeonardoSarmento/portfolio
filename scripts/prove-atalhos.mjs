@@ -35,11 +35,11 @@ try {
   await viewport(1280, 800, false);
 
   console.log("Navegação por sequência e tecla");
-  await go("/sobre", hasText("Oi, eu sou o Leonardo"));
+  await go("/", hasText("Oi, eu sou o Leonardo"));
   await key("g");
   await key("i");
   await sleep(900);
-  check("G depois I vai para a caixa de entrada", (await path()) === "/");
+  check("G depois I vai para a caixa de entrada", (await path()) === "/posts");
   await key("g");
   await key("p");
   await sleep(900);
@@ -59,7 +59,7 @@ try {
   check("e as letras entraram no campo", (await evaluate(`document.querySelector('input').value`)).includes("gib?"));
 
   console.log("Ajuda (?)");
-  await go("/", hasText("Wordle"));
+  await go("/posts", hasText("Wordle"));
   await key("?");
   await sleep(400);
   check("? abre o painel de atalhos", await helpOpen());
@@ -86,7 +86,7 @@ try {
   check("Esc fecha a ajuda sem mandar o leitor para o início", !(await helpOpen()) && (await path()) === "/posts/wordle");
 
   console.log("Recolher a barra lateral (B)");
-  await go("/", hasText("Wordle"));
+  await go("/posts", hasText("Wordle"));
   check("a barra começa aberta (272 px)", (await railWidth()) >= 260);
   await shot("2-barra-aberta");
   await key("b");
@@ -103,20 +103,20 @@ try {
   check("B de novo abre a barra", (await railWidth()) >= 260);
 
   console.log("Escrever post (N) só com sessão");
-  await go("/", hasText("Wordle"));
+  await go("/posts", hasText("Wordle"));
   await key("n");
   await sleep(700);
-  check("sem sessão, N não faz nada", (await path()) === "/");
+  check("sem sessão, N não faz nada", (await path()) === "/posts");
   await loginThroughTheScreen(b, author);
   await sleep(800);
-  await go("/", hasText("Wordle"));
+  await go("/posts", hasText("Wordle"));
   await key("n");
   await sleep(1200);
   check("com sessão, N abre o editor", (await path()).startsWith("/escrever"));
 
   console.log("Celular");
   await viewport(390, 844, true);
-  await go("/", hasText("Wordle"));
+  await go("/posts", hasText("Wordle"));
   await key("?");
   await sleep(400);
   check("a ajuda abre e cabe no celular", (await helpOpen()) && (await evaluate(`document.documentElement.scrollWidth <= window.innerWidth`)));

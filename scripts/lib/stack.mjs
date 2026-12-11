@@ -24,7 +24,15 @@ function portInUse(port) {
   });
 }
 
+/**
+ * `PROVE_WEB_URL=http://localhost:3001 PROVE_SERVER_URL=http://localhost:3000` points a proof at a stack that
+ * is already running (a dev server) instead of starting one. Only for proofs that do not need the
+ * author account or a clean database: those start their own stack.
+ */
 export async function startStack({ timeoutMs = 240_000, allowSignup = "false" } = {}) {
+  if (process.env.PROVE_WEB_URL) {
+    return { webUrl: process.env.PROVE_WEB_URL, serverUrl: process.env.PROVE_SERVER_URL ?? "http://localhost:3000", stop: async () => {} };
+  }
   for (const port of [3000, 3001]) {
     if (await portInUse(port)) {
       throw new Error(`A porta ${port} já está em uso. Encerre o outro servidor de desenvolvimento e rode de novo.`);

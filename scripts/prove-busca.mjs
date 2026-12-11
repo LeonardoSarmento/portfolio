@@ -111,7 +111,7 @@ try {
 
   console.log("Celular");
   await viewport(390, 844, true);
-  await go("/", hasText("Wordle"));
+  await go("/posts", hasText("Wordle"));
   await evaluate(`[...document.querySelectorAll('button')].find((x) => x.textContent.includes('Buscar')).click()`);
   await sleep(500);
   check("o botão Buscar do cabeçalho abre a busca", await isOpen());

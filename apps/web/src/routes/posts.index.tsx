@@ -3,11 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Inbox } from "@/components/inbox";
 import { parseVista } from "@/lib/library";
 import type { Vista } from "@/lib/library";
-import { listPostsOptions } from "@/lib/posts";
+import { listPostsOptions, parseListSearch } from "@/lib/posts";
+import type { ListSearch } from "@/lib/posts";
 
-export const Route = createFileRoute("/")({
-  validateSearch: (s: Record<string, unknown>): { label?: string; vista?: Vista } => ({
-    label: typeof s.label === "string" ? s.label : undefined,
+export const Route = createFileRoute("/posts/")({
+  validateSearch: (s: Record<string, unknown>): ListSearch & { vista?: Vista } => ({
+    ...parseListSearch(s),
     vista: parseVista(s.vista),
   }),
   loader: ({ context }) =>
@@ -16,9 +17,9 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
-  const { label, vista } = Route.useSearch();
+  const { labels, de, ate, vista } = Route.useSearch();
   return (
-    <Inbox label={label} vista={vista}>
+    <Inbox labels={labels} de={de} ate={ate} vista={vista}>
       <p className="px-12 py-8 text-faint">Selecione um e-mail para ler.</p>
     </Inbox>
   );
