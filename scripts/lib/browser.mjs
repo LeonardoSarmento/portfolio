@@ -76,7 +76,11 @@ export async function openBrowser({ baseUrl, outDir, name, firstVisit = false, s
       );
     } else if (message.method === "Runtime.exceptionThrown") {
       const details = message.params.exceptionDetails;
-      consoleErrors.push(`${details.text} ${String(details.exception?.description ?? "").slice(0, 1800)}`);
+      const text = `${details.text} ${String(details.exception?.description ?? "").slice(0, 1800)}`;
+      // A browser extension (Edge's sidebar, for one) throws this inside the page's context; it is not the app's.
+      if (!text.includes("Receiving end does not exist")) {
+        consoleErrors.push(text);
+      }
     }
   };
   const send = (method, params = {}) =>

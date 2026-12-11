@@ -188,22 +188,12 @@ try {
 
   console.log("Celular");
   await viewport(390, 844, true);
-  await go("/escrever", hasText("Markdown"));
-  check("no celular há o seletor de modo Editar, Markdown e Prévia", await evaluate(`!!document.querySelector('[role=group][aria-label="Modo de edição"]')?.offsetParent`));
-  check("no celular o botão de menu está visível, sem rolar", await evaluate(`(() => { const a = document.querySelector('button[aria-label="Abrir menu"]'); if (!a) { return false; } const r = a.getBoundingClientRect(); return r.right <= document.documentElement.clientWidth && r.width > 0; })()`));
-  check("sem rolagem horizontal", await noHScroll());
-  await clickText("Markdown");
-  await waitFor(`document.getElementById('body')?.tagName === 'TEXTAREA'`);
-  await fill("body", "# Olá celular\n\nTexto.");
-  await sleep(400);
-  await clickText("Prévia");
-  await sleep(400);
-  check("no celular a prévia aparece no modo Prévia", await evaluate(`!!document.querySelector('[data-testid=preview] h1')?.offsetParent`));
-  await clickText("Editar");
-  await waitFor(`!!document.querySelector('[role=toolbar]')`);
-  check("a barra de formatação cabe na tela no modo visual", await evaluate(`document.querySelector('[role=toolbar]').getBoundingClientRect().right <= document.documentElement.clientWidth`));
-  check("sem rolagem horizontal na prévia", await noHScroll());
-  await sleep(400); // the toggles animate their colour: capture once they are still
+  // The phone editor (boards 29 and 30) has no Editar/Markdown/Prévia switch: a bar with close, state and Publicar, the text, and the formatting bar at the bottom.
+  await go("/escrever", hasText("Rascunho"));
+  await waitFor(`!!document.querySelector('[role=toolbar]')`, 60_000);
+  check("no celular a barra do topo tem fechar, o estado e Publicar, sem rolagem horizontal", await evaluate(`(() => { const h = [...document.querySelectorAll('form > header')].find((x) => x.querySelector('a[aria-label="Fechar o editor"]')); return !!h && h.getBoundingClientRect().right <= document.documentElement.clientWidth && [...h.querySelectorAll('button')].some((b) => b.innerText.trim() === 'Publicar'); })()`) && (await noHScroll()));
+  check("a barra de formatação do celular cabe na tela", await evaluate(`(() => { const t = [...document.querySelectorAll('[role=toolbar]')].find((x) => x.getBoundingClientRect().width > 0); return !!t && t.getBoundingClientRect().right <= document.documentElement.clientWidth; })()`));
+  check("a capa e os anexos estão sob o texto, no celular", await waitFor(`!!document.querySelector('[data-testid=phone-attachments]')`));
   await shot("9-editor-celular");
 
   console.log("Sair");
