@@ -1,9 +1,20 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { SectionBoundary } from "@/components/structure/section-boundary";
+import { FESTIVE_INFO, FESTIVES, festiveFor } from "@/lib/festivities";
+import type { Festive } from "@/lib/festivities";
+import { useBackground } from "@/lib/settings";
+import type { Background } from "@/lib/settings";
+
+import { startFestive } from "./festive";
 
 // The dotted background of the main panel (prototype component "Ambient"): a 30 px grid of dim dots
 // that breathe, swell under the pointer and, once in a while (every 30 to 55 s), run a ripple, a
 // sweep or a small network. It is decoration: hidden from assistive tech, never takes the pointer,
 // paints only while on screen, and shows still dots under "reduce motion".
+//
+// The author picks the look in the settings: the dots, a line grid, a soft aurora or nothing, and
+// whether the occasional pulses and the reaction to the pointer run.
 //
 // Put it as the first child of a `relative isolate` panel. The panel may scroll: the canvas is
 // sticky, so it stays behind the visible part.
@@ -19,9 +30,35 @@ type Pulse =
 
 const between = (a: number, b: number) => a + Math.random() * (b - a);
 
+/** The festivities with something hanging from the top. */
+const HANGS: ReadonlySet<string> = new Set(["natal", "junina"]);
+
+const isFestive = (mode: string): mode is Festive => (FESTIVES as ReadonlyArray<string>).includes(mode);
+
+/** The look in effect: "auto" is the festivity of the day (known only in the browser, after mounting), or the dots. */
+export function resolveMode(chosen: Background["mode"], today: Date | null): Exclude<Background["mode"], "auto"> {
+  if (chosen !== "auto") {return chosen;}
+  return (today && festiveFor(today)) || "dots";
+}
+
+/** The site's animated background, as the author chose it in the settings. */
 export function AmbientBackground() {
+  const background = useBackground();
+  return (
+    <SectionBoundary silent label="o fundo">
+      <AmbientView {...background} />
+    </SectionBoundary>
+  );
+}
+
+/** The same background for a given choice: what the settings screen shows as a preview, before saving. */
+export function AmbientView({ mode: chosen, pulses: withPulses, pointer: withPointer, testId = "ambient" }: Background & { testId?: string }) {
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => setToday(new Date()), []);
+  const mode = resolveMode(chosen, today);
   const canvas = useRef<HTMLCanvasElement>(null);
   const glow = useRef<HTMLDivElement>(null);
+  const drawn = mode === "dots" || mode === "grid" || isFestive(mode);
 
   useEffect(() => {
     const cv = canvas.current;
@@ -31,6 +68,20 @@ export function AmbientBackground() {
       return;
     }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (isFestive(mode)) {
+      // The garland and the bunting hang from the page header: the CSS gives the content room under them.
+      if (HANGS.has(mode)) {host.dataset.lights = "";}
+      const stop = startFestive(mode, cv, host, reduce, (w, h) => {
+        if (glow.current) {
+          glow.current.style.width = `${w}px`;
+          glow.current.style.height = `${h}px`;
+        }
+      });
+      return () => {
+        stop();
+        delete host.dataset.lights;
+      };
+    }
     const S = { w: 0, h: 0, dpr: 1, px: 0, py: 0, tx: 0, ty: 0, pin: 0, on: 0, visible: true, raf: 0, next: 3, n: Math.floor(Math.random() * 3), pulse: null as Pulse | null, t0: performance.now() };
 
     // The canvas is as big as the panel's visible area (not its scrollable content).
@@ -76,11 +127,33 @@ export function AmbientBackground() {
       }
     };
 
+    // The line grid: thin lines through the same points the dots sit on.
+    const lines = () => {
+      ctx.strokeStyle = "rgb(46,46,46)";
+      ctx.lineWidth = 1;
+      ctx.globalAlpha = 0.7;
+      ctx.beginPath();
+      for (let gx = GRID / 2; gx < S.w; gx += GRID) {
+        ctx.moveTo(gx + 0.5, 0);
+        ctx.lineTo(gx + 0.5, S.h);
+      }
+      for (let gy = GRID / 2; gy < S.h; gy += GRID) {
+        ctx.moveTo(0, gy + 0.5);
+        ctx.lineTo(S.w, gy + 0.5);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    };
+
     const still = () => {
       if (!fit()) {
         return;
       }
       ctx.clearRect(0, 0, S.w, S.h);
+      if (mode === "grid") {
+        lines();
+        return;
+      }
       ctx.fillStyle = "rgb(58,58,58)";
       ctx.globalAlpha = 0.6;
       for (let gy = GRID / 2; gy < S.h; gy += GRID) {
@@ -101,7 +174,7 @@ export function AmbientBackground() {
       }
       S.raf = requestAnimationFrame(frame);
       const t = (now - S.t0) / 1000;
-      if (!S.pulse && t >= S.next) {
+      if (withPulses && !S.pulse && t >= S.next) {
         spawn(t);
       }
       S.px += (S.tx - S.px) * 0.16;
@@ -115,6 +188,9 @@ export function AmbientBackground() {
       const pulse = S.pulse;
       const edge = pulse ? Math.min(1, age / 0.4, (pulse.life - age) / 0.9) : 0;
       ctx.clearRect(0, 0, S.w, S.h);
+      if (mode === "grid") {
+        lines();
+      }
       for (let gy = GRID / 2; gy < S.h; gy += GRID) {
         for (let gx = GRID / 2; gx < S.w; gx += GRID) {
           let glow = 0;
@@ -158,6 +234,10 @@ export function AmbientBackground() {
             }
           }
           glow = Math.min(1, glow);
+          // On the line grid only the points that light up are drawn; the rest is the lines.
+          if (mode === "grid" && glow < 0.04) {
+            continue;
+          }
           ctx.fillStyle = `rgb(${Math.round(46 + 28 * glow)},${Math.round(46 + 176 * glow)},${Math.round(46 + 82 * glow)})`;
           ctx.globalAlpha = 0.55 + 0.4 * glow;
           ctx.beginPath();
@@ -227,8 +307,10 @@ export function AmbientBackground() {
       resize.observe(host);
       return () => resize.disconnect();
     }
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.addEventListener("pointerleave", onOut);
+    if (withPointer) {
+      window.addEventListener("pointermove", onMove, { passive: true });
+      document.addEventListener("pointerleave", onOut);
+    }
     const seen = new IntersectionObserver((entries) => {
       S.visible = entries.at(-1)?.isIntersecting ?? true;
       if (S.visible && !S.raf) {
@@ -250,12 +332,15 @@ export function AmbientBackground() {
       document.removeEventListener("visibilitychange", wake);
       seen.disconnect();
     };
-  }, []);
+  }, [mode, withPulses, withPointer]);
 
+  if (mode === "none") {
+    return null;
+  }
   return (
-    <div aria-hidden="true" className="pointer-events-none sticky top-0 z-[-1] h-0 w-full" data-testid="ambient">
-      <div ref={glow} className="absolute top-0 left-0 bg-[radial-gradient(55%_45%_at_88%_0%,rgba(74,222,128,0.11),transparent_72%),radial-gradient(45%_40%_at_0%_100%,rgba(34,197,94,0.08),transparent_72%)]" />
-      <canvas ref={canvas} className="absolute top-0 left-0 block" />
+    <div aria-hidden="true" className="pointer-events-none sticky top-0 z-[-1] h-0 w-full" data-testid={testId} data-mode={mode}>
+      <div ref={glow} style={isFestive(mode) ? { background: FESTIVE_INFO[mode].glow } : undefined} className={isFestive(mode) ? "absolute top-0 left-0" : mode === "aurora" ? "ambient-aurora absolute top-0 left-0 h-[100svh] w-full" : "absolute top-0 left-0 bg-[radial-gradient(55%_45%_at_88%_0%,rgba(74,222,128,0.11),transparent_72%),radial-gradient(45%_40%_at_0%_100%,rgba(34,197,94,0.08),transparent_72%)]"} />
+      {drawn ? <canvas ref={canvas} className="absolute top-0 left-0 block" /> : null}
     </div>
   );
 }

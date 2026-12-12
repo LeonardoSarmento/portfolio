@@ -16,7 +16,7 @@ function Empty() {
   const newestUnread = items.find((message) => !message.readAt);
   return (
     <div className="m-auto flex max-w-[420px] flex-col items-center gap-3 px-6 py-12 text-center">
-      <BotAvatar size={72} mood="happy" still />
+      <BotAvatar size={72} mood="happy" />
       <p className="m-0 text-[15px] leading-relaxed">
         {items.length === 0
           ? "Nenhuma mensagem por enquanto. Quando alguém escrever pelo formulário de contato, aparece aqui."

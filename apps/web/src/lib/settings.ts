@@ -6,6 +6,7 @@ import type { AvatarDefinition } from "open-bot-avatar";
 import defaultPortrait from "@/assets/leonardo-avatar.jpg";
 import { ABOUT } from "@/lib/about";
 import { COMPANION } from "@/lib/avatar-definition";
+import type { Festive } from "@/lib/festivities";
 import { useTRPC } from "@/utils/trpc";
 
 type Trpc = TRPCOptionsProxy<AppRouter>;
@@ -79,10 +80,29 @@ export function usePortrait(): string {
 
 export const DEFAULT_COMPANION_COLOR = "#4ade80";
 
-/** The companion's look: the settings' definition and colour, or the cat in the site's green. */
-export function useCompanion(): { definition: AvatarDefinition; color: string } {
-  const companion = useSiteSettings()?.companion as { definition: AvatarDefinition; color: string | null } | null | undefined;
-  return { definition: companion?.definition ?? COMPANION, color: companion?.color ?? DEFAULT_COMPANION_COLOR };
+export type BackgroundMode = "dots" | "grid" | "aurora" | "none" | "auto" | Festive;
+export type Background = { mode: BackgroundMode; pulses: boolean; pointer: boolean };
+
+/** What the site shows when the author has chosen nothing: the dotted grid, with every effect. */
+export const DEFAULT_BACKGROUND: Background = { mode: "dots", pulses: true, pointer: true };
+
+/** The animated background the author chose in the settings, or the default one. */
+export function useBackground(): Background {
+  const chosen = useSiteSettings()?.background as Background | null | undefined;
+  return chosen ?? DEFAULT_BACKGROUND;
+}
+
+export type CompanionMaterial = "flat" | "fluffy" | "glass";
+/** How the companion is drawn and behaves, besides its drawing and colour. */
+export type CompanionOptions = { follow: boolean; eyeColor: string | null; depth: number; material: CompanionMaterial };
+
+/** What the site does when the author has chosen nothing: the eyes follow the pointer, flat body, the renderer's own volume. */
+export const DEFAULT_COMPANION_OPTIONS: CompanionOptions = { follow: true, eyeColor: null, depth: 6, material: "flat" };
+
+/** The companion's look: the settings' definition, colour and options, or the cat in the site's green. */
+export function useCompanion(): { definition: AvatarDefinition; color: string; options: CompanionOptions } {
+  const companion = useSiteSettings()?.companion as { definition: AvatarDefinition; color: string | null; options?: CompanionOptions } | null | undefined;
+  return { definition: companion?.definition ?? COMPANION, color: companion?.color ?? DEFAULT_COMPANION_COLOR, options: { ...DEFAULT_COMPANION_OPTIONS, ...companion?.options } };
 }
 
 /** The About facts of lib/about.ts with the author's own profile over them: what the résumé is built from. */

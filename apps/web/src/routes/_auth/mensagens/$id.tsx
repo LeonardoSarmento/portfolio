@@ -69,7 +69,7 @@ function MessageView() {
 
   return (
     <article className="flex min-w-0 flex-1 flex-col">
-      <div className="border-line text-dim flex items-center gap-1.5 border-b px-4 py-2 text-[13px] md:px-6">
+      <div data-ambient-inset className="border-line text-dim flex items-center gap-1.5 border-b px-4 py-2 text-[13px] md:px-6">
         <Link to="/mensagens" className="hover:underline"><span className="md:hidden">← </span>Mensagens</Link>
         <span aria-hidden="true" className="max-md:hidden">/</span>
         <span className="text-foreground min-w-0 flex-1 truncate max-md:hidden">{message.subject}</span>

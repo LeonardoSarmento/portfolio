@@ -1,5 +1,7 @@
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { BotAvatar } from "@/components/ui/bot-avatar";
 
 import { RECOMMENDATIONS, TIPS } from "@/lib/companion";
 import type { Tip } from "@/lib/companion";
@@ -24,16 +26,7 @@ const css = `
 .cb-bot{width:30px;height:30px;padding:0;border:0;background:transparent;cursor:pointer;flex:none;touch-action:manipulation}
 .cb-bot:focus-visible,.cb-ic:focus-visible,.cb-lk:focus-visible,.cb-rec:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
 .cb-fig{display:block;width:100%;height:100%;transition:transform 180ms cubic-bezier(.23,1,.32,1)}
-.cb-bot[data-dir="-1"] .cb-fig{transform:scaleX(-1)}
-.cb .body{transform-origin:50% 100%;animation:cb-breathe 3.2s ease-in-out infinite}
-.cb .eyes{animation:cb-blink 5s infinite}
-@keyframes cb-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.03)}}
-@keyframes cb-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
-.cb-bot[data-walk="1"] .body{rotate:4deg;animation:cb-bob .34s ease-in-out infinite}
-.cb-bot[data-walk="1"] .l1{animation:cb-step .34s ease-in-out infinite}
-.cb-bot[data-walk="1"] .l2{animation:cb-step .34s ease-in-out -.17s infinite}
-@keyframes cb-bob{0%,100%{translate:0 0}50%{translate:0 -2px}}
-@keyframes cb-step{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.cb-bot[data-dir="-1"][data-walk="1"] .cb-fig{transform:scaleX(-1)}
 .cb-bot[data-hop="1"] .cb-fig{animation:cb-hop .5s cubic-bezier(.23,1,.32,1)}
 @keyframes cb-hop{0%,100%{translate:0 0}35%{translate:0 -10px}}
 .cb-bub{display:flex;align-items:center;gap:10px;height:28px;max-width:560px;padding:0 6px 0 12px;border:1px solid #2e2e2e;border-radius:999px;background:linear-gradient(180deg,#1b1b1b,#151515);box-shadow:0 6px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);opacity:0;pointer-events:none;transition:opacity 180ms ease;position:relative}
@@ -68,6 +61,8 @@ export function CompanionBar() {
   const tipsRef = useRef<Array<Tip>>(tips);
   tipsRef.current = tips;
   const onLink = useRef<() => void>(() => {});
+  // The bot is the companion chosen in the settings: it works (bent over, bobbing) while it walks and rests when it stops.
+  const [walking, setWalking] = useState(false);
 
   useEffect(() => {
     const R = root.current;
@@ -156,10 +151,10 @@ export function CompanionBar() {
         S.x += Math.sign(dx) * Math.min(Math.abs(dx), speed * dt * (reduce ? 4 : 1));
         const d = dx > 0 ? 1 : -1;
         if (d !== S.dir) { S.dir = d; b.dataset.dir = String(d); }
-        if (!S.walk) { S.walk = 1; b.dataset.walk = "1"; if (bub.dataset.on === "1") {hide();} }
+        if (!S.walk) { S.walk = 1; b.dataset.walk = "1"; setWalking(true); if (bub.dataset.on === "1") {hide();} }
         place();
       } else {
-        if (S.walk) { S.walk = 0; b.dataset.walk = "0"; }
+        if (S.walk) { S.walk = 0; b.dataset.walk = "0"; setWalking(false); }
         if (!S.arrived) { S.arrived = true; say(); S.hold = t + 8; }
         else if (t > S.hold && !S.hover) {advance(1, false);}
       }
@@ -196,13 +191,7 @@ export function CompanionBar() {
         <div ref={mover} className="absolute top-0 bottom-0 left-0 flex items-center gap-2.5" style={{ willChange: "transform" }}>
           <button ref={bot} type="button" className="cb-bot" data-dir="1" data-walk="0" aria-label="Companheiro. Toque para uma nova dica." onClick={() => go.current(1, true)}>
             <span className="cb-fig">
-              <svg viewBox="0 0 100 100" width="30" height="30" aria-hidden="true">
-                <ellipse cx="50" cy="94" rx="26" ry="4" fill="rgba(0,0,0,.4)" />
-                <rect className="l1" x="31" y="72" width="13" height="19" rx="6.5" fill="#4ade80" />
-                <rect className="l2" x="56" y="72" width="13" height="19" rx="6.5" fill="#4ade80" />
-                <rect className="body" x="16" y="14" width="68" height="64" rx="19" fill="#4ade80" />
-                <g className="eyes"><rect className="ink" x="40" y="36" width="5.5" height="13" rx="2.75" /><rect className="ink" x="60" y="36" width="5.5" height="13" rx="2.75" /></g>
-              </svg>
+              <BotAvatar size={30} state={walking ? "working" : "idle"} follow={!walking} />
             </span>
           </button>
           <div ref={bubble} className="cb-bub" data-on="0" data-done="0" aria-live="polite">

@@ -97,7 +97,7 @@ export function MobileDrawer() {
     >
       <div className="flex h-full flex-col">
         <div className="flex items-center gap-2.5 py-4 pr-3 pl-4">
-          <BotAvatar size={36} still />
+          <BotAvatar size={36} />
           <div className="min-w-0 flex-1 leading-tight">
             <div className="font-heading truncate text-base font-extrabold">Leonardo Sarmento</div>
             <div className="text-muted-foreground text-xs">Portfólio · inbox</div>

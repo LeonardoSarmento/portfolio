@@ -215,3 +215,25 @@ html.dark {
     animation-duration: 1ms !important;
   }
 }
+
+/* The "aurora" background: three soft green glows that drift slowly. Still under "reduce motion". */
+.ambient-aurora {
+  background:
+    radial-gradient(42% 38% at 82% 6%, rgba(74, 222, 128, 0.16), transparent 70%),
+    radial-gradient(38% 34% at 8% 92%, rgba(34, 197, 94, 0.12), transparent 70%),
+    radial-gradient(30% 28% at 55% 55%, rgba(20, 184, 166, 0.07), transparent 70%);
+  background-size: 140% 140%;
+  animation: ambient-aurora-drift 26s ease-in-out infinite alternate;
+}
+@keyframes ambient-aurora-drift {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-aurora { animation: none; }
+}
+
+/* While a garland or bunting hangs from a page header, the page content starts below it. */
+[data-lights] [data-ambient-inset] {
+  margin-bottom: 3.75rem;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { AuthorAvatar } from "@/components/ui/author-avatar";
+import { SettingsCard } from "@/components/settings/settings-card";
 import { MAX_ZOOM, clampCrop, coverScale, sourceRect, zoomTo } from "@/lib/crop";
 import type { Crop, Size } from "@/lib/crop";
 import { useSettingsChanges } from "@/lib/settings-admin";
@@ -81,11 +82,8 @@ export function PortraitCropper() {
   }
 
   return (
-    <section aria-label="Foto" className="border-line bg-card rounded-[14px] border p-5">
-      <h2 className="font-display m-0 text-[15px] font-extrabold">Foto</h2>
-      <p className="text-dim m-0 mt-1 text-[13px] leading-normal">Aparece ao lado do seu nome nos posts e projetos, no topo do Sobre e na janela de contato.</p>
-
-      <div className="mt-4 flex flex-wrap items-start gap-6">
+    <SettingsCard id="foto" icon="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" title="Foto" text="Aparece ao lado do seu nome nos posts e projetos, no topo do Sobre e na janela de contato.">
+      <div className="flex flex-wrap items-start gap-6">
         {loaded ? (
           <div className="flex flex-col gap-3">
             <div
@@ -178,7 +176,7 @@ export function PortraitCropper() {
           {!loaded ? <p className="text-faint m-0 text-xs">{current ? "PNG, JPG ou WebP. Você enquadra o rosto antes de salvar." : ""}</p> : null}
         </div>
       </div>
-    </section>
+    </SettingsCard>
   );
 }
 

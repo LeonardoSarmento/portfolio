@@ -98,7 +98,7 @@ export function AppSidebar() {
     >
       {collapsed ? (
         <div className="flex flex-col items-center gap-2 pt-3.5 pb-2.5">
-          <BotAvatar size={34} still />
+          <BotAvatar size={34} />
           <NavTip label="Expandir" hint="B">
             <button type="button" onClick={toggleSidebar} aria-label="Expandir barra lateral" aria-expanded={false} className="hover:[@media(hover:hover)]:bg-selected text-soft flex size-9 items-center justify-center rounded-lg active:scale-[0.97]">
               <PathIcon d={ICON.sidebar} />
@@ -107,7 +107,7 @@ export function AppSidebar() {
         </div>
       ) : (
         <div className="flex items-center gap-2.5 py-3.5 pr-3 pl-3.5">
-          <BotAvatar size={34} still />
+          <BotAvatar size={34} />
           <div className="min-w-0 flex-1 leading-tight">
             <div className="font-display truncate text-[15px] font-extrabold">Leonardo Sarmento</div>
             <div className="text-dim text-xs">Portfólio · inbox</div>
