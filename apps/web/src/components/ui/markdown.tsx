@@ -1,3 +1,4 @@
+import { SectionBoundary } from "@/components/structure/section-boundary";
 import { stripHtmlComments } from "@portfolio/ui/lib/markdown-source";
 import { Markdown } from "@tanstack/markdown/react";
 import { useEffect, useRef, useState } from "react";
@@ -55,7 +56,7 @@ function CodeBlock({ children, ...props }: ComponentProps<"pre">) {
 // @tanstack/markdown escapes raw HTML and removes unsafe URLs by default, and renders to React
 // elements (no HTML string, no dangerouslySetInnerHTML). Comments are dropped first: escaped, they
 // would show up as text.
-export function MarkdownBody({ children, variant = "doc" }: { children: string; variant?: "doc" | "inbox" }) {
+function MarkdownBodyContent({ children, variant = "doc" }: { children: string; variant?: "doc" | "inbox" }) {
   return (
     <div className={`markdown-renderer typeset typeset-docs ${variant === "inbox" ? "inbox-prose" : "max-w-[42em]"}`}>
       <style href="markdown-highlight" precedence="default">
@@ -65,5 +66,14 @@ export function MarkdownBody({ children, variant = "doc" }: { children: string; 
         {stripHtmlComments(children)}
       </Markdown>
     </div>
+  );
+}
+
+/** The post's text. A piece of Markdown the renderer cannot draw leaves a line saying so, not a blank page. */
+export function MarkdownBody(props: { children: string; variant?: "doc" | "inbox" }) {
+  return (
+    <SectionBoundary label="o texto">
+      <MarkdownBodyContent {...props} />
+    </SectionBoundary>
   );
 }

@@ -1,14 +1,12 @@
-import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
+import { NotFoundPage } from "@/components/structure/not-found-page";
 import { BotAvatar } from "@/components/ui/bot-avatar";
 
 // The states of design 15: empty list, loading, no results, send error, leave warning and 404.
 // Each one is a piece the real screens use, and the /design/estados page shows them all together.
 
-const btn = "inline-flex h-9 items-center gap-2 rounded-lg px-4 text-[13px] font-semibold active:scale-[0.97]";
-export const btnPrimary = `${btn} bg-cta text-white`;
-export const btnGhost = `${btn} border border-line-3 text-foreground`;
+export { btnGhost, btnPrimary } from "@/components/ui/button-styles";
 
 /** The list has nothing to show for the current filter. */
 export function EmptyListState({ label, onClear }: { label?: string; onClear: ReactNode }) {
@@ -87,19 +85,7 @@ export function LeavePrompt({ discard, save }: { discard: ReactNode; save: React
   );
 }
 
-/** A page or an e-mail that does not exist. */
+/** A page or record that does not exist, inside a pane (the list beside it stays): the 404 page, without the full-screen height. */
 export function NotFoundState({ title, hint }: { title: string; hint?: string }) {
-  return (
-    <div className="px-7 py-[52px] text-center">
-      <div className="mb-2.5 flex justify-center"><BotAvatar size={96} state="blocked" color="#fbbf24" /></div>
-      <h1 className="font-display m-0 mb-1.5 text-lg font-extrabold">{title}</h1>
-      <p className="text-dim m-0 mb-5 leading-relaxed">{hint ?? "O endereço pode ter mudado. Volte para a caixa de entrada ou busque pelo assunto."}</p>
-      <div className="flex flex-wrap justify-center gap-2.5">
-        <Link to="/posts" search={{}} className={btnPrimary}>Caixa de entrada</Link>
-        <button type="button" onClick={() => void import("@/lib/search-panel").then((m) => m.openSearch())} className={btnGhost}>
-          Buscar <kbd className="border-line-3 rounded-sm border px-1.5 text-[11px]">Ctrl K</kbd>
-        </button>
-      </div>
-    </div>
-  );
+  return <NotFoundPage title={title} hint={hint} className="min-h-0 py-14" />;
 }

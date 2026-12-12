@@ -1,3 +1,4 @@
+import { SectionBoundary } from "@/components/structure/section-boundary";
 import { lazy, Suspense } from "react";
 import type { ReactNode } from "react";
 
@@ -32,6 +33,7 @@ export function PostEditorDocument({
     <section aria-label="Documento" className="flex min-w-0 flex-none flex-col lg:flex-1 lg:overflow-y-auto">
       {/* The subject is part of the post in every mode; in the visual mode the editor places it under its toolbar. */}
       {mode === "visual" ? null : subjectField}
+      <SectionBoundary label="o editor">
       <Suspense fallback={<>{mode === "visual" ? subjectField : null}<p className="text-dim px-5 py-6 text-sm">Carregando o editor…</p></>}>
         <RichTextEditor
           design
@@ -54,6 +56,7 @@ export function PostEditorDocument({
           )}
         />
       </Suspense>
+      </SectionBoundary>
       {bodyError ? <p id="body-error" role="alert" className="text-destructive mx-auto w-full max-w-[660px] px-5 pb-6 text-sm">{bodyError}</p> : null}
     </section>
   );

@@ -7,7 +7,7 @@ import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import { toast } from "@portfolio/ui/components/toast";
 
 import Loader from "@/components/ui/loader";
-import { NotFound } from "@/components/ui/not-found";
+import { NotFoundPage } from "@/components/structure/not-found-page";
 import { RouteError } from "@/components/ui/route-error";
 import { noteSessionExpired } from "./lib/session-expired";
 import { startAgentBridge } from "./lib/agent";
@@ -96,7 +96,9 @@ export const getRouter = () => {
     context: { trpc, queryClient },
     defaultPendingComponent: () => <Loader />,
     defaultErrorComponent: RouteError,
-    defaultNotFoundComponent: () => <NotFound title="Página não encontrada" />,
+    defaultNotFoundComponent: () => <NotFoundPage />,
+    // Every error that a boundary catches is reported here once, whichever boundary caught it.
+    defaultOnCatch: (error) => console.error("[rota]", error),
     Wrap: ({ children }) => (
       <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
         {children}

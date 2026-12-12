@@ -101,9 +101,12 @@ try {
   }
   await b.shot("02-conta-que-nao-e-o-autor");
   for (const path of ["/escrever", "/rascunhos", "/mensagens", "/dashboard"]) {
-    await b.go(path, hasText("Trajetória"));
-    check(`conta sem ser o autor em ${path}: é mandada para a página inicial (a tela do autor não abre)`, await b.evaluate(`location.pathname === '/'`));
+    await b.go(path, hasText("Sem permissão"));
+    check(`conta sem ser o autor em ${path}: a tela do autor não abre e a página diz "Sem permissão" (403)`, (await b.evaluate(`location.pathname === '${path}'`)) && (await b.text()).includes("Sem permissão") && (await b.text()).includes("403"));
+    check(`conta sem ser o autor em ${path}: nenhum controle de autor aparece`, (await b.evaluate(FIND)).length === 0);
   }
+  await b.shot("07-sem-permissao");
+  check("a página de sem permissão oferece o caminho de volta e a troca de conta", (await b.text()).includes("Voltar ao início") && (await b.text()).includes("Sair e trocar de conta"));
 
   console.log("Autor: vê tudo, e “Ver como Visitante” mostra o site sem nada disso");
   withD1((db) => db.prepare("update user set email = ? where id = ?").run(original, author.id));

@@ -2,8 +2,11 @@ import type { AppRouter } from "@portfolio/api/routers/index";
 import { Toaster } from "@portfolio/ui/components/toast";
 import type { QueryClient } from "@tanstack/react-query";
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouterState } from "@tanstack/react-router";
+
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
+import { SectionBoundary } from "@/components/structure/section-boundary";
+import { RootErrorComponent } from "@/components/structure/root-error";
 import { CompanionBar } from "@/components/layout/companion-bar";
 import { settingsOptions } from "@/lib/settings";
 import { SIDEBAR_HEAD_SCRIPT } from "@/lib/sidebar";
@@ -26,7 +29,13 @@ export interface RouterAppContext {
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   // The cat and the author's portrait come from the settings: loaded with the page, so the first paint already has them.
   // If they cannot be read the site still opens, with the defaults.
-  loader: ({ context }) => context.queryClient.ensureQueryData(settingsOptions(context.trpc)).catch(() => null),
+  loader: ({ context, location }) => {
+    // Development only: `?__erro=raiz` makes the root fail, to see the error page the way a visitor would (the proofs use it).
+    if (import.meta.env.DEV && (location.search as Record<string, unknown>).__erro === "raiz") {
+      throw new Error("Erro de teste na raiz (só em desenvolvimento).");
+    }
+    return context.queryClient.ensureQueryData(settingsOptions(context.trpc)).catch(() => null);
+  },
   head: () => ({
     meta: [
       {
@@ -52,28 +61,42 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     scripts: [{ children: SPLASH_HEAD_SCRIPT }, { children: SIDEBAR_HEAD_SCRIPT }],
   }),
 
-  component: RootDocument,
+  // The document (html, head, scripts) is the shell: it also wraps the error and not-found pages of the root, so a failure
+  // there still has its styles. The application's frame (sidebar, top bar) is the component.
+  shellComponent: RootShell,
+  component: RootFrame,
+  errorComponent: RootErrorComponent,
 });
 
-function RootDocument() {
-  // The sign-in screen is a page of its own (design 36 and 31): no sidebar, no phone bar.
-  const standalone = useRouterState({ select: (state) => state.location.pathname === "/login" });
+function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+function RootFrame() {
+  // The sign-in screen is a page of its own (design 36 and 31): no sidebar, no phone bar.
+  const standalone = useRouterState({ select: (state) => state.location.pathname === "/login" });
+  return (
+    <>
         {standalone ? (
           <Outlet />
         ) : (
           <div className="font-ui flex h-svh flex-col text-sm">
-            <CompanionBar />
+            <SectionBoundary silent label="a barra do companheiro"><CompanionBar /></SectionBoundary>
             <div className="flex min-h-0 flex-1">
-              <AppSidebar />
+              <SectionBoundary silent label="a barra lateral"><AppSidebar /></SectionBoundary>
               {/* The screens of the inbox scroll inside their own columns; every other page scrolls here. */}
               <div className="flex min-w-0 flex-1 flex-col">
-                <MobileTopBar />
+                <SectionBoundary silent label="a barra do celular"><MobileTopBar /></SectionBoundary>
                 <div className="min-h-0 flex-1 overflow-y-auto">
                   <Outlet />
                 </div>
@@ -82,16 +105,14 @@ function RootDocument() {
           </div>
         )}
         {standalone ? null : <MobileDrawer />}
-        <WelcomeSplash />
-        <GlobalShortcuts />
-        <SearchPanel />
-        <ContactSheetHost />
+        <SectionBoundary silent label="a abertura"><WelcomeSplash /></SectionBoundary>
+        <SectionBoundary silent label="os atalhos"><GlobalShortcuts /></SectionBoundary>
+        <SectionBoundary silent label="a busca"><SearchPanel /></SectionBoundary>
+        <SectionBoundary silent label="o contato"><ContactSheetHost /></SectionBoundary>
         <ContactQueueFlusher />
         <ServiceWorkerRegister />
         <SessionExpiredSheet />
         <Toaster />
-        <Scripts />
-      </body>
-    </html>
+    </>
   );
 }
