@@ -36,7 +36,7 @@ function CommandList({ className, ...props }: React.ComponentProps<typeof Comman
 }
 
 function CommandEmpty({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.CommandEmpty>) {
-  return <CommandPrimitive.CommandEmpty data-slot="command-empty" className={cn("py-6 text-center text-xs", className)} {...props} />;
+  return <CommandPrimitive.CommandEmpty data-slot="command-empty" className={cn("py-6 text-center text-xs empty:hidden", className)} {...props} />;
 }
 
 function CommandGroup({ className, heading, children, ...props }: Omit<React.ComponentProps<typeof CommandPrimitive.CommandGroup>, "children"> & { heading?: React.ReactNode; children?: React.ReactNode }) {
