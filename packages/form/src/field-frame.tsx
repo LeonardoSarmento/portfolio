@@ -11,6 +11,8 @@ export interface FrameProps {
   hideLabel?: boolean;
   hideError?: boolean;
   required?: boolean;
+  /** An error that does not come from validating the field (the server refused the value). Shown with the field's own. */
+  error?: string;
   className?: string;
 }
 
@@ -22,6 +24,7 @@ export function FieldFrame({
   hideLabel,
   hideError,
   required,
+  error: external,
   className,
   children,
 }: FrameProps & {
@@ -33,7 +36,7 @@ export function FieldFrame({
   }) => ReactNode;
 }) {
   const field = useFieldContext<unknown>();
-  const errors = field.state.meta.errors as Array<{ message?: string } | undefined>;
+  const errors = [...(field.state.meta.errors as Array<{ message?: string } | undefined>), ...(external ? [{ message: external }] : [])];
   const invalid = errors.length > 0;
   const descriptionId = description ? `${field.name}-description` : undefined;
   const errorId = invalid && !hideError ? `${field.name}-error` : undefined;

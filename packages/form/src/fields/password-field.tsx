@@ -19,12 +19,13 @@ export function PasswordField({
   hideLabel,
   hideError,
   required,
+  error,
   className,
   ...control
 }: PasswordFieldProps) {
   const field = useFieldContext<string>();
   return (
-    <FieldFrame {...{ label, description, hideLabel, hideError, required, className }}>
+    <FieldFrame {...{ label, description, hideLabel, hideError, required, className, error }}>
       {(aria) => (
         <PasswordInput
           value={field.state.value ?? ""}

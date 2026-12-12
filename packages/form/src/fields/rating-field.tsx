@@ -12,12 +12,13 @@ export function RatingField({
   hideLabel,
   hideError,
   required,
+  error,
   className,
   max = 5,
 }: RatingFieldProps) {
   const field = useFieldContext<number | null>();
   return (
-    <FieldFrame {...{ label, description, hideLabel, hideError, required, className }}>
+    <FieldFrame {...{ label, description, hideLabel, hideError, required, className, error }}>
       {({ id, ...aria }) => (
         <Rating
           id={id}

@@ -23,13 +23,14 @@ export function SelectField({
   hideLabel,
   hideError,
   required,
+  error,
   className,
   options,
   placeholder,
 }: SelectFieldProps) {
   const field = useFieldContext<string>();
   return (
-    <FieldFrame {...{ label, description, hideLabel, hideError, required, className }}>
+    <FieldFrame {...{ label, description, hideLabel, hideError, required, className, error }}>
       {(aria) => (
         <Select
           value={field.state.value || null}

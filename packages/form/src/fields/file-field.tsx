@@ -24,6 +24,7 @@ export function FileField({
   hideLabel,
   hideError,
   required,
+  error,
   className,
   accept,
   multiple,
@@ -33,7 +34,7 @@ export function FileField({
 }: FileFieldProps) {
   const field = useFieldContext<Array<File>>();
   return (
-    <FieldFrame {...{ label, description, hideLabel, hideError, required, className }}>
+    <FieldFrame {...{ label, description, hideLabel, hideError, required, className, error }}>
       {({ id, name, ...aria }) => (
         <FileInput
           name={name}

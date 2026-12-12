@@ -24,6 +24,7 @@ export function NumberField({
   hideLabel,
   hideError,
   required,
+  error,
   className,
   min,
   max,
@@ -32,7 +33,7 @@ export function NumberField({
 }: NumberFieldProps) {
   const field = useFieldContext<number | undefined>();
   return (
-    <FieldFrame {...{ label, description, hideLabel, hideError, required, className }}>
+    <FieldFrame {...{ label, description, hideLabel, hideError, required, className, error }}>
       {(aria) => (
         <NumberInput
           value={field.state.value ?? null}

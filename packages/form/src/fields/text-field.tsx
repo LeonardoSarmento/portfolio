@@ -10,7 +10,7 @@ import type { MaskName } from "../masks";
 type TextFieldProps = FrameProps &
   Pick<
     ComponentProps<typeof Input>,
-    "type" | "autoComplete" | "placeholder" | "inputMode" | "disabled" | "tabIndex"
+    "type" | "autoComplete" | "placeholder" | "inputMode" | "disabled" | "tabIndex" | "maxLength"
   > & {
     mask?: MaskName;
   };
@@ -21,13 +21,14 @@ export function TextField({
   hideLabel,
   hideError,
   required,
+  error,
   className,
   mask,
   ...control
 }: TextFieldProps) {
   const field = useFieldContext<string>();
   return (
-    <FieldFrame {...{ label, description, hideLabel, hideError, required, className }}>
+    <FieldFrame {...{ label, description, hideLabel, hideError, required, className, error }}>
       {(aria) => (
         <Input
           {...aria}

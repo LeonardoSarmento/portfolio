@@ -17,11 +17,12 @@ export function DateField({
   hideLabel,
   hideError,
   required,
+  error,
   className,
 }: FrameProps) {
   const field = useFieldContext<string | null>();
   return (
-    <FieldFrame {...{ label, description, hideLabel, hideError, required, className }}>
+    <FieldFrame {...{ label, description, hideLabel, hideError, required, className, error }}>
       {(aria) => (
         <DatePicker
           value={field.state.value ?? null}

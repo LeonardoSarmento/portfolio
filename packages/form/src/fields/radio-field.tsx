@@ -14,12 +14,13 @@ export function RadioField({
   hideLabel,
   hideError,
   required,
+  error,
   className,
   options,
 }: RadioFieldProps) {
   const field = useFieldContext<string>();
   return (
-    <FieldFrame {...{ label, description, hideLabel, hideError, required, className }}>
+    <FieldFrame {...{ label, description, hideLabel, hideError, required, className, error }}>
       {({ id, ...aria }) => (
         <RadioGroup
           id={id}
