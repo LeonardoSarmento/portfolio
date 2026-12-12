@@ -51,7 +51,8 @@ function SelectContent({
   sideOffset = 4,
   align = "center",
   alignOffset = 0,
-  alignItemWithTrigger = true,
+  // Off: with the popup laid over the trigger, the selected item sits under the pointer, and letting go of a click held a moment picks it and closes the list.
+  alignItemWithTrigger = false,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.SelectContent>) {
   return (

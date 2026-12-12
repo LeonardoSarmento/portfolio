@@ -13,6 +13,11 @@ function DropdownMenuTrigger({ ...props }: React.ComponentProps<typeof MenuPrimi
   return <MenuPrimitive.MenuTrigger {...props} />;
 }
 
+/** An area that opens the menu at the pointer on a right-click or a long press (and on Shift+F10). */
+function DropdownMenuContextTrigger({ ...props }: React.ComponentProps<typeof MenuPrimitive.MenuContextTrigger>) {
+  return <MenuPrimitive.MenuContextTrigger {...props} />;
+}
+
 function DropdownMenuContent({
   align = "start",
   alignOffset = 0,
@@ -226,6 +231,7 @@ function DropdownMenuShortcut({ className, ...props }: React.ComponentProps<"spa
 export {
   DropdownMenu,
   DropdownMenuTrigger,
+  DropdownMenuContextTrigger,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuLabel,
