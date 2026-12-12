@@ -1,10 +1,11 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 
-import { AmbientBackground } from "@/components/ambient";
-import { MenuButton } from "@/components/mobile-nav";
-import { PathIcon } from "@/components/path-icon";
+import { AmbientBackground } from "@/components/layout/ambient";
+import { PageHeader } from "@/components/layout/page-header";
+import { PathIcon } from "@/components/ui/path-icon";
 import { ADMIN_LIST_LIMIT, useAdminPosts } from "@/lib/posts-admin";
-import { useUnreadCount } from "@/lib/messages-admin";
+import { whenShort } from "@/lib/dates";
+import { INBOX_LIMIT, useInbox, useUnreadCount } from "@/lib/messages-admin";
 
 export const Route = createFileRoute("/_auth/dashboard")({
   head: () => ({ meta: [{ title: "Painel" }] }),
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/_auth/dashboard")({
     Promise.all([
       context.queryClient.ensureQueryData(context.trpc.post.adminList.queryOptions({ limit: ADMIN_LIST_LIMIT })),
       context.queryClient.ensureQueryData(context.trpc.message.unreadCount.queryOptions()),
+      context.queryClient.ensureQueryData(context.trpc.message.list.queryOptions({ limit: INBOX_LIMIT })),
     ]),
   component: Dashboard,
 });
@@ -25,18 +27,21 @@ function Dashboard() {
   const { session } = Route.useRouteContext();
   const { data } = useAdminPosts();
   const { data: unread } = useUnreadCount();
+  const { data: inbox } = useInbox();
   const drafts = data.items.filter((post) => post.status !== "published").length;
   const published = data.items.length - drafts;
+  const recentMessages = inbox.items.slice(0, 4);
+  const recentPosts = [...data.items].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 4);
   const name = session.data?.user.name?.split(" ")[0] ?? "";
 
   return (
     <div className="font-ui relative isolate min-h-full text-sm">
       <AmbientBackground />
-      <div className="border-line text-dim flex items-center gap-1.5 border-b px-4 py-2.5 text-[13px] md:px-6">
-        <span className="md:hidden"><MenuButton /></span>
-        <span className="text-foreground">Painel</span>
-      </div>
-      <div className="flex max-w-[860px] flex-col gap-8 px-5 py-8 md:px-12">
+      <PageHeader
+        trail={[{ label: "Painel" }]}
+        meta={<span>{unread} {unread === 1 ? "mensagem não lida" : "mensagens não lidas"} · {drafts} {drafts === 1 ? "rascunho" : "rascunhos"}</span>}
+      />
+      <div className="flex max-w-[1000px] flex-col gap-8 px-5 py-8 md:px-12">
         <div>
           <h1 className="font-display m-0 mb-2 text-[32px] leading-tight font-extrabold">{name ? `Olá, ${name}.` : "Olá."}</h1>
           <p className="text-dim m-0">Só você vê esta página. Daqui você escreve, retoma um rascunho e lê as mensagens do contato.</p>
@@ -69,6 +74,39 @@ function Dashboard() {
             <PathIcon d="M4 20l1-5L16 4l4 4L9 19z" size={16} strokeWidth={1.9} />Escrever post
           </Link>
           <Link to="/mensagens" className="border-line-3 inline-flex h-10 items-center rounded-lg border px-4 text-[13px]">Ver mensagens</Link>
+          <Link to="/configuracoes" className="border-line-3 inline-flex h-10 items-center rounded-lg border px-4 text-[13px]">Configurações</Link>
+        </div>
+        <div className="grid gap-5 lg:grid-cols-2">
+          <section aria-label="Mensagens recentes" className="border-line bg-card overflow-hidden rounded-[14px] border">
+            <div className="flex items-baseline px-5 pt-4 pb-2"><h2 className="text-faint m-0 flex-1 text-[11px] font-semibold tracking-[0.08em] uppercase">Mensagens recentes</h2><Link to="/mensagens" className="text-signal-soft text-xs hover:underline">Ver todas</Link></div>
+            {recentMessages.length === 0 ? <p className="text-dim m-0 px-5 pb-5 text-[13px]">Nenhuma mensagem ainda. Elas chegam pelo formulário de contato.</p> : (
+              <ul className="m-0 list-none p-0">
+                {recentMessages.map((message) => (
+                  <li key={message.id} className="border-line border-t">
+                    <Link to="/mensagens/$id" params={{ id: message.id }} className="hover:[@media(hover:hover)]:bg-row-hover flex flex-col gap-0.5 px-5 py-3">
+                      <span className="flex items-center gap-2"><b className={`min-w-0 flex-1 truncate ${message.readAt ? "font-normal" : "font-semibold"}`}>{message.name}</b><span className="text-dim text-xs">{whenShort(message.createdAt)}</span></span>
+                      <span className="text-dim truncate text-[13px]">{message.subject}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section aria-label="Editados por último" className="border-line bg-card overflow-hidden rounded-[14px] border">
+            <div className="flex items-baseline px-5 pt-4 pb-2"><h2 className="text-faint m-0 flex-1 text-[11px] font-semibold tracking-[0.08em] uppercase">Editados por último</h2><Link to="/rascunhos" className="text-signal-soft text-xs hover:underline">Ver todos</Link></div>
+            {recentPosts.length === 0 ? <p className="text-dim m-0 px-5 pb-5 text-[13px]">Nenhum post ainda. Comece por &ldquo;Escrever post&rdquo;.</p> : (
+              <ul className="m-0 list-none p-0">
+                {recentPosts.map((post) => (
+                  <li key={post.id} className="border-line border-t">
+                    <Link to="/escrever/$id" params={{ id: post.id }} className="hover:[@media(hover:hover)]:bg-row-hover flex flex-col gap-0.5 px-5 py-3">
+                      <span className="flex items-center gap-2"><b className="min-w-0 flex-1 truncate font-semibold">{post.subject}</b><span className="text-dim border-line-2 rounded-full border px-2 py-px text-[11px]">{post.status === "published" ? "publicado" : "rascunho"}</span></span>
+                      <span className="text-dim text-xs">{whenShort(post.updatedAt)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
       </div>
     </div>

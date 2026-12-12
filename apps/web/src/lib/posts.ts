@@ -1,9 +1,11 @@
 import type { AppRouter } from "@portfolio/api/routers/index";
 import { POSTS_PAGE } from "@portfolio/api/schemas/post";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
+import { coverFor } from "@/lib/covers";
+import { dayOf } from "@/lib/dates";
 import { useTRPC } from "@/utils/trpc";
 
 /** The site has one author; the server does not send a sender name (ADR 0003: posts are e-mails). */
@@ -40,10 +42,7 @@ export function previewOf(excerpt: string) {
     .slice(0, 120);
 }
 
-/** The author's calendar day, in Brazil's time zone: a post published at 22h still shows its own day. */
-export function dayOf(iso: string | null) {
-  return iso ? new Date(iso).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }) : "";
-}
+export { dayOf };
 
 /**
  * The list's filters, in the URL (ADR 0014). `labels` is a comma-separated list (AND: a post must have every
@@ -104,7 +103,7 @@ function toPost(row: Row): Post {
     date: dayOf(row.publishedAt),
     labels: row.labels,
     preview: previewOf(row.excerpt),
-    cover: row.cover,
+    cover: row.cover ?? coverFor("posts", row.slug),
     attachments: row.attachmentCount,
   };
 }
@@ -116,6 +115,15 @@ export const listPostsOptions = (trpc: Trpc) =>
 
 export const postOptions = (trpc: Trpc, slug: string) => trpc.post.bySlug.queryOptions({ slug });
 
+/** The same list for screens that must not wait for it (the front page): empty until it arrives, or if it fails. */
+export function useRecentPosts() {
+  const trpc = useTRPC();
+  return useQuery({
+    ...listPostsOptions(trpc),
+    select: (page) => page.items.map(toPost),
+  });
+}
+
 export function usePosts() {
   const trpc = useTRPC();
   return useSuspenseQuery({
@@ -126,6 +134,7 @@ export function usePosts() {
 
 export function usePost(slug: string) {
   const trpc = useTRPC();
+  // A cover the author sent wins; without one, the print made for that post (lib/covers.ts).
   return useSuspenseQuery(postOptions(trpc, slug));
 }
 

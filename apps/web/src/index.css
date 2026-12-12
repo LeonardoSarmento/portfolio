@@ -1,5 +1,21 @@
 @import "@portfolio/ui/globals.css";
 
+/* The motion curves of the site (Emil Kowalski: the built-in easings are too weak). ease-out for what
+   enters or answers a touch, ease-in-out for what moves across the screen, the drawer curve for
+   sheets that slide in from an edge. Nothing here uses ease-in: it starts slow and feels late. */
+:root {
+  --ui-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ui-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ui-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Before React takes over, the sidebar is already as wide as the person left it (SIDEBAR_HEAD_SCRIPT, lib/sidebar.ts):
+   no jump from 272 px to the 64 px rail on load. The component removes the flag once it owns the width. */
+html[data-sidebar="collapsed"] aside[aria-label="Barra lateral"] {
+  width: 4rem;
+  overflow: hidden;
+}
+
 /* Phone menu drawer (prototype 16): enters from the left on the drawer curve; it leaves at once.
    Only transform and opacity move; reduced motion keeps a short fade. */
 @keyframes drawer-in {
@@ -18,7 +34,7 @@
   }
 }
 dialog.drawer[open] {
-  animation: drawer-in 380ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: drawer-in 380ms var(--ui-ease-drawer) both;
 }
 dialog.drawer[open]::backdrop {
   animation: drawer-scrim 260ms ease-out both;
@@ -29,37 +45,20 @@ dialog.drawer[open]::backdrop {
   }
 }
 
-/* Tooltips of the collapsed sidebar (design: Sidebar, data-tip). Only with a fine pointer; the
-   name is also the link's aria-label, so touch and screen readers never need the bubble. */
-[data-tip] {
-  position: relative;
-}
-[data-tip]::after {
-  content: attr(data-tip);
-  position: absolute;
-  left: calc(100% + 10px);
-  top: 50%;
-  transform: translateY(-50%) scale(0.97);
-  transform-origin: left center;
-  opacity: 0;
-  pointer-events: none;
-  background: #1f1f1f;
-  border: 1px solid var(--line-3);
-  border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 12px;
-  color: var(--foreground);
-  white-space: nowrap;
-  z-index: 5;
-  transition:
-    opacity 125ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 125ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-@media (hover: hover) and (pointer: fine) {
-  [data-tip]:hover::after {
-    opacity: 1;
-    transform: translateY(-50%) scale(1);
-    transition-delay: 300ms;
+/* Press feedback: every pressable answers the finger. It uses the `scale` property with the same 0.97
+   as the `active:scale-[0.97]` utility, so the two never stack; a control that must not move says
+   data-no-press. Under reduced motion nothing moves. It lives in the base layer, so a utility such as
+   `transition-colors` on the same button wins and keeps its own transition. */
+@layer base {
+  button:not([data-no-press]),
+  a[data-press] {
+    transition: scale 160ms var(--ui-ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button:not(:disabled):not([data-no-press]):active,
+    a[data-press]:active {
+      scale: 0.97;
+    }
   }
 }
 
@@ -128,7 +127,7 @@ a[data-press] {
   }
 }
 dialog.bottom-sheet[open] {
-  animation: sheet-b 460ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: sheet-b 460ms var(--ui-ease-drawer) both;
 }
 dialog.bottom-sheet[open]::backdrop {
   animation: drawer-scrim 260ms ease-out both;
@@ -146,7 +145,7 @@ dialog.bottom-sheet[open]::backdrop {
   }
 }
 dialog.side-sheet[open] {
-  animation: sheet-r 420ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: sheet-r 420ms var(--ui-ease-drawer) both;
 }
 dialog.side-sheet[open]::backdrop {
   animation: drawer-scrim 260ms ease-out both;
@@ -166,7 +165,7 @@ dialog.side-sheet[open]::backdrop {
 }
 .contact-window {
   transform-origin: 100% 100%;
-  animation: pop 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation: pop 200ms var(--ui-ease-out) both;
 }
 .contact-window::backdrop {
   animation: drawer-scrim 200ms ease-out both;
@@ -202,5 +201,17 @@ html.dark {
 @media (prefers-reduced-motion: reduce) {
   .sk {
     animation: none;
+  }
+}
+
+/* Reduced motion keeps what explains (a fade), not what travels: the scrims of sheets and the
+   enter/exit classes of the shared components lose their movement. */
+@media (prefers-reduced-motion: reduce) {
+  dialog::backdrop {
+    animation-duration: 1ms !important;
+  }
+  [class*="animate-in"],
+  [class*="animate-out"] {
+    animation-duration: 1ms !important;
   }
 }

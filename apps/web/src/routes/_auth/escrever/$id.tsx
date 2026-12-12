@@ -1,0 +1,36 @@
+import { createFileRoute, notFound } from "@tanstack/react-router";
+
+import { NotFound } from "@/components/ui/not-found";
+import { PostEditor } from "@/components/posts/post-editor";
+import { isNotFound } from "@/lib/posts";
+import { useAdminPost } from "@/lib/posts-admin";
+
+export const Route = createFileRoute("/_auth/escrever/$id")({
+  head: () => ({ meta: [{ title: "Editar post" }] }),
+  loader: async ({ context, params }) => {
+    try {
+      await context.queryClient.ensureQueryData(
+        context.trpc.post.adminById.queryOptions({ id: params.id }),
+      );
+    } catch (error) {
+      // A malformed id is refused by validation (BAD_REQUEST); to the author both mean "no such post".
+      if (isNotFound(error) || (error as { data?: { code?: string } }).data?.code === "BAD_REQUEST") {
+        throw notFound();
+      }
+      throw error;
+    }
+  },
+  notFoundComponent: () => (
+    <div className="p-6">
+      <NotFound title="Post não encontrado" hint="Esse post não existe ou foi excluído." />
+    </div>
+  ),
+  component: EditPost,
+});
+
+function EditPost() {
+  const { id } = Route.useParams();
+  const { data: post } = useAdminPost(id);
+  // `key` remounts the form when a different post is opened, so its fields start from that post.
+  return <PostEditor key={post.id} post={post} />;
+}

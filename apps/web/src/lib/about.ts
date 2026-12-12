@@ -207,6 +207,93 @@ export const ABOUT = {
       notes: ["Ensaios de resistência à compressão do concreto: concretagem em obra, ensaio de abatimento, desmoldagem, armazenamento dos corpos de prova e certificados de teste."],
     },
   ] as Array<TimelineItem>,
+  /**
+   * How the author works on the team's projects, summarised from the work GitHub account's repositories
+   * (snapshot of 2026-12-11): dependencies, folder structure, CI/CD workflows and commit history. It names
+   * technologies, patterns and flows only: no client, product or repository of the employer is named.
+   */
+  practices: {
+    snapshot: "2026-12-11",
+    /** What the history adds up to: about 20 repositories, 1,600+ commits and 140+ merged pull requests. */
+    summary: "Em cerca de 20 repositórios da equipe, com mais de 1.600 commits e mais de 140 pull requests integrados, atuo principalmente no front-end e também no mobile e no back-end.",
+    /** The same facts as three dense lines for the résumé (it must stay within two pages and about 900 words). */
+    resume: [
+      { label: "Padrões e arquitetura", text: "NestJS e TypeORM em camadas (casos de uso, DTOs, guards), exceções de domínio, acesso por papéis e escopo por empresa, consentimento LGPD, monorepo com pnpm e decisões registradas em ADRs." },
+      { label: "Qualidade", text: "Jest, Playwright e cobertura de testes; ESLint, Prettier, oxlint e checagem de tipos em cada pull request; SonarQube." },
+      { label: "Fluxo de entrega", text: "Branches develop, staging e main com pull requests e commits convencionais; semantic-release; GitHub Actions; deploy por GitOps (Docker e Kustomize) com promoção manual para produção." },
+    ] as Array<{ label: string; text: string }>,
+    groups: [
+      {
+        title: "Front-end",
+        items: [
+          "React e TypeScript com Vite, em aplicações de painéis, formulários longos e relatórios.",
+          "TanStack Router com rotas por arquivo e áreas autenticadas por papel; TanStack Query para dados do servidor e TanStack Table para tabelas.",
+          "Formulários com React Hook Form e validação com Zod, compartilhando o contrato com a API.",
+          "Interface com Tailwind, shadcn/ui e Radix; gráficos com Recharts; PDFs e planilhas gerados no navegador.",
+        ],
+      },
+      {
+        title: "Mobile e integrações",
+        items: [
+          "React Native com Expo, banco local (SQLite com TypeORM e migrações) e sincronização para uso offline.",
+          "Leitura de sensores por Bluetooth Low Energy, com tratamento das permissões do Android.",
+          "Angular em um painel de monitoramento com mapa.",
+        ],
+      },
+      {
+        title: "Back-end e arquitetura",
+        items: [
+          "NestJS com TypeORM em camadas: casos de uso, serviços, DTOs, guards e presenters; exceções de domínio tratadas por um filtro global.",
+          "Acesso por papéis e escopo por empresa, e consentimento legal (LGPD) versionado.",
+          "Monorepo com pnpm, autenticação com Better Auth e decisões de arquitetura registradas em ADRs.",
+        ],
+      },
+      {
+        title: "Qualidade",
+        items: [
+          "Testes unitários e de integração com Jest e testes ponta a ponta com Playwright, com relatório de cobertura.",
+          "ESLint, Prettier e oxlint, checagem de tipos e build em cada pull request; SonarQube nas análises do back-end.",
+        ],
+      },
+      {
+        title: "Fluxo de entrega",
+        items: [
+          "Branches develop, staging e main, com pull requests e commits convencionais (feat, fix, refactor, chore).",
+          "Versão e changelog automáticos com semantic-release a cada integração na staging.",
+          "CI no GitHub Actions: lint, tipos, build, testes e migrações do banco antes de integrar.",
+          "Deploy por GitOps: imagem Docker versionada, tag atualizada no repositório de infraestrutura (Kustomize) e promoção manual da homologação para a produção.",
+          "Documentação viva (docs e ADRs) e regras do projeto para agentes de IA (AGENTS.md).",
+        ],
+      },
+    ] as Array<{ title: string; items: Array<string> }>,
+  },
+  /**
+   * What the public GitHub profile shows (a snapshot of 2026-12-11, taken from the GitHub API): the
+   * repositories worth opening, the languages of the author's own repositories and the totals. The
+   * author has no pull requests or issues in other people's repositories, so nothing here claims it.
+   */
+  github: {
+    user: "LeonardoSarmento",
+    since: 2022,
+    publicRepos: 23,
+    snapshot: "2026-12-11",
+    /** Own repositories by main language (forks and the profile README left out). */
+    languages: [["TypeScript", 14], ["C#", 4], ["Python", 1], ["JavaScript", 1], ["CSS", 1]] as Array<[string, number]>,
+    repos: [
+      { name: "portfolio", about: "Este site: o portfólio como caixa de e-mail, com posts, projetos e currículo.", language: "TypeScript", stars: 4, url: "https://github.com/LeonardoSarmento/portfolio", demo: "https://leosarmento.com" },
+      { name: "dynamic-form", about: "Componente de formulário com vários tipos de campo, validações e tipagem de ponta a ponta.", language: "TypeScript", stars: 0, url: "https://github.com/LeonardoSarmento/dynamic-form", demo: "https://dynamicform.leosarmento.com" },
+      { name: "data-table", about: "DataTable robusto e personalizável, com filtros, paginação e ordenação.", language: "TypeScript", stars: 1, url: "https://github.com/LeonardoSarmento/data-table", demo: "https://datatable.leosarmento.com" },
+      { name: "all-around-front", about: "Template completo para aplicações front-end.", language: "TypeScript", stars: 0, url: "https://github.com/LeonardoSarmento/all-around-front", demo: "https://template.leosarmento.com/" },
+      { name: "games", about: "Coleção de jogos clássicos e modernos para a web, com TypeScript, shadcn/ui e motion.", language: "TypeScript", stars: 0, url: "https://github.com/LeonardoSarmento/games", demo: "https://games.leosarmento.com" },
+      { name: "table-use-case", about: "Tabela gerenciada por parâmetros de URL.", language: "TypeScript", stars: 0, url: "https://github.com/LeonardoSarmento/table-use-case", demo: "https://tables.leosarmento.com/" },
+      { name: "routing-use-case", about: "Roteamento e gerenciamento de estado aplicados a um projeto.", language: "TypeScript", stars: 0, url: "https://github.com/LeonardoSarmento/routing-use-case", demo: "https://routing.leosarmento.com" },
+      { name: "i18n-use-case", about: "Internacionalização (i18n) aplicada a um projeto.", language: "TypeScript", stars: 1, url: "https://github.com/LeonardoSarmento/i18n-use-case", demo: "https://i18n.leosarmento.com" },
+      { name: "nest_boilerplate", about: "Base em Nest.js com login por JWT e cookie, papéis (ADMIN e USER) e usuários.", language: "TypeScript", stars: 0, url: "https://github.com/LeonardoSarmento/nest_boilerplate", demo: null },
+      { name: "nextjs-trpc-prisma-nextauth-use-case", about: "Caso de uso full-stack com Next.js, tRPC, Prisma e NextAuth.", language: "TypeScript", stars: 0, url: "https://github.com/LeonardoSarmento/nextjs-trpc-prisma-nextauth-use-case", demo: null },
+      { name: "setup-front-project", about: "Configuração pronta de projeto front-end, para começar com a casa em ordem.", language: "TypeScript", stars: 0, url: "https://github.com/LeonardoSarmento/setup-front-project", demo: null },
+      { name: "generator-mega-sena", about: "Ferramenta em Python que analisa os resultados da Mega-Sena e gera combinações de jogos.", language: "Python", stars: 1, url: "https://github.com/LeonardoSarmento/generator-mega-sena", demo: null },
+    ] as Array<{ name: string; about: string; language: string; stars: number; url: string; demo: string | null }>,
+  },
   role: "Desenvolvedor de Software PL no Instituto SENAI de Tecnologia – Eficiência Operacional" as string | null,
   city: "Vitória, ES" as string | null,
   links: {

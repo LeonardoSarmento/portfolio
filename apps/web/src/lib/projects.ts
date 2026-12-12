@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import { coverFor } from "@/lib/covers";
 import { parseFrontmatter, parseList } from "@/lib/frontmatter";
 
 export type Project = {
@@ -14,6 +15,8 @@ export type Project = {
   role?: string;
   client?: string;
   status?: string;
+  /** An image of the project (front matter `cover:`, an https URL or a path under /); without one, a cover is drawn. */
+  cover?: string;
   body: string;
 };
 
@@ -25,6 +28,9 @@ const files = import.meta.glob("../content/projects/*.md", {
 
 // Only http(s) links are rendered, so front matter can never inject a `javascript:` URL.
 const safeUrl = (value: string | undefined) => (value && /^https?:\/\//.test(value) ? value : undefined);
+
+/** Only https images or site paths: front matter can never inject another scheme. */
+const safeCover = (value: string | undefined) => (value && /^(https:\/\/|\/(?![/\\]))/.test(value) ? value : undefined);
 
 function parse(path: string, raw: string): Project {
   const { meta, body } = parseFrontmatter(raw);
@@ -39,6 +45,7 @@ function parse(path: string, raw: string): Project {
     role: meta.role || undefined,
     client: meta.client || undefined,
     status: meta.status || undefined,
+    cover: safeCover(meta.cover) ?? coverFor("projects", path.split("/").pop()!.replace(/\.md$/, "")) ?? undefined,
     body,
   };
 }

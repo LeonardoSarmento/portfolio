@@ -1,6 +1,6 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
-import { AuthorRouteError } from "@/components/route-error";
+import { AuthorRouteError } from "@/components/ui/route-error";
 import { authClient } from "@/lib/auth-client";
 
 export const Route = createFileRoute("/_auth")({

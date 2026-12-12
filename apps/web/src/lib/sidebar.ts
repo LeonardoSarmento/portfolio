@@ -1,13 +1,62 @@
 import { useSyncExternalStore } from "react";
 
 // Whether the side navigation is collapsed to its 4 rem rail (B). A tiny store like search-panel:
-// it is UI state, not a page; the server renders it open.
+// it is UI state, not a page. The server renders it open. On the client the person's choice is kept
+// in localStorage; with no choice yet it follows the screen: a rail below 1100 px, where the open
+// sidebar (272 px) plus a 340 px list would leave the reading column too narrow.
+const KEY = "sidebar:collapsed";
+const NARROW = "(max-width: 1099px)";
+
+/**
+ * Runs in the <head>, before the first paint: it flags <html> when the sidebar is to be a rail, so the
+ * page is born with the right width (index.css) instead of jumping from 272 px to 64 px once React
+ * has loaded. The sidebar removes the flag as soon as it has taken over.
+ */
+export const SIDEBAR_HEAD_SCRIPT = `try{var c=localStorage.getItem('${KEY}');if(c==='1'||(c===null&&matchMedia('${NARROW}').matches))document.documentElement.dataset.sidebar='collapsed'}catch(e){}`;
+
 let collapsed = false;
+let started = false;
 const listeners = new Set<() => void>();
+
+const emit = () => {
+  for (const listener of listeners) {listener();}
+};
+
+const stored = () => {
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+};
+
+function start() {
+  started = true;
+  const choice = stored();
+  const narrow = window.matchMedia(NARROW);
+  collapsed = choice === null ? narrow.matches : choice === "1";
+  // Without a saved choice, the rail follows the window while it is resized.
+  narrow.addEventListener("change", (event) => {
+    if (stored() === null) {
+      collapsed = event.matches;
+      emit();
+    }
+  });
+}
 
 export function toggleSidebar() {
   collapsed = !collapsed;
-  for (const listener of listeners) {listener();}
+  try {
+    localStorage.setItem(KEY, collapsed ? "1" : "0");
+  } catch {
+    // the choice just is not kept
+  }
+  emit();
+}
+
+function snapshot() {
+  if (!started) {start();}
+  return collapsed;
 }
 
 export function useSidebarCollapsed() {
@@ -16,7 +65,7 @@ export function useSidebarCollapsed() {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
-    () => collapsed,
+    snapshot,
     () => false,
   );
 }

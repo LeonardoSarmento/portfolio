@@ -11,7 +11,7 @@ import { formatPeriod } from "./about";
 import type { ABOUT, TimelineItem } from "./about";
 
 export type ResumeSource = {
-  about: Pick<typeof ABOUT, "name" | "role" | "city" | "intro" | "focus" | "availableFor" | "tools" | "skills" | "languages" | "rdProjects" | "timeline" | "links">;
+  about: Partial<Pick<typeof ABOUT, "github" | "practices">> & Pick<typeof ABOUT, "name" | "role" | "city" | "intro" | "focus" | "availableFor" | "tools" | "skills" | "languages" | "rdProjects" | "timeline" | "links">;
   projects: ReadonlyArray<{ title: string; summary: string; date: string; stack: ReadonlyArray<string>; repo?: string; demo?: string }>;
 };
 
@@ -77,6 +77,18 @@ export function buildResume({ about, projects }: ResumeSource): Resume {
   const skills = [...about.skills, ...about.tools.map((tool) => tool.name).filter((name) => !named.has(norm(name)))];
   if (skills.length > 0) {
     blocks.push({ type: "section", text: SECTION.skills }, { type: "bullet", label: "Tecnologias", text: skills.join(", ") });
+    for (const line of about.practices?.resume ?? []) {
+      blocks.push({ type: "bullet", label: line.label, text: line.text });
+    }
+    const { github } = about;
+    if (github) {
+      const languages = github.languages.slice(0, 3).map(([name]) => name).join(", ");
+      blocks.push({
+        type: "bullet",
+        label: "Código aberto",
+        text: `${github.publicRepos} repositórios públicos em github.com/${github.user} desde ${github.since} (${languages}), com componentes reutilizáveis de formulário e tabela e um template front-end.`,
+      });
+    }
   }
 
   const entries = (kind: TimelineItem["kind"]) => about.timeline.filter((item) => item.kind === kind).sort(byStartDesc);

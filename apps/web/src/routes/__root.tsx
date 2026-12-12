@@ -1,21 +1,21 @@
 import type { AppRouter } from "@portfolio/api/routers/index";
 import { Toaster } from "@portfolio/ui/components/toast";
 import type { QueryClient } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouterState } from "@tanstack/react-router";
-import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
-import { CompanionBar } from "../components/companion-bar";
-import { SPLASH_HEAD_SCRIPT, WelcomeSplash } from "../components/welcome-splash";
-import { ContactQueueFlusher } from "../components/contact-queue-flusher";
-import { ContactSheetHost } from "../components/contact-sheet";
-import { MobileDrawer, MobileTopBar } from "../components/mobile-nav";
-import { AppSidebar } from "../components/sidebar";
-import { GlobalShortcuts } from "../components/global-shortcuts";
-import { SessionExpiredSheet } from "../components/session-expired-sheet";
-import { SearchPanel } from "../components/search-panel";
-import { ServiceWorkerRegister } from "../components/service-worker";
+import { CompanionBar } from "@/components/layout/companion-bar";
+import { settingsOptions } from "@/lib/settings";
+import { SIDEBAR_HEAD_SCRIPT } from "@/lib/sidebar";
+import { SPLASH_HEAD_SCRIPT, WelcomeSplash } from "@/components/onboarding/welcome-splash";
+import { ContactQueueFlusher } from "@/components/contact/contact-queue-flusher";
+import { ContactSheetHost } from "@/components/contact/contact-sheet";
+import { MobileDrawer, MobileTopBar } from "@/components/layout/mobile-nav";
+import { AppSidebar } from "@/components/layout/sidebar";
+import { GlobalShortcuts } from "@/components/layout/global-shortcuts";
+import { SessionExpiredSheet } from "@/components/auth/session-expired-sheet";
+import { SearchPanel } from "@/components/layout/search-panel";
+import { ServiceWorkerRegister } from "@/components/layout/service-worker";
 
 import appCss from "../index.css?url";
 export interface RouterAppContext {
@@ -24,6 +24,9 @@ export interface RouterAppContext {
 }
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
+  // The cat and the author's portrait come from the settings: loaded with the page, so the first paint already has them.
+  // If they cannot be read the site still opens, with the defaults.
+  loader: ({ context }) => context.queryClient.ensureQueryData(settingsOptions(context.trpc)).catch(() => null),
   head: () => ({
     meta: [
       {
@@ -46,7 +49,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
     ],
     // Runs before the first paint: flags a first visit so the welcome envelope is up with no flash.
-    scripts: [{ children: SPLASH_HEAD_SCRIPT }],
+    scripts: [{ children: SPLASH_HEAD_SCRIPT }, { children: SIDEBAR_HEAD_SCRIPT }],
   }),
 
   component: RootDocument,
@@ -87,8 +90,6 @@ function RootDocument() {
         <ServiceWorkerRegister />
         <SessionExpiredSheet />
         <Toaster />
-        <TanStackRouterDevtools position="bottom-left" />
-        <ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
         <Scripts />
       </body>
     </html>

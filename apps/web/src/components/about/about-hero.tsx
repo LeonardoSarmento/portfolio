@@ -1,0 +1,71 @@
+import { Link } from "@tanstack/react-router";
+
+import { ghostButton } from "@/components/about/about-styles";
+import { Known } from "@/components/about/known";
+import { AuthorAvatar } from "@/components/ui/author-avatar";
+import { useProfile } from "@/lib/settings";
+import { openContact } from "@/lib/contact-sheet";
+
+export type AboutContact = { label: string; value: string; href: string | null; icon: React.ReactNode };
+
+export function AboutHero({ contacts, stats }: { contacts: Array<AboutContact>; stats: Array<[string, string]> }) {
+  const profile = useProfile();
+  return (
+    <>
+      <div>
+        {/* Hero: the cover carries the name, so the avatar, the name and the text share one left edge. */}
+        <div
+          data-testid="about-cover"
+          className="border-line relative flex min-h-[260px] flex-col justify-end overflow-hidden rounded-[18px] border bg-[linear-gradient(135deg,#14532d_0%,#0a2e18_45%,#0a0a0a_100%)] p-6 md:min-h-[300px] md:p-8"
+        >
+          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] bg-[length:32px_32px] [mask-image:linear-gradient(to_bottom,black,transparent_90%)]" />
+          <div aria-hidden="true" className="absolute -top-24 -right-16 size-72 rounded-full bg-[radial-gradient(circle,rgba(74,222,128,0.25),transparent_70%)]" />
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-6">
+            <span className="bg-background border-background flex-none self-start rounded-full border-4 shadow-[0_10px_40px_rgba(0,0,0,0.45)]">
+              <AuthorAvatar size={128} />
+            </span>
+            <div className="min-w-0 pb-1">
+              <h1 className="font-display m-0 mb-2.5 text-[40px] leading-[1.05] font-extrabold tracking-tight text-balance md:text-[52px]">{profile.name}</h1>
+              <p className="text-soft m-0 mb-3 text-base md:text-lg"><Known value={profile.tagline} placeholder="Uma linha: o que você faz" /></p>
+              <div data-testid="availability" className="text-signal-softer inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="bg-signal size-2 rounded-full" />
+                  Disponível para <Known value={profile.availableFor} placeholder="TIPO DE TRABALHO" />
+                </span>
+                <span aria-hidden="true" className="text-faint max-sm:hidden">·</span>
+                <span className="text-dim"><Known value={profile.city} placeholder="CIDADE" /></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <button type="button" onClick={() => openContact()} data-press className="bg-cta inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold text-white active:scale-[0.97]">Escrever mensagem</button>
+          <Link to="/curriculo" data-press className={ghostButton}>Ver currículo</Link>
+          <Link to="/projetos" data-press className={ghostButton}>Ver projetos</Link>
+          <span className="flex-1" />
+          <div className="flex gap-2">
+            {contacts.map((c) => c.href ? (
+              <a key={c.label} href={c.href} target={c.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" aria-label={c.label} title={c.label} className="border-line-2 text-soft hover:text-foreground flex size-10 items-center justify-center rounded-lg border hover:[@media(hover:hover)]:bg-row-hover">{c.icon}</a>
+            ) : null)}
+          </div>
+        </div>
+        <p className="font-serif mt-7 mb-0 text-[20px] leading-[1.55]">
+          <Known value={profile.intro} placeholder="Apresentação em 2–3 frases: quem você é, o que constrói, o que busca." />
+        </p>
+      </div>
+
+      <dl className="border-line bg-card m-0 grid grid-cols-2 overflow-hidden rounded-[14px] border @xl:grid-cols-4 @xl:divide-x @xl:divide-[var(--line)]">
+        <div className="border-line col-span-2 border-b px-4 py-3 @xl:col-span-1 @xl:border-b-0">
+          <dt className="text-faint text-[11px] tracking-[0.06em] uppercase">Foco</dt>
+          <dd className="m-0 mt-1 font-semibold"><Known value={profile.focus} placeholder="foco atual" /></dd>
+        </div>
+        {stats.map(([label, value]) => (
+          <div key={label} className="px-4 py-3">
+            <dt className="text-faint text-[11px] tracking-[0.06em] uppercase">{label}</dt>
+            <dd className="font-display m-0 mt-1 text-2xl font-extrabold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}

@@ -1,0 +1,117 @@
+import { POSTS_PAGE } from "@portfolio/api/schemas/post";
+import { GithubLogoIcon, InstagramLogoIcon, LinkedinLogoIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+
+import { AboutFeatured } from "@/components/about/about-featured";
+import { AboutGithub } from "@/components/about/about-github";
+import { AboutHero } from "@/components/about/about-hero";
+import { AboutList } from "@/components/about/about-list";
+import { AboutPhotos } from "@/components/about/about-photos";
+import { AboutPractices } from "@/components/about/about-practices";
+import { AboutRail } from "@/components/about/about-rail";
+import { AboutRecentPosts } from "@/components/about/about-recent-posts";
+import { AboutResearch } from "@/components/about/about-research";
+import { AboutSignature } from "@/components/about/about-signature";
+import { section, SECTIONS } from "@/components/about/about-styles";
+import { AboutTimeline } from "@/components/about/about-timeline";
+import { AboutWork } from "@/components/about/about-work";
+import { InstagramFeed } from "@/components/contact/instagram-feed";
+import { AmbientBackground } from "@/components/layout/ambient";
+import { PageHeader } from "@/components/layout/page-header";
+import { useProfile } from "@/lib/settings";
+import { ABOUT } from "@/lib/about";
+import { openContact } from "@/lib/contact-sheet";
+import { useActiveHeading } from "@/lib/active-heading";
+import { siteNow } from "@/lib/dates";
+import { useRecentPosts } from "@/lib/posts";
+import { projectsQueryOptions } from "@/lib/projects";
+
+// The only screen with a staggered entrance (docs: Telas → Sobre): each block rises 8 px and fades
+// in, 40 ms after the one before. Reduced motion keeps only the fade.
+const entrance = `
+@keyframes about-enter { from { opacity: 0; transform: translateY(8px); } }
+@keyframes about-fade { from { opacity: 0; } }
+.about-enter > * { animation: about-enter 300ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.about-enter > *:nth-child(2) { animation-delay: 50ms; }
+.about-enter > *:nth-child(3) { animation-delay: 90ms; }
+.about-enter > *:nth-child(n + 4) { animation-delay: 120ms; }
+@media (prefers-reduced-motion: reduce) { .about-enter > * { animation-name: about-fade; } }
+`;
+
+/** Whole years since "YYYY-MM": "3+ anos". */
+function yearsSince(month: string) {
+  const [y, m] = month.split("-").map(Number);
+  const now = siteNow();
+  const months = (now.year - y!) * 12 + (now.month - m!);
+  return Math.max(0, Math.floor(months / 12));
+}
+
+/** Design 14: the About page as a signed welcome e-mail, in the same three columns as the inbox. */
+export function AboutView() {
+  const profile = useProfile();
+  const projects = useQuery(projectsQueryOptions);
+  const recent = useRecentPosts().data ?? [];
+  const featured = (projects.data ?? []).slice(0, 4);
+  const years = yearsSince(ABOUT.careerStart);
+  const contacts = [
+    { label: "GitHub", value: "github.com/LeonardoSarmento", href: profile.links.github, icon: <GithubLogoIcon size={20} aria-hidden="true" /> },
+    { label: "LinkedIn", value: "linkedin.com/in/leonardo-araujo-sarmento", href: profile.links.linkedin, icon: <LinkedinLogoIcon size={20} aria-hidden="true" /> },
+    { label: "Gmail", value: profile.links.email ?? "", href: profile.links.email ? `mailto:${profile.links.email}` : null, icon: <EnvelopeSimpleIcon size={20} aria-hidden="true" /> },
+    { label: "Instagram", value: "@leonardo.a.sarmento", href: profile.links.instagram, icon: <InstagramLogoIcon size={20} aria-hidden="true" /> },
+  ];
+  // Only the sections that are on the page are in the contents list.
+  const sections = SECTIONS.filter(([id]) => (id === "posts" ? recent.length > 0 : id === "destaques" ? featured.length > 0 : true));
+  const active = useActiveHeading(sections.map(([id]) => id));
+  const stats: Array<[string, string]> = [
+    ["Experiência", `${years}+ anos`],
+    ["Projetos", String(projects.data?.length ?? 0)],
+    // The list is one page long: at the page's limit the real total is unknown, and with no list there is no number.
+    ...(recent.length > 0 ? ([["Posts", recent.length >= POSTS_PAGE.max ? `${POSTS_PAGE.max}+` : String(recent.length)]] as Array<[string, string]>) : []),
+  ];
+  return (
+    <div className="font-ui flex h-full min-h-0 text-sm">
+      <AboutList sections={sections} active={active} recent={recent} />
+
+      <main className="relative isolate flex min-w-0 flex-1 flex-col overflow-y-auto">
+        <AmbientBackground />
+        <PageHeader
+          trail={[{ label: "Sobre" }, { label: profile.headline }]}
+          meta={profile.availableFor ? <span className="text-signal-softer inline-flex items-center gap-2"><span aria-hidden="true" className="bg-signal size-1.5 rounded-full" />Disponível para {profile.availableFor}</span> : null}
+        >
+          <Link to="/curriculo" className="border-line-3 text-foreground inline-flex h-8 items-center rounded-lg border px-3 text-[13px] active:scale-[0.97] hover:[@media(hover:hover)]:bg-row-hover max-sm:hidden">Currículo</Link>
+          <button type="button" onClick={() => openContact()} data-press className="bg-cta inline-flex h-8 items-center rounded-lg px-3 text-[13px] font-semibold text-white active:scale-[0.97]">Escrever mensagem</button>
+        </PageHeader>
+        <style href="about-entrance" precedence="default">{entrance}</style>
+        <div className="mx-auto flex w-full max-w-[1240px] items-start gap-10 px-5 py-8 md:px-10">
+          <article className="about-enter @container flex min-w-0 max-w-[820px] flex-1 flex-col gap-12">
+            <AboutHero contacts={contacts} stats={stats} />
+
+            <AboutWork />
+
+            {recent.length > 0 ? <AboutRecentPosts posts={recent} /> : null}
+
+            <AboutTimeline />
+
+            <AboutPractices />
+
+            {featured.length > 0 ? <AboutFeatured projects={featured} /> : null}
+
+            <AboutGithub />
+
+            <AboutResearch />
+
+            <AboutPhotos className={section} />
+
+            <div className="min-[1600px]:hidden"><InstagramFeed /></div>
+
+            <AboutSignature contacts={contacts} />
+          </article>
+
+          {/* The right rail (wide screens): where you are, the latest photos, and a way to reach out. */}
+          <AboutRail sections={sections} active={active} />
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { ResumeView } from "@/components/resume-view";
+import { ResumeView } from "@/components/about/resume-view";
 import { projectsQueryOptions } from "@/lib/projects";
 
 export const Route = createFileRoute("/curriculo")({

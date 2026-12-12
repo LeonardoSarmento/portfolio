@@ -6,9 +6,9 @@ import { createTRPCClient, httpBatchLink, TRPCClientError } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import { toast } from "@portfolio/ui/components/toast";
 
-import Loader from "./components/loader";
-import { NotFound } from "./components/not-found";
-import { RouteError } from "./components/route-error";
+import Loader from "@/components/ui/loader";
+import { NotFound } from "@/components/ui/not-found";
+import { RouteError } from "@/components/ui/route-error";
 import { noteSessionExpired } from "./lib/session-expired";
 import { startAgentBridge } from "./lib/agent";
 import { ENV } from "./env.public";

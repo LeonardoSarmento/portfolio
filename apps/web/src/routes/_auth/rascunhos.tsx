@@ -1,11 +1,11 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { AmbientBackground } from "@/components/ambient";
-import { BotAvatar } from "@/components/bot-avatar";
-import { MenuButton } from "@/components/mobile-nav";
-import { PathIcon } from "@/components/path-icon";
-import { ListSkeleton } from "@/components/states";
+import { AmbientBackground } from "@/components/layout/ambient";
+import { BotAvatar } from "@/components/ui/bot-avatar";
+import { MenuButton } from "@/components/layout/mobile-nav";
+import { PathIcon } from "@/components/ui/path-icon";
+import { ListSkeleton } from "@/components/ui/states";
 import { dayOf } from "@/lib/posts";
 import { ADMIN_LIST_LIMIT, usePostMutations, useAdminPosts } from "@/lib/posts-admin";
 
