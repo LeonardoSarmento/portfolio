@@ -74,6 +74,7 @@ function Draft({ applied, onApply, onClear }: { applied: Range; onApply: (range:
       </div>
       <Calendar
         mode="range"
+        className="mx-auto p-4 [--cell-size:--spacing(10)] [&_caption]:whitespace-nowrap [&_caption]:text-base [&_td]:text-sm [&_th]:text-xs"
         months={mobile ? 1 : 2}
         value={draft.de && draft.ate ? [draft.de, draft.ate] : null}
         defaultMonth={draft.de?.slice(0, 7)}
@@ -131,7 +132,7 @@ export function PeriodFilter({
           <CalendarBlankIcon aria-hidden="true" />
           <span className="truncate">{labelOf(applied)}</span>
         </PopoverTrigger>
-        <PopoverContent>
+        <PopoverContent align="start" className="w-auto max-w-[calc(100vw-1.5rem)] p-0">
           {open ? (
             <Draft
               key={`${de}:${ate}`}
