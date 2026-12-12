@@ -13,7 +13,7 @@ console.log(`pilha real: web ${stack.webUrl}, servidor ${stack.serverUrl}`);
 let b;
 try {
   b = await openBrowser({ baseUrl: stack.webUrl, outDir: "proof/gaveta", name: "gaveta" });
-  const { text, go, shot, evaluate, viewport, noHScroll, textFits, send } = b;
+  const { go, shot, evaluate, viewport, noHScroll, textFits, send } = b;
   const drawerOpen = () => evaluate(`!!document.querySelector('dialog[aria-label=Menu]')?.open`);
   const path = () => evaluate(`location.pathname`);
   const visible = (sel) => evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none'; })()`);

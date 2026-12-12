@@ -232,7 +232,7 @@ try {
   await viewport(1280, 900, false);
   await go("/escrever", hasText("Editar"));
   await waitFor(`!!document.querySelector('[role=toolbar]') && !!document.getElementById('body')`);
-  const menu = (q) => evaluate(`(() => { const m = document.querySelector('[data-testid=slash-menu]'); return m ? [...m.querySelectorAll('[role=option]')].map((o) => o.innerText.replace(/\\s+/g, ' ').replace(' ↵', '').trim()) : null; })()`);
+  const menu = () => evaluate(`(() => { const m = document.querySelector('[data-testid=slash-menu]'); return m ? [...m.querySelectorAll('[role=option]')].map((o) => o.innerText.replace(/\\s+/g, ' ').replace(' ↵', '').trim()) : null; })()`);
   await evaluate(`document.getElementById('body').focus()`);
   await insertText("texto e/ou outro");
   check("'/' no meio da frase não abre o menu", (await menu()) === null);

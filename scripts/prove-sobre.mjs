@@ -27,7 +27,7 @@ try {
   check("título, disponibilidade e seções", page.includes("Oi, eu sou o Leonardo") && page.includes("Disponível para") && page.includes("No que trabalho") && page.includes("Ferramentas") && page.includes("Trajetória") && page.includes("Vamos conversar?"));
   check("a apresentação e a trajetória são as do autor", page.includes("Instituto SENAI de Tecnologia") && ["IEL", "FAPES", "XP Educação", "Faculdade do Centro Leste", "Pesquisa e desenvolvimento", "ArcelorMittal"].every((t) => page.includes(t)));
   check("a experiência é calculada (N+ anos)", /[0-9]+[+] anos/.test(page));
-  check("os trabalhos em destaque são projetos reais", await evaluate(`[...document.querySelectorAll('section[aria-label="Trabalhos em destaque"] a[href^="/projetos/"]')].length === 2`));
+  check("os trabalhos em destaque são projetos reais", await evaluate(`[...document.querySelectorAll('section[aria-label="Trabalhos em destaque"] a[href^="/projetos/"]')].length === 4`));
   check("as ferramentas do site aparecem", ["TanStack", "TypeScript", "Hono", "Cloudflare"].every((t) => page.includes(t)));
   check("a disponibilidade é a do autor: freelancer, PJ e afins", page.includes("Disponível para trabalhos freelancer, PJ e afins") && !page.includes("[TIPO DE TRABALHO]"));
   check("não há mais 'Responde em' nem prazo de resposta, nem placeholder sobrando", !page.includes("Responde em") && !page.includes("PRAZO") && !page.includes("resposta chega por e-mail em até") && (await evaluate(`document.querySelectorAll('[data-placeholder]').length`)) === 0);
@@ -35,7 +35,7 @@ try {
   check("o botão Currículo é um link real, com borda contínua (não tracejada)", await evaluate(`(() => { const a = [...document.querySelectorAll('footer a')].find((x) => x.textContent.includes('Currículo')); return a?.getAttribute('href') === '/curriculo' && getComputedStyle(a).borderStyle === 'solid'; })()`));
   check("o fundo de pontos está no painel principal", await evaluate(`(() => { const c = document.querySelector('main [data-testid=ambient] canvas'); return !!c && c.width > 0 && c.height > 0; })()`));
   check("os contatos levam aos endereços reais, com rel seguro", await evaluate(`(() => { const a = (t) => [...document.querySelectorAll('footer a')].find((x) => x.textContent.includes(t)); return a('GitHub')?.href === 'https://github.com/LeonardoSarmento' && a('LinkedIn')?.href === 'https://linkedin.com/in/leonardo-araujo-sarmento' && a('Instagram')?.href === 'https://instagram.com/leonardo.a.sarmento' && a('Gmail')?.href.startsWith('mailto:') && a('GitHub').rel.includes('noopener'); })()`));
-  check("o avatar grande (112 px) está na página", await evaluate(`[...document.querySelectorAll('main article div')].some((d) => d.getBoundingClientRect().width === 112 && d.getBoundingClientRect().height === 112 && d.childElementCount > 0)`));
+  check("o avatar grande (128 px) está na página", await evaluate(`[...document.querySelectorAll('main article div')].some((d) => d.getBoundingClientRect().width === 128 && d.getBoundingClientRect().height === 128 && d.childElementCount > 0)`));
   check("a assinatura está presente", page.includes("Leonardo Sarmento"));
   check("o título da página é o da página inicial", (await evaluate(`document.title`)) === "Leonardo Sarmento · Desenvolvedor de Software");
   await shot("1-sobre-desktop");

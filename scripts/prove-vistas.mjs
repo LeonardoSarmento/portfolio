@@ -15,7 +15,7 @@ console.log(`pilha real: web ${stack.webUrl}, servidor ${stack.serverUrl}`);
 let b;
 try {
   b = await openBrowser({ baseUrl: stack.webUrl, outDir: "proof/vistas", name: "vistas" });
-  const { go, shot, evaluate, viewport, text } = b;
+  const { go, shot, evaluate, viewport } = b;
   const rows = `[...document.querySelectorAll('section[aria-label="Lista de posts"] a[href^="/posts/"]')].filter((a) => a.offsetParent)`;
   const SIDE = "aside[aria-label='Barra lateral']";
   const vista = (label) => `[...document.querySelectorAll("${SIDE} nav[aria-label=Vistas] a")].find((a) => a.getAttribute('aria-label') === ${JSON.stringify(label)})`;

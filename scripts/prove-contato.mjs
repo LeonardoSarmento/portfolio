@@ -31,7 +31,6 @@ try {
   await viewport(1280, 800, false);
 
   const DIALOG = 'dialog[aria-label="Nova mensagem"]';
-  const isOpen = () => evaluate(`!!document.querySelector('${DIALOG}[open]')`);
   const path = () => evaluate("location.pathname");
   /** A real key press, like the shortcuts proof: C opens the sheet from any screen. */
   const pressC = async () => {
@@ -256,7 +255,7 @@ try {
   console.log("9. A rota Contato é uma tela própria");
   await go("/contato", hasText("Vamos conversar?"));
   check("é uma página própria: sem a caixa de entrada atrás e sem o sheet aberto", await evaluate(`!!document.querySelector('[data-testid=contact-page]') && !document.querySelector('section[aria-label="Lista de posts"]') && !document.querySelector('${DIALOG}[open]')`));
-  check("tem as quatro mídias sociais, com endereços reais e rel seguro", await evaluate(`(() => { const l = [...document.querySelectorAll('section[aria-label="Mídias sociais"] a')]; const ok = (n, rx) => l.some((a) => a.innerText.includes(n) && rx.test(a.href)); return l.length === 4 && ok('Instagram', /instagram\.com/) && ok('LinkedIn', /linkedin\.com/) && ok('GitHub', /github\.com/) && ok('Gmail', /^mailto:/) && l.filter((a) => a.target === '_blank').every((a) => /noopener/.test(a.rel)); })()`));
+  check("tem as quatro mídias sociais, com endereços reais e rel seguro", await evaluate(`(() => { const l = [...document.querySelectorAll('section[aria-label="Mídias sociais"] a')]; const ok = (n, rx) => l.some((a) => a.innerText.includes(n) && rx.test(a.href)); return l.length === 4 && ok('Instagram', /instagram\\.com/) && ok('LinkedIn', /linkedin\\.com/) && ok('GitHub', /github\\.com/) && ok('Gmail', /^mailto:/) && l.filter((a) => a.target === '_blank').every((a) => /noopener/.test(a.rel)); })()`));
   check("o texto antigo de janela sobre a caixa de entrada não existe mais", await evaluate(`!document.body.innerText.includes('Selecione um e-mail para ler')`));
   await shot("9-pagina-contato");
   await evaluate(`[...document.querySelectorAll('[data-testid=contact-page] button')].find((x) => x.innerText.trim() === 'Escrever mensagem').click()`);

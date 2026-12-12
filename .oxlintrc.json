@@ -4,6 +4,7 @@
   "categories": {
     "correctness": "error"
   },
+  "ignorePatterns": ["design/**"],
   "rules": {},
   "env": {
     "builtin": true

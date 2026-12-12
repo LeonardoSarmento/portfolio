@@ -16,7 +16,7 @@ console.log(`pilha real: web ${stack.webUrl}, servidor ${stack.serverUrl} (${sta
 let b;
 try {
   b = await openBrowser({ baseUrl: stack.webUrl, outDir: "proof/leitura", name: "leitura" });
-  const { text, go, shot, evaluate, viewport, noHScroll, textFits } = b;
+  const { go, shot, evaluate, viewport, noHScroll, textFits } = b;
   // The page only lets a click write to the clipboard in a secure context with permission.
   await b.send("Browser.grantPermissions", { origin: new URL(stack.webUrl).origin, permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"] });
 

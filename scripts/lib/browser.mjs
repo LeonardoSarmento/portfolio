@@ -50,7 +50,7 @@ export async function openBrowser({ baseUrl, outDir, name, firstVisit = false, s
     { stdio: "ignore" },
   );
   const targets = await (await waitFor(`http://127.0.0.1:${port}/json`)).json();
-  const ws = new WebSocket(targets.find((target) => target.type === "page").webSocketDebuggerUrl);
+  const ws = new WebSocket(targets.find((target) => target.type === "page" && target.url === "about:blank")?.webSocketDebuggerUrl ?? targets.find((target) => target.type === "page").webSocketDebuggerUrl);
   await new Promise((resolve) => {
     ws.onopen = resolve;
   });

@@ -31,10 +31,10 @@ try {
 
     console.log(`Lista (${name})`);
     await go("/projetos", hasText("Um DataTable"));
-    const list = await text();
+    const list = await evaluate(`document.querySelector('section[aria-label="Lista de projetos"]').innerText`);
     check("lista mostra os projetos importados", list.includes("Um DataTable") && list.includes("Vários jogos"));
-    check("lista com 7 projetos", (await evaluate(`document.querySelectorAll('a[href^="/projetos/"]').length`)) >= 7);
-    check("cada projeto aparece como estudo de caso, sem anexos inventados (projetos ainda não têm anexos reais)", list.includes("Estudo de caso") && !list.includes("3 anexos"));
+    check("lista com 8 projetos", (await evaluate(`document.querySelectorAll('section[aria-label="Lista de projetos"] a[href^="/projetos/"]').length`)) === 8);
+    check("cada projeto aparece com a sua stack na lista, sem anexos inventados (projetos ainda não têm anexos reais)", (await evaluate(`document.querySelector('section[aria-label="Lista de projetos"] a[href="/projetos/jogos"]').innerText`)).includes("Games") && !list.includes("3 anexos"));
     check("sem link javascript:", !(await evaluate(`!!document.querySelector('a[href^="javascript:"]')`)));
     if (mobile) {
       check("a leitura não aparece junto da lista", await evaluate(`document.querySelector('main').offsetParent === null`));

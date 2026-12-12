@@ -29,7 +29,6 @@ try {
     }
     await settle(300);
   };
-  const clickText = (selector, label) => evaluate(`[...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.textContent.trim().includes(${JSON.stringify(label)}))?.click()`);
 
   await desktop();
   console.log("01 · post aberto");

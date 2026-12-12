@@ -142,7 +142,7 @@ try {
   await visitor.evaluate(`[...document.querySelectorAll('[data-testid=empty-reading] a')].find((a) => a.innerText.includes('Ler o mais recente')).click()`);
   check("“Ler o mais recente” abre um post", await visitor.waitFor(`location.pathname.startsWith('/posts/')`));
   await visitor.go("/projetos", hasText("Projetos"));
-  check("em /projetos o painel vazio também tem o companion, com um caminho", await visitor.waitFor(`(() => { const e = document.querySelector('[data-testid=empty-reading]'); return !!e && /projetos/.test(e.innerText) && [...e.querySelectorAll('a')].some((a) => a.innerText.includes('Ver este projeto')); })()`));
+  check("em /projetos o painel vazio também tem o companion, com um caminho", await visitor.waitFor(`(() => { const e = document.querySelector('[data-testid=empty-reading]'); return !!e && /projetos/.test(e.innerText) && [...e.querySelectorAll('a')].some((a) => a.getAttribute('href')?.startsWith('/projetos/')); })()`));
   await visitor.waitFor(`!!document.querySelector('[data-testid=empty-reading] canvas')`);
   await sleep(800);
   await visitor.shot("06-leitura-vazia-projetos");

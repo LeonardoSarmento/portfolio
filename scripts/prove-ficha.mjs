@@ -13,7 +13,7 @@ console.log(`pilha real: web ${stack.webUrl}, servidor ${stack.serverUrl}`);
 let b;
 try {
   b = await openBrowser({ baseUrl: stack.webUrl, outDir: "proof/ficha", name: "ficha" });
-  const { text, go, shot, evaluate, viewport, noHScroll, textFits, send } = b;
+  const { text, go, shot, evaluate, viewport, noHScroll, send } = b;
   const sheet = `document.querySelector('[role=dialog]')`;
   const isOpen = () => evaluate(`!!${sheet} && ${sheet}.getBoundingClientRect().width > 0`);
   const search = () => evaluate(`location.search`);
