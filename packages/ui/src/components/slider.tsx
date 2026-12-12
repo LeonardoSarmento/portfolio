@@ -14,6 +14,7 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  "aria-label": ariaLabel,
   ...props
 }: React.ComponentProps<typeof SliderRoot>) {
   const _values = Array.isArray(value)
@@ -40,6 +41,7 @@ function Slider({
           <SliderThumb
             key={index}
             index={index}
+            aria-label={ariaLabel}
             className="relative block size-3 shrink-0 rounded-md border border-ring bg-white ring-ring/30 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-2 focus-visible:ring-2 focus-visible:outline-hidden active:ring-2 disabled:pointer-events-none disabled:opacity-50"
           />
         ))}
