@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { AmbientBackground } from "@/components/layout/ambient";
 import { BotAvatar } from "@/components/ui/bot-avatar";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +37,11 @@ export function StatusPage({
 }) {
   const look = TONES[tone];
   return (
-    <section aria-labelledby="status-title" data-testid="status-page" data-tone={tone} className={cn("font-ui flex min-h-[60vh] w-full flex-1 items-center justify-center px-6 py-12", className)}>
+    <section aria-labelledby="status-title" data-testid="status-page" data-tone={tone} className={cn("font-ui relative isolate flex min-h-[max(60vh,100%)] w-full flex-1 items-center justify-center px-6 py-12", className)}>
+      {/* Its own box, so the (zero-height, sticky) background is not a flex item that pushes the content aside. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <AmbientBackground />
+      </div>
       <div className="flex w-full max-w-[460px] flex-col items-center gap-3 text-center">
         <span className="bg-card/70 border-line flex size-[112px] items-center justify-center rounded-full border shadow-[0_0_60px_rgba(74,222,128,0.08)]">
           <BotAvatar size={80} state={look.state} color={look.color} />
