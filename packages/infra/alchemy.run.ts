@@ -4,6 +4,7 @@ import * as Alchemy from "alchemy";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Redacted from "effect/Redacted";
 import "varlock/auto-load";
 
 export const db = Cloudflare.D1.Database("database", {
@@ -62,6 +63,8 @@ export const observabilityBindings = {
 
 export const server = Cloudflare.Worker("server", {
   main: "../../apps/server/src/index.ts",
+  /** Daily: renews the Instagram token when close to expiring and refreshes the cached feed. */
+  crons: ["17 5 * * *"],
   compatibility: {
     flags: ["nodejs_compat"],
   },
@@ -73,6 +76,8 @@ export const server = Cloudflare.Worker("server", {
     BETTER_AUTH_URL: Cloudflare.Worker.URL,
     AUTHOR_EMAIL: Config.String("AUTHOR_EMAIL"),
     ALLOW_SIGNUP: Config.withDefault(Config.String("ALLOW_SIGNUP"), "false"),
+    /** First long-lived Instagram token (secret). Optional: the cron stores and renews it in D1 from then on. */
+    INSTAGRAM_ACCESS_TOKEN: Config.withDefault(Config.Redacted("INSTAGRAM_ACCESS_TOKEN"), Redacted.make("")),
     ...observabilityBindings,
   },
   dev: {

@@ -52,6 +52,7 @@ export function sanitizeFileName(raw: string): string {
   const base = raw.split(/[\\/]/).pop() ?? "";
   const cleaned = base
     .normalize("NFC")
+    // eslint-disable-next-line no-control-regex -- stripping control characters is the point
     .replaceAll(/[\u0000-\u001f\u007f-\u009f"\\/:*?<>|]/g, "_")
     .replaceAll(/\s+/g, " ")
     .replace(/^[\s.]+/, "")

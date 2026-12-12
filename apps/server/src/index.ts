@@ -13,6 +13,8 @@ import { createContext } from "./context/create-context";
 import { ENV } from "./env.server";
 import { aboutPhotoRoutes } from "./routes/about-photos";
 import { attachmentRoutes } from "./routes/attachments";
+import { runInstagramSync } from "./routes/instagram-sync";
+import { settingsAvatarRoutes } from "./routes/settings-avatar";
 import { createAuth } from "./services/auth";
 
 initLogger({
@@ -46,6 +48,7 @@ app.on(["POST", "GET"], "/api/auth/*", (c) => createAuth().handler(c.req.raw));
 
 app.route("/", attachmentRoutes);
 app.route("/", aboutPhotoRoutes);
+app.route("/", settingsAvatarRoutes);
 
 app.use(
   "/trpc/*",
@@ -62,4 +65,9 @@ app.get("/", (c) => {
   return c.text("OK");
 });
 
-export default app;
+export default {
+  fetch: app.fetch,
+  scheduled: (_controller: ScheduledController, _env: unknown, ctx: ExecutionContext) => {
+    ctx.waitUntil(runInstagramSync());
+  },
+};

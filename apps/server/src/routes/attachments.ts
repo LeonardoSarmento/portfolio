@@ -12,6 +12,7 @@ import {
   removeAttachment,
   storeAttachment,
 } from "@portfolio/api/services/attachments";
+import { isAvatarKey } from "@portfolio/api/services/settings";
 import { isAuthor } from "@portfolio/auth";
 import type { EvlogVariables } from "evlog/hono";
 import { Hono } from "hono";
@@ -146,16 +147,22 @@ attachmentRoutes.get("/attachments/:key", async (c) => {
   }
   const found = await findByKey(getDb(), key.data);
   if (!found) {
-    // Not a post's file: it may be a photo of the About page, which is always public.
+    // Not a post's file: it may be a photo of the About page, or the author's avatar. Both are public.
     const photo = await findPhotoByKey(getDb(), key.data);
-    const object = photo ? await ENV.ATTACHMENTS.get(key.data) : null;
-    if (!photo || !object) {
+    const avatar = photo ? false : await isAvatarKey(getDb(), key.data);
+    const object = photo || avatar ? await ENV.ATTACHMENTS.get(key.data) : null;
+    if (!object || (!photo && !avatar)) {
       return fail(c, 404, "NOT_FOUND", "Anexo não encontrado");
     }
+    // The avatar row keeps no name or type: the object's own metadata (set on upload) gives the type.
+    const contentType = photo
+      ? photo.contentType
+      : (object.httpMetadata?.contentType ?? "application/octet-stream");
+    const name = photo ? photo.name : "avatar";
     return c.body(object.body, 200, {
-      "Content-Type": photo.contentType,
+      "Content-Type": contentType,
       "Content-Length": String(object.size),
-      "Content-Disposition": contentDisposition(photo.name, true),
+      "Content-Disposition": contentDisposition(name, true),
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "public, max-age=3600",
     });
