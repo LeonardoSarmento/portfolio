@@ -1,14 +1,21 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import type { KeyboardEvent as ReactKeyEvent, ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+
+import { MultiCheckedFaceted } from "@portfolio/ui/components/extensions/multi-checked-faceted";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuContextTrigger, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@portfolio/ui/components/dropdown-menu";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@portfolio/ui/components/select";
+import { Skeleton } from "@portfolio/ui/components/skeleton";
 
 import { AmbientBackground } from "@/components/layout/ambient";
 import { BotAvatar } from "@/components/ui/bot-avatar";
 import { MenuButton } from "@/components/layout/mobile-nav";
 import { PathIcon } from "@/components/ui/path-icon";
+import { PeriodFilter } from "@/components/posts/period-filter";
+import { MarkdownBody } from "@/components/ui/markdown";
 import { ListSkeleton } from "@/components/ui/states";
 import { dayOf } from "@/lib/posts";
-import { ADMIN_LIST_LIMIT, usePostMutations, useAdminPosts } from "@/lib/posts-admin";
+import { ADMIN_LIST_LIMIT, usePostMutations, useAdminPost, useAdminPosts } from "@/lib/posts-admin";
 
 export const Route = createFileRoute("/_auth/rascunhos")({
   head: () => ({ meta: [{ title: "Rascunhos" }] }),
@@ -39,6 +46,13 @@ function savedAgo(updatedAt: unknown) {
 
 type Tab = "todos" | "rascunhos" | "publicados";
 type Order = "recentes" | "antigos" | "titulo";
+/** Whether a post was touched inside the period; both ends are inclusive local days (yyyy-mm-dd), either may be open. */
+function inPeriod(updatedAt: unknown, de: string | undefined, ate: string | undefined) {
+  const at = new Date(updatedAt as string).getTime();
+  if (de && at < new Date(`${de}T00:00:00`).getTime()) {return false;}
+  if (ate && at > new Date(`${ate}T23:59:59.999`).getTime()) {return false;}
+  return true;
+}
 const ORDERS: Record<Order, string> = { recentes: "Mais recentes", antigos: "Mais antigos", titulo: "Título (A–Z)" };
 
 // The author's workshop on one screen: a filterable list on the left (tabs, search, order) and the post
@@ -48,12 +62,14 @@ function Drafts() {
   const { data } = useAdminPosts();
   const { remove } = usePostMutations();
   type Post = (typeof data.items)[number];
-  const [menu, setMenu] = useState<string | null>(null);
+  const navigate = useNavigate();
   const [confirming, setConfirming] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<Tab>("rascunhos");
   const [order, setOrder] = useState<Order>("recentes");
   const [query, setQuery] = useState("");
+  const [themes, setThemes] = useState<Array<string>>([]);
+  const [range, setRange] = useState<{ de?: string; ate?: string }>({});
   const [picked, setPicked] = useState<string | null>(null);
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -64,11 +80,17 @@ function Drafts() {
   const needle = query.trim().toLowerCase();
   const rows = data.items
     .filter((post) => (tab === "todos" ? true : tab === "publicados" ? post.status === "published" : post.status !== "published"))
+    .filter((post) => themes.length === 0 || themes.some((theme) => post.labels.includes(theme)))
+    .filter((post) => inPeriod(post.updatedAt, range.de, range.ate))
     .filter((post) => !needle || `${post.subject} ${post.slug} ${post.labels.join(" ")}`.toLowerCase().includes(needle))
     .sort((a, b) => (order === "titulo" ? a.subject.localeCompare(b.subject, "pt-BR") : order === "antigos" ? time(a) - time(b) : time(b) - time(a)));
+  const counts = new Map<string, number>();
+  for (const post of data.items) {for (const label of post.labels) {counts.set(label, (counts.get(label) ?? 0) + 1);}}
+  const themeOptions = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR")).map(([id, count]) => ({ id, label: `#${id}`, count }));
+  const filtered = themes.length > 0 || range.de !== undefined || range.ate !== undefined || needle !== "";
+  const clear = () => { setThemes([]); setRange({}); setQuery(""); setPicked(null); };
   const current = rows.find((post) => post.id === picked) ?? rows[0];
 
-  const toggle = (id: string) => { setMenu(menu === id ? null : id); setConfirming(null); setFailed(false); };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -99,25 +121,38 @@ function Drafts() {
   );
   const when = (post: Post) => (post.status === "published" ? `editado ${savedAgo(post.updatedAt)}` : `salvo ${savedAgo(post.updatedAt)}`);
 
-  const actions = (post: Post) => (
-    <div role="group" aria-label="Ações" className="border-line bg-card/80 mx-3 mb-3 flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2.5 text-[13px]">
-      <Link to="/escrever/$id" params={{ id: post.id }} className="border-line-3 inline-flex h-9 items-center rounded-lg border px-3.5">Abrir no editor</Link>
-      {post.status === "published" ? <Link to="/posts/$slug" params={{ slug: post.slug }} search={{}} className="border-line-3 inline-flex h-9 items-center rounded-lg border px-3.5">Ver no site</Link> : null}
-      {confirming === post.id ? (
-        <>
-          <button
-            type="button"
-            data-agent-confirm="Exclui o post definitivamente"
-            onClick={() => remove.mutate({ id: post.id }, { onSuccess: () => { setMenu(null); setConfirming(null); }, onError: () => setFailed(true) })}
-            className="inline-flex h-9 items-center rounded-lg bg-destructive px-3.5 font-semibold text-white"
-          >Confirmar exclusão</button>
-          <button type="button" onClick={() => setConfirming(null)} className="text-dim h-9 px-2">Cancelar</button>
-        </>
-      ) : (
-        <button type="button" onClick={() => setConfirming(post.id)} className="h-9 px-2 text-[#f87171] hover:underline">Excluir</button>
-      )}
-      {failed ? <span role="alert" className="text-destructive text-xs">Não foi possível excluir agora.</span> : null}
-    </div>
+  // One menu per row, opened by the "⋯" button or by a right-click on the row. Deleting takes two steps inside the menu.
+  const rowMenu = (post: Post, children: ReactNode) => (
+    <DropdownMenu onOpenChange={(open) => { if (!open) { setConfirming(null); setFailed(false); } }}>
+      <DropdownMenuContextTrigger className="flex items-center gap-1 pr-2">
+        {children}
+        <DropdownMenuTrigger
+          aria-label={`Mais ações para ${post.subject}`}
+          className="text-dim flex size-9 flex-none items-center justify-center rounded-lg hover:[@media(hover:hover)]:bg-row-hover"
+        >
+          <PathIcon d="M5 12h.01M12 12h.01M19 12h.01" size={20} strokeWidth={3} />
+        </DropdownMenuTrigger>
+      </DropdownMenuContextTrigger>
+      <DropdownMenuContent align="start" className="w-56 text-[13px]">
+        <DropdownMenuItem onSelect={() => navigate({ to: "/escrever/$id", params: { id: post.id } })}>Abrir no editor</DropdownMenuItem>
+        {post.status === "published" ? <DropdownMenuItem onSelect={() => navigate({ to: "/posts/$slug", params: { slug: post.slug }, search: {} })}>Ver no site</DropdownMenuItem> : null}
+        <DropdownMenuSeparator />
+        {confirming === post.id ? (
+          <>
+            <DropdownMenuItem
+              variant="destructive"
+              closeOnSelect={false}
+              data-agent-confirm="Exclui o post definitivamente"
+              onSelect={() => remove.mutate({ id: post.id }, { onError: () => setFailed(true) })}
+            >Confirmar exclusão</DropdownMenuItem>
+            <DropdownMenuItem closeOnSelect={false} onSelect={() => setConfirming(null)}>Cancelar</DropdownMenuItem>
+            {failed ? <p role="alert" className="text-destructive m-0 px-2 py-1.5 text-xs">Não foi possível excluir agora.</p> : null}
+          </>
+        ) : (
+          <DropdownMenuItem variant="destructive" closeOnSelect={false} onSelect={() => setConfirming(post.id)}>Excluir</DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 
   const tabs: Array<[Tab, string, number]> = [["rascunhos", "Rascunhos", drafts.length], ["publicados", "Publicados", publishedCount], ["todos", "Todos", data.items.length]];
@@ -133,9 +168,9 @@ function Drafts() {
         </Link>
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4 p-4 xl:grid-cols-[minmax(380px,460px)_minmax(0,1fr)] xl:gap-5 xl:p-5">
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-4 p-4 xl:grid-cols-[minmax(460px,560px)_minmax(0,1fr)] xl:gap-6 xl:p-6">
         <section aria-label="Lista" className="border-line bg-card/70 flex min-h-0 flex-col overflow-hidden rounded-2xl border backdrop-blur-sm">
-          <div className="border-line flex flex-none flex-col gap-3 border-b p-3.5">
+          <div className="border-line flex flex-none flex-col gap-4 border-b p-5">
             <div role="tablist" aria-label="Mostrar" className="bg-row-hover/60 flex gap-1 rounded-xl p-1">
               {tabs.map(([id, text, n]) => (
                 <button
@@ -144,43 +179,46 @@ function Drafts() {
                   role="tab"
                   aria-selected={tab === id}
                   onClick={() => { setTab(id); setPicked(null); }}
-                  className={`flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg text-[13px] font-semibold transition-colors ${tab === id ? "bg-card text-foreground shadow-sm" : "text-dim hover:[@media(hover:hover)]:text-foreground"}`}
+                  className={`flex h-9 flex-1 items-center justify-center gap-2 rounded-lg text-[13px] font-semibold transition-colors ${tab === id ? "bg-card text-foreground shadow-sm" : "text-dim hover:[@media(hover:hover)]:text-foreground"}`}
                 >
                   {text}<span className="text-faint text-xs font-medium">{n}</span>
                 </button>
               ))}
             </div>
-            <div className="flex gap-2">
-              <label className="relative min-w-0 flex-1">
-                <span className="sr-only">Buscar nos posts</span>
-                <PathIcon d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.3-4.3" size={15} className="text-faint pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" />
-                <input
-                  ref={search}
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Buscar título, endereço ou tema"
-                  className="border-line-3 placeholder:text-faint bg-background/40 h-9 w-full rounded-lg border pr-8 pl-9 text-[13px] outline-none focus-visible:border-signal"
-                />
-                <kbd aria-hidden="true" className="border-line text-faint pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border px-1.5 text-[10px]">/</kbd>
-              </label>
-              <select
-                aria-label="Ordem"
-                value={order}
-                onChange={(event) => setOrder(event.target.value as Order)}
-                className="border-line-3 bg-background/40 h-9 flex-none rounded-lg border px-2 text-[13px] outline-none focus-visible:border-signal"
-              >
-                {Object.entries(ORDERS).map(([id, text]) => <option key={id} value={id}>{text}</option>)}
-              </select>
+            <label className="relative block">
+              <span className="sr-only">Buscar nos posts</span>
+              <PathIcon d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM21 21l-4.3-4.3" size={15} className="text-faint pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" />
+              <input
+                ref={search}
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Buscar título, endereço ou tema"
+                className="border-line-3 placeholder:text-faint bg-background/40 h-10 w-full rounded-lg border pr-8 pl-9 text-[13px] outline-none focus-visible:border-signal"
+              />
+              <kbd aria-hidden="true" className="border-line text-faint pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border px-1.5 text-[10px]">/</kbd>
+                          </label>
+            <div className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)_minmax(0,1fr)] gap-2.5 [&_button]:h-10! [&_button]:rounded-lg! [&_button]:border-solid! [&_button]:border-line-3! [&_button]:bg-background/40! [&_button]:text-[13px]! [&_button]:font-medium!">
+              <div className="min-w-0 [&_[data-slot=multi-checked-faceted]]:w-full [&_[data-slot=multi-checked-faceted]_button]:w-full [&_[data-slot=multi-checked-faceted]_button]:justify-start ">
+                <MultiCheckedFaceted title="Temas" options={themeOptions} value={themes} onChange={(next) => { setThemes(next); setPicked(null); }} />
+              </div>
+              <PeriodFilter compact className="min-w-0" de={range.de} ate={range.ate} onChange={(de, ate) => { setRange({ de, ate }); setPicked(null); }} />
+              <Select value={order} onValueChange={(value) => setOrder((value as Order | null) ?? "recentes")} items={Object.entries(ORDERS).map(([value, label]) => ({ value, label }))}>
+                <SelectTrigger aria-label="Ordem" className="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(ORDERS).map(([id, text]) => <SelectItem key={id} value={id}>{text}</SelectItem>)}
+                </SelectContent>
+              </Select>
             </div>
+            {filtered ? <button type="button" onClick={clear} className="text-signal-soft -mt-1 self-end text-xs font-semibold hover:underline">Limpar filtros</button> : null}
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto">
             {rows.length === 0 ? (
-              <div className="px-7 py-14 text-center" data-testid={tab === "rascunhos" && !needle ? "drafts-empty" : "list-empty"}>
+              <div className="px-7 py-14 text-center" data-testid={tab === "rascunhos" && !filtered ? "drafts-empty" : "list-empty"}>
                 <div className="mb-3.5 flex justify-center"><BotAvatar size={80} state="waiting" /></div>
-                <h2 className="font-display m-0 mb-1.5 text-lg font-extrabold">{needle ? "Nada encontrado" : tab === "publicados" ? "Nada publicado ainda" : "Nenhum rascunho"}</h2>
-                <p className="text-dim m-0 leading-relaxed">{needle ? `Nenhum post com “${query.trim()}”.` : "Escreva um post novo: ele fica aqui, salvo sozinho, até você publicar."}</p>
+                <h2 className="font-display m-0 mb-1.5 text-lg font-extrabold">{filtered ? "Nada encontrado" : tab === "publicados" ? "Nada publicado ainda" : "Nenhum rascunho"}</h2>
+                <p className="text-dim m-0 leading-relaxed">{filtered ? "Nenhum post combina com esses filtros." : "Escreva um post novo: ele fica aqui, salvo sozinho, até você publicar."}</p>
               </div>
             ) : (
               <ul ref={list} onKeyDown={moveFocus} className="m-0 list-none p-0">
@@ -189,39 +227,27 @@ function Drafts() {
                   const on = current?.id === post.id;
                   return (
                     <li key={post.id} className={`border-line border-b last:border-b-0 ${on ? "xl:bg-row-hover/70" : ""}`}>
-                      <div className="flex items-center gap-1 pr-2">
-                        <Link
+                      {rowMenu(post, <Link
                           data-row
                           to="/escrever/$id"
                           params={{ id: post.id }}
                           onMouseEnter={() => setPicked(post.id)}
                           onFocus={() => setPicked(post.id)}
-                          className="min-w-0 flex-1 px-4 py-3 outline-none focus-visible:bg-row-hover hover:[@media(hover:hover)]:bg-row-hover"
+                          className="min-w-0 flex-1 px-5 py-4 outline-none focus-visible:bg-row-hover hover:[@media(hover:hover)]:bg-row-hover"
                         >
                           <b className="font-display block truncate text-[15px] font-extrabold">{post.subject}</b>
-                          <span className="text-dim mt-1.5 flex items-center gap-2 text-xs">
+                          <span className="text-dim mt-2 flex items-center gap-2.5 text-xs">
                             {pill(live)}
                             <span className="truncate">{live ? `/posts/${post.slug} · ` : ""}{when(post)}</span>
                           </span>
-                        </Link>
-                        <button
-                          type="button"
-                          aria-label={`Mais ações para ${post.subject}`}
-                          aria-expanded={menu === post.id}
-                          onClick={() => toggle(post.id)}
-                          className="text-dim flex size-9 flex-none items-center justify-center rounded-lg hover:[@media(hover:hover)]:bg-row-hover"
-                        >
-                          <PathIcon d="M5 12h.01M12 12h.01M19 12h.01" size={20} strokeWidth={3} />
-                        </button>
-                      </div>
-                      {menu === post.id ? actions(post) : null}
+                        </Link>)}
                     </li>
                   );
                 })}
               </ul>
             )}
           </div>
-          <p className="text-dim border-line bg-row-hover/30 m-0 flex-none border-t px-4 py-2.5 text-xs leading-relaxed">
+          <p className="text-dim border-line bg-row-hover/30 m-0 flex-none border-t px-5 py-3 text-xs leading-relaxed">
             {rows.length} {rows.length === 1 ? "post" : "posts"} · rascunhos não aparecem para visitantes <span className="text-faint hidden xl:inline">· ↑ ↓ para percorrer</span>
           </p>
         </section>
@@ -236,43 +262,49 @@ function Drafts() {
   );
 }
 
-function Preview({ post, pill }: { post: { id: string; slug: string; subject: string; excerpt: string; labels: Array<string>; cover: string | null; status: string; updatedAt: unknown; publishedAt: string | null; attachmentCount: number }; pill: (live: boolean) => ReactNode }) {
+type PreviewPost = { id: string; slug: string; subject: string; excerpt: string; labels: Array<string>; cover: string | null; status: string; updatedAt: unknown; publishedAt: string | null; attachmentCount: number };
+
+/** The post as it will read: the whole text, so the right column is the post and not a card with empty space. */
+function Preview({ post, pill }: { post: PreviewPost; pill: (live: boolean) => ReactNode }) {
   const live = post.status === "published";
   const facts: Array<[string, string]> = [
-    ["Endereço", `/posts/${post.slug}`],
     [live ? "Editado" : "Salvo", savedAgo(post.updatedAt)],
     ...(post.publishedAt ? [["Publicado em", dayOf(post.publishedAt)] as [string, string]] : []),
+    ["Endereço", `/posts/${post.slug}`],
     ["Anexos", post.attachmentCount === 0 ? "nenhum" : String(post.attachmentCount)],
   ];
   return (
     <article className="flex min-h-full flex-col">
-      {post.cover ? <img src={post.cover} alt="" className="border-line h-48 w-full flex-none border-b object-cover" /> : null}
-      <div className="flex flex-1 flex-col gap-5 p-7">
-        <div>
-          <div className="mb-3">{pill(live)}</div>
-          <h2 className="font-display m-0 text-[28px] leading-tight font-extrabold text-balance">{post.subject}</h2>
-        </div>
-        {post.excerpt ? <p className="text-dim m-0 max-w-[640px] text-[15px] leading-relaxed">{post.excerpt}</p> : <p className="text-faint m-0 italic">Ainda sem texto.</p>}
+      <div className="border-line bg-card/90 sticky top-0 z-10 flex flex-wrap items-center gap-3 border-b px-7 py-3.5 backdrop-blur">
+        {pill(live)}
+        <span className="flex-1" />
+        {live ? <Link to="/posts/$slug" params={{ slug: post.slug }} search={{}} className="border-line-3 inline-flex h-9 items-center rounded-lg border px-3.5 text-[13px]">Ver no site</Link> : null}
+        <Link to="/escrever/$id" params={{ id: post.id }} data-press className="bg-cta inline-flex h-9 items-center gap-2 rounded-lg px-4 text-[13px] font-semibold text-white active:scale-[0.97]">
+          {live ? "Editar" : "Continuar escrevendo"} <span aria-hidden="true">→</span>
+        </Link>
+      </div>
+      {post.cover ? <img src={post.cover} alt="" className="border-line h-56 w-full flex-none border-b object-cover" /> : null}
+      <div className="mx-auto w-full max-w-[780px] flex-1 px-7 py-9 @container">
+        <h2 className="font-display m-0 mb-3 text-[30px] leading-tight font-extrabold text-balance">{post.subject}</h2>
+        <dl className="text-dim m-0 mb-5 flex flex-wrap gap-x-7 gap-y-2 text-[13px]">
+          {facts.map(([term, value]) => (
+            <div key={term} className="flex min-w-0 gap-2"><dt className="text-faint">{term}</dt><dd className="m-0 truncate">{value}</dd></div>
+          ))}
+        </dl>
         {post.labels.length > 0 ? (
-          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+          <ul className="m-0 mb-7 flex list-none flex-wrap gap-2 p-0">
             {post.labels.map((label) => <li key={label} className="border-line text-dim rounded-full border px-2.5 py-0.5 text-xs">#{label}</li>)}
           </ul>
         ) : null}
-        <dl className="border-line m-0 grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 text-[13px]">
-          {facts.map(([term, value]) => (
-            <div key={term} className="min-w-0">
-              <dt className="text-faint mb-0.5 text-[11px] font-semibold tracking-[0.08em] uppercase">{term}</dt>
-              <dd className="m-0 truncate">{value}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="mt-auto flex flex-wrap gap-2.5 pt-2">
-          <Link to="/escrever/$id" params={{ id: post.id }} data-press className="bg-cta inline-flex h-10 items-center gap-2 rounded-xl px-5 text-sm font-semibold text-white active:scale-[0.97]">
-            {live ? "Editar" : "Continuar escrevendo"} <span aria-hidden="true">→</span>
-          </Link>
-          {live ? <Link to="/posts/$slug" params={{ slug: post.slug }} search={{}} className="border-line-3 inline-flex h-10 items-center rounded-xl border px-4 text-sm">Ver no site</Link> : null}
-        </div>
+        <Suspense fallback={<div aria-label="Carregando o texto" className="flex flex-col gap-3"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-11/12" /><Skeleton className="h-4 w-4/5" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /></div>}>
+          <PreviewText id={post.id} />
+        </Suspense>
       </div>
     </article>
   );
+}
+
+function PreviewText({ id }: { id: string }) {
+  const { data } = useAdminPost(id);
+  return data.body.trim() ? <MarkdownBody>{data.body}</MarkdownBody> : <p className="text-faint m-0 italic">Ainda sem texto.</p>;
 }

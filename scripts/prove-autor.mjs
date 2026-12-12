@@ -72,6 +72,42 @@ try {
   check("há o botão 'Escrever post'", (await text()).includes("Escrever post"));
   await shot("2-meus-posts");
 
+  console.log("Rascunhos: menu de ações, ordem, período e temas");
+  // `hold` keeps the button down for a moment before letting go, like a person does (a Select used to pick the item under the pointer then).
+  const click = async (selector, hold = 0) => {
+    const box = await evaluate(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+    for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) {
+      if (type === "mouseReleased" && hold) { await new Promise((r) => setTimeout(r, hold)); }
+      await b.send("Input.dispatchMouseEvent", { type, x: box[0], y: box[1], button: "left", buttons: type === "mousePressed" ? 1 : 0, clickCount: 1 });
+    }
+  };
+  await click('button[aria-label="Ordem"]', 400);
+  await new Promise((r) => setTimeout(r, 900));
+  check("o Select de ordem abre e continua aberto", (await evaluate(`document.querySelectorAll('[role=option]').length`)) >= 3);
+  await shot("2a-select-ordem-aberto");
+  await b.press("Escape");
+  const rightClick = await evaluate(`(() => {
+    const row = document.querySelector('a[data-row]');
+    const r = row.getBoundingClientRect();
+    row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: r.left + 40, clientY: r.top + 10 }));
+    return true;
+  })()`);
+  check("o clique direito numa linha abre um menu flutuante", rightClick && (await waitFor(`!!document.querySelector('[role=menu]') && document.querySelector('[role=menu]').innerText.includes('Abrir no editor')`)));
+  check("o menu não empurra botões para dentro da lista", (await evaluate(`document.querySelector('a[data-row]').closest('li').querySelectorAll('[role=group]').length`)) === 0);
+  await shot("2b-menu-clique-direito");
+  await b.press("Escape");
+  await click('button[aria-label^="Mais ações para"]');
+  check("o botão ⋯ abre o mesmo menu", await waitFor(`!!document.querySelector('[role=menu]') && document.querySelector('[role=menu]').innerText.includes('Excluir')`));
+  await b.press("Escape");
+  await click('button[aria-label="Período"]');
+  check("o filtro de período abre os atalhos e o calendário", await waitText("Selecione a data inicial e a data final."));
+  await shot("2c-filtro-de-periodo");
+  await b.press("Escape");
+  await click('[data-slot=multi-checked-faceted] button');
+  check("o filtro de temas é o de múltipla escolha", await waitFor(`document.body.innerText.includes('Visualizar somente selecionados')`));
+  await shot("2d-filtro-de-temas");
+  await b.press("Escape");
+
   console.log("Novo post: validação antes de salvar");
   await clickText("Escrever post");
   check("abre o editor", await waitFor(`!!document.getElementById('subject') && document.body.innerText.includes('Markdown')`));
@@ -126,7 +162,10 @@ try {
   await shot("5-endereco-repetido");
 
   console.log("Publicar");
+  // Real mouse clicks earlier give the page user activation, so leaving the dirty editor asks "sair sem salvar": accept it.
+  b.dialog.accept = true;
   await go("/rascunhos", hasText("Meu primeiro rascunho real"));
+  b.dialog.accept = false;
   await clickText("Meu primeiro rascunho real");
   await waitFor(`location.pathname.startsWith('/escrever/')`);
   await waitFor(`!!document.getElementById('subject')`);
