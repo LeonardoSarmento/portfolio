@@ -22,6 +22,7 @@ describe("settings.get (public)", () => {
     await expect(anon.get()).resolves.toEqual({
       profile: {},
       companion: null,
+      background: null,
       avatarUrl: null,
       updatedAt: null,
     });

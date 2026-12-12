@@ -3,7 +3,7 @@ import { SITE_SETTINGS_ID, siteSettings } from "@portfolio/db/schema/site-settin
 import { and, eq } from "drizzle-orm";
 
 import type { ObjectStore } from "../core/storage";
-import type { CompanionInput, ProfilePatch, SettingsSaveInput } from "../schemas/settings";
+import type { BackgroundInput, CompanionInput, ProfilePatch, SettingsSaveInput } from "../schemas/settings";
 import { PROFILE_LINK_KEYS, PROFILE_TEXT_KEYS } from "../schemas/settings";
 
 /** What the author overrode. A key that is missing means the site's default. */
@@ -12,11 +12,14 @@ export type SiteProfile = Partial<Record<(typeof PROFILE_TEXT_KEYS)[number], str
 };
 
 export type SiteCompanion = NonNullable<CompanionInput>;
+export type SiteBackground = NonNullable<BackgroundInput>;
 
 export type SettingsRow = {
   profile: SiteProfile;
   /** null means the default companion. */
   companion: SiteCompanion | null;
+  /** null means the default background. */
+  background: SiteBackground | null;
   /** The R2 key of the avatar. Internal: the route turns it into a URL and never returns it. */
   avatarKey: string | null;
   updatedAt: string | null;
@@ -25,6 +28,7 @@ export type SettingsRow = {
 const columns = {
   profile: siteSettings.profile,
   companion: siteSettings.companion,
+  background: siteSettings.background,
   avatarKey: siteSettings.avatarKey,
   updatedAt: siteSettings.updatedAt,
 };
@@ -37,11 +41,12 @@ export async function getSettings(db: Database): Promise<SettingsRow> {
     .where(eq(siteSettings.id, SITE_SETTINGS_ID))
     .limit(1);
   if (!row) {
-    return { profile: {}, companion: null, avatarKey: null, updatedAt: null };
+    return { profile: {}, companion: null, background: null, avatarKey: null, updatedAt: null };
   }
   return {
     profile: row.profile as SiteProfile,
     companion: (row.companion as SiteCompanion | null) ?? null,
+    background: (row.background as SiteBackground | null) ?? null,
     avatarKey: row.avatarKey ?? null,
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -91,11 +96,12 @@ export async function saveSettings(db: Database, input: SettingsSaveInput): Prom
   const stored = await getSettings(db);
   const profile = input.profile ? mergeProfile(stored.profile, input.profile) : stored.profile;
   const companion = input.companion === undefined ? stored.companion : input.companion;
+  const background = input.background === undefined ? stored.background : input.background;
   const updatedAt = new Date();
   await db
     .insert(siteSettings)
-    .values({ id: SITE_SETTINGS_ID, profile, companion, updatedAt })
-    .onConflictDoUpdate({ target: siteSettings.id, set: { profile, companion, updatedAt } });
+    .values({ id: SITE_SETTINGS_ID, profile, companion, background, updatedAt })
+    .onConflictDoUpdate({ target: siteSettings.id, set: { profile, companion, background, updatedAt } });
   return getSettings(db);
 }
 

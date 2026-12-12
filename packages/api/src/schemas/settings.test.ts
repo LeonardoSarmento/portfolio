@@ -208,3 +208,47 @@ describe("settingsSave: companion", () => {
     ).toBe(false);
   });
 });
+
+describe("settingsSave: background", () => {
+  const ok = { mode: "dots", pulses: true, pointer: false };
+
+  it("accepts a background and null (the default)", () => {
+    expect(settingsSave.safeParse({ background: ok }).success).toBe(true);
+    expect(settingsSave.safeParse({ background: null }).success).toBe(true);
+  });
+
+  it("refuses an unknown mode, a missing flag and extra keys", () => {
+    expect(settingsSave.safeParse({ background: { ...ok, mode: "confetti" } }).success).toBe(false);
+    expect(settingsSave.safeParse({ background: { mode: "dots", pulses: true } }).success).toBe(false);
+    expect(settingsSave.safeParse({ background: { ...ok, speed: 3 } }).success).toBe(false);
+  });
+});
+
+describe("settingsSave: festive backgrounds", () => {
+  it("accepts the automatic mode and each festivity", () => {
+    for (const mode of ["auto", "natal", "ano-novo", "carnaval", "junina", "halloween", "namorados"]) {
+      expect(settingsSave.safeParse({ background: { mode, pulses: true, pointer: true } }).success).toBe(true);
+    }
+  });
+
+  it("refuses a festivity that does not exist", () => {
+    expect(settingsSave.safeParse({ background: { mode: "pascoa", pulses: true, pointer: true } }).success).toBe(false);
+  });
+});
+
+describe("settingsSave: companion options", () => {
+  const base = { definition: companion()!.definition, color: "#4ade80" };
+  const options = { follow: true, eyeColor: "#112233", depth: 8, material: "glass" };
+
+  it("accepts the options, or none", () => {
+    expect(settingsSave.safeParse({ companion: { ...base, options } }).success).toBe(true);
+    expect(settingsSave.safeParse({ companion: { ...base, options: { ...options, eyeColor: null } } }).success).toBe(true);
+    expect(settingsSave.safeParse({ companion: base }).success).toBe(true);
+  });
+
+  it("refuses a depth out of range, an unknown material, a bad colour and extra keys", () => {
+    for (const bad of [{ depth: 15 }, { depth: -1 }, { material: "gold" }, { eyeColor: "red" }, { speed: 2 }]) {
+      expect(settingsSave.safeParse({ companion: { ...base, options: { ...options, ...bad } } }).success).toBe(false);
+    }
+  });
+});

@@ -25,6 +25,7 @@ describe("getSettings", () => {
     expect(await getSettings(db)).toEqual({
       profile: {},
       companion: null,
+      background: null,
       avatarKey: null,
       updatedAt: null,
     });
@@ -156,5 +157,21 @@ describe("avatar", () => {
       storeAvatar(broken, storage, { contentType: "image/png", bytes: png() }),
     ).rejects.toThrow("falha no banco");
     expect(storage.objects.size).toBe(0);
+  });
+});
+
+describe("background", () => {
+  const mode = { mode: "aurora", pulses: false, pointer: true } as const;
+
+  it("is the default (null) until the author chooses", async () => {
+    const db = createTestDb();
+    expect((await getSettings(db)).background).toBeNull();
+  });
+
+  it("stores a background, keeps it when the key is left out, and clears it with null", async () => {
+    const db = createTestDb();
+    expect((await saveSettings(db, { background: mode })).background).toEqual(mode);
+    expect((await saveSettings(db, { profile: { name: "Ana" } })).background).toEqual(mode);
+    expect((await saveSettings(db, { background: null })).background).toBeNull();
   });
 });

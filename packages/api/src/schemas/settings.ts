@@ -135,14 +135,54 @@ export const companionDefinition = z.strictObject({
   }),
 });
 
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use uma cor no formato #rrggbb");
+
+/** How the companion is drawn and behaves; everything is optional, a key left out keeps the site's default. */
+export const COMPANION_MATERIALS = ["flat", "fluffy", "glass"] as const;
+export const companionOptions = z.strictObject({
+  /** The eyes follow the pointer. */
+  follow: z.boolean(),
+  /** The eyes' colour; null is the renderer's own dark default. */
+  eyeColor: hexColor.nullable(),
+  /** The body's volume, 0 (flat) to 14. */
+  depth: z.number().min(0).max(14),
+  /** The body's finish. */
+  material: z.enum(COMPANION_MATERIALS),
+});
+
 /** The companion, or null for the default one. */
 export const companion = z
   .strictObject({
     definition: companionDefinition,
-    color: z
-      .string()
-      .regex(/^#[0-9a-fA-F]{6}$/, "Use uma cor no formato #rrggbb")
-      .nullable(),
+    color: hexColor.nullable(),
+    options: companionOptions.optional(),
+  })
+  .nullable();
+
+/** The ways the animated background can look: the classic ones and the festive ones. */
+export const BACKGROUND_MODES = [
+  "dots",
+  "grid",
+  "aurora",
+  "none",
+  // Follows the calendar: the festivity of the day, and the dots on the other days.
+  "auto",
+  "natal",
+  "ano-novo",
+  "carnaval",
+  "junina",
+  "halloween",
+  "namorados",
+] as const;
+
+/** The background: how it looks and which of its effects run. `null` is the site's default (dots, all effects). */
+export const background = z
+  .strictObject({
+    mode: z.enum(BACKGROUND_MODES),
+    /** The occasional ripple, sweep and network. */
+    pulses: z.boolean(),
+    /** The reaction to the pointer. */
+    pointer: z.boolean(),
   })
   .nullable();
 
@@ -150,8 +190,10 @@ export const companion = z
 export const settingsSave = z.strictObject({
   profile: profilePatch.optional(),
   companion: companion.optional(),
+  background: background.optional(),
 });
 
 export type ProfilePatch = z.infer<typeof profilePatch>;
 export type CompanionInput = z.infer<typeof companion>;
+export type BackgroundInput = z.infer<typeof background>;
 export type SettingsSaveInput = z.infer<typeof settingsSave>;
