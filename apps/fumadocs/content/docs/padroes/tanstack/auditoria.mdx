@@ -11,12 +11,12 @@ Comparação do código de `apps/web` com as regras de [Query](/docs/padroes/tan
 | # | Prioridade | Achado | Regra | Onde |
 | --- | --- | --- | --- | --- |
 | A1 | <Status>Alta, verificar</Status> | `verbatimModuleSyntax: true` no tsconfig base; o Start manda deixá-lo **desligado**, senão código de servidor pode vazar para o pacote do cliente | S8 | `packages/config/tsconfig.base.json` |
-| A2 | <Status>Média</Status> | Loaders usam `ensureQueryData`, **obsoleto** na versão instalada | R3, Q2 | `routes/index.tsx` (linha 10), `routes/posts.$slug.tsx` (linha 14) |
-| A3 | <Status>Média</Status> | Dados da tabela instáveis: o `filter` cria um array novo a cada render quando há label | T1 | `components/inbox.tsx` (linha 42) |
+| A2 | <Status>Média</Status> | Loaders usam `ensureQueryData`, **obsoleto** na versão instalada | R3, Q2 | `routes/index.tsx` (linha 10), `routes/posts/$slug.tsx` (linha 14) |
+| A3 | <Status>Média</Status> | Dados da tabela instáveis: o `filter` cria um array novo a cada render quando há label | T1 | `components/posts/inbox.tsx` (linha 42) |
 | A4 | <Status>Média</Status> | `QueryCache.onError` mostra toast para **todo** erro, inclusive na primeira carga (a fronteira de erro deveria mostrar) | Q10 | `router.tsx` |
-| A5 | <Status>Média</Status> | Atalhos sem interruptor para teclas de um caractere (WCAG 2.1.4), sem `aria-keyshortcuts`, sem nome (`meta`) e com `Esc` global sem escopo | H2 a H4 | `components/inbox.tsx` (linhas 57 a 60) |
+| A5 | <Status>Média</Status> | Atalhos sem interruptor para teclas de um caractere (WCAG 2.1.4), sem `aria-keyshortcuts`, sem nome (`meta`) e com `Esc` global sem escopo | H2 a H4 | `components/posts/inbox.tsx` (linhas 57 a 60) |
 | A6 | <Status>Baixa</Status> | `createRouter` sem `defaultPreload: 'intent'` e `defaultErrorComponent`; `defaultNotFoundComponent` é só o texto "Not Found" | R4 | `router.tsx` |
-| A7 | <Status>Baixa</Status> | `validateSearch` escrito à mão e **duplicado** nas duas rotas | R5 | `routes/index.tsx`, `routes/posts.$slug.tsx` |
+| A7 | <Status>Baixa</Status> | `validateSearch` escrito à mão e **duplicado** nas duas rotas | R5 | `routes/index.tsx`, `routes/posts/$slug.tsx` |
 | A8 | <Status>Baixa</Status> | `beforeLoad` da rota `_auth` redireciona sem guardar o destino (`search.redirect`) | R8 | `routes/_auth/route.tsx` |
 | A9 | <Status>Baixa</Status> | Sem plugin de lint do TanStack Query | Q18 | `.oxlintrc.json` |
 | A10 | <Status>Baixa</Status> | Falta `useBlocker` no editor para alterações não salvas (quando o editor existir) | R11 | futuro |
@@ -31,14 +31,14 @@ Comparação do código de `apps/web` com as regras de [Query](/docs/padroes/tan
 | `defaultPreloadStaleTime: 0` | `router.tsx` |
 | `staleTime` global de 60 s (recomendação oficial para SSR) | `defaultOptions.queries.staleTime` |
 | Roteador registrado para tipos | `declare module "@tanstack/react-router"` |
-| Leitura com `useSuspenseQuery`, sem `useLoaderData` | `components/inbox.tsx`, `routes/posts.$slug.tsx` |
+| Leitura com `useSuspenseQuery`, sem `useLoaderData` | `components/posts/inbox.tsx`, `routes/posts/$slug.tsx` |
 | Sem callbacks em `useQuery` | nenhum uso |
 | Erro global em `QueryCache`, não por observador | `router.tsx` |
 | `queryOptions` compartilhado entre loader e componente | `listPostsOptions` e `postOptions` em `lib/posts.ts` |
 | tRPC com `createTRPCOptionsProxy` e `useTRPC` | `utils/trpc.ts`, `router.tsx` |
 | Fronteira real de dados no servidor | `protectedProcedure` e `authMiddleware` em `getUser` |
-| `Link` com `params` (sem interpolar na string) | `components/inbox.tsx` |
-| Atalhos registrados no componente dono da ação | `components/inbox.tsx` |
+| `Link` com `params` (sem interpolar na string) | `components/posts/inbox.tsx` |
+| Atalhos registrados no componente dono da ação | `components/posts/inbox.tsx` |
 
 ## Correções, em código
 
@@ -52,7 +52,7 @@ Antes de mudar, **verifique** se há vazamento: faça o build do web e procure n
 loader: ({ context }) =>
   context.queryClient.query({ ...postsQueryOptions, staleTime: "static" }),
 
-// routes/posts.$slug.tsx
+// routes/posts/$slug.tsx
 loader: async ({ context, params }) => {
   const posts = await context.queryClient.query({ ...postsQueryOptions, staleTime: "static" });
   if (!posts.some((p) => p.slug === params.slug)) throw notFound();

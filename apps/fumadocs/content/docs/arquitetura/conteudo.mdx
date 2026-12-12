@@ -47,7 +47,7 @@ A prévia da lista é gerada tirando a marcação do começo do corpo (120 carac
 
 ## Renderização
 
-`apps/web/src/components/markdown.tsx` usa `@tanstack/markdown/react` ([ADR 0037](/docs/decisoes/frontend/0037-renderizador-de-markdown-tanstack)):
+`apps/web/src/components/ui/markdown.tsx` usa `@tanstack/markdown/react` ([ADR 0037](/docs/decisoes/frontend/0037-renderizador-de-markdown-tanstack)):
 
 - Tabelas, listas (também de tarefas), notas de rodapé, riscado, citações e blocos de código.
 - `@tanstack/highlight` realça o código, só com as linguagens que o conteúdo usa; um apelido como `typescript` ou `bash` é traduzido (`lib/markdown-highlighter.ts`).

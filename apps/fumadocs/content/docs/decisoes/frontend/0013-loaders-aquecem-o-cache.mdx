@@ -37,7 +37,7 @@ No `query()` do loader ele significa "só busque se não houver cache". A frescu
 
 - Navegar para uma rota já visitada com dados frescos **não** gera requisição.
 - Dados críticos bloqueiam a navegação até chegarem; isso é desejado para conteúdo, e a fronteira de pendência cobre o intervalo.
-- Os dois loaders atuais (`routes/index.tsx`, `routes/posts.$slug.tsx`) precisam migrar ([auditoria A2](/docs/padroes/tanstack/auditoria)).
+- Os dois loaders atuais (`routes/index.tsx`, `routes/posts/$slug.tsx`) precisam migrar ([auditoria A2](/docs/padroes/tanstack/auditoria)).
 - Se uma consulta lida no loader mudar de chave, o componente precisa mudar junto (por isso a fábrica única).
 
 ## Quando revisitar
