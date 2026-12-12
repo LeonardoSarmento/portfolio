@@ -198,13 +198,13 @@ function Drafts() {
               />
               <kbd aria-hidden="true" className="border-line text-faint pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border px-1.5 text-[10px]">/</kbd>
                           </label>
-            <div className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)_minmax(0,1fr)] gap-2.5 [&_button]:h-10! [&_button]:rounded-lg! [&_button]:border-solid! [&_button]:border-line-3! [&_button]:bg-background/40! [&_button]:text-[13px]! [&_button]:font-medium!">
-              <div className="min-w-0 [&_[data-slot=multi-checked-faceted]]:w-full [&_[data-slot=multi-checked-faceted]_button]:w-full [&_[data-slot=multi-checked-faceted]_button]:justify-start ">
+            <div className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.5fr)_minmax(0,1fr)] gap-2.5">
+              <div className="min-w-0 [&_[data-slot=multi-checked-faceted]]:w-full [&_[data-slot=multi-checked-faceted]>button]:h-10! [&_[data-slot=multi-checked-faceted]>button]:rounded-lg! [&_[data-slot=multi-checked-faceted]>button]:border-solid! [&_[data-slot=multi-checked-faceted]>button]:border-line-3! [&_[data-slot=multi-checked-faceted]>button]:bg-background/40! [&_[data-slot=multi-checked-faceted]>button]:text-[13px]! [&_[data-slot=multi-checked-faceted]>button]:font-medium! [&_[data-slot=multi-checked-faceted]>button]:w-full [&_[data-slot=multi-checked-faceted]>button]:justify-start">
                 <MultiCheckedFaceted title="Temas" options={themeOptions} value={themes} onChange={(next) => { setThemes(next); setPicked(null); }} />
               </div>
-              <PeriodFilter compact className="min-w-0" de={range.de} ate={range.ate} onChange={(de, ate) => { setRange({ de, ate }); setPicked(null); }} />
+              <PeriodFilter compact className="min-w-0 [&>button]:h-10! [&>button]:rounded-lg! [&>button]:border-solid! [&>button]:border-line-3! [&>button]:bg-background/40! [&>button]:text-[13px]! [&>button]:font-medium!" de={range.de} ate={range.ate} onChange={(de, ate) => { setRange({ de, ate }); setPicked(null); }} />
               <Select value={order} onValueChange={(value) => setOrder((value as Order | null) ?? "recentes")} items={Object.entries(ORDERS).map(([value, label]) => ({ value, label }))}>
-                <SelectTrigger aria-label="Ordem" className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Ordem" className="w-full h-10! rounded-lg! border-solid! border-line-3! bg-background/40! text-[13px]! font-medium!"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(ORDERS).map(([id, text]) => <SelectItem key={id} value={id}>{text}</SelectItem>)}
                 </SelectContent>
