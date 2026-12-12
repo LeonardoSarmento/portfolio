@@ -1,4 +1,5 @@
 import { card, railTitle } from "@/components/about/about-styles";
+import { SectionBoundary } from "@/components/structure/section-boundary";
 import { InstagramFeed } from "@/components/contact/instagram-feed";
 import { outlineLink } from "@/lib/active-heading";
 import { openContact } from "@/lib/contact-sheet";
@@ -14,7 +15,7 @@ export function AboutRail({ sections, active }: { sections: Array<[string, strin
           ))}
         </div>
       </nav>
-      <InstagramFeed />
+      <SectionBoundary label="as fotos do Instagram"><InstagramFeed /></SectionBoundary>
       <section aria-label="Fale comigo" className={`${card} flex flex-col gap-3`}>
         <h2 className="font-display m-0 text-[15px] font-extrabold">Vamos conversar?</h2>
         <p className="text-dim m-0 leading-normal">Escreva por aqui. A resposta chega por e-mail.</p>

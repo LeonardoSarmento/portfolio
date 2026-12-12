@@ -3,9 +3,10 @@ import { toast } from "@portfolio/ui/components/toast";
 import type { ReactNode } from "react";
 
 import { AmbientBackground } from "@/components/layout/ambient";
+import { PageHeader } from "@/components/layout/page-header";
 import { AuthorAvatar } from "@/components/ui/author-avatar";
+import { SectionBoundary } from "@/components/structure/section-boundary";
 import { InstagramFeed } from "@/components/contact/instagram-feed";
-import { MenuButton } from "@/components/layout/mobile-nav";
 import { useProfile } from "@/lib/settings";
 import { useAboutPhotos } from "@/lib/about-photos";
 import { openContact } from "@/lib/contact-sheet";
@@ -48,12 +49,10 @@ export function ContactPage() {
   };
 
   return (
-    <main data-testid="contact-page" className="font-ui flex min-h-full flex-col text-sm">
-      <div className="border-line flex items-center gap-2 border-b px-4 py-3 md:hidden">
-        <MenuButton />
-        <span className="font-display text-lg font-extrabold">Contato</span>
-      </div>
-      <div className="mx-auto grid w-full max-w-[1080px] flex-1 grid-cols-1 gap-5 p-5 md:grid-cols-[minmax(0,420px)_minmax(0,1fr)] md:gap-6 md:p-10">
+    <main data-testid="contact-page" className="font-ui relative isolate flex h-full min-h-0 flex-col overflow-y-auto text-sm">
+      <AmbientBackground />
+      <PageHeader trail={[{ label: "Contato" }]} meta={profile.availableFor ? <span>Disponível para {profile.availableFor}</span> : undefined} />
+      <div className="mx-auto grid w-full max-w-[1240px] flex-none grid-cols-1 gap-5 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-6 md:p-10">
         <div className="flex flex-col gap-5">
           <header>
             <p className="text-signal-soft m-0 mb-2 text-xs font-semibold tracking-[0.08em] uppercase">Fale comigo</p>
@@ -104,12 +103,10 @@ export function ContactPage() {
               ))}
             </ul>
           </section>
-          <InstagramFeed />
-          <p className="text-faint m-0 text-xs">Feito com carinho por Leonardo Araujo Sarmento.</p>
         </div>
 
-        <section aria-label="Vamos conversar" className="border-line relative isolate flex min-h-[340px] flex-col items-center justify-center gap-4 overflow-hidden rounded-[16px] border px-6 py-10 text-center md:min-h-[520px]">
-          <AmbientBackground />
+        <div className="flex flex-col gap-5">
+        <section aria-label="Vamos conversar" className="border-line bg-card/40 relative isolate flex min-h-[320px] flex-1 flex-col items-center justify-center gap-4 overflow-hidden rounded-[16px] border px-6 py-9 text-center backdrop-blur-[2px] md:min-h-[360px]">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_38%,rgba(74,222,128,0.14),transparent_70%)]" />
           {photo ? (
             <img src={photo.url} alt={photo.alt} className="border-line max-h-[260px] w-full max-w-[420px] rounded-xl border object-cover shadow-[0_12px_40px_rgba(0,0,0,0.4)]" />
@@ -125,6 +122,9 @@ export function ContactPage() {
             ou aperte <kbd className="border-line-3 rounded-sm border px-1.5 py-px">C</kbd> em qualquer tela
           </span>
         </section>
+        </div>
+        <div className="md:col-span-2"><SectionBoundary label="as fotos do Instagram"><InstagramFeed /></SectionBoundary></div>
+        <p className="text-faint m-0 text-xs md:col-span-2">Feito com carinho por Leonardo Araujo Sarmento.</p>
       </div>
     </main>
   );

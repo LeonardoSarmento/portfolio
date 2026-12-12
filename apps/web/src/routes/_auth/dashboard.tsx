@@ -41,7 +41,7 @@ function Dashboard() {
         trail={[{ label: "Painel" }]}
         meta={<span>{unread} {unread === 1 ? "mensagem não lida" : "mensagens não lidas"} · {drafts} {drafts === 1 ? "rascunho" : "rascunhos"}</span>}
       />
-      <div className="flex max-w-[1000px] flex-col gap-8 px-5 py-8 md:px-12">
+      <div className="flex max-w-[1360px] flex-col gap-8 px-5 py-8 md:px-12">
         <div>
           <h1 className="font-display m-0 mb-2 text-[32px] leading-tight font-extrabold">{name ? `Olá, ${name}.` : "Olá."}</h1>
           <p className="text-dim m-0">Só você vê esta página. Daqui você escreve, retoma um rascunho e lê as mensagens do contato.</p>

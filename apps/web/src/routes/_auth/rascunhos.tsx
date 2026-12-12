@@ -94,16 +94,17 @@ function Drafts() {
   );
 
   return (
-    <div className="font-ui relative isolate min-h-full text-sm">
+    <div className="font-ui @container relative isolate min-h-full text-sm">
       <AmbientBackground />
-      <header className="border-line flex items-center gap-3 border-b px-5 py-3">
+      <header data-ambient-inset className="border-line flex items-center gap-3 border-b px-5 py-3">
         <span className="md:hidden"><MenuButton /></span>
         <h1 className="font-display m-0 flex-1 text-[22px] font-extrabold">Rascunhos <span className="text-dim text-sm font-normal">{drafts.length}</span></h1>
         <Link to="/escrever" data-press className="bg-cta inline-flex h-9 items-center gap-2 rounded-lg px-4 text-[13px] font-semibold text-white active:scale-[0.97]">
           <PathIcon d="M12 5v14M5 12h14" size={16} strokeWidth={2.2} />Escrever post
         </Link>
       </header>
-      <div className="max-w-[860px]">
+      <div className="@5xl:grid @5xl:grid-cols-2 @5xl:items-start">
+        <div>
         {drafts.length === 0 ? (
           <div className="px-7 py-14 text-center" data-testid="drafts-empty">
             <div className="mb-3.5 flex justify-center"><BotAvatar size={88} state="waiting" /></div>
@@ -114,8 +115,9 @@ function Drafts() {
           <ul className="m-0 list-none p-0">{drafts.map(row)}</ul>
         )}
         <p className="text-dim px-5 py-4 text-[13px]">Rascunhos não aparecem para visitantes. Abrir um leva ao editor, no ponto em que você parou.</p>
+        </div>
         {published.length > 0 ? (
-          <section aria-label="Publicados">
+          <section aria-label="Publicados" className="@5xl:border-line @5xl:border-l">
             <h2 className="font-display m-0 px-5 pt-3 pb-1 text-base font-extrabold">Publicados <span className="text-dim text-sm font-normal">{published.length}</span></h2>
             <ul className="m-0 list-none p-0">{published.map(row)}</ul>
           </section>

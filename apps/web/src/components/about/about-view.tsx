@@ -16,6 +16,7 @@ import { AboutSignature } from "@/components/about/about-signature";
 import { section, SECTIONS } from "@/components/about/about-styles";
 import { AboutTimeline } from "@/components/about/about-timeline";
 import { AboutWork } from "@/components/about/about-work";
+import { SectionBoundary } from "@/components/structure/section-boundary";
 import { InstagramFeed } from "@/components/contact/instagram-feed";
 import { AmbientBackground } from "@/components/layout/ambient";
 import { PageHeader } from "@/components/layout/page-header";
@@ -103,7 +104,7 @@ export function AboutView() {
 
             <AboutPhotos className={section} />
 
-            <div className="min-[1600px]:hidden"><InstagramFeed /></div>
+            <div className="min-[1600px]:hidden"><SectionBoundary label="as fotos do Instagram"><InstagramFeed /></SectionBoundary></div>
 
             <AboutSignature contacts={contacts} />
           </article>
