@@ -64,7 +64,7 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
   };
 
   const subjectField = (
-    <PostEditorSubject subject={subject} error={errors.subject} onSubjectChange={form.onSubjectChange} labels={labelField} />
+    <PostEditorSubject form={form} error={errors.subject} labels={labelField} />
   );
 
   return (
@@ -126,10 +126,9 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
           published={published}
           subject={subject}
           body={body}
-          slug={slug}
+          form={form}
           slugChanged={slugChanged}
           slugError={errors.slug}
-          onSlugChange={form.onSlugChange}
           labels={labelField}
           postId={saver.postId}
           ensureSaved={saver.ensureSaved}

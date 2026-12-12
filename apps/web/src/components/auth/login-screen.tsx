@@ -1,4 +1,4 @@
-import { Input } from "@portfolio/ui/components/input";
+import { useAppForm } from "@portfolio/form/public";
 import { toast } from "@portfolio/ui/components/toast";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -24,10 +24,11 @@ const FEATURES: Array<[string, string]> = [
   ["M3 4h18v5H3zM5 9v10h14V9M10 13h4", "Rascunhos salvos em qualquer aparelho"],
 ];
 
-const label = "text-[13px] font-medium text-[#d4d4d4]";
-// The design's field: a 48 px box that lights its border on focus; the input inside is bare.
-const box = "flex h-12 items-center gap-2 rounded-[10px] border bg-card px-3.5 transition-colors focus-within:border-signal";
-const bare = "h-full w-full min-w-0 flex-1 rounded-none border-0 bg-transparent p-0 text-base text-foreground shadow-none ring-0 outline-none focus-visible:ring-0 dark:bg-transparent md:text-base placeholder:text-faint";
+// The design's field: a 48 px box that lights its border on focus. The shared controls carry their own
+// frame, so the look is set on the wrapper (the password's toggle keeps room on the right).
+const fieldLook =
+  "gap-1.5 [&_label]:text-[13px]! [&_label]:font-medium! [&_label]:text-[#d4d4d4]! [&_input]:h-12! [&_input]:rounded-[10px]! [&_input]:bg-card! [&_input]:pl-3.5! [&_input]:text-base! [&_input]:text-foreground! [&_input]:shadow-none! [&_input]:ring-0! [&_input:focus]:border-signal! [&_input]:placeholder:text-faint md:[&_input]:text-base! [&_[data-slot=password-input-control]]:pr-11! [&_[data-slot=password-input-toggle]]:size-9! [&_[data-slot=password-input-toggle]]:right-1.5! [&_[data-slot=password-input-toggle]_svg]:size-[18px]!";
+const border = (failed: boolean) => (failed ? "[&_input]:border-[#f87171]!" : "[&_input]:border-[#333]!");
 
 /**
  * Design 36 (desktop) and 31 (phone): sign-in, and the sign-up that only exists during the bootstrap
@@ -38,10 +39,6 @@ export function LoginScreen({ bootstrap }: { bootstrap: boolean }) {
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("in");
   const [phase, setPhase] = useState<Phase>("idle");
-  const [reveal, setReveal] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [forgot, setForgot] = useState(false);
   const signingIn = mode === "in";
@@ -54,33 +51,35 @@ export function LoginScreen({ bootstrap }: { bootstrap: boolean }) {
     setProblem(null);
   }
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    const parsed = (signingIn ? field.omit({ name: true }) : field).safeParse({ name, email, password });
-    if (!parsed.success) {
-      setProblem(parsed.error.issues[0]?.message ?? "Confira os campos.");
-      setPhase("error");
-      return;
-    }
-    setPhase("sending");
-    setProblem(null);
-    const done = {
-      onSuccess: () => {
-        toast.success(signingIn ? "Você entrou" : "Conta criada");
-        void navigate({ to: "/dashboard" });
-      },
-      onError: (error: { error: { message?: string; status?: number; statusText?: string } }) => {
-        const credentials = error.error.status === 401 || error.error.status === 400;
-        setProblem(signingIn && credentials ? "E-mail ou senha incorretos. Confira e tente de novo." : error.error.message || "Não foi possível agora. Tente de novo.");
+  const form = useAppForm({
+    defaultValues: { name: "", email: "", password: "" },
+    onSubmit: async ({ value: { name, email, password } }) => {
+      const parsed = (signingIn ? field.omit({ name: true }) : field).safeParse({ name, email, password });
+      if (!parsed.success) {
+        setProblem(parsed.error.issues[0]?.message ?? "Confira os campos.");
         setPhase("error");
-      },
-    };
-    if (signingIn) {
-      await authClient.signIn.email({ email, password }, done);
-    } else {
-      await authClient.signUp.email({ email, password, name }, done);
-    }
-  }
+        return;
+      }
+      setPhase("sending");
+      setProblem(null);
+      const done = {
+        onSuccess: () => {
+          toast.success(signingIn ? "Você entrou" : "Conta criada");
+          void navigate({ to: "/dashboard" });
+        },
+        onError: (error: { error: { message?: string; status?: number; statusText?: string } }) => {
+          const credentials = error.error.status === 401 || error.error.status === 400;
+          setProblem(signingIn && credentials ? "E-mail ou senha incorretos. Confira e tente de novo." : error.error.message || "Não foi possível agora. Tente de novo.");
+          setPhase("error");
+        },
+      };
+      if (signingIn) {
+        await authClient.signIn.email({ email, password }, done);
+      } else {
+        await authClient.signUp.email({ email, password, name }, done);
+      }
+    },
+  });
 
   const heading = signingIn ? "Entrar" : "Criar conta";
   const bot = sending ? "thinking" : failed ? "blocked" : "idle";
@@ -97,7 +96,7 @@ export function LoginScreen({ bootstrap }: { bootstrap: boolean }) {
         </Link>
         <div className="my-auto flex max-w-[480px] flex-col gap-6">
           <span className="border-line-2 bg-card/70 flex size-[132px] items-center justify-center rounded-full border shadow-[0_0_80px_rgba(74,222,128,0.16)]">
-            <BotAvatar size={96} state={bot} still={!sending && !failed} />
+            <BotAvatar size={96} state={bot} />
           </span>
           <div className="text-signal-soft text-[11px] font-semibold tracking-[0.1em] uppercase">Área do autor</div>
           <h1 className="font-display m-0 text-[52px] leading-[1.05] font-extrabold tracking-tight">Entre para <span className="text-signal-soft">escrever.</span></h1>
@@ -123,7 +122,7 @@ export function LoginScreen({ bootstrap }: { bootstrap: boolean }) {
         <div className="flex flex-1 flex-col gap-4 px-6 pt-3 pb-6">
         <Link to="/posts" aria-label="Voltar" className="text-dim -ml-2 flex size-11 items-center justify-center"><PathIcon d="M15 6l-6 6 6 6" size={22} strokeWidth={2} /></Link>
         <div className="mt-auto flex flex-col gap-3">
-          <BotAvatar size={80} state={bot} still={!sending && !failed} />
+          <BotAvatar size={80} state={bot} />
           <h1 className="font-display m-0 text-[32px] leading-[1.1] font-extrabold">{signingIn ? "Bem-vindo de volta." : "Crie sua conta."}</h1>
           <p className="text-dim m-0 text-[15px] leading-normal">Seu espaço de autor: posts, rascunhos e mensagens.</p>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -162,28 +161,20 @@ export function LoginScreen({ bootstrap }: { bootstrap: boolean }) {
             </div>
           ) : null}
 
-          <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+          <form noValidate onSubmit={(event) => { event.preventDefault(); void form.handleSubmit(); }} className="flex flex-col gap-4">
             {signingIn ? null : (
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="name" className={label}>Nome</label>
-                <div className={`${box} border-[#333]`}><Input id="name" name="name" autoComplete="name" placeholder="Seu nome" value={name} onChange={(e) => setName(e.target.value)} className={bare} /></div>
-              </div>
+              <form.AppField name="name">
+                {(f) => <f.TextField label="Nome" hideError className={`${fieldLook} ${border(false)}`} autoComplete="name" placeholder="Seu nome" />}
+              </form.AppField>
             )}
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="email" className={label}>E-mail</label>
-              <div className={`${box} ${failed ? "border-[#f87171]" : "border-[#333]"}`}><Input id="email" name="email" type="email" autoComplete="email" placeholder="voce@exemplo.com" value={email} aria-invalid={failed || undefined} onChange={(e) => setEmail(e.target.value)} className={bare} /></div>
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-baseline">
-                <label htmlFor="password" className={`${label} flex-1`}>Senha</label>
-                {signingIn ? <button type="button" onClick={() => setForgot((v) => !v)} aria-expanded={forgot} className="text-dim min-h-6 text-xs hover:text-foreground">Esqueci a senha</button> : null}
-              </div>
-              <div className={`${box} ${failed ? "border-[#f87171]" : "border-[#333]"}`}>
-                <Input id="password" name="password" type={reveal ? "text" : "password"} autoComplete={signingIn ? "current-password" : "new-password"} placeholder="Mínimo de 8 caracteres" value={password} aria-invalid={failed || undefined} onChange={(e) => setPassword(e.target.value)} className={bare} />
-                <button type="button" aria-label={reveal ? "Ocultar senha" : "Mostrar senha"} aria-pressed={reveal} onClick={() => setReveal((v) => !v)} className="text-dim -mr-2 flex size-9 flex-none items-center justify-center rounded-lg hover:text-foreground">
-                  <PathIcon d={reveal ? "M3 3l18 18M10.6 6.2A9.8 9.8 0 0112 6c6 0 10 6 10 6a17 17 0 01-3.2 3.7M6.6 6.7C3.6 8.6 2 12 2 12s4 7 10 7a9.6 9.6 0 004-.9M9.9 9.9a3 3 0 004.2 4.2" : "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z"} size={18} strokeWidth={1.8} />
-                </button>
-              </div>
+            <form.AppField name="email">
+              {(f) => <f.TextField label="E-mail" hideError type="email" className={`${fieldLook} ${border(failed)}`} autoComplete="email" placeholder="voce@exemplo.com" />}
+            </form.AppField>
+            <div className="relative">
+              <form.AppField name="password">
+                {(f) => <f.PasswordField label="Senha" hideError className={`${fieldLook} ${border(failed)}`} autoComplete={signingIn ? "current-password" : "new-password"} placeholder="Mínimo de 8 caracteres" />}
+              </form.AppField>
+              {signingIn ? <button type="button" onClick={() => setForgot((v) => !v)} aria-expanded={forgot} className="text-dim absolute top-0 right-0 min-h-6 text-xs hover:text-foreground">Esqueci a senha</button> : null}
             </div>
             {forgot && signingIn ? (
               <p role="note" className="text-dim m-0 rounded-[10px] border border-line bg-card px-3.5 py-3 text-[13px] leading-normal">

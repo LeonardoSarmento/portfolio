@@ -3,7 +3,7 @@ import { PostEditorDelete } from "@/components/posts/post-editor-delete";
 import { PostEditorLabelsField } from "@/components/posts/post-editor-labels-field";
 import { PostEditorSlugField } from "@/components/posts/post-editor-slug-field";
 import { fld, lbl } from "@/components/posts/post-editor-styles";
-import type { LabelFieldModel } from "@/lib/use-post-form";
+import type { LabelFieldModel, PostForm } from "@/lib/use-post-form";
 
 /** The side panel on a desktop (and the details under the text on a phone): status, address, labels, cover, preview, attachments, checklist, delete. */
 export function PostEditorDetails({
@@ -12,10 +12,9 @@ export function PostEditorDetails({
   published,
   subject,
   body,
-  slug,
+  form,
   slugChanged,
   slugError,
-  onSlugChange,
   labels,
   postId,
   ensureSaved,
@@ -30,10 +29,9 @@ export function PostEditorDetails({
   published: boolean;
   subject: string;
   body: string;
-  slug: string;
+  form: PostForm;
   slugChanged: boolean;
   slugError?: string;
-  onSlugChange: (value: string) => void;
   labels: LabelFieldModel;
   postId: string | null;
   ensureSaved: () => Promise<string | null>;
@@ -54,7 +52,7 @@ export function PostEditorDetails({
         </div>
       </div>
       <div><span className={lbl}>De → Para</span><div className={fld}>Leonardo Sarmento → Todos os leitores</div></div>
-      <PostEditorSlugField value={slug} changed={slugChanged} error={slugError} onChange={onSlugChange} />
+      <PostEditorSlugField form={form} changed={slugChanged} error={slugError} />
       <div><span className={lbl}>Data de envio</span><div className={fld}>{new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric" }).format(new Date())} · agora</div></div>
       <PostEditorLabelsField labels={labels} />
       {phone ? null : <CoverField postId={postId} ensureId={ensureSaved} />}

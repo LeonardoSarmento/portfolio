@@ -1,5 +1,7 @@
+import { useAppForm } from "@portfolio/form/public";
+import { useStore } from "@tanstack/react-form";
 import { slugify } from "@portfolio/api/schemas/post";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
 import { addLabels, splitLabels } from "@/lib/post-draft";
@@ -23,10 +25,22 @@ export type LabelFieldModel = {
  * the subject until the author types in it. Saving and navigation are not here.
  */
 export function usePostForm(post: Existing | undefined, initialSubject: string | undefined) {
-  const [subject, setSubject] = useState(post?.subject ?? initialSubject ?? "");
-  const [slug, setSlug] = useState(post?.slug ?? slugify(initialSubject ?? ""));
+  // Subject and address are fields of the shared form (@portfolio/form); the body and the labels are
+  // bespoke controls (the Markdown editor, the chips) that keep their own state below.
+  const fields = useAppForm({
+    defaultValues: { subject: post?.subject ?? initialSubject ?? "", slug: post?.slug ?? slugify(initialSubject ?? "") },
+  });
+  const subject = useStore(fields.store, (state) => state.values.subject);
+  const slug = useStore(fields.store, (state) => state.values.slug);
   // Until the author types in the slug field, it follows the subject.
-  const [slugTouched, setSlugTouched] = useState(Boolean(post));
+  const slugTouched = useRef(Boolean(post));
+  // Set while the code (not the author) writes a field, so the change listeners stay out of it.
+  const silent = useRef(false);
+  const write = (name: "subject" | "slug", value: string) => {
+    silent.current = true;
+    fields.setFieldValue(name, value);
+    silent.current = false;
+  };
   const [body, setBody] = useState(post?.body ?? "");
   // The labels already turned into chips, and the text being typed for the next one.
   const [labels, setLabels] = useState(post?.labels ?? []);
@@ -78,18 +92,20 @@ export function usePostForm(post: Existing | undefined, initialSubject: string |
     onRemove: (label) => setLabels(labels.filter((x) => x !== label)),
   };
 
+  /** The author changed the subject (the form already holds it): the address follows until it is edited by hand. */
   const onSubjectChange = (value: string) => {
-    setSubject(value);
+    if (silent.current) {return;}
     clearError("subject");
-    if (!slugTouched) {
-      setSlug(slugify(value));
+    if (!slugTouched.current) {
+      write("slug", slugify(value));
       clearError("slug");
     }
   };
 
-  const onSlugChange = (value: string) => {
-    setSlugTouched(true);
-    setSlug(value);
+  /** The author typed in the address: from now on it no longer follows the subject. */
+  const onSlugChange = () => {
+    if (silent.current) {return;}
+    slugTouched.current = true;
     clearError("slug");
   };
 
@@ -100,9 +116,9 @@ export function usePostForm(post: Existing | undefined, initialSubject: string |
 
   /** A restored version becomes the text on the form. Marking it saved is the caller's job. */
   const applyVersion = (version: { subject: string; slug: string; labels: Array<string>; body: string }) => {
-    setSubject(version.subject);
-    setSlug(version.slug);
-    setSlugTouched(true);
+    slugTouched.current = true;
+    write("subject", version.subject);
+    write("slug", version.slug);
     setBody(version.body);
     setLabels(version.labels);
     setLabelDraft("");
@@ -110,6 +126,7 @@ export function usePostForm(post: Existing | undefined, initialSubject: string |
   };
 
   return {
+    fields,
     subject,
     slug,
     body,
