@@ -1,10 +1,12 @@
 import type { AppRouter } from "@portfolio/api/routers/index";
 import { Toaster } from "@portfolio/ui/components/toast";
 import type { QueryClient } from "@tanstack/react-query";
-import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouterState } from "@tanstack/react-router";
+import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouter, useRouterState } from "@tanstack/react-router";
 
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
+import type { LocaleStore } from "@/i18n/react";
+import { createTranslate } from "@/i18n/translate";
 import { SectionBoundary } from "@/components/structure/section-boundary";
 import { RootErrorComponent } from "@/components/structure/root-error";
 import { CompanionBar } from "@/components/layout/companion-bar";
@@ -25,6 +27,8 @@ import appCss from "../index.css?url";
 export interface RouterAppContext {
   trpc: TRPCOptionsProxy<AppRouter>;
   queryClient: QueryClient;
+  /** The language of the address being served (filled in by the router's URL rewrite). */
+  i18n: LocaleStore;
 }
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
@@ -37,7 +41,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     }
     return context.queryClient.ensureQueryData(settingsOptions(context.trpc)).catch(() => null);
   },
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       {
         charSet: "utf8",
@@ -47,7 +51,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "Leonardo Sarmento · Portfólio",
+        title: createTranslate(match.context.i18n.locale)("brand.title"),
       },
     ],
     links: [
@@ -70,8 +74,9 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  const { i18n } = useRouter().options.context as RouterAppContext;
   return (
-    <html lang="pt-BR" className="dark" suppressHydrationWarning>
+    <html lang={i18n.locale} className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -92,13 +97,15 @@ function RootFrame() {
           <Outlet />
         ) : (
           <div className="font-ui flex h-svh flex-col text-sm">
-            <SectionBoundary silent label="a barra do companheiro"><CompanionBar /></SectionBoundary>
+            {/* Not translated yet (the companion's lines, the lists, the readers): they say so to screen readers. Drop each
+                `lang` as its screen moves to src/i18n. */}
+            <div lang="pt-BR" className="contents"><SectionBoundary silent label="a barra do companheiro"><CompanionBar /></SectionBoundary></div>
             <div className="flex min-h-0 flex-1">
               <SectionBoundary silent label="a barra lateral"><AppSidebar /></SectionBoundary>
               {/* The screens of the inbox scroll inside their own columns; every other page scrolls here. */}
               <div className="flex min-w-0 flex-1 flex-col">
                 <SectionBoundary silent label="a barra do celular"><MobileTopBar /></SectionBoundary>
-                <div data-scroll-root className="min-h-0 flex-1 overflow-y-auto">
+                <div data-scroll-root lang="pt-BR" className="min-h-0 flex-1 overflow-y-auto">
                   <Outlet />
                 </div>
               </div>

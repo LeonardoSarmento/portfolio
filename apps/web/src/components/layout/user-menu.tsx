@@ -2,6 +2,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { useNavigate } from "@tanstack/react-router";
 
 import { ICON, PathIcon } from "@/components/ui/path-icon";
+import { useT } from "@/i18n/react";
 import { authClient } from "@/lib/auth-client";
 
 const initialsOf = (name: string) =>
@@ -15,11 +16,12 @@ const LOGOUT = "M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9";
  */
 export function UserMenu({ name, email, collapsed, author }: { name: string; email: string; collapsed: boolean; author: boolean }) {
   const navigate = useNavigate();
+  const t = useT();
   const go = (to: "/dashboard" | "/analytics" | "/configuracoes") => () => void navigate({ to });
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={`Menu da conta de ${name}`}
+        aria-label={t("account.menuOf", name)}
         className={`hover:[@media(hover:hover)]:bg-selected flex items-center gap-2.5 rounded-xl text-left active:scale-[0.99] ${collapsed ? "size-10 justify-center" : "min-w-0 flex-1 p-1.5"}`}
       >
         <span className="bg-line font-display flex size-[34px] flex-none items-center justify-center rounded-full text-[13px] font-extrabold">{initialsOf(name)}</span>
@@ -41,9 +43,9 @@ export function UserMenu({ name, email, collapsed, author }: { name: string; ema
         <DropdownMenuSeparator />
         {author ? (
           <>
-            <DropdownMenuItem onSelect={go("/dashboard")}><PathIcon d={ICON.info} size={16} />Painel</DropdownMenuItem>
-            <DropdownMenuItem onSelect={go("/analytics")}><PathIcon d={ICON.chart} size={16} />Análises</DropdownMenuItem>
-            <DropdownMenuItem onSelect={go("/configuracoes")}><PathIcon d={ICON.settings} size={16} />Configurações</DropdownMenuItem>
+            <DropdownMenuItem onSelect={go("/dashboard")}><PathIcon d={ICON.info} size={16} />{t("nav.panel")}</DropdownMenuItem>
+            <DropdownMenuItem onSelect={go("/analytics")}><PathIcon d={ICON.chart} size={16} />{t("nav.analytics")}</DropdownMenuItem>
+            <DropdownMenuItem onSelect={go("/configuracoes")}><PathIcon d={ICON.settings} size={16} />{t("nav.settings")}</DropdownMenuItem>
             <DropdownMenuSeparator />
           </>
         ) : null}
@@ -51,7 +53,7 @@ export function UserMenu({ name, email, collapsed, author }: { name: string; ema
           variant="destructive"
           onSelect={() => void authClient.signOut({ fetchOptions: { onSuccess: () => void navigate({ to: "/" }) } })}
         >
-          <PathIcon d={LOGOUT} size={16} />Sair da conta
+          <PathIcon d={LOGOUT} size={16} />{t("account.signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

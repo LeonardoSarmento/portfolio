@@ -7,6 +7,10 @@ import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import { toast } from "@portfolio/ui/components/toast";
 
 import Loader from "@/components/ui/loader";
+import { I18nProvider, createLocaleStore } from "@/i18n/react";
+import type { LocaleStore } from "@/i18n/react";
+import { createTranslate } from "@/i18n/translate";
+import { localeRewrite } from "@/i18n/url";
 import { NotFoundPage } from "@/components/structure/not-found-page";
 import { RouteError } from "@/components/ui/route-error";
 import { noteSessionExpired } from "./lib/session-expired";
@@ -15,13 +19,7 @@ import { ENV } from "./env.public";
 import { routeTree } from "./routeTree.gen";
 import { TRPCProvider } from "./utils/trpc";
 
-/** The server's text for these is English and internal; the person is told what it means. */
-const codeMessages: Record<string, string> = {
-  FORBIDDEN: "Somente o autor do site pode fazer isso.",
-  UNAUTHORIZED: "Sua sessão terminou. Entre de novo.",
-};
-
-function createQueryClient() {
+function createQueryClient(i18n: LocaleStore) {
   return new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
@@ -31,13 +29,16 @@ function createQueryClient() {
         if (noteSessionExpired(error) && typeof window !== "undefined" && window.matchMedia("(max-width: 47.99rem)").matches) {return;}
         // The server sanitizes its own errors (ADR 0027); a network failure has no `data` and its
         // raw message ("Failed to fetch") means nothing to a visitor.
+        // The server's text for these is English and internal; the person is told what it means, in their language.
+        const t = createTranslate(i18n.locale);
+        const codeMessages: Record<string, string> = { FORBIDDEN: t("errors.forbidden"), UNAUTHORIZED: t("errors.sessionEnded") };
         const message =
           error instanceof TRPCClientError && error.data && error.data.code !== "BAD_REQUEST"
             ? (codeMessages[error.data.code] ?? error.message)
-            : "Sem conexão com o servidor. Verifique a internet.";
+            : t("errors.offline");
         toast.error(message, {
           action: {
-            label: "tentar de novo",
+            label: t("errors.retry"),
             onAction: () => {
               query.invalidate();
             },
@@ -85,7 +86,9 @@ const trpcClient = createTRPCClient<AppRouter>({
 export const getRouter = () => {
   // Before anything renders, so every component registers with it (browser only).
   startAgentBridge();
-  const queryClient = createQueryClient();
+  // The language the URL asked for: the router's rewrite fills it in as it reads each address.
+  const i18n = createLocaleStore();
+  const queryClient = createQueryClient(i18n);
   const trpc = createTRPCOptionsProxy({
     client: trpcClient,
     queryClient,
@@ -93,9 +96,10 @@ export const getRouter = () => {
 
   const router = createTanStackRouter({
     routeTree,
+    rewrite: localeRewrite((locale) => { i18n.locale = locale; }, () => i18n.locale),
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
-    context: { trpc, queryClient },
+    context: { trpc, queryClient, i18n },
     defaultPendingComponent: () => <Loader />,
     // The pending page only shows for a wait people can feel (200 ms), and stays long enough to be read (400 ms): no blink.
     defaultPendingMs: 200,
@@ -105,9 +109,11 @@ export const getRouter = () => {
     // Every error that a boundary catches is reported here once, whichever boundary caught it.
     defaultOnCatch: (error) => console.error("[rota]", error),
     Wrap: ({ children }) => (
-      <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
-        {children}
-      </TRPCProvider>
+      <I18nProvider store={i18n}>
+        <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
+          {children}
+        </TRPCProvider>
+      </I18nProvider>
     ),
   });
 

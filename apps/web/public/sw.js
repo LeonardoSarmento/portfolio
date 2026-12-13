@@ -15,7 +15,8 @@ const DATA = `data-${VERSION}`;
 const KEEP = new Set([PAGES, ASSETS, DATA]);
 
 // Pages that belong to the author or to a session: never stored.
-const PRIVATE = /^\/(login|mensagens|rascunhos|dashboard|escrever)(\/|$)/;
+// An optional language prefix (/en, /zh: keep in step with LOCALE_INFO in src/i18n/config.ts) may come first.
+const PRIVATE = /^\/(?:(?:en|zh)\/)?(login|mensagens|rascunhos|dashboard|escrever)(\/|$)/;
 
 self.addEventListener("install", () => self.skipWaiting());
 

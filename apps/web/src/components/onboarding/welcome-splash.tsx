@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { AmbientBackground } from "@/components/layout/ambient";
+import { LOCALES, LOCALE_INFO } from "@/i18n/config";
 import { markSeen } from "@/lib/first-visit";
 import { MiniDesktop, MiniPhone, Wax } from "@/components/onboarding/splash-art";
 import { css } from "@/components/onboarding/welcome-splash-css";
@@ -22,7 +23,10 @@ import { useProfile } from "@/lib/settings";
 // front page ("/") and has not seen it yet. Only transform and opacity move on the way out. With
 // "reduce motion" nothing is animated: opening only fades the splash. Esc or "Pular" skips it.
 
-export const SPLASH_HEAD_SCRIPT = "try{if(location.pathname==='/'&&localStorage.getItem('seen:splash')!=='1')document.documentElement.dataset.splash='1'}catch(e){}";
+// The front page in any language: "/", "/en", "/zh" (the prefixes come from the language list, not a copy of it).
+const FRONT_PAGE = `^\\/(${LOCALES.map((l) => LOCALE_INFO[l].prefix).filter(Boolean).join("|")})?\\/?$`;
+
+export const SPLASH_HEAD_SCRIPT = `try{if(/${FRONT_PAGE}/.test(location.pathname)&&localStorage.getItem('seen:splash')!=='1')document.documentElement.dataset.splash='1'}catch(e){}`;
 
 
 type Phase = "closed" | "opening" | "emerging" | "done";
@@ -129,7 +133,7 @@ export function WelcomeSplash() {
   if (!active) {return null;}
   const phone = layout === "phone";
     return (
-    <div id="splash" ref={root} data-phase={phase} data-layout={layout} role="dialog" aria-modal="true" aria-label="Boas-vindas" className="font-ui fixed inset-0 z-[100] flex-col items-center justify-center gap-12 text-foreground">
+    <div id="splash" ref={root} data-phase={phase} data-layout={layout} lang="pt-BR" role="dialog" aria-modal="true" aria-label="Boas-vindas" className="font-ui fixed inset-0 z-[100] flex-col items-center justify-center gap-12 text-foreground">
       <style href="welcome-splash" precedence="default">{css}</style>
       <div className="sp-scrim" aria-hidden="true"><AmbientBackground /><div className="sp-aurora" /><div className="sp-rings" /></div>
       <div className="sp-head">
