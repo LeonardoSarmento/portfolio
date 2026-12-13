@@ -4,6 +4,7 @@ export const about: Messages["about"] = {
   resume: "Résumé",
   resumeShort: "Résumé",
   resumePdf: "Résumé (PDF)",
+  resumeFile: "resume.pdf · always up to date",
   viewResume: "See résumé",
   viewProjects: "See projects",
   focus: "Focus",

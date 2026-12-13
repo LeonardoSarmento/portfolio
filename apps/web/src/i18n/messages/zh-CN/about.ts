@@ -4,6 +4,7 @@ export const about: Messages["about"] = {
   resume: "简历",
   resumeShort: "简历",
   resumePdf: "简历（PDF）",
+  resumeFile: "resume.pdf · 始终最新",
   viewResume: "查看简历",
   viewProjects: "查看项目",
   focus: "关注方向",

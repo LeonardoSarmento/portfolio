@@ -22,8 +22,14 @@ import { contact } from "./contact";
 import { onboarding } from "./onboarding";
 import { projects } from "./projects";
 import { about } from "./about";
+import { pages } from "./pages";
+import { archive } from "./archive";
+import { resumePage } from "./resumePage";
 
 export const enUS: Messages = {
+  resumePage,
+  archive,
+  pages,
   about,
   projects,
   onboarding,

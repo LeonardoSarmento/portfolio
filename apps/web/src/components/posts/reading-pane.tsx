@@ -79,7 +79,7 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
       <PageHeader
         className="hidden md:flex"
         trail={[{ label: t("nav.posts"), to: "/posts" }, { label: post.subject }]}
-        meta={<span>{readingMinutes(post.body)} min de leitura · {longDay(day)}</span>}
+        meta={<span>{t("reader.minutesRead", readingMinutes(post.body))} · {longDay(day)}</span>}
       >
         <button type="button" aria-label={t("reader.star")} aria-pressed={starred} onClick={() => toggleStar(post.slug)} className={iconButton}>
           <PathIcon d={ICON.star} fill={starred ? "currentColor" : "none"} className={starred ? "text-signal" : ""} />

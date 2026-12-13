@@ -102,7 +102,7 @@ export function VersionsSheet({
                   >
                     <span className={dot} />
                     <span className="min-w-0 flex-1">
-                      <b className="block font-semibold">{versionTime.format(new Date(item.createdAt))}</b>
+                      <b className="block font-semibold">{versionTime(new Date(item.createdAt))}</b>
                       <span className="text-dim mt-0.5 block truncate text-xs">{item.subject || "Sem assunto"} · {item.bodyLength} caracteres</span>
                     </span>
                   </button>

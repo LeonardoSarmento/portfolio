@@ -1,16 +1,16 @@
 import { Link } from "@tanstack/react-router";
 
-import { useT } from "@/i18n/react";
+import { useDates, useT } from "@/i18n/react";
 import { railTitle } from "@/components/about/about-styles";
 import { ICON, PathIcon } from "@/components/ui/path-icon";
 import { useProfile } from "@/lib/settings";
 import { outlineLink } from "@/lib/active-heading";
 import { openContact } from "@/lib/contact-sheet";
-import { shortDay } from "@/lib/dates";
 import type { Post } from "@/lib/posts";
 
 export function AboutList({ sections, active, recent }: { sections: Array<[string, string]>; active: string | undefined; recent: Array<Post> }) {
   const t = useT();
+  const { shortDay } = useDates();
   const profile = useProfile();
   return (
     <section aria-label={t("about.listLabel")} className="border-line hidden w-[340px] min-w-0 flex-none flex-col overflow-y-auto border-r md:flex">
@@ -28,7 +28,7 @@ export function AboutList({ sections, active, recent }: { sections: Array<[strin
           <span className="text-dim flex items-center gap-1 text-xs"><PathIcon d={ICON.clip} size={13} strokeWidth={2} />1</span>
         </div>
         <div className="font-semibold">{t("about.resume")}</div>
-        <div className="text-dim text-xs">curriculo.pdf · sempre atualizado</div>
+        <div className="text-dim text-xs">{t("about.resumeFile")}</div>
       </Link>
       <nav aria-label={t("about.indexList")} className="border-line border-b px-4 py-4 min-[1600px]:hidden">
         <h2 className={railTitle}>{t("about.onThisPage")}</h2>

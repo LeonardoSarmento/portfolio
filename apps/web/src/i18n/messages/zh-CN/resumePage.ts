@@ -1,0 +1,27 @@
+import type { Messages } from "../pt-BR";
+
+export const resumePage: Messages["resumePage"] = {
+  built: "根据网站上的经历和项目自动生成，格式便于招聘筛选系统（ATS）读取。",
+  atsApproved: "通过",
+  atsRejected: "未通过",
+  ofChecks: (passed, total) => `${passed} / ${total}`,
+  pdfPages: (pages) => ` · PDF 共 ${pages} 页`,
+  pdfUnavailable: "PDF 不可用",
+  pdfBuilding: "正在生成 PDF…",
+  markdownCopied: "Markdown 已复制",
+  copyMarkdown: "复制 Markdown",
+  format: "格式",
+  text: "文本",
+  pdfPreview: "PDF 预览",
+  audit: "ATS 检查",
+  auditLabel: "ATS 检查",
+  approved: "通过",
+  rejected: "未通过",
+  checksPassed: "已通过的检查",
+  checksSummary: (passed, total) => `${passed} / ${total} 项检查`,
+  passedLabel: "通过",
+  warningLabel: "注意",
+  failedLabel: "未通过",
+  failedFirst: "未通过的项目排在前面。",
+  languageNote: "简历本身以葡萄牙语生成。",
+};

@@ -1,4 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useDates, useT } from "@/i18n/react";
+import { createTranslate } from "@/i18n/translate";
 import { outlineOf } from "@portfolio/ui/lib/markdown-outline";
 import { Link, createFileRoute, notFound, useNavigate, useParams, useRouter, useSearch } from "@tanstack/react-router";
 
@@ -10,7 +12,6 @@ import { NotFound } from "@/components/ui/not-found";
 import { PathIcon } from "@/components/ui/path-icon";
 import { ProjectSheet } from "@/components/projects/project-sheet";
 import { useActiveHeading, outlineLink } from "@/lib/active-heading";
-import { longDay } from "@/lib/dates";
 import { AUTHOR_NAME } from "@/lib/posts";
 import { projectsQueryOptions } from "@/lib/projects";
 
@@ -24,12 +25,15 @@ export const Route = createFileRoute("/projetos/$slug")({
     if (!project) {throw notFound();}
     return { title: project.title };
   },
-  head: ({ loaderData }) => ({ meta: [{ title: loaderData?.title ?? "Projetos" }] }),
-  notFoundComponent: () => (
-    <NotFound title="Projeto não encontrado" hint="Esse projeto não existe ou foi removido." />
-  ),
+  head: ({ loaderData, match }) => ({ meta: [{ title: loaderData?.title ?? createTranslate(match.context.i18n.locale)("pages.projects") }] }),
+  notFoundComponent: ProjectMissing,
   component: ProjectPage,
 });
+
+function ProjectMissing() {
+  const t = useT();
+  return <NotFound title={t("pages.projectNotFound")} hint={t("pages.projectNotFoundHint")} />;
+}
 
 function ProjectPage() {
   // While the router is leaving this page for one that is still loading, this page's match is already gone: the strict
@@ -40,6 +44,8 @@ function ProjectPage() {
 }
 
 function ProjectPageContent({ slug, ficha }: { slug: string; ficha?: true }) {
+  const t = useT();
+  const { longDay } = useDates();
   const navigate = useNavigate();
   const router = useRouter();
   const { data: projects } = useSuspenseQuery(projectsQueryOptions);
@@ -51,12 +57,12 @@ function ProjectPageContent({ slug, ficha }: { slug: string; ficha?: true }) {
   return (
     <>
       <PageHeader
-        trail={[{ label: "Projetos", to: "/projetos" }, { label: project.title }]}
+        trail={[{ label: t("nav.projects"), to: "/projetos" }, { label: project.title }]}
         meta={<span>{year}{project.stack.length > 0 ? ` · ${project.stack.slice(0, 3).join(", ")}` : ""}</span>}
       >
         <Link to="." search={{ ficha: true }} state={{ fichaFromApp: true }} data-press className="border-line-2 text-foreground inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[13px] active:scale-[0.97]">
           <PathIcon d="M15 4v16M3 6a2 2 0 012-2h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2z" size={15} strokeWidth={2} />
-          Ficha do projeto
+          {t("pages.projectSheet")}
         </Link>
       </PageHeader>
       <ProjectSheet
@@ -82,12 +88,12 @@ function ProjectPageContent({ slug, ficha }: { slug: string; ficha?: true }) {
           <AuthorAvatar size={40} />
           <div className="flex-1">
             <div className="font-semibold">{AUTHOR_NAME}</div>
-            <div className="text-dim text-xs">para: você · {longDay(project.date)}</div>
+            <div className="text-dim text-xs">{t("pages.toYou")} · {longDay(project.date)}</div>
           </div>
         </div>
         <div className="text-dim mb-[22px] flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
           <span>{year}</span><span aria-hidden="true">·</span>
-          {project.role ? <><span>Papel: {project.role}</span><span aria-hidden="true">·</span></> : null}
+          {project.role ? <><span>{t("pages.roleLabel", project.role)}</span><span aria-hidden="true">·</span></> : null}
           <span className="flex flex-wrap gap-1.5">
             {project.stack.map((t) => (
               <span key={t} className="border-line-2 text-soft rounded-full border px-2.5 py-px text-xs">{t}</span>
@@ -96,18 +102,18 @@ function ProjectPageContent({ slug, ficha }: { slug: string; ficha?: true }) {
         </div>
         <div className="mb-7 flex flex-wrap gap-2.5">
           {project.demo ? (
-            <a data-press href={project.demo} target="_blank" rel="noopener noreferrer" className="bg-cta inline-flex h-10 items-center gap-2 rounded-lg px-[18px] text-sm font-semibold text-white active:scale-[0.97]">Ver demonstração ↗</a>
+            <a data-press href={project.demo} target="_blank" rel="noopener noreferrer" className="bg-cta inline-flex h-10 items-center gap-2 rounded-lg px-[18px] text-sm font-semibold text-white active:scale-[0.97]">{t("pages.seeDemo")}</a>
           ) : null}
           {project.repo ? (
-            <a data-press href={project.repo} target="_blank" rel="noopener noreferrer" className="border-line-3 text-foreground inline-flex h-10 items-center gap-2 rounded-lg border px-[18px] text-sm active:scale-[0.97]">Ver o código ↗</a>
+            <a data-press href={project.repo} target="_blank" rel="noopener noreferrer" className="border-line-3 text-foreground inline-flex h-10 items-center gap-2 rounded-lg border px-[18px] text-sm active:scale-[0.97]">{t("pages.seeCode")}</a>
           ) : null}
         </div>
 
         <MarkdownBody variant="inbox">{project.body}</MarkdownBody>
 
         {related.length > 0 ? (
-          <section aria-label="Projetos relacionados" className="border-line mt-8 border-t pt-[18px] min-[1600px]:hidden">
-            <div className="text-dim mb-2.5 text-xs uppercase">Projetos relacionados</div>
+          <section aria-label={t("pages.related")} className="border-line mt-8 border-t pt-[18px] min-[1600px]:hidden">
+            <div className="text-dim mb-2.5 text-xs uppercase">{t("pages.related")}</div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {related.map((p) => (
                 <Link key={p.slug} to="/projetos/$slug" params={{ slug: p.slug }} search={{}} className="border-line text-foreground block rounded-[10px] border px-3.5 py-3">
@@ -119,18 +125,18 @@ function ProjectPageContent({ slug, ficha }: { slug: string; ficha?: true }) {
           </section>
         ) : null}
       </article>
-      <aside aria-label="Ficha lateral" className="sticky top-6 hidden w-[260px] flex-none flex-col gap-6 text-[13px] min-[1600px]:flex">
+      <aside aria-label={t("pages.sideSheet")} className="sticky top-6 hidden w-[260px] flex-none flex-col gap-6 text-[13px] min-[1600px]:flex">
         <ProjectCover project={project} className="aspect-[16/9] w-full rounded-[12px]" />
         <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-          <dt className="text-faint">Ano</dt><dd className="m-0">{year}</dd>
-          {project.role ? <><dt className="text-faint">Papel</dt><dd className="m-0">{project.role}</dd></> : null}
-          {project.client ? <><dt className="text-faint">Cliente</dt><dd className="m-0">{project.client}</dd></> : null}
-          {project.status ? <><dt className="text-faint">Status</dt><dd className="m-0">{project.status}</dd></> : null}
-          {project.stack.length > 0 ? <><dt className="text-faint">Stack</dt><dd className="m-0">{project.stack.join(", ")}</dd></> : null}
+          <dt className="text-faint">{t("projects.year")}</dt><dd className="m-0">{year}</dd>
+          {project.role ? <><dt className="text-faint">{t("projects.role")}</dt><dd className="m-0">{project.role}</dd></> : null}
+          {project.client ? <><dt className="text-faint">{t("projects.client")}</dt><dd className="m-0">{project.client}</dd></> : null}
+          {project.status ? <><dt className="text-faint">{t("projects.status")}</dt><dd className="m-0">{project.status}</dd></> : null}
+          {project.stack.length > 0 ? <><dt className="text-faint">{t("projects.stack")}</dt><dd className="m-0">{project.stack.join(", ")}</dd></> : null}
         </dl>
         {outline.length > 0 ? (
-          <nav aria-label="Neste projeto">
-            <div className="text-faint mb-2.5 text-[11px] tracking-[0.06em] uppercase">Neste projeto</div>
+          <nav aria-label={t("pages.inThisProject")}>
+            <div className="text-faint mb-2.5 text-[11px] tracking-[0.06em] uppercase">{t("pages.inThisProject")}</div>
             <div className="border-line flex flex-col gap-0.5 border-l">
               {outline.map((item) => (
                 <a key={item.id} href={`#${item.id}`} aria-current={active === item.id ? "location" : undefined} className={outlineLink(active === item.id)}>{item.text}</a>
@@ -139,8 +145,8 @@ function ProjectPageContent({ slug, ficha }: { slug: string; ficha?: true }) {
           </nav>
         ) : null}
         {related.length > 0 ? (
-          <nav aria-label="Outros projetos">
-            <div className="text-faint mb-2.5 text-[11px] tracking-[0.06em] uppercase">Outros projetos</div>
+          <nav aria-label={t("pages.otherProjects")}>
+            <div className="text-faint mb-2.5 text-[11px] tracking-[0.06em] uppercase">{t("pages.otherProjects")}</div>
             <div className="flex flex-col gap-2">
               {related.map((p) => (
                 <Link key={p.slug} to="/projetos/$slug" params={{ slug: p.slug }} search={{}} className="border-line hover:[@media(hover:hover)]:border-line-3 block rounded-[10px] border px-3 py-2.5">

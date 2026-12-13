@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useT } from "@/i18n/react";
 import { CheckCircleIcon, DownloadSimpleIcon, WarningCircleIcon, XCircleIcon } from "@phosphor-icons/react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -17,6 +18,7 @@ type PdfState = { status: "building" } | { status: "ready"; url: string; pages: 
  * About facts and the projects (lib/resume.ts), so it grows as they do.
  */
 export function ResumeView() {
+  const t = useT();
   const projects = useQuery(projectsQueryOptions);
   const overrides = useSiteSettings()?.profile;
   const about = useMemo(() => aboutWithProfile(mergeProfile(overrides as Parameters<typeof mergeProfile>[0])), [overrides]);
@@ -78,11 +80,11 @@ export function ResumeView() {
       <main className="relative isolate flex min-w-0 flex-1 flex-col overflow-y-auto">
         <AmbientBackground />
         <PageHeader
-          trail={[{ label: "Sobre", to: "/" }, { label: "Currículo" }]}
+          trail={[{ label: t("nav.about"), to: "/" }, { label: t("about.resume") }]}
           meta={
             <span className={approved ? "text-signal-soft" : "text-destructive"}>
-              ATS: {approved ? "aprovado" : "reprovado"} · {passed} de {checks.length}
-              {pdf.status === "ready" ? ` · PDF com ${pdf.pages} ${pdf.pages === 1 ? "página" : "páginas"}` : ""}
+              ATS: {approved ? t("resumePage.atsApproved") : t("resumePage.atsRejected")} · {t("resumePage.ofChecks", passed, checks.length)}
+              {pdf.status === "ready" ? t("resumePage.pdfPages", pdf.pages) : ""}
             </span>
           }
         />
@@ -90,8 +92,8 @@ export function ResumeView() {
         <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-6 px-5 py-8 md:px-10">
           <header className="flex flex-wrap items-end gap-x-6 gap-y-4">
             <div className="min-w-0 flex-[1_1_320px]">
-              <h1 className="font-display m-0 text-[34px] leading-tight font-extrabold">Currículo</h1>
-              <p className="text-dim m-0 mt-1.5 max-w-[560px] leading-relaxed">Montado sozinho a partir da trajetória e dos projetos do site, no formato que os sistemas de triagem (ATS) leem bem.</p>
+              <h1 className="font-display m-0 text-[34px] leading-tight font-extrabold">{t("about.resume")}</h1>
+              <p className="text-dim m-0 mt-1.5 max-w-[560px] leading-relaxed">{t("resumePage.built")}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               {pdf.status === "ready" ? (
@@ -99,22 +101,22 @@ export function ResumeView() {
                   <DownloadSimpleIcon size={16} aria-hidden="true" />Baixar PDF
                 </a>
               ) : (
-                <span aria-disabled="true" className={`${button} text-dim border-dashed`}>{pdf.status === "failed" ? "PDF indisponível" : "Gerando o PDF…"}</span>
+                <span aria-disabled="true" className={`${button} text-dim border-dashed`}>{pdf.status === "failed" ? t("resumePage.pdfUnavailable") : t("resumePage.pdfBuilding")}</span>
               )}
-              <button type="button" onClick={() => void copy()} className={button}>{copied ? "Markdown copiado" : "Copiar Markdown"}</button>
+              <button type="button" onClick={() => void copy()} className={button}>{copied ? t("resumePage.markdownCopied") : t("resumePage.copyMarkdown")}</button>
             </div>
           </header>
 
           <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
-            <article aria-label="Currículo" className="flex min-w-0 flex-1 flex-col gap-3" data-testid="resume">
+            <article aria-label={t("about.resume")} className="flex min-w-0 flex-1 flex-col gap-3" data-testid="resume">
               {pdf.status === "ready" ? (
-                <div role="group" aria-label="Formato" className="border-line bg-card hidden w-fit gap-1 rounded-lg border p-1 md:flex">
-                  <button type="button" aria-pressed={view === "text"} onClick={() => setView("text")} className={tab(view === "text")}>Texto</button>
+                <div role="group" aria-label={t("resumePage.format")} className="border-line bg-card hidden w-fit gap-1 rounded-lg border p-1 md:flex">
+                  <button type="button" aria-pressed={view === "text"} onClick={() => setView("text")} className={tab(view === "text")}>{t("resumePage.text")}</button>
                   <button type="button" aria-pressed={view === "pdf"} onClick={() => setView("pdf")} className={tab(view === "pdf")}>PDF</button>
                 </div>
               ) : null}
               {showPdf ? (
-                <iframe title="Pré-visualização do PDF" src={pdf.url} className="border-line bg-card hidden h-[78svh] min-h-[520px] w-full rounded-[14px] border md:block" />
+                <iframe title={t("resumePage.pdfPreview")} src={pdf.url} className="border-line bg-card hidden h-[78svh] min-h-[520px] w-full rounded-[14px] border md:block" />
               ) : null}
               {/* On a phone the PDF view is not offered, so the text stays (it is only hidden where the frame shows). */}
               <div className={`border-line bg-card rounded-[14px] border px-6 py-6 md:px-10 md:py-9 ${showPdf ? "md:hidden" : ""}`} data-testid={showPdf ? undefined : "resume-markdown"}>
@@ -122,18 +124,18 @@ export function ResumeView() {
               </div>
             </article>
 
-            <aside aria-label="Auditoria ATS" data-testid="ats-audit" className="border-line bg-card flex w-full flex-none flex-col gap-4 rounded-[14px] border p-5 xl:sticky xl:top-6 xl:w-[340px]">
+            <aside aria-label={t("resumePage.auditLabel")} data-testid="ats-audit" className="border-line bg-card flex w-full flex-none flex-col gap-4 rounded-[14px] border p-5 xl:sticky xl:top-6 xl:w-[340px]">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="font-display m-0 text-[15px] font-extrabold">Auditoria ATS</h2>
-                <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${approved ? "border-signal text-signal-soft" : "border-destructive text-destructive"}`}>{approved ? "Aprovado" : "Reprovado"}</span>
+                <h2 className="font-display m-0 text-[15px] font-extrabold">{t("resumePage.audit")}</h2>
+                <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${approved ? "border-signal text-signal-soft" : "border-destructive text-destructive"}`}>{approved ? t("resumePage.approved") : t("resumePage.rejected")}</span>
               </div>
               <div>
-                <div role="progressbar" aria-label="Verificações aprovadas" aria-valuemin={0} aria-valuemax={checks.length} aria-valuenow={passed} className="bg-field-2 h-1.5 overflow-hidden rounded-full">
+                <div role="progressbar" aria-label={t("resumePage.checksPassed")} aria-valuemin={0} aria-valuemax={checks.length} aria-valuenow={passed} className="bg-field-2 h-1.5 overflow-hidden rounded-full">
                   <div className={`h-full rounded-full transition-[width] duration-300 ease-out ${approved ? "bg-signal" : "bg-destructive"}`} style={{ width: `${percent}%` }} />
                 </div>
                 <p data-testid="ats-verdict" className={`m-0 mt-2 text-[13px] font-semibold ${approved ? "text-signal-soft" : "text-destructive"}`}>
-                  {approved ? "Aprovado" : "Reprovado"} · {passed} de {checks.length} verificações
-                  {pdf.status === "ready" ? ` · PDF com ${pdf.pages} ${pdf.pages === 1 ? "página" : "páginas"}` : ""}
+                  {approved ? t("resumePage.approved") : t("resumePage.rejected")} · {t("resumePage.checksSummary", passed, checks.length)}
+                  {pdf.status === "ready" ? t("resumePage.pdfPages", pdf.pages) : ""}
                 </p>
               </div>
               <p className="text-dim m-0 text-xs leading-normal">
@@ -143,11 +145,11 @@ export function ResumeView() {
                 {shown.map((check) => (
                   <li key={check.id} data-ok={check.ok} className="flex items-start gap-2 text-[13px] leading-snug">
                     {check.ok ? (
-                      <CheckCircleIcon size={16} weight="fill" className="text-signal mt-px flex-none" aria-label="Passou" />
+                      <CheckCircleIcon size={16} weight="fill" className="text-signal mt-px flex-none" aria-label={t("resumePage.passedLabel")} />
                     ) : check.level === "warn" ? (
-                      <WarningCircleIcon size={16} weight="fill" className="mt-px flex-none text-[#fbbf24]" aria-label="Atenção" />
+                      <WarningCircleIcon size={16} weight="fill" className="mt-px flex-none text-[#fbbf24]" aria-label={t("resumePage.warningLabel")} />
                     ) : (
-                      <XCircleIcon size={16} weight="fill" className="text-destructive mt-px flex-none" aria-label="Falhou" />
+                      <XCircleIcon size={16} weight="fill" className="text-destructive mt-px flex-none" aria-label={t("resumePage.failedLabel")} />
                     )}
                     <span className="min-w-0">
                       {check.label}
@@ -156,7 +158,7 @@ export function ResumeView() {
                   </li>
                 ))}
               </ul>
-              {passing.length > 0 && failing.length > 0 ? <p className="text-faint m-0 text-[11px]">As que falharam aparecem primeiro.</p> : null}
+              {passing.length > 0 && failing.length > 0 ? <p className="text-faint m-0 text-[11px]">{t("resumePage.failedFirst")}</p> : null}
             </aside>
           </div>
         </div>

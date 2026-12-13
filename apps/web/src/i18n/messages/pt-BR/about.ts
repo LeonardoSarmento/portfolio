@@ -2,6 +2,7 @@ export const about = {
   resume: "Currículo",
   resumeShort: "Currículo",
   resumePdf: "Currículo (PDF)",
+  resumeFile: "curriculo.pdf · sempre atualizado",
   viewResume: "Ver currículo",
   viewProjects: "Ver projetos",
   focus: "Foco",

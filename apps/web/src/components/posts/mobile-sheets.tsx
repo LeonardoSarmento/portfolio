@@ -48,7 +48,7 @@ export function ActionsSheet({ open, onClose, post, onAttachments, onPanel }: { 
         <div className="bg-line font-display flex size-10 flex-none items-center justify-center rounded-full font-extrabold">LS</div>
         <div className="min-w-0 flex-1">
           <div className="truncate font-semibold">{post.subject}</div>
-          <div className="text-dim text-xs">{longDay(dayOf(post.publishedAt))} · {readingMinutes(post.body)} min de leitura</div>
+          <div className="text-dim text-xs">{longDay(dayOf(post.publishedAt))} · {t("reader.minutesRead", readingMinutes(post.body))}</div>
         </div>
       </div>
       <div className="mb-[18px] grid grid-cols-4 gap-2">

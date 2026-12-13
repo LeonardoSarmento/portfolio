@@ -1,3 +1,5 @@
+import type { Translate } from "@/i18n/translate";
+
 /** The part of a post the archive needs. */
 export type ArchivePost = { slug: string; subject: string; date: string; labels: Array<string>; preview: string };
 
@@ -17,15 +19,30 @@ export function monthsBetween(fromKey: string, toKey: string) {
   return (ty - fy) * 12 + (tm - fm);
 }
 
+/** How a language says "how long ago": the three shapes below. */
+export type AgoWords = { thisMonth: string; monthsAgo: (months: number) => string; yearsAgo: (years: number, rest: number) => string };
+
+const PT_AGO: AgoWords = {
+  thisMonth: "este mês",
+  monthsAgo: (months) => (months === 1 ? "há 1 mês" : `há ${months} meses`),
+  yearsAgo: (years, rest) => {
+    const y = years === 1 ? "1 ano" : `${years} anos`;
+    return rest === 0 ? `há ${y}` : `há ${y} e ${rest === 1 ? "1 mês" : `${rest} meses`}`;
+  },
+};
+
 /** "este mês", "há 1 mês", "há 8 meses", "há 1 ano", "há 2 anos e 3 meses": how long ago a month was. */
-export function ago(key: string, nowKey: string) {
+export const agoWords = (t: Translate): AgoWords => ({
+  thisMonth: t("archive.thisMonth"),
+  monthsAgo: (months) => t("archive.monthsAgo", months),
+  yearsAgo: (years, rest) => t("archive.yearsAgo", years, rest),
+});
+
+export function ago(key: string, nowKey: string, words: AgoWords = PT_AGO) {
   const months = monthsBetween(key, nowKey);
-  if (months <= 0) {return "este mês";}
-  if (months < 12) {return months === 1 ? "há 1 mês" : `há ${months} meses`;}
-  const years = Math.floor(months / 12);
-  const rest = months % 12;
-  const y = years === 1 ? "1 ano" : `${years} anos`;
-  return rest === 0 ? `há ${y}` : `há ${y} e ${rest === 1 ? "1 mês" : `${rest} meses`}`;
+  if (months <= 0) {return words.thisMonth;}
+  if (months < 12) {return words.monthsAgo(months);}
+  return words.yearsAgo(Math.floor(months / 12), months % 12);
 }
 
 /**

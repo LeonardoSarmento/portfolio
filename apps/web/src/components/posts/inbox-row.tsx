@@ -3,10 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { PathIcon } from "@/components/ui/path-icon";
 import { mockCoverText } from "@/lib/mock";
 import type { Vista } from "@/lib/library";
-import { shortDay } from "@/lib/dates";
 import type { ListSearch, Post } from "@/lib/posts";
 import { cn } from "@/lib/utils";
-import { useT } from "@/i18n/react";
+import { useDates, useT } from "@/i18n/react";
 
 const chip = "border-line-3 text-soft rounded-full border px-2 py-px text-[11px] whitespace-nowrap";
 
@@ -35,6 +34,7 @@ export function InboxRow({
   colorOf?: (label: string) => string;
 }) {
   const t = useT();
+  const { shortDay } = useDates();
   return (
     <Link
       to="/posts/$slug"

@@ -1,4 +1,5 @@
 import { postSlug } from "@portfolio/api/schemas/post";
+import { useT } from "@/i18n/react";
 import { createFileRoute, notFound, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 
 import { AttachmentSheet } from "@/components/posts/attachment-sheet";
@@ -49,6 +50,7 @@ export const Route = createFileRoute("/posts/$slug")({
 });
 
 function PostNotFound() {
+  const t = useT();
   // While the router is leaving this page for one that is still loading, this page's match is already gone: the strict
   // `Route.use*` hooks would throw (React recovers, but the console fills with errors). Render nothing for that moment.
   const params = useParams({ from: "/posts/$slug", shouldThrow: false });
@@ -58,7 +60,7 @@ function PostNotFound() {
   const { labels, de, ate, vista } = search;
   return (
     <Inbox labels={labels} de={de} ate={ate} vista={vista} slug={slug}>
-      <PostMissing title="Post não encontrado" hint="O endereço pode ter mudado, ou o post virou rascunho." />
+      <PostMissing title={t("pages.postNotFound")} hint={t("pages.postNotFoundHint")} />
     </Inbox>
   );
 }

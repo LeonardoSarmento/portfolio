@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useT } from "@/i18n/react";
 import type { Sort } from "@/components/posts/mobile-sheets";
 import type { Vista } from "@/lib/library";
 import { dayOf, labelsOf } from "@/lib/posts";
@@ -80,12 +81,13 @@ export function useInboxFilters({
 
   const unreadCount = posts.filter((p) => !triage.isArchived(p.slug) && !read.has(p.slug)).length;
 
+  const t = useT();
   const today = dayOf(new Date().toISOString());
-  /** The day group a row sits under: "Hoje", "Esta semana", "Mais antigos", or the offline groups. */
+  /** The day group a row sits under: "Hoje", "Esta semana", "Mais antigos", or the offline groups (in the page's language). */
   const groupOf = (day: string, slug: string) => {
-    if (!online) {return read.has(slug) ? "Salvos para ler offline" : "Precisam de conexão";}
+    if (!online) {return read.has(slug) ? t("archive.offlineSaved") : t("archive.offlineNeedConnection");}
     const age = (Date.parse(today) - Date.parse(day)) / 86_400_000;
-    return age <= 0 ? "Hoje" : age <= 7 ? "Esta semana" : "Mais antigos";
+    return age <= 0 ? t("archive.groupToday") : age <= 7 ? t("archive.groupWeek") : t("archive.groupOlder");
   };
 
   return {

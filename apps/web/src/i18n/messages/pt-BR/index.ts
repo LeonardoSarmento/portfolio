@@ -21,6 +21,9 @@ import { contact } from "./contact";
 import { onboarding } from "./onboarding";
 import { projects } from "./projects";
 import { about } from "./about";
+import { pages } from "./pages";
+import { archive } from "./archive";
+import { resumePage } from "./resumePage";
 
 /**
  * The original text, and the contract: `Messages` (below) is this object's shape, so every other language must have
@@ -30,6 +33,9 @@ import { about } from "./about";
  * One file per area (`nav.ts`, `posts.ts`, ...): to translate a new screen, add its area here and in each language.
  */
 export const ptBR = {
+  resumePage,
+  archive,
+  pages,
   about,
   projects,
   onboarding,

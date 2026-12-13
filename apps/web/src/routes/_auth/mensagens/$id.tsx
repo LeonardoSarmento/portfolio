@@ -84,7 +84,7 @@ function MessageView() {
           <div className="min-w-0">
             <div className="font-semibold break-words">{message.name}</div>
             <div className="text-dim text-[13px] break-words">
-              <a className="underline" href={`mailto:${message.email}`}>{message.email}</a> · {messageTime.format(new Date(message.createdAt as unknown as string))}
+              <a className="underline" href={`mailto:${message.email}`}>{message.email}</a> · {messageTime(new Date(message.createdAt as unknown as string))}
             </div>
           </div>
         </div>
