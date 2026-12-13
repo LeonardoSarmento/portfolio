@@ -35,7 +35,8 @@ try {
   check("traz as experiências do Sobre, a mais recente primeiro, com datas padronizadas", page.indexOf("Instituto SENAI de Tecnologia – Eficiência Operacional | Abr 2025 – Atual") > 0 && page.indexOf("Abr 2025 – Atual") < page.indexOf("Mar 2024 – Abr 2025") && page.indexOf("Mar 2024 – Abr 2025") < page.indexOf("Fev 2023 – Mar 2024"));
   check("traz a formação do Sobre", page.includes("Engenharia Civil") && page.includes("Especialização em Arquitetura de Software"));
   check("traz os projetos de P&D e os idiomas do Lattes", ["H3AVEN LTDA", "ArcelorMittal Brasil S.A.", "Binahki", "Coordenador", "Inglês:", "Espanhol:"].every((t) => page.includes(t)));
-  check("traz os projetos reais, com endereço por extenso", ["Vários jogos para você se divertir", "games.leosarmento.com", "github.com/LeonardoSarmento/games"].every((t) => page.includes(t)));
+  check("traz os cinco projetos escolhidos, com endereço por extenso", ["NutriCheck", "nutricheck.leosarmento.com", "Homefig", "homefig.leosarmento.com", "DynamicForm", "dynamicform.leosarmento.com", "DataTable", "datatable.leosarmento.com"].every((t) => page.includes(t)));
+  check("o projeto de games não está no currículo", !page.includes("Vários jogos para você se divertir") && !page.includes("games.leosarmento.com"));
   check("sem texto provisório entre colchetes", !/\[[A-ZÀ-Ú][^\]]*\]/.test(await evaluate(`document.querySelector('[data-testid=resume-markdown]').innerText`)));
   check("sem tabela nem imagem no currículo", await evaluate(`document.querySelectorAll('[data-testid=resume-markdown] table, [data-testid=resume-markdown] img').length === 0`));
 

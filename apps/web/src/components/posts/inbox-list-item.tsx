@@ -39,7 +39,7 @@ export function InboxListItem({
     <>
       {group ? <div className="text-faint bg-background px-4 pt-2 pb-1 text-[11px] tracking-[0.06em] uppercase md:hidden">{group}</div> : null}
       <div className="md:hidden">
-        <SwipeRow starred={starred} onStar={() => toggleStar(post.slug)} onArchive={() => onArchive(post.slug)}>
+        <SwipeRow starred={starred} onStar={() => toggleStar(post.slug)} onArchive={() => onArchive(post.slug)} archived={vista === "arquivadas"}>
           <InboxRow
             post={post}
             selected={false}

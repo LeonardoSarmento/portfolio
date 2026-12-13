@@ -24,7 +24,7 @@ function whereAmI(ids: Array<string>) {
   return { progress, current };
 }
 
-/** Minutes per section: the body split at each "##", at least one minute each (simulated split of the real total). */
+/** Minutes per section: the body split at each "##", each read at the reader's own pace (at least one minute). */
 function sectionMinutes(body: string) {
   return body
     .split(/^##\s/m)

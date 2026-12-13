@@ -44,3 +44,42 @@ describe("message inbox (authorProcedure)", () => {
     });
   }
 });
+
+describe("analytics", () => {
+  const view = { type: "view", targetKind: "page", target: "/sobre", session: "sessao-aaaaaaaa", device: "desktop" } as const;
+  const as = (session: ReturnType<typeof createTestContext>["session"]) =>
+    appRouter.createCaller(createTestContext({ session }));
+
+  it("overview: rejects no session, rejects another account, lets the author in", async () => {
+    await expect(as(null).analytics.overview({ days: 7 })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(as(otherSession).analytics.overview({ days: 7 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(as(authorSession).analytics.overview({ days: 7 })).resolves.toMatchObject({ days: 7 });
+  });
+
+  it("track: public, but the author's own visits are not counted", async () => {
+    const visitor = createTestContext({ session: null });
+    await expect(appRouter.createCaller(visitor).analytics.track(view)).resolves.toEqual({ ok: true });
+    await expect(
+      appRouter.createCaller({ ...visitor, session: authorSession }).analytics.track(view),
+    ).resolves.toEqual({ ok: true });
+    const seen = await appRouter.createCaller({ ...visitor, session: authorSession }).analytics.overview({ days: 7 });
+    expect(seen.totals.views).toBe(1);
+  });
+
+  it("track: refuses a malformed target", async () => {
+    await expect(as(null).analytics.track({ ...view, target: "<script>" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+});
+
+describe("about GitHub", () => {
+  const as = (session: ReturnType<typeof createTestContext>["session"]) => appRouter.createCaller(createTestContext({ session }));
+
+  it("github: public and empty before the first sync", async () => {
+    await expect(as(null).about.github()).resolves.toBeNull();
+  });
+
+  it("refreshGithub: rejects no session, rejects another account (nothing reaches GitHub)", async () => {
+    await expect(as(null).about.refreshGithub()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    await expect(as(otherSession).about.refreshGithub()).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+});

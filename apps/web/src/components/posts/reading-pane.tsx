@@ -38,7 +38,13 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
   const triage = useTriage();
   const starred = triage.isStarred(post.slug);
   const later = useReadLater().has(post.slug);
+  const archived = triage.isArchived(post.slug);
   const archiveThis = () => {
+    if (archived) {
+      unarchive(post.slug);
+      toast.success("Post devolvido à caixa de entrada");
+      return;
+    }
     archive(post.slug);
     toast.success("Post arquivado", { action: { label: "Desfazer", onAction: () => unarchive(post.slug) } });
     void navigate({ to: "/posts", search: {} });
@@ -82,7 +88,7 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
         <button type="button" aria-label="Copiar link" onClick={copyLink} className={iconButton}>
           <PathIcon d={ICON.link} />
         </button>
-        <button type="button" aria-label="Arquivar" onClick={archiveThis} className={iconButton}>
+        <button type="button" aria-label={archived ? "Desarquivar" : "Arquivar"} aria-pressed={archived} onClick={archiveThis} className={iconButton}>
           <PathIcon d={ICON.archive} />
         </button>
         {isAuthor ? (
@@ -207,7 +213,7 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
         <button type="button" aria-label="Próximo post" disabled={!next} onClick={() => go(next)} className="border-line-3 flex size-12 flex-none items-center justify-center rounded-[10px] border disabled:opacity-40">
           <PathIcon d="M9 6l6 6-6 6" size={20} strokeWidth={2} />
         </button>
-        <button type="button" aria-label="Arquivar" onClick={archiveThis} className="border-line-3 flex size-12 flex-none items-center justify-center rounded-[10px] border active:scale-[0.97]">
+        <button type="button" aria-label={archived ? "Desarquivar" : "Arquivar"} aria-pressed={archived} onClick={archiveThis} className="border-line-3 flex size-12 flex-none items-center justify-center rounded-[10px] border active:scale-[0.97]">
           <PathIcon d={ICON.archive} size={20} />
         </button>
       </footer>

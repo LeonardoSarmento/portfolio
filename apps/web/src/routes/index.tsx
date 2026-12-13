@@ -13,6 +13,9 @@ export const Route = createFileRoute("/")({
     const [projects] = await Promise.all([
       context.queryClient.ensureQueryData(projectsQueryOptions),
       context.queryClient.ensureQueryData(listPostsOptions(context.trpc)).catch(() => undefined),
+      // The GitHub numbers come with the page, so it is born with them (and does not swap the copy for them a moment later).
+      // No retries and no toast: it is an extra, and a failing one (no table yet, GitHub down) must not hold the page back.
+      context.queryClient.ensureQueryData({ ...context.trpc.about.github.queryOptions(), retry: false, meta: { silent: true } }).catch(() => undefined),
     ]);
     return projects;
   },

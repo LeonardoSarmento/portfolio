@@ -1,5 +1,6 @@
 import { trpcServer } from "@hono/trpc-server";
 import { appRouter } from "@portfolio/api/routers/index";
+import { pruneEvents } from "@portfolio/api/services/analytics";
 import { initLogger } from "evlog";
 import { createAxiomDrain } from "evlog/axiom";
 import { createAuthMiddleware } from "evlog/better-auth";
@@ -13,9 +14,11 @@ import { createContext } from "./context/create-context";
 import { ENV } from "./env.server";
 import { aboutPhotoRoutes } from "./routes/about-photos";
 import { attachmentRoutes } from "./routes/attachments";
+import { runGithubSync } from "./routes/github-sync";
 import { runInstagramSync } from "./routes/instagram-sync";
 import { settingsAvatarRoutes } from "./routes/settings-avatar";
 import { createAuth } from "./services/auth";
+import { getDb } from "./services/db";
 
 initLogger({
   env: { service: "portfolio-server" },
@@ -28,7 +31,10 @@ const identifyUser = createAuthMiddleware(createAuth() as BetterAuthInstance, {
 
 const app = new Hono<EvlogVariables>();
 
-app.use(evlog({ drain: createAxiomDrain() }));
+// Without Axiom's keys (local development leaves them empty on purpose) there is nowhere to send the logs: the drain
+// is not attached, instead of warning "Missing dataset or apiKey" on every request. Logs still print to the console.
+const axiomConfigured = Boolean(ENV.AXIOM_API_KEY && ENV.AXIOM_DATASET);
+app.use(evlog(axiomConfigured ? { drain: createAxiomDrain() } : {}));
 app.use("*", async (c, next) => {
   await identifyUser(c.get("log"), c.req.raw.headers, c.req.path);
   await next();
@@ -69,5 +75,8 @@ export default {
   fetch: app.fetch,
   scheduled: (_controller: ScheduledController, _env: unknown, ctx: ExecutionContext) => {
     ctx.waitUntil(runInstagramSync());
+    ctx.waitUntil(runGithubSync());
+    // Daily: analytics older than the retention go (ADR 0040).
+    ctx.waitUntil(pruneEvents(getDb()).catch(() => 0));
   },
 };

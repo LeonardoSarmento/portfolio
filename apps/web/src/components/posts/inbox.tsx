@@ -19,6 +19,7 @@ import { InboxPullIndicator } from "@/components/posts/inbox-pull-indicator";
 import { InboxSearchField } from "@/components/posts/inbox-search-field";
 import { InboxUndoToast } from "@/components/posts/inbox-undo-toast";
 import { PeriodFilter } from "@/components/posts/period-filter";
+import { unarchive } from "@/lib/list-state";
 import { useArchiveUndo } from "@/lib/use-archive-undo";
 import { useInboxFilters } from "@/lib/use-inbox-filters";
 import { useInboxHotkeys } from "@/lib/use-inbox-hotkeys";
@@ -124,7 +125,7 @@ export function Inbox({
           filtro={view.filtro}
           vista={vista}
           colorOf={colorOf}
-          onArchive={undo.archiveWithUndo}
+          onArchive={vista === "arquivadas" ? unarchive : undo.archiveWithUndo}
           empty={
             <InboxEmpty
               labelList={view.labelList}
@@ -173,7 +174,7 @@ export function Inbox({
         }}
       />
 
-      <main className={cn("relative isolate min-w-0 flex-1 flex-col overflow-y-auto md:flex", reading ? "flex" : "hidden")}>
+      <main data-scroll-root className={cn("relative isolate min-w-0 flex-1 flex-col overflow-y-auto md:flex", reading ? "flex" : "hidden")}>
         <AmbientBackground />
         {children}
       </main>

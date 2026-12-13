@@ -25,6 +25,8 @@ function createQueryClient() {
   return new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
+        // An optional extra on a page (the week's visits on the panel) draws its own "unavailable" state: no toast for it.
+        if (query.meta?.silent) {return;}
         // On the phone the ended session has its own sheet (board 51), not a toast.
         if (noteSessionExpired(error) && typeof window !== "undefined" && window.matchMedia("(max-width: 47.99rem)").matches) {return;}
         // The server sanitizes its own errors (ADR 0027); a network failure has no `data` and its
@@ -95,6 +97,9 @@ export const getRouter = () => {
     defaultPreloadStaleTime: 0,
     context: { trpc, queryClient },
     defaultPendingComponent: () => <Loader />,
+    // The pending page only shows for a wait people can feel (200 ms), and stays long enough to be read (400 ms): no blink.
+    defaultPendingMs: 200,
+    defaultPendingMinMs: 400,
     defaultErrorComponent: RouteError,
     defaultNotFoundComponent: () => <NotFoundPage />,
     // Every error that a boundary catches is reported here once, whichever boundary caught it.

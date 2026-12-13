@@ -52,7 +52,8 @@ export function useInboxFilters({
 
   const needle = term.trim().toLowerCase();
   const data = posts
-    .filter((p) => !triage.isArchived(p.slug))
+    // Archived posts leave every list but their own view, "Arquivadas", where they can be put back.
+    .filter((p) => (vista === "arquivadas" ? triage.isArchived(p.slug) : !triage.isArchived(p.slug)))
     // p.date is dayOf(publishedAt), the author's day in São Paulo (lib/posts.ts), so ISO strings compare by day.
     .filter((p) => labelList.every((l) => p.labels.includes(l)))
     .filter((p) => (de ? p.date >= de : true))

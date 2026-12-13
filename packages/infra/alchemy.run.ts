@@ -78,6 +78,8 @@ export const server = Cloudflare.Worker("server", {
     ALLOW_SIGNUP: Config.withDefault(Config.String("ALLOW_SIGNUP"), "false"),
     /** First long-lived Instagram token (secret). Optional: the cron stores and renews it in D1 from then on. */
     INSTAGRAM_ACCESS_TOKEN: Config.withDefault(Config.Redacted("INSTAGRAM_ACCESS_TOKEN"), Redacted.make("")),
+    /** Optional GitHub token (secret, no scopes needed): the profile sync stops sharing the anonymous limit of the Worker's IP. */
+    GITHUB_TOKEN: Config.withDefault(Config.Redacted("GITHUB_TOKEN"), Redacted.make("")),
     ...observabilityBindings,
   },
   dev: {

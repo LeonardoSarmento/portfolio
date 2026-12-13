@@ -237,3 +237,53 @@ html.dark {
 [data-lights] [data-ambient-inset] {
   margin-bottom: 3.75rem;
 }
+
+/* The pending page (components/ui/loader.tsx): fades in after 120 ms, so a fast load never flashes it;
+   the bar runs back and forth, and stands still under "reduce motion". */
+@keyframes loader-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes loader-run {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+.loader-enter {
+  animation: loader-enter 240ms var(--ui-ease-out) 120ms both;
+}
+.loader-bar {
+  animation: loader-run 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-enter {
+    animation: none;
+  }
+  .loader-bar {
+    animation: none;
+    transform: translateX(100%);
+  }
+}
+
+/* The archive's timeline: each post eases in as it scrolls into view (where the browser can tie an animation to
+   scrolling); elsewhere, and under "reduce motion", it is simply there. Only opacity and transform move. */
+@keyframes timeline-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .timeline-item {
+      animation: timeline-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}

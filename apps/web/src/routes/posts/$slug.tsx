@@ -1,5 +1,5 @@
 import { postSlug } from "@portfolio/api/schemas/post";
-import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, notFound, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 
 import { AttachmentSheet } from "@/components/posts/attachment-sheet";
 import { Inbox } from "@/components/posts/inbox";
@@ -49,8 +49,13 @@ export const Route = createFileRoute("/posts/$slug")({
 });
 
 function PostNotFound() {
-  const { slug } = Route.useParams();
-  const { labels, de, ate, vista } = Route.useSearch();
+  // While the router is leaving this page for one that is still loading, this page's match is already gone: the strict
+  // `Route.use*` hooks would throw (React recovers, but the console fills with errors). Render nothing for that moment.
+  const params = useParams({ from: "/posts/$slug", shouldThrow: false });
+  const search = useSearch({ from: "/posts/$slug", shouldThrow: false });
+  if (!params || !search) {return null;}
+  const { slug } = params;
+  const { labels, de, ate, vista } = search;
   return (
     <Inbox labels={labels} de={de} ate={ate} vista={vista} slug={slug}>
       <PostMissing title="Post não encontrado" hint="O endereço pode ter mudado, ou o post virou rascunho." />
@@ -59,8 +64,15 @@ function PostNotFound() {
 }
 
 function PostPage() {
-  const { slug } = Route.useParams();
-  const { labels, de, ate, vista, anexo, acoes, painel } = Route.useSearch();
+  // While the router is leaving this page for one that is still loading, this page's match is already gone: the strict
+  // `Route.use*` hooks would throw (React recovers, but the console fills with errors). Render nothing for that moment.
+  const params = useParams({ from: "/posts/$slug", shouldThrow: false });
+  const search = useSearch({ from: "/posts/$slug", shouldThrow: false });
+  return params && search ? <PostPageContent slug={params.slug} search={search} /> : null;
+}
+
+function PostPageContent({ slug, search }: { slug: string; search: Search }) {
+  const { labels, de, ate, vista, anexo, acoes, painel } = search;
   // The list's filters, kept on every step of the reader (attachment, panels, actions) so the list stays filtered.
   const filtro = { labels, de, ate, vista };
   const navigate = useNavigate();

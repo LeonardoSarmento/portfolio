@@ -23,7 +23,9 @@ type Post = { slug: string; subject: string; body: string; labels: Array<string>
 /** Design 13: the "⋯" sheet of the phone reading screen. */
 export function ActionsSheet({ open, onClose, post, onAttachments, onPanel }: { open: boolean; onClose: () => void; post: Post; onAttachments: () => void; onPanel: (p: "sumario" | "texto" | "compartilhar") => void }) {
   const navigate = useNavigate();
-  const starred = useTriage().isStarred(post.slug);
+  const triage = useTriage();
+  const starred = triage.isStarred(post.slug);
+  const archived = triage.isArchived(post.slug);
   const readLater = useReadLater().has(post.slug);
   // The post's real attachments (the cover is not one the reader opens).
   const attachments = (usePublicAttachments(post.slug).data ?? []).filter((a) => a.kind !== "cover").length;
@@ -57,8 +59,8 @@ export function ActionsSheet({ open, onClose, post, onAttachments, onPanel }: { 
         <button type="button" onClick={() => toggleStar(post.slug)} aria-pressed={starred} className={squareLabel}>
           <span className={square}><PathIcon d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z" size={22} fill={starred ? "currentColor" : "none"} className={starred ? "text-signal" : ""} /></span>Favoritar
         </button>
-        <button type="button" onClick={() => { archive(post.slug); toast.success("Post arquivado", { action: { label: "Desfazer", onAction: () => unarchive(post.slug) } }); onClose(); void navigate({ to: "/posts", search: {} }); }} className={squareLabel}>
-          <span className={square}><PathIcon d="M3 4h18v5H3zM5 9v10h14V9M10 13h4" size={22} /></span>Arquivar
+        <button type="button" onClick={() => { if (archived) { unarchive(post.slug); toast.success("Post devolvido à caixa de entrada"); onClose(); return; } archive(post.slug); toast.success("Post arquivado", { action: { label: "Desfazer", onAction: () => unarchive(post.slug) } }); onClose(); void navigate({ to: "/posts", search: {} }); }} aria-pressed={archived} className={squareLabel}>
+          <span className={square}><PathIcon d="M3 4h18v5H3zM5 9v10h14V9M10 13h4" size={22} /></span>{archived ? "Desarquivar" : "Arquivar"}
         </button>
       </div>
       <div className="border-line border-t">

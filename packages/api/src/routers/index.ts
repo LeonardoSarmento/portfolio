@@ -1,5 +1,6 @@
 import { authorProcedure, publicProcedure, router } from "../core/trpc";
 import { aboutRouter } from "./about";
+import { analyticsRouter } from "./analytics";
 import { contactRouter } from "./contact";
 import { instagramRouter } from "./instagram";
 import { messageRouter } from "./message";
@@ -8,6 +9,7 @@ import { settingsRouter } from "./settings";
 
 export const appRouter = router({
   about: aboutRouter,
+  analytics: analyticsRouter,
   contact: contactRouter,
   instagram: instagramRouter,
   message: messageRouter,

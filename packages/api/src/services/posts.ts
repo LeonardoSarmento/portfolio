@@ -104,6 +104,12 @@ export async function listAll(db: Database, { limit, cursor }: PostListInput) {
   return toPage(rows, limit, (row) => row.updatedAt);
 }
 
+/** Author: how many posts are not published (drafts and anything else), counted in the database, not from a capped page. */
+export async function countUnpublished(db: Database) {
+  const [row] = await db.select({ total: sql<number>`count(*)` }).from(post).where(ne(post.status, "published"));
+  return Number(row?.total ?? 0);
+}
+
 export async function getById(db: Database, id: string) {
   const found = await db.query.post.findFirst({ where: { id } });
   return found ?? null;

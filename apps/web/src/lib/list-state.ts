@@ -1,24 +1,36 @@
 import { useEffect, useSyncExternalStore } from "react";
 
-// Simulated triage state of the phone list (boards 41-42): which posts were archived or starred on
-// this device. The API has no such state yet: archiving lives in memory, the stars in localStorage.
-const archived = new Set<string>();
+// Triage state of the list (boards 41-42): which posts were archived or starred on this device. The API has
+// no such state: both live in localStorage, per device.
 const STARS = "starred-slugs";
+const ARCHIVED = "archived-slugs";
+const archived = new Set<string>();
 const starred = new Set<string>();
-// The stars live in localStorage, but they are loaded after the first client render (see useTriage),
-// so the markup that hydrates matches the server's (which cannot read them).
-let starsLoaded = false;
-function loadStars() {
-  if (starsLoaded) {return;}
-  starsLoaded = true;
+// They are loaded after the first client render (see useTriage), so the markup that hydrates matches the
+// server's (which cannot read them).
+let loaded = false;
+function readSet(key: string, into: Set<string>) {
   try {
-    const data = JSON.parse(localStorage.getItem(STARS) ?? "[]") as unknown;
+    const data = JSON.parse(localStorage.getItem(key) ?? "[]") as unknown;
     if (Array.isArray(data)) {
-      for (const x of data) {if (typeof x === "string") {starred.add(x);}}
+      for (const x of data) {if (typeof x === "string") {into.add(x);}}
     }
   } catch {
-    // Unreadable: start without stars.
+    // Unreadable: start empty.
   }
+}
+function writeSet(key: string, from: Set<string>) {
+  try {
+    localStorage.setItem(key, JSON.stringify([...from]));
+  } catch {
+    // Private mode: the change lasts until the page closes.
+  }
+}
+function load() {
+  if (loaded) {return;}
+  loaded = true;
+  readSet(STARS, starred);
+  readSet(ARCHIVED, archived);
   emit();
 }
 let version = 0;
@@ -29,21 +41,21 @@ const emit = () => {
 };
 
 export const archive = (slug: string) => {
+  load();
   archived.add(slug);
+  writeSet(ARCHIVED, archived);
   emit();
 };
 export const unarchive = (slug: string) => {
+  load();
   archived.delete(slug);
+  writeSet(ARCHIVED, archived);
   emit();
 };
 export const toggleStar = (slug: string) => {
-  loadStars();
+  load();
   if (!starred.delete(slug)) {starred.add(slug);}
-  try {
-    localStorage.setItem(STARS, JSON.stringify([...starred]));
-  } catch {
-    // Private mode: the star lasts until the page closes.
-  }
+  writeSet(STARS, starred);
   emit();
 };
 
@@ -56,11 +68,12 @@ function subscribe(listener: () => void) {
 export function useTriage() {
   useSyncExternalStore(subscribe, () => version, () => 0);
   // False while the page hydrates (the server's own answer), true afterwards: a route that hydrates
-  // late (code-split) must not see stars the server could not, or its markup would not match.
+  // late (code-split) must not see stars or archived posts the server could not, or its markup would not match.
   const live = useSyncExternalStore(() => () => {}, () => true, () => false);
-  useEffect(loadStars, []);
+  useEffect(load, []);
   return {
-    isArchived: (slug: string) => archived.has(slug),
+    isArchived: (slug: string) => live && archived.has(slug),
+    archivedCount: live ? archived.size : 0,
     isStarred: (slug: string) => live && starred.has(slug),
     starredCount: live ? starred.size : 0,
   };

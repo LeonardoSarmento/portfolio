@@ -3,9 +3,9 @@ import { useMemo, useSyncExternalStore } from "react";
 // The reader's own shelves (boards 01 and 16): "Ler depois" and "Continuar lendo". Like the read marks
 // and the stars, the API keeps no such state for a visitor, so it lives in this browser's localStorage.
 
-export type Vista = "nao-lidas" | "favoritos" | "ler-depois";
+export type Vista = "nao-lidas" | "favoritos" | "ler-depois" | "arquivadas";
 export const parseVista = (value: unknown): Vista | undefined =>
-  value === "nao-lidas" || value === "favoritos" || value === "ler-depois" ? value : undefined;
+  value === "nao-lidas" || value === "favoritos" || value === "ler-depois" || value === "arquivadas" ? value : undefined;
 
 const listeners = new Set<() => void>();
 const emit = () => {

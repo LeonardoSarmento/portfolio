@@ -4,11 +4,12 @@ import { ICON } from "@/components/ui/path-icon";
 import { useResume } from "@/lib/library";
 import type { Vista } from "@/lib/library";
 
-/** The three views of the inbox (board 01, "Vistas"): the icon paths are the design's. */
+/** The views of the inbox (board 01, "Vistas"): the icon paths are the design's. */
 export const VISTAS: ReadonlyArray<{ id: Vista; label: string; d: string }> = [
   { id: "nao-lidas", label: "Não lidas", d: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 12h.01" },
   { id: "favoritos", label: "Favoritos", d: ICON.star },
   { id: "ler-depois", label: "Ler depois", d: "M6 3h12v18l-6-4-6 4z" },
+  { id: "arquivadas", label: "Arquivadas", d: ICON.archive },
 ];
 
 /** "Temas": the labels as plain `#text`, no dot and no count (board 01). */

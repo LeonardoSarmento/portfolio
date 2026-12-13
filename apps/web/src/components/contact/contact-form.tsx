@@ -10,6 +10,7 @@ import { ContactQueued } from "@/components/contact/contact-queued";
 import { ContactSent } from "@/components/contact/contact-sent";
 import { AuthorAvatar } from "@/components/ui/author-avatar";
 import { PathIcon } from "@/components/ui/path-icon";
+import { trackConversion } from "@/lib/analytics";
 import { useProfile } from "@/lib/settings";
 import { enqueueMessage, useQueuedMessage } from "@/lib/contact-queue";
 import { closeContact, useContactSheet } from "@/lib/contact-sheet";
@@ -83,6 +84,7 @@ export function ContactForm() {
           return;
         }
         await send.mutateAsync(message);
+        trackConversion("contact_sent");
         setSent(true);
       } catch (error) {
         setFailed(true);

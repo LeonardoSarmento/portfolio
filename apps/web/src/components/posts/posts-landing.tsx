@@ -67,7 +67,10 @@ export function PostsLanding() {
           ) : null}
           {months.length > 0 ? (
             <section aria-label="Arquivo por mês">
-              <h2 className={landingHeading}>Arquivo</h2>
+              <div className="mb-3 flex items-baseline justify-between">
+                <h2 className="text-faint m-0 text-[11px] font-semibold tracking-[0.08em] uppercase">Arquivo</h2>
+                <Link to="/arquivo" className="text-signal-soft text-xs hover:underline">Ver tudo</Link>
+              </div>
               <div className="flex flex-wrap gap-2">
                 {months.map(([key, count]) => {
                   const [year, month] = key.split("-").map(Number) as [number, number];

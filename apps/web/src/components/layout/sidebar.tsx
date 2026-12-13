@@ -1,15 +1,15 @@
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 
 import { BotAvatar } from "@/components/ui/bot-avatar";
 import { NavTip } from "@/components/layout/nav-tip";
+import { UserMenu } from "@/components/layout/user-menu";
 import { ContinueReading, Temas, VISTAS } from "@/components/layout/library-nav";
 import { ICON, PathIcon } from "@/components/ui/path-icon";
 import { authClient } from "@/lib/auth-client";
 import { useTriage } from "@/lib/list-state";
 import { parseVista } from "@/lib/library";
-import { MOCK_ACCOUNT, MOCK_COUNTS } from "@/lib/mock";
 import { listPostsOptions } from "@/lib/posts";
 import { projectsQueryOptions } from "@/lib/projects";
 import { useReadSlugs } from "@/lib/read-state";
@@ -22,7 +22,7 @@ type Folder = { id: string; label: string; icon: string; to: string; count?: num
 
 // The sidebar of the design (component "Sidebar"): 272 px open, 64 px collapsed (B), folders with
 // counts, the author's extra section, labels with a colour dot, and the account at the foot. The
-// counts come from the real posts and projects; the archive and drafts counts are simulated.
+// counts all come from the real posts, projects and drafts.
 export function AppSidebar() {
   const collapsed = useSidebarCollapsed();
   // The head script (SIDEBAR_HEAD_SCRIPT) sized the rail before React loaded; now the component owns the width.
@@ -33,39 +33,42 @@ export function AppSidebar() {
   const trpc = useTRPC();
   const { data: session } = authClient.useSession();
   const { author: isAuthor } = useAuthorAccess();
-  const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const vista = useRouterState({ select: (s) => parseVista((s.location.search as { vista?: unknown }).vista) });
   const read = useReadSlugs();
   const triage = useTriage();
   const posts = useQuery(listPostsOptions(trpc));
   const projects = useQuery(projectsQueryOptions);
+  // The author's drafts: an exact count from the database (not the capped list), only for the author.
+  const drafts = useQuery({ ...trpc.post.draftCount.queryOptions(), enabled: isAuthor });
 
   const items = posts.data?.items ?? [];
   const labels = [...items.flatMap((p) => p.labels).reduce((m, l) => m.set(l, (m.get(l) ?? 0) + 1), new Map<string, number>())];
   const unreadCount = items.filter((p) => !read.has(p.slug) && !triage.isArchived(p.slug)).length;
-  const vistaCount = { "nao-lidas": unreadCount, favoritos: triage.starredCount, "ler-depois": undefined } as const;
+  const vistaCount = { "nao-lidas": unreadCount, favoritos: triage.starredCount, "ler-depois": undefined, arquivadas: items.filter((p) => triage.isArchived(p.slug)).length } as const;
 
   const folders: Array<Folder> = [
     { id: "posts", label: "Posts", icon: ICON.posts, to: "/posts", count: items.length },
     { id: "projetos", label: "Projetos", icon: ICON.projects, to: "/projetos", count: projects.data?.length },
     { id: "sobre", label: "Sobre", icon: ICON.about, to: "/" },
     { id: "contato", label: "Contato", icon: ICON.contact, to: "/contato" },
-    { id: "arquivo", label: "Arquivo", icon: ICON.archive, to: "/posts", count: MOCK_COUNTS.archive },
+    { id: "arquivo", label: "Arquivo", icon: ICON.archive, to: "/arquivo" },
   ];
 
   // One folder is current, as in the design: Posts covers the list, a label filter and a post;
-  // the archive is only simulated, so it never is. The router's own "active" cannot say this
-  // (Posts and Arquivo share the inbox route).
+  // the archive is its own page (/arquivo). The router's own "active" cannot say this for the
+  // inbox views (Posts and the vistas share the inbox route).
   const current =
     pathname.startsWith("/posts") && vista ? vista
     : pathname.startsWith("/posts") ? "posts"
     : pathname.startsWith("/projetos") ? "projetos"
     : pathname === "/" || pathname.startsWith("/sobre") ? "sobre"
+    : pathname.startsWith("/arquivo") ? "arquivo"
     : pathname.startsWith("/contato") ? "contato"
     : pathname.startsWith("/rascunhos") || pathname.startsWith("/escrever") ? "rascunhos"
     : pathname.startsWith("/mensagens") ? "mensagens"
     : pathname.startsWith("/dashboard") ? "painel"
+    : pathname.startsWith("/analytics") ? "analytics"
     : pathname.startsWith("/configuracoes") ? "configuracoes"
     : undefined;
 
@@ -87,6 +90,15 @@ export function AppSidebar() {
       </Link>
     </NavTip>
   );
+
+  // The author's own screens: where things stand first (panel, analysis), then the daily work (drafts, messages), then settings.
+  const authorLinks = [
+    { id: "painel", label: "Painel", to: "/dashboard", icon: ICON.info },
+    { id: "analytics", label: "Análises", to: "/analytics", icon: ICON.chart },
+    { id: "rascunhos", label: "Rascunhos", to: "/rascunhos", icon: ICON.write },
+    { id: "mensagens", label: "Mensagens", to: "/mensagens", icon: ICON.contact },
+    { id: "configuracoes", label: "Configurações", to: "/configuracoes", icon: ICON.settings },
+  ] as const;
 
   const sectionLabel = "text-faint px-2.5 pt-2 pb-1 text-[11px] tracking-[0.06em] uppercase";
 
@@ -158,41 +170,21 @@ export function AppSidebar() {
       </nav>
 
       {isAuthor ? (
-        <nav aria-label="Seus rascunhos" className="flex flex-col gap-0.5 px-2 pt-2.5">
-          {collapsed ? null : (
-            <div className={`${sectionLabel} flex items-center gap-1.5`}>
-              Só você vê <span className="border-line-3 text-dim rounded-full border px-1.5 text-[10px] tracking-normal normal-case">login</span>
-            </div>
-          )}
-          <NavTip label="Rascunhos" show={collapsed}>
-            <Link to="/rascunhos" aria-label="Rascunhos" aria-current={current === "rascunhos" ? "page" : undefined} className={row("rascunhos")}>
-              <PathIcon d={ICON.write} className="shrink-0" />
-              {collapsed ? null : (
-                <>
-                  <span className="flex-1 text-sm">Rascunhos</span>
-                  <span className="text-dim text-xs">{MOCK_COUNTS.drafts}</span>
-                </>
-              )}
-            </Link>
-          </NavTip>
-          <NavTip label="Mensagens" show={collapsed}>
-            <Link to="/mensagens" aria-label="Mensagens" aria-current={current === "mensagens" ? "page" : undefined} className={row("mensagens")}>
-              <PathIcon d={ICON.contact} className="shrink-0" />
-              {collapsed ? null : <span className="flex-1 text-sm">Mensagens</span>}
-            </Link>
-          </NavTip>
-          <NavTip label="Configurações" show={collapsed}>
-            <Link to="/configuracoes" aria-label="Configurações" aria-current={current === "configuracoes" ? "page" : undefined} className={row("configuracoes")}>
-              <PathIcon d={ICON.settings} className="shrink-0" />
-              {collapsed ? null : <span className="flex-1 text-sm">Configurações</span>}
-            </Link>
-          </NavTip>
-          <NavTip label="Painel" show={collapsed}>
-            <Link to="/dashboard" aria-label="Painel" aria-current={current === "painel" ? "page" : undefined} className={row("painel")}>
-              <PathIcon d={ICON.info} className="shrink-0" />
-              {collapsed ? null : <span className="flex-1 text-sm">Painel</span>}
-            </Link>
-          </NavTip>
+        <nav aria-label="Área do autor" className="flex flex-col gap-0.5 px-2 pt-2.5">
+          {collapsed ? null : <div className={sectionLabel}>Área do autor</div>}
+          {authorLinks.map((link) => (
+            <NavTip key={link.id} label={link.label} show={collapsed}>
+              <Link to={link.to} aria-label={link.label} aria-current={current === link.id ? "page" : undefined} className={row(link.id)}>
+                <PathIcon d={link.icon} className="shrink-0" />
+                {collapsed ? null : (
+                  <>
+                    <span className="flex-1 text-sm">{link.label}</span>
+                    {link.id === "rascunhos" && drafts.data !== undefined ? <span className="text-dim text-xs">{drafts.data}</span> : null}
+                  </>
+                )}
+              </Link>
+            </NavTip>
+          ))}
         </nav>
       ) : null}
 
@@ -222,29 +214,9 @@ export function AppSidebar() {
 
       <div className="flex-1" />
 
-      <div className="border-line flex items-center justify-center gap-2.5 border-t px-3 py-2.5">
+      <div className="border-line bg-side sticky bottom-0 z-10 flex items-center justify-center gap-2.5 border-t px-3 py-2.5">
         {session ? (
-          <>
-            <div className="bg-line font-display flex size-[34px] flex-none items-center justify-center rounded-full text-[13px] font-extrabold">
-              {MOCK_ACCOUNT.initials}
-            </div>
-            {collapsed ? null : (
-              <>
-                <div className="min-w-0 flex-1 leading-tight">
-                  <div className="text-[13px] font-semibold">{session.user.name}</div>
-                  <div className="text-dim truncate text-xs">{session.user.email}</div>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Sair da conta"
-                  onClick={() => authClient.signOut({ fetchOptions: { onSuccess: () => void navigate({ to: "/" }) } })}
-                  className="hover:[@media(hover:hover)]:bg-selected text-dim flex size-8 items-center justify-center rounded-lg active:scale-[0.97]"
-                >
-                  <PathIcon d={ICON.chevrons} size={16} />
-                </button>
-              </>
-            )}
-          </>
+          <UserMenu name={session.user.name} email={session.user.email} collapsed={collapsed} author={isAuthor} />
         ) : collapsed ? (
           <NavTip label="Entrar">
             <Link to="/login" aria-label="Entrar" className="border-line-3 flex size-10 items-center justify-center rounded-[10px] border active:scale-[0.97]">

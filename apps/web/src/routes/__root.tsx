@@ -19,6 +19,7 @@ import { GlobalShortcuts } from "@/components/layout/global-shortcuts";
 import { SessionExpiredSheet } from "@/components/auth/session-expired-sheet";
 import { SearchPanel } from "@/components/layout/search-panel";
 import { ServiceWorkerRegister } from "@/components/layout/service-worker";
+import { AnalyticsTracker } from "@/components/layout/analytics-tracker";
 
 import appCss from "../index.css?url";
 export interface RouterAppContext {
@@ -97,7 +98,7 @@ function RootFrame() {
               {/* The screens of the inbox scroll inside their own columns; every other page scrolls here. */}
               <div className="flex min-w-0 flex-1 flex-col">
                 <SectionBoundary silent label="a barra do celular"><MobileTopBar /></SectionBoundary>
-                <div className="min-h-0 flex-1 overflow-y-auto">
+                <div data-scroll-root className="min-h-0 flex-1 overflow-y-auto">
                   <Outlet />
                 </div>
               </div>
@@ -111,6 +112,7 @@ function RootFrame() {
         <SectionBoundary silent label="o contato"><ContactSheetHost /></SectionBoundary>
         <ContactQueueFlusher />
         <ServiceWorkerRegister />
+        <AnalyticsTracker />
         <SessionExpiredSheet />
         <Toaster />
     </>

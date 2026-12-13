@@ -14,4 +14,6 @@ export type Context = {
   storage: ObjectStore;
   /** Absolute URL of an attachment served by the server, from its object key. */
   attachmentUrl: (key: string) => string;
+  /** Optional GitHub token (secret): lifts the anonymous rate limit of the profile sync. Absent in tests. */
+  githubToken?: string;
 };

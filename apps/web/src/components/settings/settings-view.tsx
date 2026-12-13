@@ -4,6 +4,7 @@ import { AmbientBackground } from "@/components/layout/ambient";
 import { PageHeader } from "@/components/layout/page-header";
 import { BackgroundPicker } from "@/components/settings/background-picker";
 import { CompanionPicker } from "@/components/settings/companion-picker";
+import { GithubCard } from "@/components/settings/github-card";
 import { PortraitCropper } from "@/components/settings/portrait-cropper";
 import { PROFILE_GROUPS, ProfileForm } from "@/components/settings/profile-form";
 import { SettingsNav } from "@/components/settings/settings-nav";
@@ -19,6 +20,7 @@ const GROUPS: Array<SettingsGroup> = [
     ],
   },
   { title: "Perfil", sections: PROFILE_GROUPS.map((g) => ({ id: g.id, label: g.title })) },
+  { title: "Conexões", sections: [{ id: "github", label: "GitHub" }] },
 ];
 
 /** The author's settings: how the site looks (portrait, companion, background) and the facts about you that it shows. */
@@ -53,6 +55,10 @@ export function SettingsView() {
             <div className="flex flex-col gap-5">
               <GroupTitle>Perfil</GroupTitle>
               <ProfileForm />
+            </div>
+            <div className="flex flex-col gap-5">
+              <GroupTitle>Conexões</GroupTitle>
+              <GithubCard />
             </div>
           </div>
         </div>

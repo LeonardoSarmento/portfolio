@@ -6,11 +6,14 @@ import { MultiCheckedFaceted } from "@portfolio/ui/components/extensions/multi-c
 import { DropdownMenu, DropdownMenuContent, DropdownMenuContextTrigger, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@portfolio/ui/components/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@portfolio/ui/components/select";
 import { Skeleton } from "@portfolio/ui/components/skeleton";
+import { toast } from "@portfolio/ui/components/toast";
 
 import { AmbientBackground } from "@/components/layout/ambient";
 import { BotAvatar } from "@/components/ui/bot-avatar";
 import { MenuButton } from "@/components/layout/mobile-nav";
-import { PathIcon } from "@/components/ui/path-icon";
+import { DeletePostDialog } from "@/components/posts/delete-post-dialog";
+import { DraftSwipeRow } from "@/components/posts/draft-swipe-row";
+import { ICON, PathIcon } from "@/components/ui/path-icon";
 import { PeriodFilter } from "@/components/posts/period-filter";
 import { MarkdownBody } from "@/components/ui/markdown";
 import { ListSkeleton } from "@/components/ui/states";
@@ -44,6 +47,10 @@ function savedAgo(updatedAt: unknown) {
   return days < 30 ? `há ${days} dias` : `em ${dayOf(updatedAt as string)}`;
 }
 
+const PENCIL = "M4 20l1-5L16 4l4 4L9 19z";
+const EXTERNAL = "M14 3h7v7M10 14L21 3M21 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5";
+const TRASH = "M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M10 11v6M14 11v6";
+
 type Tab = "todos" | "rascunhos" | "publicados";
 type Order = "recentes" | "antigos" | "titulo";
 /** Whether a post was touched inside the period; both ends are inclusive local days (yyyy-mm-dd), either may be open. */
@@ -64,6 +71,9 @@ function Drafts() {
   type Post = (typeof data.items)[number];
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState<string | null>(null);
+  /** The row whose swipe buttons are open (one at a time), and the post a full swipe is asking to delete. */
+  const [swiped, setSwiped] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<{ id: string; subject: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<Tab>("rascunhos");
   const [order, setOrder] = useState<Order>("recentes");
@@ -121,39 +131,72 @@ function Drafts() {
   );
   const when = (post: Post) => (post.status === "published" ? `editado ${savedAgo(post.updatedAt)}` : `salvo ${savedAgo(post.updatedAt)}`);
 
-  // One menu per row, opened by the "⋯" button or by a right-click on the row. Deleting takes two steps inside the menu.
-  const rowMenu = (post: Post, children: ReactNode) => (
-    <DropdownMenu onOpenChange={(open) => { if (!open) { setConfirming(null); setFailed(false); } }}>
-      <DropdownMenuContextTrigger className="flex items-center gap-1 pr-2">
-        {children}
-        <DropdownMenuTrigger
-          aria-label={`Mais ações para ${post.subject}`}
-          className="text-dim flex size-9 flex-none items-center justify-center rounded-lg hover:[@media(hover:hover)]:bg-row-hover"
-        >
-          <PathIcon d="M5 12h.01M12 12h.01M19 12h.01" size={20} strokeWidth={3} />
-        </DropdownMenuTrigger>
-      </DropdownMenuContextTrigger>
-      <DropdownMenuContent align="start" className="w-56 text-[13px]">
-        <DropdownMenuItem onSelect={() => navigate({ to: "/escrever/$id", params: { id: post.id } })}>Abrir no editor</DropdownMenuItem>
-        {post.status === "published" ? <DropdownMenuItem onSelect={() => navigate({ to: "/posts/$slug", params: { slug: post.slug }, search: {} })}>Ver no site</DropdownMenuItem> : null}
-        <DropdownMenuSeparator />
-        {confirming === post.id ? (
-          <>
-            <DropdownMenuItem
-              variant="destructive"
-              closeOnSelect={false}
-              data-agent-confirm="Exclui o post definitivamente"
-              onSelect={() => remove.mutate({ id: post.id }, { onError: () => setFailed(true) })}
-            >Confirmar exclusão</DropdownMenuItem>
-            <DropdownMenuItem closeOnSelect={false} onSelect={() => setConfirming(null)}>Cancelar</DropdownMenuItem>
-            {failed ? <p role="alert" className="text-destructive m-0 px-2 py-1.5 text-xs">Não foi possível excluir agora.</p> : null}
-          </>
-        ) : (
-          <DropdownMenuItem variant="destructive" closeOnSelect={false} onSelect={() => setConfirming(post.id)}>Excluir</DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+  // One menu per row, opened by the "⋯" button or by a right-click (a long press on the phone). Deleting takes two steps inside it.
+  const rowMenu = (post: Post, children: ReactNode) => {
+    const live = post.status === "published";
+    return (
+      <DropdownMenu onOpenChange={(open) => { if (!open) { setConfirming(null); setFailed(false); } }}>
+        <DropdownMenuContextTrigger className="flex items-center gap-1 pr-2">
+          {children}
+          <DropdownMenuTrigger
+            aria-label={`Mais ações para ${post.subject}`}
+            className="text-dim hover:[@media(hover:hover)]:bg-row-hover hover:[@media(hover:hover)]:text-foreground data-popup-open:bg-row-hover data-popup-open:text-foreground flex size-11 flex-none items-center justify-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
+          >
+            <PathIcon d="M5 12h.01M12 12h.01M19 12h.01" size={20} strokeWidth={3} />
+          </DropdownMenuTrigger>
+        </DropdownMenuContextTrigger>
+        <DropdownMenuContent align="end" sideOffset={6} className="w-64 rounded-xl p-1.5 text-[13px]">
+          <div className="flex flex-col gap-1.5 px-2.5 pt-2 pb-2.5">
+            <b className="font-display line-clamp-2 text-sm leading-snug font-extrabold">{post.subject}</b>
+            <span className="text-dim flex items-center gap-2 text-xs">{pill(live)}<span className="truncate">{when(post)}</span></span>
+          </div>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem className="min-h-10 gap-2.5 px-2.5 text-[13px]" onSelect={() => navigate({ to: "/escrever/$id", params: { id: post.id } })}>
+            <PathIcon d={PENCIL} size={16} />{live ? "Editar post" : "Continuar escrevendo"}
+          </DropdownMenuItem>
+          {live ? (
+            <>
+              <DropdownMenuItem className="min-h-10 gap-2.5 px-2.5 text-[13px]" onSelect={() => navigate({ to: "/posts/$slug", params: { slug: post.slug }, search: {} })}>
+                <PathIcon d={EXTERNAL} size={16} />Ver no site
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="min-h-10 gap-2.5 px-2.5 text-[13px]"
+                onSelect={() => {
+                  void navigator.clipboard.writeText(`${window.location.origin}/posts/${post.slug}`).then(
+                    () => toast.success("Link copiado"),
+                    () => toast.error("Não foi possível copiar o link"),
+                  );
+                }}
+              >
+                <PathIcon d={ICON.link} size={16} />Copiar link
+              </DropdownMenuItem>
+            </>
+          ) : null}
+          <DropdownMenuSeparator />
+          {confirming === post.id ? (
+            <div className="flex flex-col gap-1 px-1 pt-1 pb-0.5">
+              <p className="text-dim m-0 px-1.5 pb-1 text-xs leading-relaxed">Apagar de vez? Isso não pode ser desfeito.</p>
+              <DropdownMenuItem
+                variant="destructive"
+                closeOnSelect={false}
+                className="min-h-10 justify-center gap-2 rounded-lg bg-red-500/10 px-2.5 text-[13px] font-semibold"
+                data-agent-confirm="Exclui o post definitivamente"
+                onSelect={() => remove.mutate({ id: post.id }, { onError: () => setFailed(true) })}
+              >
+                <PathIcon d={TRASH} size={16} />Confirmar exclusão
+              </DropdownMenuItem>
+              <DropdownMenuItem closeOnSelect={false} className="min-h-10 justify-center px-2.5 text-[13px]" onSelect={() => setConfirming(null)}>Cancelar</DropdownMenuItem>
+              {failed ? <p role="alert" className="text-destructive m-0 px-2 py-1 text-xs">Não foi possível excluir agora.</p> : null}
+            </div>
+          ) : (
+            <DropdownMenuItem variant="destructive" closeOnSelect={false} className="min-h-10 gap-2.5 px-2.5 text-[13px]" onSelect={() => setConfirming(post.id)}>
+              <PathIcon d={TRASH} size={16} />Excluir
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  };
 
   const tabs: Array<[Tab, string, number]> = [["rascunhos", "Rascunhos", drafts.length], ["publicados", "Publicados", publishedCount], ["todos", "Todos", data.items.length]];
 
@@ -226,7 +269,14 @@ function Drafts() {
                   const live = post.status === "published";
                   const on = current?.id === post.id;
                   return (
-                    <li key={post.id} className={`border-line border-b last:border-b-0 ${on ? "xl:bg-row-hover/70" : ""}`}>
+                    <DraftSwipeRow
+                      key={post.id}
+                      open={swiped === post.id}
+                      onOpenChange={(next) => setSwiped((now) => (next ? post.id : now === post.id ? null : now))}
+                      onEdit={() => void navigate({ to: "/escrever/$id", params: { id: post.id } })}
+                      onDelete={() => { setFailed(false); setDeleting({ id: post.id, subject: post.subject }); }}
+                      highlighted={on}
+                    >
                       {rowMenu(post, <Link
                           data-row
                           to="/escrever/$id"
@@ -241,7 +291,7 @@ function Drafts() {
                             <span className="truncate">{live ? `/posts/${post.slug} · ` : ""}{when(post)}</span>
                           </span>
                         </Link>)}
-                    </li>
+                    </DraftSwipeRow>
                   );
                 })}
               </ul>
@@ -258,6 +308,16 @@ function Drafts() {
           )}
         </aside>
       </div>
+      <DeletePostDialog
+        subject={deleting?.subject ?? null}
+        pending={remove.isPending}
+        failed={failed}
+        onCancel={() => { setDeleting(null); setSwiped(null); setFailed(false); }}
+        onConfirm={() => {
+          if (!deleting) {return;}
+          remove.mutate({ id: deleting.id }, { onSuccess: () => { setDeleting(null); setSwiped(null); }, onError: () => setFailed(true) });
+        }}
+      />
     </div>
   );
 }

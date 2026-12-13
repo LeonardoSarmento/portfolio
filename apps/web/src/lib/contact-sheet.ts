@@ -1,3 +1,4 @@
+import { trackAction } from "@/lib/analytics";
 import { useSyncExternalStore } from "react";
 
 // The "Nova mensagem" sheet is one for the whole site: any screen opens it (the C key, "Responder",
@@ -16,6 +17,7 @@ function set(next: State) {
 
 /** Opens the sheet; `subject` fills the subject when the person has not written one yet. */
 export function openContact(options?: { subject?: string }) {
+  trackAction("contato_aberto");
   set({ open: true, subject: options?.subject });
 }
 

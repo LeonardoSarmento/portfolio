@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { outlineOf } from "@portfolio/ui/lib/markdown-outline";
-import { Link, createFileRoute, notFound, useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound, useNavigate, useParams, useRouter, useSearch } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { AuthorAvatar } from "@/components/ui/author-avatar";
@@ -32,8 +32,14 @@ export const Route = createFileRoute("/projetos/$slug")({
 });
 
 function ProjectPage() {
-  const { slug } = Route.useParams();
-  const { ficha } = Route.useSearch();
+  // While the router is leaving this page for one that is still loading, this page's match is already gone: the strict
+  // `Route.use*` hooks would throw (React recovers, but the console fills with errors). Render nothing for that moment.
+  const params = useParams({ from: "/projetos/$slug", shouldThrow: false });
+  const search = useSearch({ from: "/projetos/$slug", shouldThrow: false });
+  return params && search ? <ProjectPageContent slug={params.slug} ficha={search.ficha} /> : null;
+}
+
+function ProjectPageContent({ slug, ficha }: { slug: string; ficha?: true }) {
   const navigate = useNavigate();
   const router = useRouter();
   const { data: projects } = useSuspenseQuery(projectsQueryOptions);

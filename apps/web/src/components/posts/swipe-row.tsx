@@ -16,11 +16,14 @@ export function SwipeRow({
   starred,
   onStar,
   onArchive,
+  archived = false,
 }: {
   children: ReactNode;
   starred: boolean;
   onStar: () => void;
   onArchive: () => void;
+  /** The post is already archived: the action puts it back. */
+  archived?: boolean;
 }) {
   const [x, setX] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -73,7 +76,7 @@ export function SwipeRow({
           style={{ width: ACTION }}
         >
           <PathIcon d={ICON.archive} size={22} strokeWidth={1.8} />
-          Arquivar
+          {archived ? "Desarquivar" : "Arquivar"}
         </button>
       </div>
       <div

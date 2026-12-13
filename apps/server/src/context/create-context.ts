@@ -35,5 +35,6 @@ export async function createContext({ context }: CreateContextOptions): Promise<
     isAuthor: (user) => isAuthor(user, ENV),
     storage: ENV.ATTACHMENTS,
     attachmentUrl,
+    githubToken: String(ENV.GITHUB_TOKEN ?? "") || undefined,
   };
 }

@@ -120,6 +120,7 @@ describe("author procedures: security matrix", () => {
   type Caller = ReturnType<typeof setup>["anon"];
   const calls: Array<[string, (p: Caller) => Promise<void>]> = [
     ["adminList", async (p) => void (await p.adminList())],
+    ["draftCount", async (p) => void (await p.draftCount())],
     ["adminById", async (p) => void (await p.adminById({ id }))],
     ["create", async (p) => void (await p.create(valid))],
     ["update", async (p) => void (await p.update({ ...valid, id }))],
@@ -168,8 +169,10 @@ describe("author procedures: security matrix", () => {
     await author.unpublish({ id: newId });
     await expect(anon.bySlug({ slug: "ciclo" })).rejects.toMatchObject({ code: "NOT_FOUND" });
     expect((await author.adminList()).items.map((p) => p.slug)).toEqual(["ciclo"]);
+    expect(await author.draftCount()).toBe(1);
     await author.delete({ id: newId });
     expect((await author.adminList()).items).toEqual([]);
+    expect(await author.draftCount()).toBe(0);
   });
 });
 

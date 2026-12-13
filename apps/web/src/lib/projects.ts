@@ -17,6 +17,11 @@ export type Project = {
   status?: string;
   /** An image of the project (front matter `cover:`, an https URL or a path under /); without one, a cover is drawn. */
   cover?: string;
+  /** Whether the résumé may list it (front matter `curriculo: nao` keeps one out). It stays on the site either way. */
+  resume: boolean;
+  /** A short name and a one-line summary for the résumé only (front matter `curto:` and `resumo:`): it has room for few words. The site keeps the full ones. */
+  resumeTitle?: string;
+  resumeSummary?: string;
   body: string;
 };
 
@@ -45,6 +50,9 @@ function parse(path: string, raw: string): Project {
     role: meta.role || undefined,
     client: meta.client || undefined,
     status: meta.status || undefined,
+    resumeTitle: meta.curto || undefined,
+    resumeSummary: meta.resumo || undefined,
+    resume: meta.curriculo?.trim().toLowerCase() !== "nao",
     cover: safeCover(meta.cover) ?? coverFor("projects", path.split("/").pop()!.replace(/\.md$/, "")) ?? undefined,
     body,
   };

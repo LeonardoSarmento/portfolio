@@ -57,6 +57,36 @@ describe("résumé from the site's own data", () => {
   });
 });
 
+describe("résumé personal projects", () => {
+  it("lists the five chosen projects, newest first, with their short lines and links", () => {
+    const { markdown } = build();
+    const section = markdown.slice(markdown.indexOf("## Projetos pessoais"), markdown.indexOf("## Idiomas"));
+    const titles = [...section.matchAll(/^### (.+)$/gm)].map((m) => m[1]);
+    expect(titles).toEqual(["Portfólio", "Homefig", "NutriCheck", "DynamicForm", "DataTable"]);
+    expect(section).toContain("homefig.leosarmento.com");
+    expect(section).toContain("nutricheck.leosarmento.com");
+    expect(section).toContain("datatable.leosarmento.com");
+    expect(section).toContain("dynamicform.leosarmento.com");
+  });
+
+  it("keeps the games out of the résumé (a project can opt out) but not off the site", () => {
+    const { markdown } = build();
+    expect(markdown).not.toContain("jogos");
+    expect(markdown).not.toContain("games.leosarmento.com");
+    const games = projects.find((p) => p.slug === "jogos");
+    expect(games).toBeDefined();
+    expect(games?.resume).toBe(false);
+  });
+
+  it("does not link a private repository: NutriCheck and Homefig have a demo and no repo", () => {
+    for (const slug of ["nutricheck", "homefig"]) {
+      const project = projects.find((p) => p.slug === slug);
+      expect(project?.demo).toBe(`https://${slug}.leosarmento.com`);
+      expect(project?.repo).toBeUndefined();
+    }
+  });
+});
+
 describe("résumé PDF", () => {
   it("is one text column of at most 2 pages whose text can be extracted", async () => {
     const { resume } = build();

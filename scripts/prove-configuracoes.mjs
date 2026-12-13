@@ -188,6 +188,20 @@ try {
   check("o fundo padrão apaga a escolha guardada", storedBg() === '"null"' || storedBg() === "null");
   check("os pontos voltam", (await lookOf("/")) === "dots");
 
+  console.log("GitHub");
+  await go("/configuracoes", hasText("Fundo animado"));
+  await evaluate(`document.getElementById('github').scrollIntoView({ block: 'center' })`);
+  await sleep(500);
+  check("o bloco GitHub mostra o botão Atualizar agora", await evaluate(`!!document.querySelector('section[aria-label="GitHub"] button')`));
+  await shot("6b-github-antes");
+  await evaluate(`[...document.querySelectorAll('section[aria-label="GitHub"] button')].find((x) => x.textContent.includes('Atualizar agora')).click()`);
+  check("avisa que os números foram atualizados", await waitText("Números do GitHub atualizados"));
+  await sleep(500);
+  check("e mostra a data da última atualização", await evaluate(`/Última atualização em [0-9]{2}\\/[0-9]{2}\\/[0-9]{4}/.test(document.querySelector('section[aria-label="GitHub"]').innerText)`));
+  await shot("6c-github-depois");
+  await evaluate(`[...document.querySelectorAll('section[aria-label="GitHub"] button')].find((x) => x.textContent.includes('Atualizar agora')).click()`);
+  check("um segundo clique logo em seguida é recusado com aviso", await waitText("Já estava atualizado"));
+
   console.log("Navegação e celular");
   await go("/configuracoes", hasText("Fundo animado"));
   await evaluate(`[...document.querySelectorAll('nav[aria-label="Seções das configurações"] button')].find((x) => x.textContent === 'Links').click()`);

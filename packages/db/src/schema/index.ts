@@ -1,5 +1,7 @@
 export * from "./about-media";
+export * from "./analytics";
 export * from "./attachment";
+export * from "./github";
 export * from "./instagram";
 export * from "./auth";
 export * from "./message";

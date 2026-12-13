@@ -5,6 +5,7 @@ import { authorProcedure, publicProcedure, router } from "../core/trpc";
 import { aboutPhotoAlt, aboutPhotoId, aboutPhotoMove } from "../schemas/about";
 import { listPhotos, movePhoto, removePhoto, setAlt } from "../services/about-media";
 import type { AboutPhotoRow } from "../services/about-media";
+import { REFRESH_AFTER_MS, getGithub, syncGithub } from "../services/github";
 
 const notFound = () => new TRPCError({ code: "NOT_FOUND", message: "Foto não encontrada" });
 
@@ -18,6 +19,18 @@ const view = (ctx: Pick<Context, "attachmentUrl">, row: AboutPhotoRow) => ({
 });
 
 export const aboutRouter = router({
+  /** Public, read only: the last snapshot of the GitHub profile (null before the first sync). GitHub is never called from here. */
+  github: publicProcedure.query(({ ctx }) => getGithub(ctx.db)),
+
+  /** The author asks for a fresh snapshot now. Does nothing if the last one is younger than ten minutes (GitHub's limit is low). */
+  refreshGithub: authorProcedure.mutation(async ({ ctx }) => {
+    const result = await syncGithub(ctx.db, { onlyIfOlderThanMs: REFRESH_AFTER_MS, token: ctx.githubToken });
+    if (!result.ok && result.reason === "failed") {
+      throw new TRPCError({ code: "BAD_GATEWAY", message: "O GitHub não respondeu agora. Tente de novo em instantes." });
+    }
+    return { updated: result.ok } as const;
+  }),
+
   /** Public: the photos of the About page, in order. */
   photos: publicProcedure.query(async ({ ctx }) => (await listPhotos(ctx.db)).map((row) => view(ctx, row))),
 

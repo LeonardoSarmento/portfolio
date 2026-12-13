@@ -12,7 +12,7 @@ import type { ABOUT, TimelineItem } from "./about";
 
 export type ResumeSource = {
   about: Partial<Pick<typeof ABOUT, "github" | "practices">> & Pick<typeof ABOUT, "name" | "role" | "city" | "intro" | "focus" | "availableFor" | "tools" | "skills" | "languages" | "rdProjects" | "timeline" | "links">;
-  projects: ReadonlyArray<{ title: string; summary: string; date: string; stack: ReadonlyArray<string>; repo?: string; demo?: string }>;
+  projects: ReadonlyArray<{ title: string; summary: string; date: string; stack: ReadonlyArray<string>; repo?: string; demo?: string; resume?: boolean; resumeTitle?: string; resumeSummary?: string }>;
 };
 
 /** What the PDF draws and the Markdown writes, in order. */
@@ -44,8 +44,8 @@ export const SECTION = {
   languages: "Idiomas",
 } as const;
 
-/** The résumé is for one or two pages: only the newest personal projects go in (all stay on the site). */
-const MAX_PROJECTS = 3;
+/** The résumé is for one or two pages: only the newest personal projects go in (all stay on the site). A project can opt out with `curriculo: nao`. */
+const MAX_PROJECTS = 5;
 
 const byStartDesc = (a: TimelineItem, b: TimelineItem) => b.start.localeCompare(a.start);
 
@@ -116,14 +116,15 @@ export function buildResume({ about, projects }: ResumeSource): Resume {
     }
   }
 
-  const recent = [...projects].sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX_PROJECTS);
+  const recent = projects.filter((project) => project.resume !== false).sort((a, b) => b.date.localeCompare(a.date)).slice(0, MAX_PROJECTS);
   if (recent.length > 0) {
     blocks.push({ type: "section", text: SECTION.projects });
     for (const project of recent) {
       const links = [project.demo, project.repo].filter((url): url is string => Boolean(url)).map(bare);
-      blocks.push({ type: "entry", title: project.title, meta: links.join(" | ") });
-      blocks.push({ type: "bullet", text: project.summary });
-      if (project.stack.length > 0) {
+      blocks.push({ type: "entry", title: project.resumeTitle ?? project.title, meta: links.join(" | ") });
+      blocks.push({ type: "bullet", text: project.resumeSummary ?? project.summary });
+      // A project with its own short résumé line is already compact: the stack list is for the ones that are not.
+      if (!project.resumeSummary && project.stack.length > 0) {
         blocks.push({ type: "bullet", label: "Tecnologias", text: project.stack.join(", ") });
       }
     }

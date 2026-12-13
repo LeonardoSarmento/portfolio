@@ -38,7 +38,10 @@ try {
   console.log("  ficha:", JSON.stringify(content.slice(0, 120)));
   check("mostra título e ano", content.includes("DataTable") && content.includes("Projeto · 2024"));
   check("mostra a stack", ["Router", "Table", "Component", "Template"].every((t) => content.includes(t)));
-  check("os campos sem dado aparecem como o protótipo, em [placeholder]", ["[seu papel]", "[cliente ou pessoal]", "[NÚMERO]", "[capa do projeto · 16:9]"].every((t) => content.includes(t)));
+  check("a ficha só mostra o que o projeto informa: nada de texto de rascunho entre colchetes", !/\[[^\]]+\]/.test(content));
+  check("nem resultados nem anexos inventados", !content.includes("Resultado") && !content.includes("Anexos") && !content.includes("tela-inicial.png") && !content.includes("fluxo.png"));
+  check("traz o ano e a stack do projeto", /\bano\b/i.test(content) && /\bstack\b/i.test(content));
+  check("a capa é a do projeto (uma imagem ou a capa desenhada), não um quadro vazio", await evaluate(`!!${sheet}.querySelector('img, [class*="aspect-"] svg, [class*="aspect-"] span')`));
   check("Demo e GitHub são links externos seguros", await evaluate(`[...${sheet}.querySelectorAll('a[href^="https://"]')].length === 2 && [...${sheet}.querySelectorAll('a[href^="https://"]')].every((a) => a.target === '_blank' && a.rel.includes('noopener'))`));
   check("a ficha tem 460 px de largura no desktop", (await evaluate(`Math.round(${sheet}.getBoundingClientRect().width)`)) === 460);
   await shot("1-ficha-desktop");

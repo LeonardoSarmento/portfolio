@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useSearch } from "@tanstack/react-router";
 
 import { PostsLanding } from "@/components/posts/posts-landing";
 import { Inbox } from "@/components/posts/inbox";
@@ -18,7 +18,11 @@ export const Route = createFileRoute("/posts/")({
 });
 
 function Home() {
-  const { labels, de, ate, vista } = Route.useSearch();
+  // While the router is leaving this page for one that is still loading, this page's match is already gone: the strict
+  // `Route.use*` hooks would throw (React recovers, but the console fills with errors). Render nothing for that moment.
+  const search = useSearch({ from: "/posts/", shouldThrow: false });
+  if (!search) {return null;}
+  const { labels, de, ate, vista } = search;
   return (
     <Inbox labels={labels} de={de} ate={ate} vista={vista}>
       <PostsLanding />

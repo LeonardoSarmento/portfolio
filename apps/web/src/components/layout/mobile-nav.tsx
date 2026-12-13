@@ -10,7 +10,6 @@ import { authClient } from "@/lib/auth-client";
 import { useAuthorAccess } from "@/lib/author";
 import { closeDrawer, openDrawer, useDrawerOpen } from "@/lib/drawer";
 import { useTriage } from "@/lib/list-state";
-import { MOCK_COUNTS } from "@/lib/mock";
 import { listPostsOptions } from "@/lib/posts";
 import { projectsQueryOptions } from "@/lib/projects";
 import { useReadSlugs } from "@/lib/read-state";
@@ -60,7 +59,7 @@ export function MobileDrawer() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const read = useReadSlugs();
   const triage = useTriage();
-  const vistaCount = { "nao-lidas": items.filter((p) => !read.has(p.slug) && !triage.isArchived(p.slug)).length, favoritos: triage.starredCount, "ler-depois": undefined } as const;
+  const vistaCount = { "nao-lidas": items.filter((p) => !read.has(p.slug) && !triage.isArchived(p.slug)).length, favoritos: triage.starredCount, "ler-depois": undefined, arquivadas: items.filter((p) => triage.isArchived(p.slug)).length } as const;
 
   useEffect(() => {
     const el = dialog.current;
@@ -134,10 +133,9 @@ export function MobileDrawer() {
               </Link>
             );
           })}
-          <Link to="/posts" search={{}} className={`${row} data-[status=active]:bg-transparent`} onClick={closeDrawer}>
+          <Link to="/arquivo" className={row} onClick={closeDrawer}>
             <PathIcon d={ICON.archive} size={20} strokeWidth={1.8} />
             <span className="flex-1">Arquivo</span>
-            <span className="text-dim text-xs">{MOCK_COUNTS.archive}</span>
           </Link>
         </nav>
         <nav aria-label="Vistas" className="flex flex-col gap-0.5 px-2.5 pt-2.5">
@@ -157,7 +155,8 @@ export function MobileDrawer() {
             <div className="text-muted-foreground px-2 pt-2 pb-1.5 text-[11px] tracking-wider uppercase">Autor</div>
             <Link to="/rascunhos" className={row} onClick={closeDrawer}>Meus posts</Link>
             <Link to="/mensagens" className={row} onClick={closeDrawer}>Mensagens</Link>
-            <Link to="/dashboard" className={row} onClick={closeDrawer}>Dashboard</Link>
+            <Link to="/dashboard" className={row} onClick={closeDrawer}>Painel</Link>
+            <Link to="/analytics" className={row} onClick={closeDrawer}>Análises</Link>
             <Link to="/configuracoes" className={row} onClick={closeDrawer}>Configurações</Link>
           </nav>
         ) : null}

@@ -19,6 +19,7 @@ import {
   deletePost,
   getById,
   getPublishedBySlug,
+  countUnpublished,
   listAll,
   listPublished,
   publishPost,
@@ -89,6 +90,9 @@ export const postRouter = router({
   adminList: authorProcedure
     .input(postListInput)
     .query(async ({ ctx, input }) => withCoverUrl(ctx, await listAll(ctx.db, input))),
+
+  /** Author: the number of drafts for the sidebar, exact however many there are. */
+  draftCount: authorProcedure.query(({ ctx }) => countUnpublished(ctx.db)),
 
   adminById: authorProcedure.input(postId).query(async ({ ctx, input }) => {
     const found = await getById(ctx.db, input.id);
