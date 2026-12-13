@@ -42,13 +42,13 @@ As pranchas têm link direto no formato `…/JPWTuBYvmQ64tcoMNMoS41#artboard-<No
 | 07 · Mobile, lista | `components/posts/inbox.tsx` + `BottomNav` | — | — |
 | 08 · Mobile, leitura | `components/posts/reading-pane.tsx` (cabeçalho e rodapé do celular) | arquivar | — |
 | 09 · Sheet de anexo | `components/posts/attachment-sheet.tsx` (`?anexo=`) | anexos reais de `post.attachments` (imagem inline, texto pequeno como texto, o resto para baixar); `?anexo=` leva o **id** | o post de exemplo não tem anexos; os de projeto (ficha) ainda são simulados |
-| 10 · Ficha do projeto | `components/projects/project-sheet.tsx` (`?ficha`) | capa, período, resultado, anexos | — |
+| 10 · Ficha do projeto | `components/projects/project-sheet.tsx` (`?ficha`) | — (capa, ano, papel, cliente, status, stack e links do próprio projeto; o que o projeto não diz não aparece) | o protótipo tinha resultados e anexos de exemplo: saíram, porque o projeto não tem esses dados |
 | 11 · Histórico de versões | `components/posts/versions-sheet.tsx` | versões reais (`post.versions`), a diferença para o texto atual e “Restaurar esta versão” | desligado num post ainda não salvo; no máximo 50 por post |
 | 12 · Filtros (mobile) | `components/posts/mobile-sheets.tsx` (`FilterSheet`) | “leitura mais curta” ordena pelo tamanho da prévia | — |
 | 13 · Ações (mobile) | `components/posts/mobile-sheets.tsx` (`ActionsSheet`, `?acoes`) | tamanho do texto | — |
 | 14 · Sobre | `components/about/about-view.tsx`, `lib/about.ts` (o texto vem do site atual do autor, leosarmento.com: apresentação, formação, experiências, ferramentas e contatos; os projetos em destaque são os dois primeiros de `/projetos`) | o tempo de experiência é calculado a partir de fev 2023 | “Disponível para trabalhos freelancer, PJ e afins”; não há “Responde em” (o autor não promete prazo); o Currículo (PDF) abre `/curriculo`; as bolinhas das ferramentas têm a cor do protótipo (`tools[].color`); o fundo de pontos (`components/layout/ambient.tsx`, o “Ambient” do protótipo) está nos painéis principais; capa em gradiente com o avatar sobreposto (sem foto) e sem “Fora do código” (não há fotos); as notas de cada ferramenta são do protótipo |
 | 15 · Estados | `components/ui/states.tsx` e `/design/estados` | — | — |
-| 16 · Gaveta | `components/layout/mobile-nav.tsx` | contagem de Arquivo | — |
+| 16 · Gaveta | `components/layout/mobile-nav.tsx` | — | “Arquivo” abre `/arquivo`, a linha do tempo do blog |
 | 17 · Avatar | `components/ui/bot-avatar.tsx` e `/design/avatar` | — | — |
 | 18 · Movimento | `/design/movimento` | — | a tabela é texto; o app segue as regras |
 | 19 · Pior caso | `/design/pior-caso` | os dados extremos | — |
