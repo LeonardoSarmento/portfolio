@@ -5,6 +5,7 @@ date: 2024-12-28
 stack: [Games]
 repo: https://github.com/LeonardoSarmento/games
 demo: https://games.leosarmento.com
+curriculo: nao
 ---
 
 # Criando Jogos com TypeScript, shadcn/ui e Motion

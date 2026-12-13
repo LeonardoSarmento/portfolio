@@ -2,6 +2,8 @@
 title: Um DataTable para aplicativos de front-end
 summary: Um componente DataTable robusto e personalizável com recursos avançados de filtragem, paginação e muito mais.
 date: 2024-12-15
+curto: DataTable
+resumo: Tabela com filtros, paginação e ordenação, sobre TanStack Table e Query.
 stack: [Router, Table, Component, Template]
 repo: https://github.com/LeonardoSarmento/data-table
 demo: https://datatable.leosarmento.com

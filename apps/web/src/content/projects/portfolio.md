@@ -2,6 +2,8 @@
 title: Este portfólio, em formato de caixa de e-mail
 summary: Posts, projetos e currículo organizados como uma caixa de entrada, com autor logado, mensagens de contato e tudo no edge.
 date: 2026-12-10
+curto: Portfólio
+resumo: Portfólio em formato de caixa de e-mail, com posts, projetos, currículo e área do autor.
 stack: [TanStack Start, TanStack Router, tRPC, Hono, Cloudflare, Better Auth, Tailwind]
 repo: https://github.com/LeonardoSarmento/portfolio
 demo: https://leosarmento.com

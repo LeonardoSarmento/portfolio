@@ -2,6 +2,8 @@
 title: Um componente DynamicForm reutilizável para você
 summary: Um componente Form com vários tipos de campos de entrada, validações e recursos de segurança de tipo.
 date: 2024-12-20
+curto: DynamicForm
+resumo: Formulário dinâmico com campos variados, validação com Zod e tipagem de ponta a ponta.
 stack: [Zod, Component, Template]
 repo: https://github.com/LeonardoSarmento/dynamic-form
 demo: https://dynamicform.leosarmento.com
