@@ -2,6 +2,7 @@ import { Skeleton } from "@portfolio/ui/components/skeleton";
 
 import { AmbientBackground } from "@/components/layout/ambient";
 import { PageHeader } from "@/components/layout/page-header";
+import { useT } from "@/i18n/react";
 
 const card = "border-line bg-card rounded-2xl border";
 
@@ -33,15 +34,16 @@ function SectionSkeleton({ children }: { children: React.ReactNode }) {
 
 /** What the screen is made of, drawn while the numbers arrive: the page does not jump when they do. */
 export function AnalyticsSkeleton() {
+  const t = useT();
   return (
-    <div className="font-ui relative isolate min-h-full text-sm" role="status" aria-live="polite" aria-label="Carregando as análises">
+    <div className="font-ui relative isolate min-h-full text-sm" role="status" aria-live="polite" aria-label={t("analytics.loading")}>
       <AmbientBackground />
-      <PageHeader trail={[{ label: "Painel", to: "/dashboard" }, { label: "Análises" }]} />
+      <PageHeader trail={[{ label: t("dashboard.title"), to: "/dashboard" }, { label: t("analytics.title") }]} />
       <div className="flex max-w-[1360px] flex-col gap-10 px-5 py-8 md:px-12">
         <div className="flex flex-wrap items-end gap-4">
           <div className="min-w-0 flex-1">
-            <h1 className="font-display m-0 mb-2 text-[32px] leading-tight font-extrabold">Análises</h1>
-            <p className="text-dim m-0">Carregando os números…</p>
+            <h1 className="font-display m-0 mb-2 text-[32px] leading-tight font-extrabold">{t("analytics.title")}</h1>
+            <p className="text-dim m-0">{t("analytics.loadingNumbers")}</p>
           </div>
           <Skeleton className="h-10 w-52 rounded-xl" />
         </div>

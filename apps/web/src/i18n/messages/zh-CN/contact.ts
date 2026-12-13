@@ -51,4 +51,5 @@ export const contact: Messages["contact"] = {
   viewPost: "在 Instagram 上查看",
   orPress: "或在任意页面按",
   anyScreen: "键",
+  queuedBadge: "等待网络连接 · 队列中 1 条",
 };

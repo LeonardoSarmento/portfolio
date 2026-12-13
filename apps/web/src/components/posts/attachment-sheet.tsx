@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { PathIcon } from "@/components/ui/path-icon";
 import { formatSize, isImageName, isInlineText, usePublicAttachments } from "@/lib/attachments";
 import type { Attachment } from "@/lib/attachments";
-import { useT } from "@/i18n/react";
+import { useI18n } from "@/i18n/react";
 
 const sheetButton = "border-line-2 text-soft flex size-9 items-center justify-center rounded-[10px] border active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-signal outline-none";
 const head = "text-faint mb-2 block text-[11px] font-semibold tracking-[0.08em] uppercase";
@@ -18,7 +18,7 @@ type Text = { url: string; status: "loading" } | { url: string; status: "ready";
  * URL (?anexo=). Images show inline; small text files are read here; the rest downloads.
  */
 export function AttachmentSheet({ slug, id, onClose, onSelect }: { slug: string; id?: string; onClose: () => void; onSelect: (id: string) => void }) {
-  const t = useT();
+  const { t, locale } = useI18n();
   const dialog = useRef<HTMLDialogElement>(null);
   const { data } = usePublicAttachments(slug);
   const files = (data ?? []).filter((a) => a.kind !== "cover");
@@ -85,7 +85,7 @@ export function AttachmentSheet({ slug, id, onClose, onSelect }: { slug: string;
       onClick={(event) => {
         if (event.target === dialog.current) {onClose();}
       }}
-      className="outline-none side-sheet bg-[#111111] text-foreground border-l-[#2a2a2a] font-ui m-0 ml-auto h-svh max-h-none w-full max-w-[560px] border-l p-0 backdrop:bg-black/60"
+      className="dark outline-none side-sheet bg-[#111111] text-foreground border-l-[#2a2a2a] font-ui m-0 ml-auto h-svh max-h-none w-full max-w-[560px] border-l p-0 backdrop:bg-black/60"
     >
       {current ? (
         <div className="flex h-full flex-col">
@@ -95,7 +95,7 @@ export function AttachmentSheet({ slug, id, onClose, onSelect }: { slug: string;
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="font-display m-0 truncate text-lg font-extrabold" title={current.name}>{current.name}</h2>
-              <div className="text-dim mt-0.5 text-xs">Anexo {index + 1} de {files.length} · {extension} · {formatSize(current.size)}</div>
+              <div className="text-dim mt-0.5 text-xs">{t("reader.attachmentOf", index + 1, files.length)} · {extension} · {formatSize(current.size, locale)}</div>
             </div>
             {files.length > 1 ? (
               <>
@@ -130,7 +130,7 @@ export function AttachmentSheet({ slug, id, onClose, onSelect }: { slug: string;
                 {files.filter((a) => a.id !== current.id).map((a) => (
                   <button key={a.id} type="button" onClick={() => onSelect(a.id)} className="border-line text-foreground mb-1.5 flex w-full items-center gap-2.5 rounded-[10px] border px-2.5 py-2 text-left text-[13px]">
                     <span className="flex-1 truncate">{a.name}</span>
-                    <span className="text-dim flex-none text-xs">{formatSize(a.size)}</span>
+                    <span className="text-dim flex-none text-xs">{formatSize(a.size, locale)}</span>
                   </button>
                 ))}
               </div>

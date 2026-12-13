@@ -1,3 +1,4 @@
+import { useT } from "@/i18n/react";
 import { postInput } from "@portfolio/api/schemas/post";
 import type { PostInput } from "@portfolio/api/schemas/post";
 import { toast } from "@portfolio/ui/components/toast";
@@ -6,7 +7,7 @@ import type { Dispatch, SetStateAction } from "react";
 
 import { draftSignature, FIELDS } from "@/lib/post-draft";
 import type { Existing, FieldErrors, SaveState } from "@/lib/post-draft";
-import { saveErrorMessage } from "@/lib/posts-admin";
+import { isSlugTaken, saveErrorMessage } from "@/lib/posts-admin";
 import type { usePostMutations } from "@/lib/posts-admin";
 
 /** A draft is saved on its own this long after the last keystroke. */
@@ -38,6 +39,7 @@ export function usePostSaver({
   mutations: Mutations;
   setErrors: Dispatch<SetStateAction<FieldErrors>>;
 }) {
+  const t = useT();
   const [postId, setPostId] = useState<string | null>(post?.id ?? null);
   const [saveState, setSaveState] = useState<SaveState>({ kind: "idle" });
 
@@ -94,8 +96,8 @@ export function usePostSaver({
   }
 
   function showFailure(error: unknown, quiet = false) {
-    const message = saveErrorMessage(error);
-    if (message.includes("endereço")) {
+    const message = saveErrorMessage(error, t);
+    if (isSlugTaken(error)) {
       setErrors({ slug: message });
       if (!quiet) {document.getElementById("slug")?.focus();}
     }
@@ -155,7 +157,7 @@ export function usePostSaver({
     }
     const id = await save();
     if (id) {
-      toast.success("Rascunho salvo: o anexo fica com ele");
+      toast.success(t("editor.draftSavedForFile"));
     }
     return id;
   }

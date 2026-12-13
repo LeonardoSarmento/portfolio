@@ -22,4 +22,6 @@ export const resumePage = {
   failedLabel: "Falhou",
   failedFirst: "As que falharam aparecem primeiro.",
   languageNote: "O currículo é gerado em português.",
+  downloadPdf: "Baixar PDF",
+  atsHint: "Coluna única, títulos padrão, datas no mesmo formato, texto real (não imagem) e fonte padrão.",
 };

@@ -74,4 +74,8 @@ export const reader: Messages["reader"] = {
     openImage: "Open image",
     download: "Download file",
   },
+  shareShort: "Share",
+  copyLink: "Copy link",
+  morePostsWith: (label) => `More posts with “${label}”`,
+  attachmentOf: (n, total) => `Attachment ${n} of ${total}`,
 };

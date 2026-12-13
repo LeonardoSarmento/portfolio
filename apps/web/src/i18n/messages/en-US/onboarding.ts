@@ -24,4 +24,5 @@ export const onboarding: Messages["onboarding"] = {
   from: "From Leonardo Sarmento · Portfolio",
   open: "Open the message",
   resume: "Résumé",
+  newMessage: "1 new message",
 };

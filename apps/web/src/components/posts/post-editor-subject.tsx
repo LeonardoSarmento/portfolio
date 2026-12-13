@@ -2,6 +2,7 @@ import { Input } from "@portfolio/ui/components/input";
 
 import type { LabelFieldModel, PostForm } from "@/lib/use-post-form";
 import { LABEL_COLORS } from "@/lib/mock";
+import { useT } from "@/i18n/react";
 
 /** The title field, and on a phone the labels under it as dots and words (board 29). Shared by the visual and the other modes. */
 export function PostEditorSubject({
@@ -13,15 +14,16 @@ export function PostEditorSubject({
   error?: string;
   labels: LabelFieldModel;
 }) {
+  const t = useT();
   return (
     <div className="mx-auto w-full max-w-[660px] px-5 pt-4 md:px-0 md:pt-9">
       <form.fields.AppField name="subject" listeners={{ onChange: ({ value }) => form.onSubjectChange(value) }}>
         {(f) => (
           <f.TextField
-            label="Assunto"
+            label={t("editor.subject")}
             hideLabel
             error={error}
-            placeholder="Assunto do e-mail"
+            placeholder={t("editor.subjectPlaceholder")}
             className="gap-0 [&_input]:font-display [&_input]:border-line [&_input]:placeholder:text-faint [&_input]:h-auto! [&_input]:w-full [&_input]:rounded-none! [&_input]:border-0! [&_input]:border-b! [&_input]:bg-transparent! [&_input]:px-0! [&_input]:pt-0! [&_input]:pb-4! [&_input]:text-[26px]! [&_input]:leading-tight [&_input]:font-extrabold [&_input]:text-foreground [&_input]:shadow-none! [&_input]:ring-0! md:[&_input]:text-[34px]! [&_[data-slot=field-error]]:pt-1 [&_[data-slot=field-error]]:text-sm"
           />
         )}
@@ -31,13 +33,13 @@ export function PostEditorSubject({
         {labels.list.map((l, i) => (
           <span key={l} className="inline-flex items-center gap-1.5">
             <i aria-hidden="true" className="size-1.5 flex-none rounded-full" style={{ background: LABEL_COLORS[i % LABEL_COLORS.length] }} />{l}
-            <button type="button" aria-label={`Remover a label ${l}`} onClick={() => labels.onRemove(l)} className="-mr-1 flex size-6 items-center justify-center text-dim">×</button>
+            <button type="button" aria-label={t("editor.removeLabel", l)} onClick={() => labels.onRemove(l)} className="-mr-1 flex size-6 items-center justify-center text-dim">×</button>
           </span>
         ))}
         <Input
           id="labels-phone"
           name="labels-phone"
-          aria-label="Adicionar label"
+          aria-label={t("editor.addLabel")}
           value={labels.draft}
           placeholder="+ label"
           enterKeyHint="done"

@@ -8,7 +8,7 @@ import { canShowInstallSteps, markSeen, useIsPhone, useSeen } from "@/lib/first-
 
 const primary = "bg-cta flex h-12 flex-1 items-center justify-center rounded-[10px] font-semibold text-white active:scale-[0.97]";
 const ghost = "border-line-3 text-foreground flex h-12 items-center justify-center rounded-[10px] border active:scale-[0.97]";
-const chip = "bg-[#1c1c1c] text-signal-soft flex size-11 flex-none items-center justify-center rounded-xl";
+const chip = "bg-line text-signal-soft flex size-11 flex-none items-center justify-center rounded-xl";
 
 const TIPS = [
   { d: "M15 6l-6 6 6 6", title: "onboarding.swipeTitle", hint: "onboarding.swipeHint" },
@@ -65,12 +65,12 @@ export function FirstVisitSheets() {
           </div>
           <ol className="m-0 flex list-none flex-col gap-3 p-0">
             <li className="flex items-center gap-3">
-              <span className="bg-[#1c1c1c] flex size-7 flex-none items-center justify-center rounded-full text-[13px] font-semibold">1</span>
+              <span className="bg-line flex size-7 flex-none items-center justify-center rounded-full text-[13px] font-semibold">1</span>
               <span className="flex-1">{t("onboarding.tapShare")}</span>
               <PathIcon d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8" className="text-dim" />
             </li>
             <li className="flex items-center gap-3">
-              <span className="bg-[#1c1c1c] flex size-7 flex-none items-center justify-center rounded-full text-[13px] font-semibold">2</span>
+              <span className="bg-line flex size-7 flex-none items-center justify-center rounded-full text-[13px] font-semibold">2</span>
               <span className="flex-1">{t("onboarding.chooseAdd")}</span>
               <PathIcon d="M12 5v14M5 12h14" className="text-dim" />
             </li>

@@ -7,6 +7,7 @@ import type { Crop, Size } from "@/lib/crop";
 import { useSettingsChanges } from "@/lib/settings-admin";
 import { usePortrait, useSiteSettings } from "@/lib/settings";
 import { toast } from "@portfolio/ui/components/toast";
+import { useT } from "@/i18n/react";
 
 const VIEW = 280;
 const OUTPUT = 512;
@@ -20,6 +21,7 @@ type Loaded = { url: string; size: Size; image: HTMLImageElement };
  * that shows the author's face (post bylines, the About page, the contact sheet) draws the same crop.
  */
 export function PortraitCropper() {
+  const t = useT();
   const settings = useSiteSettings();
   const current = usePortrait();
   const { upload, removeAvatar } = useSettingsChanges();
@@ -37,7 +39,7 @@ export function PortraitCropper() {
   function choose(file: File | undefined) {
     if (!file) {return;}
     if (!ACCEPT.split(",").includes(file.type)) {
-      setProblem("Use uma imagem PNG, JPG ou WebP.");
+      setProblem(t("settings.photo.notImage"));
       return;
     }
     const url = URL.createObjectURL(file);
@@ -49,7 +51,7 @@ export function PortraitCropper() {
     };
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      setProblem("Não foi possível abrir essa imagem.");
+      setProblem(t("settings.photo.cannotOpen"));
     };
     image.src = url;
   }
@@ -69,12 +71,12 @@ export function PortraitCropper() {
     ctx.drawImage(loaded.image, sx, sy, side, side, 0, 0, OUTPUT, OUTPUT);
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
     if (!blob) {
-      setProblem("Não foi possível preparar a imagem.");
+      setProblem(t("settings.photo.cannotPrepare"));
       return;
     }
     upload.mutate(blob, {
       onSuccess: () => {
-        toast.success("Foto atualizada");
+        toast.success(t("settings.photo.updated"));
         setLoaded(null);
       },
       onError: (error) => setProblem(error.message),
@@ -82,14 +84,14 @@ export function PortraitCropper() {
   }
 
   return (
-    <SettingsCard id="foto" icon="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" title="Foto" text="Aparece ao lado do seu nome nos posts e projetos, no topo do Sobre e na janela de contato.">
+    <SettingsCard id="foto" icon="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" title={t("settings.photo.title")} text={t("settings.photo.text")}>
       <div className="flex flex-wrap items-start gap-6">
         {loaded ? (
           <div className="flex flex-col gap-3">
             <div
               role="application"
               tabIndex={0}
-              aria-label="Enquadramento da foto: arraste, use as setas ou o zoom"
+              aria-label={t("settings.photo.cropLabel")}
               className="focus-visible:ring-signal relative cursor-grab touch-none overflow-hidden rounded-xl bg-black outline-none select-none focus-visible:ring-2 active:cursor-grabbing"
               style={{ width: VIEW, height: VIEW }}
               onPointerDown={(event) => {
@@ -127,7 +129,7 @@ export function PortraitCropper() {
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full border-2 border-white/80 shadow-[0_0_0_999px_rgba(0,0,0,0.55)]" />
             </div>
             <label className="text-dim flex items-center gap-3 text-xs">
-              Zoom
+              {t("settings.photo.zoom")}
               <input
                 type="range"
                 min={1}
@@ -142,38 +144,38 @@ export function PortraitCropper() {
         ) : (
           <div className="flex flex-col items-center gap-2">
             <AuthorAvatar size={140} className="border-line-2 border" />
-            <span className="text-dim text-xs">{settings?.avatarUrl ? "Foto enviada por você" : "Foto padrão do site"}</span>
+            <span className="text-dim text-xs">{settings?.avatarUrl ? t("settings.photo.yours") : t("settings.photo.siteDefault")}</span>
           </div>
         )}
 
         <div className="flex min-w-[200px] flex-1 flex-col gap-3">
           {loaded ? (
             <>
-              <div className="flex items-end gap-3" aria-label="Prévia do recorte nos tamanhos do site">
+              <div className="flex items-end gap-3" aria-label={t("settings.photo.previewLabel")}>
                 {[72, 40, 24].map((size) => (
                   <Preview key={size} loaded={loaded} crop={crop} size={size} />
                 ))}
               </div>
               <div className="flex flex-wrap gap-2.5">
                 <button type="button" onClick={() => void save()} disabled={upload.isPending} className="bg-cta inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold text-white disabled:opacity-60">
-                  {upload.isPending ? "Enviando…" : "Salvar foto"}
+                  {upload.isPending ? t("settings.photo.uploading") : t("settings.photo.save")}
                 </button>
-                <button type="button" onClick={() => setLoaded(null)} className="border-line-3 inline-flex h-10 items-center rounded-lg border px-4 text-sm">Cancelar</button>
+                <button type="button" onClick={() => setLoaded(null)} className="border-line-3 inline-flex h-10 items-center rounded-lg border px-4 text-sm">{t("settings.photo.cancel")}</button>
               </div>
             </>
           ) : (
             <div className="flex flex-wrap gap-2.5">
-              <button type="button" onClick={() => input.current?.click()} className="bg-cta inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold text-white">Escolher outra foto</button>
+              <button type="button" onClick={() => input.current?.click()} className="bg-cta inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold text-white">{t("settings.photo.chooseOther")}</button>
               {settings?.avatarUrl ? (
-                <button type="button" onClick={() => removeAvatar.mutate(undefined, { onSuccess: () => toast.success("Voltou a foto padrão") })} disabled={removeAvatar.isPending} className="border-line-3 inline-flex h-10 items-center rounded-lg border px-4 text-sm disabled:opacity-60">
-                  Usar a foto padrão
+                <button type="button" onClick={() => removeAvatar.mutate(undefined, { onSuccess: () => toast.success(t("settings.photo.backToDefault")) })} disabled={removeAvatar.isPending} className="border-line-3 inline-flex h-10 items-center rounded-lg border px-4 text-sm disabled:opacity-60">
+                  {t("settings.photo.useDefault")}
                 </button>
               ) : null}
             </div>
           )}
           <input ref={input} type="file" accept={ACCEPT} hidden onChange={(event) => { choose(event.target.files?.[0]); event.target.value = ""; }} />
           {problem ? <p role="alert" className="text-destructive m-0 text-[13px]">{problem}</p> : null}
-          {!loaded ? <p className="text-faint m-0 text-xs">{current ? "PNG, JPG ou WebP. Você enquadra o rosto antes de salvar." : ""}</p> : null}
+          {!loaded ? <p className="text-faint m-0 text-xs">{current ? t("settings.photo.hint") : ""}</p> : null}
         </div>
       </div>
     </SettingsCard>

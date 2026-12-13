@@ -53,13 +53,13 @@ export function ActionsSheet({ open, onClose, post, onAttachments, onPanel }: { 
       </div>
       <div className="mb-[18px] grid grid-cols-4 gap-2">
         <button type="button" onClick={() => onPanel("compartilhar")} className={squareLabel}>
-          <span className={square}><PathIcon d="M4 12v8h16v-8M12 3v13M7 8l5-5 5 5" size={22} /></span>Compartilhar
+          <span className={square}><PathIcon d="M4 12v8h16v-8M12 3v13M7 8l5-5 5 5" size={22} /></span>{t("reader.shareShort")}
         </button>
         <button type="button" onClick={copy} className={squareLabel}>
-          <span className={square}><PathIcon d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1" size={22} /></span>Copiar link
+          <span className={square}><PathIcon d="M10 14a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 10a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1" size={22} /></span>{t("reader.copyLink")}
         </button>
         <button type="button" onClick={() => toggleStar(post.slug)} aria-pressed={starred} className={squareLabel}>
-          <span className={square}><PathIcon d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z" size={22} fill={starred ? "currentColor" : "none"} className={starred ? "text-signal" : ""} /></span>Favoritar
+          <span className={square}><PathIcon d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z" size={22} fill={starred ? "currentColor" : "none"} className={starred ? "text-signal" : ""} /></span>{t("reader.star")}
         </button>
         <button type="button" onClick={() => { if (archived) { unarchive(post.slug); toast.success(t("reader.restoredToast")); onClose(); return; } archive(post.slug); toast.success(t("reader.archivedToast"), { action: { label: t("reader.undo"), onAction: () => unarchive(post.slug) } }); onClose(); void navigate({ to: "/posts", search: {} }); }} aria-pressed={archived} className={squareLabel}>
           <span className={square}><PathIcon d="M3 4h18v5H3zM5 9v10h14V9M10 13h4" size={22} /></span>{archived ? t("reader.unarchive") : t("reader.archive")}
@@ -85,7 +85,7 @@ export function ActionsSheet({ open, onClose, post, onAttachments, onPanel }: { 
         {label ? (
           <Link to="/posts" search={{ labels: label }} onClick={onClose} className={act}>
             <PathIcon d="M3 12V3h9l9 9-9 9z" size={20} className="text-dim" />
-            <span className="flex-1">Mais posts com “{label}”</span>
+            <span className="flex-1">{t("reader.morePostsWith", label)}</span>
           </Link>
         ) : null}
       </div>

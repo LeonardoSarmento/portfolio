@@ -24,4 +24,5 @@ export const onboarding: Messages["onboarding"] = {
   from: "来自 Leonardo Sarmento · 作品集",
   open: "打开信件",
   resume: "简历",
+  newMessage: "1 条新消息",
 };

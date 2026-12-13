@@ -21,4 +21,8 @@ export const projects: Messages["projects"] = {
   searchPlaceholder: "搜索项目",
   noneFiltered: "没有符合此筛选的项目。",
   none: "暂无项目。",
+  countOf: (shown, total, filtered) => `${filtered ? `${shown}/${total}` : total} 个对话`,
+  allTags: "全部",
+  backToProjects: "← 项目",
+  sheetKicker: (year) => (year ? `项目 · ${year}` : "项目"),
 };

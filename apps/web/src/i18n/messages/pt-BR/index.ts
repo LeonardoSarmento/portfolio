@@ -24,6 +24,13 @@ import { about } from "./about";
 import { pages } from "./pages";
 import { archive } from "./archive";
 import { resumePage } from "./resumePage";
+import { settings } from "./settings";
+import { dashboard } from "./dashboard";
+import { drafts } from "./drafts";
+import { messages } from "./messages";
+import { analytics } from "./analytics";
+import { postTools } from "./postTools";
+import { editor } from "./editor";
 
 /**
  * The original text, and the contract: `Messages` (below) is this object's shape, so every other language must have
@@ -33,6 +40,13 @@ import { resumePage } from "./resumePage";
  * One file per area (`nav.ts`, `posts.ts`, ...): to translate a new screen, add its area here and in each language.
  */
 export const ptBR = {
+  editor,
+  postTools,
+  analytics,
+  messages,
+  drafts,
+  dashboard,
+  settings,
   resumePage,
   archive,
   pages,

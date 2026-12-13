@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/i18n/react";
 
 export type SettingsSection = { id: string; label: string };
 export type SettingsGroup = { title: string; sections: Array<SettingsSection> };
@@ -9,6 +10,7 @@ export type SettingsGroup = { title: string; sections: Array<SettingsSection> };
  * stays at the side while the blocks scroll.
  */
 export function SettingsNav({ groups }: { groups: Array<SettingsGroup> }) {
+  const t = useT();
   const [current, setCurrent] = useState(groups[0]?.sections[0]?.id ?? "");
   // After a click the scroll animation passes over other blocks; the chosen one stays marked until it ends.
   const lockedUntil = useRef(0);
@@ -41,7 +43,7 @@ export function SettingsNav({ groups }: { groups: Array<SettingsGroup> }) {
   };
 
   return (
-    <nav aria-label="Seções das configurações" className="lg:sticky lg:top-6 lg:self-start">
+    <nav aria-label={t("settings.navAria")} className="lg:sticky lg:top-6 lg:self-start">
       <div className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:gap-5 lg:overflow-visible lg:pb-0">
         {groups.map((group) => (
           <div key={group.title} className="flex flex-none items-center gap-1.5 lg:flex-col lg:items-stretch lg:gap-0.5">

@@ -49,4 +49,5 @@ export const contact = {
   viewPost: "Ver publicação no Instagram",
   orPress: "ou aperte",
   anyScreen: "em qualquer tela",
+  queuedBadge: "Aguardando conexão · 1 na fila",
 };

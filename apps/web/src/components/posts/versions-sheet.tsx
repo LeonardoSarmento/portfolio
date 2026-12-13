@@ -3,7 +3,7 @@ import { toast } from "@portfolio/ui/components/toast";
 import { useEffect, useRef, useState } from "react";
 
 import { PathIcon } from "@/components/ui/path-icon";
-import { versionTime } from "@/lib/dates";
+import { useDates, useT } from "@/i18n/react";
 import { saveErrorMessage } from "@/lib/posts-admin";
 import { type VersionFull, type VersionSummary, lineDiff, useCurrentPost, useRestoreVersion, useVersion, useVersions } from "@/lib/versions";
 import { cn } from "@/lib/utils";
@@ -33,6 +33,8 @@ export function VersionsSheet({
   published: boolean;
   onRestored: (version: VersionFull) => void;
 }) {
+  const t = useT();
+  const { versionTime } = useDates();
   const dialog = useRef<HTMLDialogElement>(null);
   const [picked, setPicked] = useState<string | null>(null);
 
@@ -58,7 +60,7 @@ export function VersionsSheet({
     <dialog
       ref={dialog}
       tabIndex={-1}
-      aria-label="Histórico de versões"
+      aria-label={t("postTools.versions.title")}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === dialog.current) {onClose();}
@@ -69,29 +71,29 @@ export function VersionsSheet({
         <div className="flex h-full flex-col">
           <header className="flex items-start gap-3 border-b border-b-[#222] px-[22px] pt-5 pb-4">
             <div className="flex-1">
-              <h2 className="font-display m-0 text-xl font-extrabold">Histórico de versões</h2>
-              <p className="text-dim mt-1.5 text-[13px] leading-normal">“{title || "Novo post"}” · salvo automaticamente a cada pausa</p>
+              <h2 className="font-display m-0 text-xl font-extrabold">{t("postTools.versions.title")}</h2>
+              <p className="text-dim mt-1.5 text-[13px] leading-normal">{t("postTools.versions.sub", title || t("postTools.versions.newPost"))}</p>
             </div>
-            <button type="button" aria-label="Fechar" onClick={onClose} className="border-line-2 text-soft flex size-9 flex-none items-center justify-center rounded-[10px] border active:scale-[0.97]">
+            <button type="button" aria-label={t("postTools.versions.close")} onClick={onClose} className="border-line-2 text-soft flex size-9 flex-none items-center justify-center rounded-[10px] border active:scale-[0.97]">
               <PathIcon d="M6 6l12 12M18 6L6 18" size={16} strokeWidth={2.2} />
             </button>
           </header>
 
           <div className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-4">
             {!postId ? (
-              <p className="text-dim m-0 px-2.5 text-[13px] leading-normal">Salve o rascunho antes: o histórico começa no primeiro salvamento.</p>
+              <p className="text-dim m-0 px-2.5 text-[13px] leading-normal">{t("postTools.versions.saveFirst")}</p>
             ) : list.isPending ? (
-              <div className="flex flex-col gap-2 px-2.5" role="status" aria-label="Carregando o histórico"><Skeleton className="h-12 w-full rounded-[10px]" /><Skeleton className="h-12 w-full rounded-[10px]" /><Skeleton className="h-12 w-full rounded-[10px]" /></div>
+              <div className="flex flex-col gap-2 px-2.5" role="status" aria-label={t("postTools.versions.loading")}><Skeleton className="h-12 w-full rounded-[10px]" /><Skeleton className="h-12 w-full rounded-[10px]" /><Skeleton className="h-12 w-full rounded-[10px]" /></div>
             ) : list.isError ? (
               <div className="text-dim flex items-center gap-2 px-2.5 text-[13px]">
-                <span>Não foi possível carregar o histórico.</span>
-                <button type="button" onClick={() => void list.refetch()} className="border-line-2 text-foreground h-8 rounded-md border px-2.5 text-xs">Tentar de novo</button>
+                <span>{t("postTools.versions.loadFailed")}</span>
+                <button type="button" onClick={() => void list.refetch()} className="border-line-2 text-foreground h-8 rounded-md border px-2.5 text-xs">{t("postTools.versions.retry")}</button>
               </div>
             ) : items.length === 0 ? (
-              <p className="text-dim m-0 px-2.5 text-[13px] leading-normal">Ainda não há versões. Elas aparecem a cada salvamento que muda o texto.</p>
+              <p className="text-dim m-0 px-2.5 text-[13px] leading-normal">{t("postTools.versions.none")}</p>
             ) : (
               <>
-                <span className={head}>Versões</span>
+                <span className={head}>{t("postTools.versions.list")}</span>
                 {items.map((item) => (
                   <button
                     key={item.id}
@@ -103,7 +105,7 @@ export function VersionsSheet({
                     <span className={dot} />
                     <span className="min-w-0 flex-1">
                       <b className="block font-semibold">{versionTime(new Date(item.createdAt))}</b>
-                      <span className="text-dim mt-0.5 block truncate text-xs">{item.subject || "Sem assunto"} · {item.bodyLength} caracteres</span>
+                      <span className="text-dim mt-0.5 block truncate text-xs">{item.subject || t("postTools.versions.noSubject")} · {t("postTools.versions.characters", item.bodyLength)}</span>
                     </span>
                   </button>
                 ))}
@@ -130,6 +132,7 @@ function VersionDetail({
   published: boolean;
   onRestored: (version: VersionFull) => void;
 }) {
+  const t = useT();
   const version = useVersion(postId, versionId);
   const current = useCurrentPost(postId);
   const restore = useRestoreVersion();
@@ -141,8 +144,8 @@ function VersionDetail({
   if (version.isError || current.isError || !version.data || !current.data) {
     return (
       <div className="text-dim mx-2.5 mt-4 flex items-center gap-2 text-[13px]">
-        <span>Não foi possível abrir esta versão.</span>
-        <button type="button" onClick={() => { void version.refetch(); void current.refetch(); }} className="border-line-2 text-foreground h-8 rounded-md border px-2.5 text-xs">Tentar de novo</button>
+        <span>{t("postTools.versions.openFailed")}</span>
+        <button type="button" onClick={() => { void version.refetch(); void current.refetch(); }} className="border-line-2 text-foreground h-8 rounded-md border px-2.5 text-xs">{t("postTools.versions.retry")}</button>
       </div>
     );
   }
@@ -157,21 +160,21 @@ function VersionDetail({
   const restoreIt = async () => {
     try {
       await restore.mutateAsync({ postId, id: saved.id });
-      toast.success("Versão restaurada. O texto atual foi guardado no histórico.");
+      toast.success(t("postTools.versions.restored"));
       onRestored(saved);
     } catch (error) {
-      toast.error(saveErrorMessage(error));
+      toast.error(saveErrorMessage(error, t));
     }
   };
 
   return (
-    <section aria-label="Versão escolhida" className="border-line mt-4 rounded-xl border bg-[#0c0c0c] px-4 py-3.5">
+    <section aria-label={t("postTools.versions.chosen")} className="border-line mt-4 rounded-xl border bg-[#0c0c0c] px-4 py-3.5">
       <div className="mb-2.5 flex items-center gap-2">
-        <span className="text-dim flex-1 text-xs">Ao restaurar: diferença desta versão para o texto atual</span>
+        <span className="text-dim flex-1 text-xs">{t("postTools.versions.diffTitle")}</span>
         {diff ? <><span className="text-signal-soft text-xs">+{added}</span><span className="text-destructive ml-2 text-xs">−{removed}</span></> : null}
       </div>
       {subjectChanges ? (
-        <p className="text-soft m-0 mb-2.5 text-[13px] leading-normal">Assunto: <del className="text-destructive">{current.data.subject}</del> <ins className="text-signal-softer no-underline">{saved.subject}</ins></p>
+        <p className="text-soft m-0 mb-2.5 text-[13px] leading-normal">{t("postTools.versions.subject")} <del className="text-destructive">{current.data.subject}</del> <ins className="text-signal-softer no-underline">{saved.subject}</ins></p>
       ) : null}
       {diff ? (
         <div className="font-serif max-h-[50vh] overflow-y-auto text-[13px] leading-[1.75] text-soft">
@@ -191,7 +194,7 @@ function VersionDetail({
         </div>
       ) : (
         <>
-          <p className="text-dim m-0 mb-2 text-xs">Texto grande demais para comparar linha a linha. Veja o texto desta versão:</p>
+          <p className="text-dim m-0 mb-2 text-xs">{t("postTools.versions.tooBig")}</p>
           <pre className="font-serif m-0 max-h-[50vh] overflow-y-auto text-[13px] leading-[1.75] whitespace-pre-wrap break-words text-soft">{saved.body}</pre>
         </>
       )}
@@ -202,20 +205,20 @@ function VersionDetail({
             <button
               type="button"
               disabled={restore.isPending}
-              data-agent-confirm={published ? "Restaura esta versão no post que está no ar: visitantes passam a ler o texto dela" : "Restaura esta versão no rascunho; o texto atual vai para o histórico"}
+              data-agent-confirm={published ? t("postTools.versions.confirmLive") : t("postTools.versions.confirmDraft")}
               onClick={() => void restoreIt()}
               className={cn(action, "bg-cta flex-1 text-white disabled:opacity-50")}
             >
-              Confirmar restauração
+              {t("postTools.versions.confirm")}
             </button>
-            <button type="button" onClick={() => setConfirming(false)} className={cn(action, "border-line-2 text-foreground border")}>Cancelar</button>
+            <button type="button" onClick={() => setConfirming(false)} className={cn(action, "border-line-2 text-foreground border")}>{t("postTools.versions.cancel")}</button>
           </div>
         ) : (
-          <button type="button" onClick={() => setConfirming(true)} className={cn(action, "bg-cta w-full text-white")}>Restaurar esta versão</button>
+          <button type="button" onClick={() => setConfirming(true)} className={cn(action, "bg-cta w-full text-white")}>{t("postTools.versions.restore")}</button>
         )}
         <p className="text-dim m-0 text-[11px] leading-snug">
-          {published ? "Este post está no ar: restaurar muda o que os visitantes leem. " : ""}
-          O texto atual é guardado no histórico antes da restauração.
+          {published ? t("postTools.versions.liveWarning") : ""}
+          {t("postTools.versions.note")}
         </p>
       </div>
     </section>

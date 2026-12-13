@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 
 import { PathIcon } from "@/components/ui/path-icon";
+import { useT } from "@/i18n/react";
 
 /** Width of the two buttons the swipe reveals (Editar, Excluir). */
 const ACTIONS = 168;
@@ -58,6 +59,7 @@ export function DraftSwipeRow({
   highlighted?: boolean;
   children: ReactNode;
 }) {
+  const t = useT();
   const wrap = useRef<HTMLLIElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const label = useRef<HTMLDivElement>(null);
@@ -214,10 +216,10 @@ export function DraftSwipeRow({
         <span aria-hidden="true" className="absolute inset-0 bg-red-600" />
         <div className="relative flex h-full transition-opacity duration-150 group-data-[armed=true]/swipe:opacity-0" style={{ width: ACTIONS }}>
           <button type="button" onClick={onEdit} className="flex flex-col items-center justify-center gap-1 bg-[#3a3a3c] text-xs font-semibold text-white" style={{ width: ACTIONS / 2 }}>
-            <PathIcon d={PENCIL} size={20} strokeWidth={1.9} />Editar
+            <PathIcon d={PENCIL} size={20} strokeWidth={1.9} />{t("postTools.swipe.edit")}
           </button>
-          <button type="button" onClick={onDelete} aria-label="Excluir post" className="flex flex-col items-center justify-center gap-1 text-xs font-semibold text-white" style={{ width: ACTIONS / 2 }}>
-            <PathIcon d={TRASH} size={20} strokeWidth={1.9} />Excluir
+          <button type="button" onClick={onDelete} aria-label={t("postTools.swipe.deletePost")} className="flex flex-col items-center justify-center gap-1 text-xs font-semibold text-white" style={{ width: ACTIONS / 2 }}>
+            <PathIcon d={TRASH} size={20} strokeWidth={1.9} />{t("postTools.swipe.delete")}
           </button>
         </div>
         {/* Past the buttons the red takes the whole revealed area, and says what letting go does. */}
@@ -226,7 +228,7 @@ export function DraftSwipeRow({
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 right-0 flex items-center justify-center gap-2 text-sm font-semibold whitespace-nowrap text-white opacity-0 transition-opacity duration-150 group-data-[armed=true]/swipe:opacity-100"
         >
-          <PathIcon d={TRASH} size={20} strokeWidth={1.9} />Solte para excluir
+          <PathIcon d={TRASH} size={20} strokeWidth={1.9} />{t("postTools.swipe.release")}
         </div>
       </div>
     </li>

@@ -1,3 +1,4 @@
+import { useT } from "@/i18n/react";
 import {
   AlertDialog,
   AlertDialogBackdrop,
@@ -21,17 +22,18 @@ export function UnsavedChangesDialog({
   /** Leaves and drops the changes ("Sair sem salvar"). */
   onLeave: () => void;
 }) {
+  const t = useT();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogBackdrop />
       <AlertDialogContent className="fixed top-1/2 left-1/2 w-80 -translate-x-1/2 -translate-y-1/2 space-y-3 rounded-md border bg-popover p-4 text-sm shadow-md">
-        <AlertDialogTitle className="font-semibold">Sair sem salvar?</AlertDialogTitle>
+        <AlertDialogTitle className="font-semibold">{t("postTools.unsaved.title")}</AlertDialogTitle>
         <AlertDialogDescription>
-          Há alterações que ainda não foram salvas. Se você sair agora, elas serão perdidas.
+          {t("postTools.unsaved.text")}
         </AlertDialogDescription>
         <div className="flex justify-end gap-2">
           <AlertDialogClose className="rounded-md border px-3 py-1" onClick={onStay}>
-            Continuar editando
+            {t("postTools.unsaved.stay")}
           </AlertDialogClose>
           <AlertDialogClose
             value="confirm"
@@ -39,7 +41,7 @@ export function UnsavedChangesDialog({
             data-agent-confirm="Descarta as alterações não salvas deste post"
             onClick={onLeave}
           >
-            Sair sem salvar
+            {t("postTools.unsaved.leave")}
           </AlertDialogClose>
         </div>
       </AlertDialogContent>

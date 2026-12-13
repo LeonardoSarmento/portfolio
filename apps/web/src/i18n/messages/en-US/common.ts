@@ -10,4 +10,5 @@ export const common: Messages["common"] = {
   copyLinkFailed: "Could not copy the link",
   copyLink: "Copy link",
   share: "Share",
+  code: "code",
 };

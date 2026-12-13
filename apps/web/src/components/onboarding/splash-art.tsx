@@ -26,7 +26,7 @@ export function MiniDesktop() {
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="border-line text-dim border-b px-6 py-2.5 text-[13px]">{t("nav.about")} / <span className="text-foreground">{profile.headline}</span></div>
           <div className="flex flex-col gap-6 px-10 py-8">
-            <div className="border-line flex min-h-[240px] flex-col justify-end overflow-hidden rounded-[18px] border bg-[linear-gradient(135deg,#14532d_0%,#0a2e18_45%,#0a0a0a_100%)] p-8">
+            <div className="dark text-foreground border-line flex min-h-[240px] flex-col justify-end overflow-hidden rounded-[18px] border bg-[linear-gradient(135deg,#14532d_0%,#0a2e18_45%,#0a0a0a_100%)] p-8">
               <div className="flex items-end gap-6">
                 <span className="bg-background border-background rounded-full border-4"><AuthorAvatar size={128} /></span>
                 <div>

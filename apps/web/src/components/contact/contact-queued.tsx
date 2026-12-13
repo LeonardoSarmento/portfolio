@@ -13,7 +13,7 @@ export function ContactQueued({ subject }: { subject: string }) {
       <p className="text-dim m-0 max-w-[300px] text-[15px] leading-relaxed">{t("contact.queuedText")}</p>
       <div className="border-warn-line bg-warn-bg flex w-full flex-col gap-1.5 rounded-[14px] border px-4 py-3.5 text-left">
         <div className="text-warn-soft flex items-center gap-2 text-xs font-semibold">
-          <PathIcon d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2" size={14} strokeWidth={2.4} />Aguardando conexão · 1 na fila
+          <PathIcon d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2" size={14} strokeWidth={2.4} />{t("contact.queuedBadge")}
         </div>
         <div className="truncate font-semibold">{subject}</div>
       </div>

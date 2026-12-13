@@ -10,4 +10,5 @@ export const common: Messages["common"] = {
   copyLinkFailed: "无法复制链接",
   copyLink: "复制链接",
   share: "分享",
+  code: "代码",
 };

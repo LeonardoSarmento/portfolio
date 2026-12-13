@@ -59,8 +59,7 @@ conjunto em `:root`, outro em `.dark`); escreva `bg-side`, `text-dim`, `border-l
 
 - **Posts e projetos**: são texto do autor (banco e `content/`); o corpo leva `lang="pt-BR"`. Para ter versões, é
   preciso um campo de idioma nos posts.
-- **Área do autor** (`routes/_auth`: painel, rascunhos, editor, mensagens, configurações, análises): só o autor vê, e
-  a camada leva `lang="pt-BR"`. Para traduzir, siga o passo a passo acima.
+- **Mensagens de erro do envio de fotos** (`lib/about-photos.ts`, `lib/settings-admin.ts`): ainda em português.
 - **Currículo gerado** (texto, PDF e auditoria ATS, `lib/resume*.ts`): sai em português; o PDF em chinês pede uma
   fonte CJK embutida. A moldura da página é traduzida.
 - **Mensagens de validação do servidor** (`packages/api/src/schemas`) e `packages/ui` (editor de texto).

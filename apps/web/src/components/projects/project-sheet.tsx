@@ -28,10 +28,10 @@ export function ProjectSheet({ project, open, onOpenChange }: { project: Project
   ];
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent showCloseButton={false} className="font-ui gap-0 border-l-[#2a2a2a] bg-[#111111] p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-[460px]">
+      <SheetContent showCloseButton={false} className="dark text-foreground font-ui gap-0 border-l-[#2a2a2a] bg-[#111111] p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-[460px]">
         <SheetHeader className="flex-row items-start gap-3 border-b border-b-[#222] p-0 px-[22px] pt-5 pb-4">
           <div className="min-w-0 flex-1">
-            <p className="text-dim mb-1 text-xs">Projeto{year ? ` · ${year}` : ""}</p>
+            <p className="text-dim mb-1 text-xs">{t("projects.sheetKicker", year ?? "")}</p>
             <SheetTitle className="font-display m-0 text-xl leading-tight font-extrabold text-balance">{project.title}</SheetTitle>
             <SheetDescription className="text-dim mt-1.5 text-[13px] leading-normal">{t("projects.sheetIntro")}</SheetDescription>
           </div>

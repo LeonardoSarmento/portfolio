@@ -1,3 +1,7 @@
+import type { Locale } from "@/i18n/config";
+import { createTranslate } from "@/i18n/translate";
+import type { Translate } from "@/i18n/translate";
+
 /** Pure rules of a post draft: its types, the labels as typed, the signature that tells saved from unsaved, and the save-status wording. */
 
 export type Existing = {
@@ -38,27 +42,28 @@ export function addLabels(current: Array<string>, added: Array<string>) {
 export const draftSignature = (subject: string, slug: string, labels: Array<string>, body: string) =>
   JSON.stringify([subject, slug, labels.join(", "), body]);
 
-const clock = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const PT = createTranslate("pt-BR");
+const clockFor = (locale: Locale) => new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
 
 /** The short state of the phone bar: "salvo agora", "não salvo"… */
-export function phoneSavedText(saveState: SaveState, dirty: boolean) {
-  if (saveState.kind === "saving") {return "salvando…";}
-  if (dirty) {return "não salvo";}
+export function phoneSavedText(saveState: SaveState, dirty: boolean, t: Translate = PT, locale: Locale = "pt-BR") {
+  if (saveState.kind === "saving") {return t("editor.phoneSaving");}
+  if (dirty) {return t("editor.phoneUnsaved");}
   if (saveState.kind === "saved") {
-    return saveState.auto ? `salvo às ${clock.format(saveState.at)}` : "salvo agora";
+    return saveState.auto ? t("editor.phoneSavedAt", clockFor(locale).format(saveState.at)) : t("editor.phoneSaved");
   }
-  return "sem alterações";
+  return t("editor.phoneNoChanges");
 }
 
 /** The long save line of the desktop header and its title. */
-export function saveStatusText(saveState: SaveState, dirty: boolean, published: boolean) {
-  if (saveState.kind === "saving") {return "Salvando…";}
+export function saveStatusText(saveState: SaveState, dirty: boolean, published: boolean, t: Translate = PT, locale: Locale = "pt-BR") {
+  if (saveState.kind === "saving") {return t("editor.saving");}
   if (saveState.kind === "failed") {return saveState.message;}
   if (dirty) {
-    return published ? "Alterações não salvas. Este post está no ar: salve para atualizá-lo." : "Alterações não salvas";
+    return published ? t("editor.unsavedLive") : t("editor.unsaved");
   }
   if (saveState.kind === "saved") {
-    return saveState.auto ? `Salvo automaticamente às ${clock.format(saveState.at)}` : "Salvo";
+    return saveState.auto ? t("editor.savedAuto", clockFor(locale).format(saveState.at)) : t("editor.saved");
   }
-  return "Sem alterações";
+  return t("editor.noChanges");
 }

@@ -98,7 +98,7 @@ export function ResumeView() {
             <div className="flex flex-wrap items-center gap-2.5">
               {pdf.status === "ready" ? (
                 <a href={pdf.url} download={RESUME_FILE} data-testid="resume-download" className={`${button} bg-cta border-transparent font-semibold text-white`}>
-                  <DownloadSimpleIcon size={16} aria-hidden="true" />Baixar PDF
+                  <DownloadSimpleIcon size={16} aria-hidden="true" />{t("resumePage.downloadPdf")}
                 </a>
               ) : (
                 <span aria-disabled="true" className={`${button} text-dim border-dashed`}>{pdf.status === "failed" ? t("resumePage.pdfUnavailable") : t("resumePage.pdfBuilding")}</span>
@@ -139,7 +139,7 @@ export function ResumeView() {
                 </p>
               </div>
               <p className="text-dim m-0 text-xs leading-normal">
-                Coluna única, títulos padrão, datas no mesmo formato, texto real (não imagem) e fonte padrão.
+                {t("resumePage.atsHint")}
               </p>
               <ul className="m-0 flex list-none flex-col gap-2 p-0">
                 {shown.map((check) => (

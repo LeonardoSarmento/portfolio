@@ -13,7 +13,7 @@ import { AuthorAvatar } from "@/components/ui/author-avatar";
 import { MarkdownBody } from "@/components/ui/markdown";
 import { ICON, PathIcon } from "@/components/ui/path-icon";
 import { coverFor } from "@/lib/covers";
-import { useDates, useT } from "@/i18n/react";
+import { useDates, useI18n } from "@/i18n/react";
 import { formatSize, usePublicAttachments } from "@/lib/attachments";
 import { archive, toggleStar, unarchive, useTriage } from "@/lib/list-state";
 import { toggleReadLater, useReadLater } from "@/lib/library";
@@ -33,7 +33,7 @@ const chip = "border-line-3 text-soft rounded-full border px-2 py-px text-[11px]
 
 export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; prev?: string; next?: string; onAttachment: (id: string) => void }) {
   const navigate = useNavigate();
-  const t = useT();
+  const { t, locale } = useI18n();
   const { longDay } = useDates();
   const profile = useProfile();
   const { author: isAuthor } = useAuthorAccess();
@@ -195,7 +195,7 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
                   {attachments.map((a) => (
                     <button key={a.id} type="button" onClick={() => onAttachment(a.id)} className="border-line text-foreground flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs">
                       <span className="flex-1 truncate" title={a.name}>{a.name}</span>
-                      <span className="text-dim flex-none">{formatSize(a.size)}</span>
+                      <span className="text-dim flex-none">{formatSize(a.size, locale)}</span>
                     </button>
                   ))}
                 </div>

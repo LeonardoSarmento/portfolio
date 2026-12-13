@@ -24,4 +24,6 @@ export const resumePage: Messages["resumePage"] = {
   failedLabel: "未通过",
   failedFirst: "未通过的项目排在前面。",
   languageNote: "简历本身以葡萄牙语生成。",
+  downloadPdf: "下载 PDF",
+  atsHint: "单栏、标准标题、统一的日期格式、真实文本（非图片）和标准字体。",
 };

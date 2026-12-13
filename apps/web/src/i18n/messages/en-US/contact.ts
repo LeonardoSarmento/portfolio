@@ -51,4 +51,5 @@ export const contact: Messages["contact"] = {
   viewPost: "View post on Instagram",
   orPress: "or press",
   anyScreen: "on any screen",
+  queuedBadge: "Waiting for a connection · 1 queued",
 };

@@ -13,6 +13,7 @@ import { UnsavedChangesDialog } from "@/components/posts/unsaved-changes-dialog"
 import { VersionsSheet } from "@/components/posts/versions-sheet";
 import { useIsPhone, useSeen } from "@/lib/first-visit";
 import { draftSignature, saveStatusText } from "@/lib/post-draft";
+import { useI18n } from "@/i18n/react";
 import type { Existing, Mode } from "@/lib/post-draft";
 import { usePostMutations } from "@/lib/posts-admin";
 import { usePostActions } from "@/lib/use-post-actions";
@@ -28,6 +29,7 @@ import { usePostSaver } from "@/lib/use-post-saver";
 // (use-post-leave-guard), the actions (use-post-actions), and the UI blocks under components/posts.
 
 export function PostEditor({ post, initialSubject }: { post?: Existing; initialSubject?: string }) {
+  const { t, locale } = useI18n();
   const mutations = usePostMutations();
   const tipsSeen = useSeen("editor-tips");
   // The cover and attachments live in the side panel on a desktop and under the text on a phone: rendered once, never both.
@@ -91,7 +93,7 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
       <PostEditorToolbar
         existing={Boolean(post)}
         subject={subject}
-        saveText={saveStatusText(saver.saveState, saver.dirty, published)}
+        saveText={saveStatusText(saver.saveState, saver.dirty, published, t, locale)}
         postId={saver.postId}
         published={published}
         mode={mode}
@@ -114,7 +116,7 @@ export function PostEditor({ post, initialSubject }: { post?: Existing; initialS
         />
 
         {phone ? (
-          <section aria-label="Capa e anexos" data-testid="phone-attachments" className="border-line flex flex-none flex-col gap-[18px] border-t px-5 pt-5 pb-28">
+          <section aria-label={t("editor.coverAndFiles")} data-testid="phone-attachments" className="border-line flex flex-none flex-col gap-[18px] border-t px-5 pt-5 pb-28">
             <CoverField postId={saver.postId} ensureId={saver.ensureSaved} />
             <AttachmentsField postId={saver.postId} ensureId={saver.ensureSaved} onIdle={actions.afterAttachments} />
           </section>

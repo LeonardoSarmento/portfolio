@@ -66,7 +66,7 @@ export function ContactPage() {
               {profile.availableFor ? (
                 <span className="text-signal-softer inline-flex items-center gap-2">
                   <span aria-hidden="true" className="bg-signal size-2 rounded-full" />
-                  Disponível para {profile.availableFor}
+                  {t("contact.availableFor", profile.availableFor)}
                 </span>
               ) : null}
               {profile.city ? (

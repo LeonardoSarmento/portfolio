@@ -1,3 +1,4 @@
+import { useT } from "@/i18n/react";
 import { toast } from "@portfolio/ui/components/toast";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -36,6 +37,7 @@ export function usePostActions({
   goTo: (move: () => Promise<void>) => Promise<void>;
   mutations: Mutations;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
 
@@ -60,7 +62,7 @@ export function usePostActions({
     run(async () => {
       const id = await save();
       if (!id) {return;}
-      toast.success(published ? "Alterações salvas" : "Rascunho salvo");
+      toast.success(published ? t("editor.changesSaved") : t("editor.draftSaved"));
       // Moving to the new post's own address remounts the form from the server's copy. If more was
       // typed while the save ran, stay: leaving would drop it, and the autosave will take it.
       if (!post && signatureRef.current === savedRef.current) {
@@ -74,7 +76,7 @@ export function usePostActions({
       if (!id) {return;}
       try {
         await mutations.publish.mutateAsync({ id });
-        toast.success("Post publicado");
+        toast.success(t("editor.published"));
         // The server trims the slug; so must the address.
         const toThePost = () => navigate({ to: "/posts/$slug", params: { slug: slug.trim() }, search: {} });
         // Text typed while the request ran is not published: leaving must still ask, not drop it.
@@ -84,7 +86,7 @@ export function usePostActions({
           await toThePost();
         }
       } catch (error) {
-        toast.error(saveErrorMessage(error));
+        toast.error(saveErrorMessage(error, t));
       }
     });
 
@@ -93,9 +95,9 @@ export function usePostActions({
       if (!idRef.current) {return;}
       try {
         await mutations.unpublish.mutateAsync({ id: idRef.current });
-        toast.success("Post voltou a ser rascunho");
+        toast.success(t("editor.unpublished"));
       } catch (error) {
-        toast.error(saveErrorMessage(error));
+        toast.error(saveErrorMessage(error, t));
       }
     });
 
@@ -104,12 +106,12 @@ export function usePostActions({
       if (!idRef.current) {return;}
       try {
         await mutations.remove.mutateAsync({ id: idRef.current });
-        toast.success("Post excluído");
+        toast.success(t("editor.deleted"));
         // Nothing left to protect: do not ask about unsaved changes of a deleted post.
         markSaved(signatureRef.current);
         await goTo(() => navigate({ to: "/rascunhos" }));
       } catch (error) {
-        toast.error(saveErrorMessage(error));
+        toast.error(saveErrorMessage(error, t));
       }
     });
 

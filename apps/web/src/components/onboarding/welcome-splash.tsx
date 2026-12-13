@@ -139,7 +139,7 @@ export function WelcomeSplash() {
       <style href="welcome-splash" precedence="default">{css}</style>
       <div className="sp-scrim" aria-hidden="true"><AmbientBackground /><div className="sp-aurora" /><div className="sp-rings" /></div>
       <div className="sp-head">
-        <span className="sp-chip"><i />1 nova mensagem</span>
+        <span className="sp-chip"><i />{t("onboarding.newMessage")}</span>
         <h1 className="font-display m-0 text-[28px] leading-tight font-extrabold tracking-tight md:text-[34px]">{t("onboarding.welcome")}</h1>
         <p className="text-dim m-0 max-w-[420px] text-sm leading-relaxed">{profile.tagline ?? t("onboarding.tagline")}</p>
       </div>

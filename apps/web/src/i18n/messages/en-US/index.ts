@@ -25,8 +25,22 @@ import { about } from "./about";
 import { pages } from "./pages";
 import { archive } from "./archive";
 import { resumePage } from "./resumePage";
+import { settings } from "./settings";
+import { dashboard } from "./dashboard";
+import { drafts } from "./drafts";
+import { messages } from "./messages";
+import { analytics } from "./analytics";
+import { postTools } from "./postTools";
+import { editor } from "./editor";
 
 export const enUS: Messages = {
+  editor,
+  postTools,
+  analytics,
+  messages,
+  drafts,
+  dashboard,
+  settings,
   resumePage,
   archive,
   pages,

@@ -25,11 +25,6 @@ export const Route = createFileRoute("/_auth")({
   },
 });
 
-/** The author's screens (panel, drafts, editor, messages, settings, analytics) are in Portuguese: say so to screen readers. */
 function AuthLayout() {
-  return (
-    <div lang="pt-BR" className="contents">
-      <Outlet />
-    </div>
-  );
+  return <Outlet />;
 }

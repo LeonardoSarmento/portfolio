@@ -18,7 +18,7 @@ export function AboutHero({ contacts, stats }: { contacts: Array<AboutContact>; 
         {/* Hero: the cover carries the name, so the avatar, the name and the text share one left edge. */}
         <div
           data-testid="about-cover"
-          className="border-line relative flex min-h-[260px] flex-col justify-end overflow-hidden rounded-[18px] border bg-[linear-gradient(135deg,#14532d_0%,#0a2e18_45%,#0a0a0a_100%)] p-6 md:min-h-[300px] md:p-8"
+          className="dark text-foreground border-line relative flex min-h-[260px] flex-col justify-end overflow-hidden rounded-[18px] border bg-[linear-gradient(135deg,#14532d_0%,#0a2e18_45%,#0a0a0a_100%)] p-6 md:min-h-[300px] md:p-8"
         >
           <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] bg-[length:32px_32px] [mask-image:linear-gradient(to_bottom,black,transparent_90%)]" />
           <div aria-hidden="true" className="absolute -top-24 -right-16 size-72 rounded-full bg-[radial-gradient(circle,rgba(74,222,128,0.25),transparent_70%)]" />

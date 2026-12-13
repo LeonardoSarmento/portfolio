@@ -16,6 +16,7 @@ import {
   useAttachmentChanges,
 } from "@/lib/attachments";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/react";
 
 const label = "text-faint mb-1.5 block text-[11px] tracking-[0.06em] uppercase";
 const small = "border-line-2 text-soft inline-flex h-8 items-center rounded-md border px-2.5 text-xs hover:text-foreground focus-visible:ring-2 focus-visible:ring-signal outline-none";
@@ -41,6 +42,7 @@ export function markdownFor(attachment: Pick<Attachment, "name" | "url" | "kind"
  * new (the editor does that), and returns null when the draft cannot be saved yet.
  */
 function useSender(ensureId: () => Promise<string | null>, onDone?: () => void) {
+  const t = useT();
   const { refresh } = useAttachmentChanges();
   const [progress, setProgress] = useState<Progress>(null);
   const [failure, setFailure] = useState<Failure>(null);
@@ -50,7 +52,7 @@ function useSender(ensureId: () => Promise<string | null>, onDone?: () => void) 
     const id = await ensureId();
     if (!id) {
       setFailure({
-        message: "Complete o assunto e o endereço para salvar o rascunho antes de anexar.",
+        message: t("postTools.files.needSubject"),
         retry: queue,
       });
       return;
@@ -58,7 +60,7 @@ function useSender(ensureId: () => Promise<string | null>, onDone?: () => void) 
     let ok = true;
     try {
       for (const [index, item] of queue.entries()) {
-        const problem = problemWith(item.file, item.kind);
+        const problem = problemWith(item.file, item.kind, t);
         if (problem) {
           setFailure({ message: problem, retry: null });
           ok = false;
@@ -71,9 +73,9 @@ function useSender(ensureId: () => Promise<string | null>, onDone?: () => void) 
             kind: item.kind,
             file: item.file,
             onProgress: (percent) => setProgress({ name: item.file.name, percent }),
-          });
+          }, t);
         } catch (error) {
-          const message = error instanceof AttachmentError ? error.message : "Não foi possível enviar agora. Tente de novo.";
+          const message = error instanceof AttachmentError ? error.message : t("postTools.files.uploadFailed");
           setFailure({ message, retry: queue.slice(index) });
           ok = false;
           break;
@@ -92,11 +94,12 @@ function useSender(ensureId: () => Promise<string | null>, onDone?: () => void) 
 }
 
 function Status({ progress, failure, onRetry, onDismiss }: { progress: Progress; failure: Failure; onRetry: () => void; onDismiss: () => void }) {
+  const t = useT();
   if (progress) {
     return (
       <div className="pt-2 text-xs">
-        <div className="text-soft mb-1 truncate" title={progress.name}>Enviando {progress.name} · {progress.percent}%</div>
-        <div role="progressbar" aria-label={`Enviando ${progress.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent} className="bg-field-2 h-1.5 overflow-hidden rounded-full">
+        <div className="text-soft mb-1 truncate" title={progress.name}>{t("postTools.files.uploadingPercent", progress.name, progress.percent)}</div>
+        <div role="progressbar" aria-label={t("postTools.files.uploading", progress.name)} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percent} className="bg-field-2 h-1.5 overflow-hidden rounded-full">
           <div className="bg-signal h-full transition-[width] duration-200" style={{ width: `${progress.percent}%` }} />
         </div>
       </div>
@@ -107,8 +110,8 @@ function Status({ progress, failure, onRetry, onDismiss }: { progress: Progress;
       <div role="alert" className="border-destructive text-destructive mt-2 flex flex-col gap-2 rounded-[10px] border px-3 py-2 text-xs leading-snug">
         <span>{failure.message}</span>
         <div className="flex gap-2">
-          {failure.retry ? <button type="button" onClick={onRetry} className={small}>Tentar de novo</button> : null}
-          <button type="button" onClick={onDismiss} className={small}>Fechar aviso</button>
+          {failure.retry ? <button type="button" onClick={onRetry} className={small}>{t("postTools.files.retry")}</button> : null}
+          <button type="button" onClick={onDismiss} className={small}>{t("postTools.files.dismiss")}</button>
         </div>
       </div>
     );
@@ -118,6 +121,7 @@ function Status({ progress, failure, onRetry, onDismiss }: { progress: Progress;
 
 /** The post's cover: a 16:6 thumbnail with Trocar and Remover, or the drop zone when there is none. */
 export function CoverField({ postId, ensureId }: { postId: string | null; ensureId: () => Promise<string | null> }) {
+  const t = useT();
   const { data, isPending, isError, refetch } = useAdminAttachments(postId);
   const cover = data?.find((attachment) => attachment.kind === "cover");
   const input = useRef<HTMLInputElement>(null);
@@ -141,21 +145,21 @@ export function CoverField({ postId, ensureId }: { postId: string | null; ensure
     try {
       await remove.mutateAsync(cover.id);
       setConfirming(false);
-      toast.success("Capa removida");
+      toast.success(t("postTools.files.coverRemoved"));
     } catch (error) {
-      setRemoveError(error instanceof Error ? error.message : "Não foi possível remover a capa.");
+      setRemoveError(error instanceof Error ? error.message : t("postTools.files.coverRemoveFailed"));
     }
   };
 
   return (
     <div>
-      <span className={label}>Capa</span>
+      <span className={label}>{t("postTools.files.cover")}</span>
       <input
         ref={input}
         id="capa-arquivo"
         type="file"
         accept={ACCEPT}
-        aria-label="Arquivo da capa"
+        aria-label={t("postTools.files.coverFile")}
         className="sr-only"
         tabIndex={-1}
         onChange={(event) => {
@@ -167,21 +171,21 @@ export function CoverField({ postId, ensureId }: { postId: string | null; ensure
         <Skeleton className="h-24 w-full rounded-[10px]" />
       ) : postId && isError ? (
         <div className="text-dim flex items-center gap-2 text-xs">
-          <span>Não foi possível carregar a capa.</span>
-          <button type="button" onClick={() => void refetch()} className={small}>Tentar de novo</button>
+          <span>{t("postTools.files.coverLoadFailed")}</span>
+          <button type="button" onClick={() => void refetch()} className={small}>{t("postTools.files.retry")}</button>
         </div>
       ) : cover ? (
         <figure className="m-0">
-          <img src={cover.url} alt="Capa deste post" className="border-line-3 aspect-[16/6] w-full rounded-[10px] border object-cover" />
+          <img src={cover.url} alt={t("postTools.files.coverAlt")} className="border-line-3 aspect-[16/6] w-full rounded-[10px] border object-cover" />
           <figcaption className="mt-2 flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => input.current?.click()} disabled={progress !== null} className={small}>Trocar capa</button>
+            <button type="button" onClick={() => input.current?.click()} disabled={progress !== null} className={small}>{t("postTools.files.changeCover")}</button>
             {confirming ? (
               <>
-                <button type="button" data-agent-confirm="Remove a capa do post" onClick={() => void removeCover()} disabled={remove.isPending} className={danger}>Confirmar remoção da capa</button>
-                <button type="button" onClick={() => setConfirming(false)} className={small}>Cancelar</button>
+                <button type="button" data-agent-confirm="Remove a capa do post" onClick={() => void removeCover()} disabled={remove.isPending} className={danger}>{t("postTools.files.confirmRemoveCover")}</button>
+                <button type="button" onClick={() => setConfirming(false)} className={small}>{t("postTools.files.cancel")}</button>
               </>
             ) : (
-              <button type="button" onClick={() => setConfirming(true)} className={small}>Remover capa</button>
+              <button type="button" onClick={() => setConfirming(true)} className={small}>{t("postTools.files.removeCover")}</button>
             )}
           </figcaption>
           {removeError ? <p role="alert" className="text-destructive pt-1 text-xs">{removeError}</p> : null}
@@ -189,7 +193,7 @@ export function CoverField({ postId, ensureId }: { postId: string | null; ensure
       ) : (
         <button
           type="button"
-          aria-label="Escolher capa"
+          aria-label={t("postTools.files.chooseCover")}
           disabled={progress !== null}
           onClick={() => input.current?.click()}
           onDragOver={(event) => event.preventDefault()}
@@ -200,7 +204,7 @@ export function CoverField({ postId, ensureId }: { postId: string | null; ensure
           className={cn(dropzone, "h-24")}
         >
           <PathIcon d="M12 16V4M7 9l5-5 5 5M4 20h16" size={20} />
-          Arraste ou clique · 16:6
+          {t("postTools.files.dropCover")}
         </button>
       )}
       <Status
@@ -224,6 +228,7 @@ export function AttachmentsField({
   /** Called after a batch that went through, so the editor can leave a "new" address once it is clean. */
   onIdle?: () => void;
 }) {
+  const t = useT();
   const { data, isPending, isError, refetch } = useAdminAttachments(postId);
   const files = (data ?? []).filter((attachment) => attachment.kind !== "cover");
   const input = useRef<HTMLInputElement>(null);
@@ -242,9 +247,9 @@ export function AttachmentsField({
   const copy = async (attachment: Attachment) => {
     try {
       await navigator.clipboard.writeText(markdownFor(attachment));
-      toast.success("Markdown copiado");
+      toast.success(t("postTools.files.copied"));
     } catch {
-      toast.error("Não foi possível copiar");
+      toast.error(t("postTools.files.copyFailed"));
     }
   };
 
@@ -253,22 +258,22 @@ export function AttachmentsField({
     try {
       await remove.mutateAsync(attachment.id);
       setConfirming(null);
-      toast.success("Anexo removido");
+      toast.success(t("postTools.files.removed"));
     } catch (error) {
-      setRemoveError(error instanceof Error ? error.message : "Não foi possível remover o anexo.");
+      setRemoveError(error instanceof Error ? error.message : t("postTools.files.removeFailed"));
     }
   };
 
   return (
     <div>
-      <span className={label}>Anexos</span>
+      <span className={label}>{t("postTools.files.attachments")}</span>
       <input
         ref={input}
         id="anexo-arquivo"
         type="file"
         accept={ACCEPT}
         multiple
-        aria-label="Arquivo ou imagem para anexar"
+        aria-label={t("postTools.files.attachFile")}
         className="sr-only"
         tabIndex={-1}
         onChange={(event) => {
@@ -287,7 +292,7 @@ export function AttachmentsField({
         }}
         className={cn(dropzone, "h-11")}
       >
-        + arquivo ou imagem
+        {t("postTools.files.addFile")}
       </button>
       <Status
         progress={progress}
@@ -301,11 +306,11 @@ export function AttachmentsField({
           <div className="flex flex-col gap-1.5"><Skeleton className="h-11 w-full rounded-[10px]" /><Skeleton className="h-11 w-full rounded-[10px]" /></div>
         ) : postId && isError ? (
           <div className="text-dim flex items-center gap-2 text-xs">
-            <span>Não foi possível carregar os anexos.</span>
-            <button type="button" onClick={() => void refetch()} className={small}>Tentar de novo</button>
+            <span>{t("postTools.files.loadFailed")}</span>
+            <button type="button" onClick={() => void refetch()} className={small}>{t("postTools.files.retry")}</button>
           </div>
         ) : files.length === 0 ? (
-          <p className="text-dim m-0 text-xs">{postId ? "Nenhum anexo ainda." : "Nenhum anexo. O rascunho é salvo no primeiro envio."}</p>
+          <p className="text-dim m-0 text-xs">{postId ? t("postTools.files.noneYet") : t("postTools.files.noneDraft")}</p>
         ) : (
           <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
             {files.map((attachment) => (
@@ -315,15 +320,15 @@ export function AttachmentsField({
                   <span className="text-dim flex-none text-[11px]">{formatSize(attachment.size)}</span>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  <button type="button" aria-label={`Copiar Markdown de ${attachment.name}`} onClick={() => void copy(attachment)} className={small}>Copiar Markdown</button>
-                  <a href={attachment.url} target="_blank" rel="noopener" className={cn(small, "no-underline")}>Abrir</a>
+                  <button type="button" aria-label={t("postTools.files.copyMarkdownOf", attachment.name)} onClick={() => void copy(attachment)} className={small}>{t("postTools.files.copyMarkdown")}</button>
+                  <a href={attachment.url} target="_blank" rel="noopener" className={cn(small, "no-underline")}>{t("postTools.files.open")}</a>
                   {confirming === attachment.id ? (
                     <>
-                      <button type="button" data-agent-confirm={`Remove o anexo "${attachment.name}" do post`} onClick={() => void removeFile(attachment)} disabled={remove.isPending} className={danger}>Confirmar remoção</button>
-                      <button type="button" onClick={() => setConfirming(null)} className={small}>Cancelar</button>
+                      <button type="button" data-agent-confirm={`Remove o anexo "${attachment.name}" do post`} onClick={() => void removeFile(attachment)} disabled={remove.isPending} className={danger}>{t("postTools.files.confirmRemove")}</button>
+                      <button type="button" onClick={() => setConfirming(null)} className={small}>{t("postTools.files.cancel")}</button>
                     </>
                   ) : (
-                    <button type="button" onClick={() => setConfirming(attachment.id)} className={small}>Remover</button>
+                    <button type="button" onClick={() => setConfirming(attachment.id)} className={small}>{t("postTools.files.remove")}</button>
                   )}
                 </div>
               </li>

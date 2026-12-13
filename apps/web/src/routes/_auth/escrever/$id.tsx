@@ -1,12 +1,14 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { NotFound } from "@/components/ui/not-found";
+import { useT } from "@/i18n/react";
+import { createTranslate } from "@/i18n/translate";
 import { PostEditor } from "@/components/posts/post-editor";
 import { isNotFound } from "@/lib/posts";
 import { useAdminPost } from "@/lib/posts-admin";
 
 export const Route = createFileRoute("/_auth/escrever/$id")({
-  head: () => ({ meta: [{ title: "Editar post" }] }),
+  head: ({ match }) => ({ meta: [{ title: createTranslate(match.context.i18n.locale)("editor.editTitle") }] }),
   loader: async ({ context, params }) => {
     try {
       await context.queryClient.ensureQueryData(
@@ -22,11 +24,16 @@ export const Route = createFileRoute("/_auth/escrever/$id")({
   },
   notFoundComponent: () => (
     <div className="p-6">
-      <NotFound title="Post não encontrado" hint="Esse post não existe ou foi excluído." />
+      <PostMissing />
     </div>
   ),
   component: EditPost,
 });
+
+function PostMissing() {
+  const t = useT();
+  return <NotFound title={t("editor.notFound")} hint={t("editor.notFoundHint")} />;
+}
 
 function EditPost() {
   const { id } = Route.useParams();

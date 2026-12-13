@@ -6,6 +6,8 @@ import type { AvatarDefinition, AvatarState } from "open-bot-avatar";
 import { useState } from "react";
 
 import { SettingsCard } from "@/components/settings/settings-card";
+import { useT } from "@/i18n/react";
+import type { TextKey } from "@/i18n/translate";
 import { BotAvatar } from "@/components/ui/bot-avatar";
 import { COMPANION } from "@/lib/avatar-definition";
 import { DEFAULT_COMPANION_COLOR, DEFAULT_COMPANION_OPTIONS, useCompanion, useSiteSettings } from "@/lib/settings";
@@ -13,11 +15,11 @@ import type { CompanionOptions } from "@/lib/settings";
 import { useSettingsChanges } from "@/lib/settings-admin";
 
 const PRESETS: Array<AvatarDefinition> = [COMPANION, ...examples];
-const STATES: Array<[AvatarState, string]> = [["idle", "Parado"], ["thinking", "Pensando"], ["working", "Trabalhando"], ["waiting", "Esperando"], ["done", "Pronto"], ["blocked", "Bloqueado"]];
+const STATES: Array<[AvatarState, TextKey]> = [["idle", "settings.companion.idle"], ["thinking", "settings.companion.thinking"], ["working", "settings.companion.working"], ["waiting", "settings.companion.waiting"], ["done", "settings.companion.done"], ["blocked", "settings.companion.blocked"]];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const sameShape = (a: AvatarDefinition, b: AvatarDefinition) => a.body.path === b.body.path && JSON.stringify(a.eyes) === JSON.stringify(b.eyes);
 
-const MATERIALS: Array<[CompanionOptions["material"], string, string]> = [["flat", "Chapado", "Cor sólida"], ["fluffy", "Pelúcia", "Pelo macio"], ["glass", "Vidro", "Reflexos e brilho"]];
+const MATERIALS: Array<[CompanionOptions["material"], TextKey, TextKey]> = [["flat", "settings.companion.flat", "settings.companion.flatHint"], ["fluffy", "settings.companion.fluffy", "settings.companion.fluffyHint"], ["glass", "settings.companion.glass", "settings.companion.glassHint"]];
 
 /** A titled group of controls inside the card. */
 function Block({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
@@ -38,6 +40,7 @@ function Block({ title, hint, children }: { title: string; hint?: string; childr
  * choose its colour and see it in every state before saving.
  */
 export function CompanionPicker() {
+  const t = useT();
   const saved = useCompanion();
   const settings = useSiteSettings();
   const { save } = useSettingsChanges();
@@ -70,7 +73,7 @@ export function CompanionPicker() {
     try {
       parsed = JSON.parse(json);
     } catch {
-      setProblem("Isso não é um JSON válido.");
+      setProblem(t("settings.companion.notJson"));
       return;
     }
     const result = validateAvatar(parsed);
@@ -84,13 +87,13 @@ export function CompanionPicker() {
 
   function persist(next: { definition: AvatarDefinition; color: string; options: CompanionOptions } | null) {
     save.mutate({ companion: next } as Parameters<typeof save.mutate>[0], {
-      onSuccess: () => toast.success(next ? "Companheiro salvo" : "Voltou o gato"),
+      onSuccess: () => toast.success(next ? t("settings.companion.saved") : t("settings.companion.backToCat")),
       onError: (error) => setProblem(error.message),
     });
   }
 
   return (
-    <SettingsCard className="@container" id="companheiro" icon="M4 9l3-5 3 3h4l3-3 3 5v7a4 4 0 01-4 4H8a4 4 0 01-4-4zM9 13v1M15 13v1" title="Companheiro" text="O personagem da barra do topo e dos estados do site: carregando, vazio, erro e entrada.">
+    <SettingsCard className="@container" id="companheiro" icon="M4 9l3-5 3 3h4l3-3 3 5v7a4 4 0 01-4 4H8a4 4 0 01-4-4zM9 13v1M15 13v1" title={t("settings.companion.title")} text={t("settings.companion.text")}>
       <div className="flex flex-col gap-6">
         {/* The stage: the character as the site will show it, in each state, before anything is saved. */}
         <div className="border-line relative isolate flex flex-wrap items-center gap-x-6 gap-y-4 overflow-hidden rounded-xl border p-5">
@@ -102,18 +105,18 @@ export function CompanionPicker() {
           <div className="flex min-w-[200px] flex-1 flex-col gap-2.5">
             <div>
               <div className="font-display text-lg leading-tight font-extrabold">{definition.name}</div>
-              <p className="text-dim m-0 mt-0.5 text-xs">{options.follow ? "Mexa o cursor por aqui: os olhos acompanham." : "Os olhos ficam parados (ligue \"Olhos seguem o cursor\")."}</p>
+              <p className="text-dim m-0 mt-0.5 text-xs">{options.follow ? t("settings.companion.followOn") : t("settings.companion.followOff")}</p>
             </div>
-            <div role="group" aria-label="Ver em cada estado" className="flex flex-wrap gap-1.5">
+            <div role="group" aria-label={t("settings.companion.seeInState")} className="flex flex-wrap gap-1.5">
               {STATES.map(([id, label]) => (
-                <button key={id} type="button" aria-pressed={state === id} onClick={() => setState(id)} className={`h-7 rounded-full border px-3 text-xs transition-colors ${state === id ? "border-signal text-signal-soft bg-signal/10" : "border-line-3 text-soft hover:text-foreground"}`}>{label}</button>
+                <button key={id} type="button" aria-pressed={state === id} onClick={() => setState(id)} className={`h-7 rounded-full border px-3 text-xs transition-colors ${state === id ? "border-signal text-signal-soft bg-signal/10" : "border-line-3 text-soft hover:text-foreground"}`}>{t(label)}</button>
               ))}
             </div>
           </div>
         </div>
 
-        <Block title="Desenho">
-          <div role="radiogroup" aria-label="Desenho" className="grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2">
+        <Block title={t("settings.companion.drawing")}>
+          <div role="radiogroup" aria-label={t("settings.companion.drawing")} className="grid grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2">
             {PRESETS.map((preset) => {
               const on = sameShape(preset, definition);
               return (
@@ -133,43 +136,43 @@ export function CompanionPicker() {
           </div>
         </Block>
 
-        <Block title="Aparência">
+        <Block title={t("settings.companion.look")}>
           <div className="grid gap-x-6 gap-y-4 @xl:grid-cols-2">
             <form.AppField name="color">
-              {(f) => <f.ColorField label="Cor do corpo" fallback={DEFAULT_COMPANION_COLOR} />}
+              {(f) => <f.ColorField label={t("settings.companion.bodyColor")} fallback={DEFAULT_COMPANION_COLOR} />}
             </form.AppField>
             <form.AppField name="eyeColor">
-              {(f) => <f.ColorField label="Cor dos olhos" description="Vazio usa o escuro padrão." fallback="#151515" />}
+              {(f) => <f.ColorField label={t("settings.companion.eyeColor")} description={t("settings.companion.eyeColorHint")} fallback="#151515" />}
             </form.AppField>
             <form.AppField name="material">
               {(f) => (
-                <div role="radiogroup" aria-label="Acabamento" className="flex flex-col gap-1.5">
-                  <span className="text-[13px] font-medium">Acabamento</span>
+                <div role="radiogroup" aria-label={t("settings.companion.finish")} className="flex flex-col gap-1.5">
+                  <span className="text-[13px] font-medium">{t("settings.companion.finish")}</span>
                   <div className="border-line-2 bg-field grid grid-cols-3 gap-0.5 rounded-lg border p-0.5">
                     {MATERIALS.map(([id, label, hint]) => {
                       const on = f.state.value === id;
                       return (
                         <button key={id} type="button" role="radio" aria-checked={on} onClick={() => f.handleChange(id)} className={`flex flex-col items-center rounded-md px-2 py-1.5 transition-colors ${on ? "bg-line text-foreground shadow-sm" : "text-dim hover:text-foreground"}`}>
-                          <span className="text-[13px] font-semibold">{label}</span>
-                          <span className="text-faint text-[11px]">{hint}</span>
+                          <span className="text-[13px] font-semibold">{t(label)}</span>
+                          <span className="text-faint text-[11px]">{t(hint)}</span>
                         </button>
                       );
                     })}
                   </div>
-                  <span className="text-faint text-xs">Pelúcia e vidro usam WebGL; sem ele o corpo sai chapado.</span>
+                  <span className="text-faint text-xs">{t("settings.companion.finishHint")}</span>
                 </div>
               )}
             </form.AppField>
             <form.AppField name="depth">
-              {(f) => <f.SliderField label="Volume" description="0 deixa o corpo chapado; 14 dá o máximo de relevo." min={0} max={14} />}
+              {(f) => <f.SliderField label={t("settings.companion.volume")} description={t("settings.companion.volumeHint")} min={0} max={14} />}
             </form.AppField>
           </div>
         </Block>
 
-        <Block title="Comportamento">
+        <Block title={t("settings.companion.behaviour")}>
           <div className="border-line rounded-xl border px-4 py-3.5">
             <form.AppField name="follow">
-              {(f) => <f.SwitchField label="Olhos seguem o cursor" description="Os companheiros animados do site olham para onde o cursor (ou o dedo) está." />}
+              {(f) => <f.SwitchField label={t("settings.companion.follow")} description={t("settings.companion.followHint")} />}
             </form.AppField>
           </div>
         </Block>
@@ -177,15 +180,15 @@ export function CompanionPicker() {
         <div>
           <button type="button" onClick={() => setShowJson(!showJson)} aria-expanded={showJson} className="text-dim hover:text-foreground inline-flex items-center gap-1.5 text-[13px]">
             <span aria-hidden="true" className={`inline-block transition-transform ${showJson ? "rotate-90" : ""}`}>›</span>
-            {showJson ? "Esconder o desenho próprio" : "Avançado: usar um desenho próprio (JSON)"}
+            {showJson ? t("settings.companion.hideJson") : t("settings.companion.showJson")}
           </button>
           {showJson ? (
             <div className="mt-3 flex flex-col gap-2">
               <form.AppField name="json">
-                {(f) => <f.CodeField label="Definição do avatar em JSON" hideLabel hideError language="json" title="Desenho próprio (JSON)" rows={7} placeholder='{ "version": 1, "id": "gato", "name": "Gato", "body": { "path": "M50 23C…Z" }, "eyes": { "x": 50, "y": 43, "spacing": 17, "scale": 1.1 } }' />}
+                {(f) => <f.CodeField label={t("settings.companion.jsonLabel")} hideLabel hideError language="json" title={t("settings.companion.jsonTitle")} rows={7} placeholder='{ "version": 1, "id": "gato", "name": "Gato", "body": { "path": "M50 23C…Z" }, "eyes": { "x": 50, "y": 43, "spacing": 17, "scale": 1.1 } }' />}
               </form.AppField>
               <div>
-                <button type="button" onClick={useJson} disabled={json.trim() === ""} className="border-line-3 inline-flex h-9 items-center rounded-lg border px-3.5 text-[13px] disabled:opacity-50">Ver este desenho</button>
+                <button type="button" onClick={useJson} disabled={json.trim() === ""} className="border-line-3 inline-flex h-9 items-center rounded-lg border px-3.5 text-[13px] disabled:opacity-50">{t("settings.companion.useJson")}</button>
               </div>
             </div>
           ) : null}
@@ -194,14 +197,14 @@ export function CompanionPicker() {
         {problem ? <p role="alert" className="text-destructive m-0 text-[13px]">{problem}</p> : null}
         <div className="border-line flex flex-wrap items-center gap-2.5 border-t pt-4">
           <button type="button" onClick={() => persist({ definition, color, options })} disabled={!dirty || !colorOk || !eyeOk || save.isPending} className="bg-cta inline-flex h-10 items-center rounded-lg px-4 text-sm font-semibold text-white disabled:opacity-50">
-            {save.isPending ? "Salvando…" : "Salvar companheiro"}
+            {save.isPending ? t("settings.saving") : t("settings.companion.save")}
           </button>
           {!isDefault ? (
             <button type="button" onClick={() => { setDefinition(COMPANION); form.reset({ color: DEFAULT_COMPANION_COLOR, json: "", follow: DEFAULT_COMPANION_OPTIONS.follow, eyeColor: "", depth: DEFAULT_COMPANION_OPTIONS.depth, material: DEFAULT_COMPANION_OPTIONS.material }); persist(null); }} disabled={save.isPending} className="border-line-3 inline-flex h-10 items-center rounded-lg border px-4 text-sm">
-              Voltar ao gato
+              {t("settings.companion.reset")}
             </button>
           ) : null}
-          {dirty ? <span className="text-dim text-xs" aria-live="polite">Há mudanças não salvas.</span> : null}
+          {dirty ? <span className="text-dim text-xs" aria-live="polite">{t("settings.unsaved")}</span> : null}
         </div>
       </div>
     </SettingsCard>

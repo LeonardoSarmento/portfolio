@@ -35,7 +35,7 @@ function CodeBlock({ children, ...props }: ComponentProps<"pre">) {
   return (
     <div className="border-line mb-[1.4em] overflow-hidden rounded-xl border font-ui" data-testid="code-block">
       <div className="bg-field-2 border-line text-dim flex items-center gap-2 border-b px-3.5 py-2 text-xs">
-        <span className="min-w-0 flex-1 truncate">{file ?? lang ?? "código"}</span>
+        <span className="min-w-0 flex-1 truncate">{file ?? lang ?? t("common.code")}</span>
         {file && lang ? <span>{lang}</span> : null}
         <button
           type="button"

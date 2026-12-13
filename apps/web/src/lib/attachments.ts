@@ -4,6 +4,11 @@ import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
 import { ENV } from "@/env.public";
 import { useTRPC } from "@/utils/trpc";
+import { useT } from "@/i18n/react";
+import { createTranslate } from "@/i18n/translate";
+import type { Translate } from "@/i18n/translate";
+
+const PT = createTranslate("pt-BR");
 
 /**
  * Attachments of a post (files, images and the cover). The server keeps the rules; these mirror
@@ -49,35 +54,34 @@ export const isInlineText = (attachment: Attachment) =>
   attachment.size <= INLINE_TEXT_MAX;
 
 /** "512 B", "84 KB", "1,5 MB": the size a person reads, in Brazilian Portuguese. */
-export function formatSize(bytes: number) {
+export function formatSize(bytes: number, locale: string = "pt-BR") {
   if (bytes < 1024) {
     return `${bytes} B`;
   }
   if (bytes < 1024 * 1024) {
     return `${Math.round(bytes / 1024)} KB`;
   }
-  return `${(bytes / (1024 * 1024)).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`;
+  return `${(bytes / (1024 * 1024)).toLocaleString(locale, { maximumFractionDigits: 1 })} MB`;
 }
 
 /**
  * The first problem with a file the author picked, in Portuguese, or null when it may be sent.
  * `kind` decides the rules: a cover and an image must be an image; a file may be any allowed type.
  */
-export function problemWith(file: File, kind: AttachmentKind): string | null {
+export function problemWith(file: File, kind: AttachmentKind, t: Translate = PT): string | null {
   const ext = extensionOf(file.name);
   if (!(ALLOWED_EXTENSIONS as ReadonlyArray<string>).includes(ext)) {
-    return `"${file.name}" não é um tipo permitido. Envie PDF, ZIP, TXT, MD, JSON, PNG, JPG, WebP ou GIF (SVG não é aceito).`;
+    return t("postTools.problems.notAllowed", file.name);
   }
   if (kind !== "file" && !isImageName(file.name)) {
-    return "Capas e imagens precisam ser PNG, JPEG, WebP ou GIF.";
+    return t("postTools.problems.imagesOnly");
   }
   if (file.size === 0) {
-    return `"${file.name}" está vazio.`;
+    return t("postTools.problems.empty", file.name);
   }
   const limit = kind === "file" ? ATTACHMENT_MAX.file : ATTACHMENT_MAX.image;
   if (file.size > limit) {
-    const what = kind === "file" ? "arquivos" : "imagens e capas";
-    return `"${file.name}" passa do limite de ${formatSize(limit)} para ${what}.`;
+    return kind === "file" ? t("postTools.problems.tooBigFiles", file.name, formatSize(limit)) : t("postTools.problems.tooBigImages", file.name, formatSize(limit));
   }
   return null;
 }
@@ -85,18 +89,18 @@ export function problemWith(file: File, kind: AttachmentKind): string | null {
 export const serverUrl = () => ENV.VITE_SERVER_URL.replace(/\/$/, "");
 
 /** The server's error text, `{ error: { message } }`, or a generic one when the body is not that. */
-export function messageOf(status: number, body: unknown) {
+export function messageOf(status: number, body: unknown, t: Translate = PT) {
   const message = (body as { error?: { message?: unknown } } | null)?.error?.message;
   if (typeof message === "string" && message) {
     return message;
   }
   if (status === 401) {
-    return "Sua sessão expirou. Entre de novo.";
+    return t("postTools.problems.session");
   }
   if (status === 403) {
-    return "Somente o autor pode mexer nos anexos.";
+    return t("postTools.problems.authorOnly");
   }
-  return `Não foi possível concluir agora (erro ${status}). Tente de novo.`;
+  return t("postTools.problems.generic", status);
 }
 
 /**
@@ -108,7 +112,7 @@ export function uploadAttachment(input: {
   kind: AttachmentKind;
   file: File;
   onProgress: (percent: number) => void;
-}) {
+}, t: Translate = PT) {
   return new Promise<Attachment>((resolve, reject) => {
     const form = new FormData();
     form.append("file", input.file, input.file.name);
@@ -122,7 +126,7 @@ export function uploadAttachment(input: {
         input.onProgress(Math.round((event.loaded / event.total) * 100));
       }
     };
-    request.onerror = () => reject(new AttachmentError("Não foi possível enviar. Verifique a conexão e tente de novo."));
+    request.onerror = () => reject(new AttachmentError(t("postTools.problems.uploadOffline")));
     request.onload = () => {
       let body: unknown = null;
       try {
@@ -133,7 +137,7 @@ export function uploadAttachment(input: {
       if (request.status === 201) {
         resolve(body as Attachment);
       } else {
-        reject(new AttachmentError(messageOf(request.status, body)));
+        reject(new AttachmentError(messageOf(request.status, body, t)));
       }
     };
     request.send(form);
@@ -141,15 +145,15 @@ export function uploadAttachment(input: {
 }
 
 /** Removes one attachment (object and row). 204 on success. */
-export async function deleteAttachment(id: string) {
+export async function deleteAttachment(id: string, t: Translate = PT) {
   let response: Response;
   try {
     response = await fetch(`${serverUrl()}/attachments/${id}`, { method: "DELETE", credentials: "include" });
   } catch {
-    throw new AttachmentError("Não foi possível remover. Verifique a conexão e tente de novo.");
+    throw new AttachmentError(t("postTools.problems.removeOffline"));
   }
   if (!response.ok) {
-    throw new AttachmentError(messageOf(response.status, await response.json().catch(() => null)));
+    throw new AttachmentError(messageOf(response.status, await response.json().catch(() => null), t));
   }
 }
 
@@ -174,12 +178,13 @@ export function useAdminAttachments(id: string | null) {
 /** Removing or sending changes the post's attachments and cover: every post query is refreshed. */
 export function useAttachmentChanges() {
   const trpc = useTRPC();
+  const t = useT();
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries(trpc.post.pathFilter());
   return {
     refresh,
     remove: useMutation({
-      mutationFn: (id: string) => deleteAttachment(id),
+      mutationFn: (id: string) => deleteAttachment(id, t),
       onSuccess: refresh,
     }),
   };

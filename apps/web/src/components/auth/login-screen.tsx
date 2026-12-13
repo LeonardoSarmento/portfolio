@@ -142,7 +142,7 @@ export function LoginScreen({ bootstrap }: { bootstrap: boolean }) {
         </div>
       </header>
 
-      <main className="relative isolate flex items-center justify-center overflow-hidden rounded-t-[22px] border-t border-[#2e2e2e] bg-[#141414] px-5 pt-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-[0_-20px_60px_rgba(0,0,0,0.6)] md:flex-1 md:rounded-none md:border-t-0 md:bg-background md:p-14 md:shadow-none">
+      <main className="relative isolate flex items-center justify-center overflow-hidden rounded-t-[22px] border-t border-line-2 bg-background px-5 pt-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-[0_-20px_60px_rgba(0,0,0,0.6)] md:flex-1 md:rounded-none md:border-t-0 md:bg-background md:p-14 md:shadow-none">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_100%_0%,rgba(74,222,128,0.09),transparent_70%)]" />
         <section aria-label={t("login.access")} className="flex w-full max-w-[380px] flex-col gap-6 max-md:gap-4 md:max-w-[440px] md:rounded-2xl md:border md:border-line md:bg-card/60 md:p-8 md:shadow-[0_30px_80px_rgba(0,0,0,0.45)] md:backdrop-blur-sm">
           {bootstrap ? (
@@ -162,7 +162,7 @@ export function LoginScreen({ bootstrap }: { bootstrap: boolean }) {
           </div>
 
           {failed && problem && signingIn ? (
-            <div role="alert" className="flex items-start gap-2.5 rounded-[10px] border border-[#7f1d1d] bg-[#220d0d] px-3.5 py-3 text-[13px] leading-normal text-[#fecaca]">
+            <div role="alert" className="dark flex items-start gap-2.5 rounded-[10px] border border-[#7f1d1d] bg-[#220d0d] px-3.5 py-3 text-[13px] leading-normal text-[#fecaca]">
               <PathIcon d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 8v5M12 16.5v.5" size={16} strokeWidth={2} className="mt-0.5 flex-none text-[#f87171]" />{problem}
             </div>
           ) : null}

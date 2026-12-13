@@ -35,15 +35,15 @@ export function ProjectsView({ children }: { children: ReactNode }) {
         <header className="border-line flex items-center gap-2 border-b px-4 py-3.5">
           <span className="md:hidden"><MenuButton /></span>
           <h2 className="font-display m-0 flex-1 text-lg font-extrabold">{t("nav.projects")}</h2>
-          <span className="text-dim text-xs" aria-live="polite">{filtered ? `${shown.length} de ${projects.length}` : `${projects.length}`} conversas</span>
+          <span className="text-dim text-xs" aria-live="polite">{t("projects.countOf", shown.length, projects.length, Boolean(filtered))}</span>
         </header>
         <div className="px-4 pt-2.5">
           <ListSearch term={term} onTermChange={setTerm} placeholder={t("projects.searchPlaceholder")} />
         </div>
         <div className={filterRow}>
-          <button type="button" onClick={() => setTag(undefined)} aria-pressed={!tag} className={filterChip(!tag)}>todos</button>
-          {tags.map((t) => (
-            <button key={t} type="button" onClick={() => setTag(tag === t ? undefined : t)} aria-pressed={tag === t} className={filterChip(tag === t)}>{t}</button>
+          <button type="button" onClick={() => setTag(undefined)} aria-pressed={!tag} className={filterChip(!tag)}>{t("projects.allTags")}</button>
+          {tags.map((name) => (
+            <button key={name} type="button" onClick={() => setTag(tag === name ? undefined : name)} aria-pressed={tag === name} className={filterChip(tag === name)}>{name}</button>
           ))}
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto">
@@ -80,7 +80,7 @@ export function ProjectsView({ children }: { children: ReactNode }) {
       <main className={`relative isolate min-w-0 flex-1 flex-col overflow-y-auto md:flex ${reading ? "flex" : "hidden"}`}>
         <AmbientBackground />
         {reading ? (
-          <Link to="/projetos" className="text-dim border-line block border-b px-4 py-3 text-sm md:hidden">← Projetos</Link>
+          <Link to="/projetos" className="text-dim border-line block border-b px-4 py-3 text-sm md:hidden">{t("projects.backToProjects")}</Link>
         ) : (
           <ProjectsLanding />
         )}

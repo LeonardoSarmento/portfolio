@@ -72,4 +72,8 @@ export const reader = {
     openImage: "Abrir imagem",
     download: "Baixar arquivo",
   },
+  shareShort: "Compartilhar",
+  copyLink: "Copiar link",
+  morePostsWith: (label: string) => `Mais posts com “${label}”`,
+  attachmentOf: (n: number, total: number) => `Anexo ${n} de ${total}`,
 };

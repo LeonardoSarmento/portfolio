@@ -22,4 +22,5 @@ export const onboarding = {
   from: "De Leonardo Sarmento · Portfólio",
   open: "Abrir a mensagem",
   resume: "Currículo",
+  newMessage: "1 nova mensagem",
 };

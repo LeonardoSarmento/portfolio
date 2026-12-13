@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 
+import { createTranslate } from "@/i18n/translate";
+import type { Translate } from "@/i18n/translate";
 import { useTRPC } from "@/utils/trpc";
 
 export const ADMIN_LIST_LIMIT = 50;
@@ -42,14 +44,19 @@ export function usePostMutations() {
   };
 }
 
+const PT = createTranslate("pt-BR");
+
 /** Maps a failed save to a message for the author; the server's own text is only used when it is ours. */
-export function saveErrorMessage(error: unknown) {
+export function saveErrorMessage(error: unknown, t: Translate = PT) {
   if (error instanceof TRPCClientError) {
     const code = error.data?.code;
-    if (code === "CONFLICT") {return "Esse endereço já está em uso por outro post.";}
-    if (code === "FORBIDDEN") {return "Somente o autor do site pode escrever posts.";}
-    if (code === "UNAUTHORIZED") {return "Sua sessão expirou. Entre de novo.";}
-    if (code === "NOT_FOUND") {return "Esse post não existe mais.";}
+    if (code === "CONFLICT") {return t("editor.slugTaken");}
+    if (code === "FORBIDDEN") {return t("editor.forbidden");}
+    if (code === "UNAUTHORIZED") {return t("editor.sessionExpired");}
+    if (code === "NOT_FOUND") {return t("editor.postGone");}
   }
-  return "Não foi possível salvar agora. Tente de novo em instantes.";
+  return t("editor.saveFailed");
 }
+
+/** Whether the save failed because the address is taken (the one failure that belongs to a field). */
+export const isSlugTaken = (error: unknown) => error instanceof TRPCClientError && error.data?.code === "CONFLICT";

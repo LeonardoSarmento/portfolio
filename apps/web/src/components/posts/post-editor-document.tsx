@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { MarkdownBody } from "@/components/ui/markdown";
 import type { Mode } from "@/lib/post-draft";
+import { useT } from "@/i18n/react";
 
 // The editor brings Tiptap and ProseMirror: load it only on these screens, not on the public site.
 const RichTextEditor = lazy(() =>
@@ -29,19 +30,20 @@ export function PostEditorDocument({
   bodyError?: string;
   onBodyChange: (next: string) => void;
 }) {
+  const t = useT();
   return (
-    <section aria-label="Documento" className="flex min-w-0 flex-none flex-col lg:flex-1 lg:overflow-y-auto">
+    <section aria-label={t("editor.documentAria")} className="flex min-w-0 flex-none flex-col lg:flex-1 lg:overflow-y-auto">
       {/* The subject is part of the post in every mode; in the visual mode the editor places it under its toolbar. */}
       {mode === "visual" ? null : subjectField}
       <SectionBoundary label="o editor">
-      <Suspense fallback={<>{mode === "visual" ? subjectField : null}<p className="text-dim px-5 py-6 text-sm">Carregando o editor…</p></>}>
+      <Suspense fallback={<>{mode === "visual" ? subjectField : null}<p className="text-dim px-5 py-6 text-sm">{t("editor.loadingEditor")}</p></>}>
         <RichTextEditor
           design
           mode={mode}
           onModeChange={onModeChange}
           hideModeSwitch
           id="body"
-          label="Texto do post"
+          label={t("editor.postText")}
           value={body}
           invalid={Boolean(bodyError)}
           describedBy={bodyError ? "body-error" : undefined}
@@ -49,8 +51,8 @@ export function PostEditorDocument({
           beforeContent={mode === "visual" ? subjectField : undefined}
           renderPreview={(markdown) => (
             <>
-              <h1 className="font-display m-0 mb-3 text-[28px] font-extrabold">{subject || "Sem título"}</h1>
-              <div className="text-dim mb-5 text-xs">Leonardo Sarmento · para: você</div>
+              <h1 className="font-display m-0 mb-3 text-[28px] font-extrabold">{subject || t("editor.untitled")}</h1>
+              <div className="text-dim mb-5 text-xs">Leonardo Sarmento · {t("reader.to")}</div>
               <MarkdownBody variant="inbox">{markdown}</MarkdownBody>
             </>
           )}

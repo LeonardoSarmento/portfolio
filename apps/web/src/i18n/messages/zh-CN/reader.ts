@@ -74,4 +74,8 @@ export const reader: Messages["reader"] = {
     openImage: "打开图片",
     download: "下载文件",
   },
+  shareShort: "分享",
+  copyLink: "复制链接",
+  morePostsWith: (label) => `更多带有“${label}”的文章`,
+  attachmentOf: (n, total) => `附件 ${n}/${total}`,
 };

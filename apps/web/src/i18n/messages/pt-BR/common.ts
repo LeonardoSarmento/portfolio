@@ -8,4 +8,5 @@ export const common = {
   copyLinkFailed: "Não foi possível copiar o link",
   copyLink: "Copiar link",
   share: "Compartilhar",
+  code: "código",
 };

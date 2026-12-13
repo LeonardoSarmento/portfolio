@@ -20,7 +20,7 @@ export const states: Messages["states"] = {
   thisPart: "this part",
   copyCode: "Copy code",
   copied: "Copied",
-  copyFailedShort: "Could not",
+  copyFailedShort: "Copy failed",
   copy: "Copy",
   companion: "Portfolio companion",
   breadcrumb: "You are here",

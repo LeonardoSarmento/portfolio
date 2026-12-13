@@ -24,4 +24,6 @@ export const resumePage: Messages["resumePage"] = {
   failedLabel: "Failed",
   failedFirst: "The ones that failed come first.",
   languageNote: "The résumé itself is generated in Portuguese.",
+  downloadPdf: "Download PDF",
+  atsHint: "Single column, standard headings, one date format, real text (not an image) and a standard font.",
 };
