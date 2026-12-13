@@ -2,7 +2,6 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { useT } from "@/i18n/react";
 import { BotAvatar } from "@/components/ui/bot-avatar";
 import { NavTip } from "@/components/layout/nav-tip";
@@ -216,8 +215,6 @@ export function AppSidebar() {
       )}
 
       <div className="flex-1" />
-
-      {collapsed ? null : <LanguageSwitcher className="justify-center px-3 pb-2" />}
 
       <div className="border-line bg-side sticky bottom-0 z-10 flex items-center justify-center gap-2.5 border-t px-3 py-2.5">
         {session ? (

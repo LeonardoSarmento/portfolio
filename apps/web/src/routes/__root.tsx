@@ -12,6 +12,9 @@ import { RootErrorComponent } from "@/components/structure/root-error";
 import { CompanionBar } from "@/components/layout/companion-bar";
 import { settingsOptions } from "@/lib/settings";
 import { SIDEBAR_HEAD_SCRIPT } from "@/lib/sidebar";
+import { languageLinks } from "@/i18n/seo";
+import { SITE_URL } from "@/lib/site";
+import { THEME_HEAD_SCRIPT } from "@/lib/theme";
 import { SPLASH_HEAD_SCRIPT, WelcomeSplash } from "@/components/onboarding/welcome-splash";
 import { ContactQueueFlusher } from "@/components/contact/contact-queue-flusher";
 import { ContactSheetHost } from "@/components/contact/contact-sheet";
@@ -41,7 +44,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     }
     return context.queryClient.ensureQueryData(settingsOptions(context.trpc)).catch(() => null);
   },
-  head: ({ match }) => ({
+  head: ({ match, matches }) => ({
     meta: [
       {
         charSet: "utf8",
@@ -61,9 +64,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
+      // The same page in each language, and which address is this one: the deepest match knows the page.
+      ...languageLinks(SITE_URL, (matches.at(-1) ?? match).pathname, match.context.i18n.locale),
     ],
     // Runs before the first paint: flags a first visit so the welcome envelope is up with no flash.
-    scripts: [{ children: SPLASH_HEAD_SCRIPT }, { children: SIDEBAR_HEAD_SCRIPT }],
+    scripts: [{ children: THEME_HEAD_SCRIPT }, { children: SPLASH_HEAD_SCRIPT }, { children: SIDEBAR_HEAD_SCRIPT }],
   }),
 
   // The document (html, head, scripts) is the shell: it also wraps the error and not-found pages of the root, so a failure

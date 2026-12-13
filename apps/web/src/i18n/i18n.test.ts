@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { LOCALES } from "./config";
 import { MESSAGES } from "./messages";
+import { languageLinks } from "./seo";
 import { createTranslate } from "./translate";
 import { joinLocale, localeRewrite, splitLocale } from "./url";
 
@@ -43,6 +44,24 @@ describe("localeRewrite", () => {
     expect(rewrite.output({ url: new URL("https://site.test/projetos") }).pathname).toBe("/en/projetos");
     rewrite.input({ url: new URL("https://site.test/posts") });
     expect(rewrite.output({ url: new URL("https://site.test/projetos") }).pathname).toBe("/projetos");
+  });
+});
+
+describe("languageLinks", () => {
+  it("points the canonical at the current language and lists every language plus x-default", () => {
+    const links = languageLinks("https://leosarmento.com", "/posts/x", "en-US");
+    expect(links[0]).toEqual({ rel: "canonical", href: "https://leosarmento.com/en/posts/x" });
+    expect(links.filter((l) => l.rel === "alternate").map((l) => [l.hrefLang, l.href])).toEqual([
+      ["pt-BR", "https://leosarmento.com/posts/x"],
+      ["en-US", "https://leosarmento.com/en/posts/x"],
+      ["zh-CN", "https://leosarmento.com/zh/posts/x"],
+      ["x-default", "https://leosarmento.com/posts/x"],
+    ]);
+  });
+
+  it("writes the front page as the bare site or the language root", () => {
+    expect(languageLinks("https://leosarmento.com", "/", "zh-CN")[0]!.href).toBe("https://leosarmento.com/zh");
+    expect(languageLinks("https://leosarmento.com", "/", "pt-BR")[0]!.href).toBe("https://leosarmento.com/");
   });
 });
 

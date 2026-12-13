@@ -59,18 +59,52 @@ try {
   check("a sidebar fala chinês", (await folders()).includes("文章|项目|关于|联系|归档"));
   await shot("3-zhongwen");
 
-  console.log("Seletor de idioma");
+  console.log("Seletor de idioma e de tema (barra do topo)");
   await go("/en/projetos", () => document.documentElement.lang === "en-US");
   await sleep(800);
-  const switcher = `document.querySelector("aside[aria-label] nav[aria-label='Change language']")`;
-  check("o seletor marca o idioma atual", await evaluate(`${switcher}.querySelector('[aria-current=true]')?.getAttribute('lang') === 'en-US'`));
-  check("os links do seletor mantêm a mesma página", (await evaluate(`[...${switcher}.querySelectorAll('a')].map((a) => a.getAttribute('href')).join('|')`)) === "/projetos|/en/projetos|/zh/projetos");
-  await evaluate(`${switcher}.querySelector("a[lang='zh-CN']").click()`);
-  await sleep(1800);
+  const bar = `document.querySelector("header[aria-label=Companion]")`;
+  const menuItems = () => evaluate(`[...document.querySelectorAll('[role=menuitem]')].map((x) => x.innerText.trim()).join('|')`);
+  const trigger = (re) => `[...${bar}.querySelectorAll('button')].find((x) => /${re}/.test(x.getAttribute('aria-label') ?? ''))`;
+  check("a barra do topo tem o seletor de idioma e o de tema", await evaluate(`!!${trigger("^Language")} && !!${trigger("^Theme")}`));
+  check("a barra mostra o idioma atual no botão", await evaluate(`${trigger("^Language")}.innerText.includes('EN')`));
+  await evaluate(`${trigger("^Language")}.click()`);
+  await sleep(500);
+  check("o menu de idioma lista cada idioma na sua língua", (await menuItems()) === "Português|English|中文");
+  await shot("6-menu-idioma");
+  await evaluate(`[...document.querySelectorAll('[role=menuitem]')].find((x) => x.innerText.includes('中文')).click()`);
+  await sleep(2000);
   check("escolher 中文 abre a mesma página em chinês", (await evaluate(`location.pathname`)) === "/zh/projetos" && (await lang()) === "zh-CN");
-  await evaluate(`document.querySelector("aside[aria-label] nav[aria-label] a[lang='pt-BR']").click()`);
-  await sleep(1800);
+  await evaluate(`document.querySelector("header[aria-label=小助手] button[aria-label^=语言]").click()`);
+  await sleep(500);
+  await evaluate(`[...document.querySelectorAll('[role=menuitem]')].find((x) => x.innerText.includes('Português')).click()`);
+  await sleep(2000);
   check("escolher Português volta ao endereço sem prefixo", (await evaluate(`location.pathname`)) === "/projetos" && (await lang()) === "pt-BR");
+
+  console.log("Tema");
+  const dark = () => evaluate(`document.documentElement.classList.contains('dark')`);
+  check("o padrão é o tema escuro", await dark());
+  await evaluate(`document.querySelector("header[aria-label=Companheiro] button[aria-label^=Tema]").click()`);
+  await sleep(500);
+  check("o menu de tema oferece Claro, Escuro e Sistema", (await menuItems()) === "Claro|Escuro|Sistema");
+  await evaluate(`[...document.querySelectorAll('[role=menuitem]')].find((x) => x.innerText.includes('Claro')).click()`);
+  await sleep(600);
+  check("escolher Claro troca a paleta", !(await dark()) && (await evaluate(`document.documentElement.style.colorScheme`)) === "light");
+  check("a barra lateral fica clara", await evaluate(`(() => { const [r, g, b] = getComputedStyle(document.querySelector(\"aside\")).backgroundColor.match(/[0-9.]+/g).map(Number); return r > 200 && g > 200 && b > 200; })()`));
+  await shot("7-tema-claro");
+  await go("/projetos", hasText("Projetos"));
+  await sleep(700);
+  check("a escolha vale depois de recarregar (sem piscar escuro)", !(await dark()));
+  await evaluate(`document.querySelector("header[aria-label=Companheiro] button[aria-label^=Tema]").click()`);
+  await sleep(500);
+  await evaluate(`[...document.querySelectorAll('[role=menuitem]')].find((x) => x.innerText.includes('Escuro')).click()`);
+  await sleep(500);
+  check("voltar ao Escuro", await dark());
+
+  console.log("SEO: canonical e hreflang");
+  await go("/en/projetos", () => document.documentElement.lang === "en-US");
+  const links = await evaluate(`[...document.querySelectorAll('link[rel=canonical],link[rel=alternate][hreflang]')].map((l) => l.getAttribute('rel') + ' ' + (l.getAttribute('hreflang') ?? '-') + ' ' + l.getAttribute('href')).join('\\n')`);
+  check("o canonical aponta para o endereço do idioma, no domínio do site", links.includes("canonical - https://leosarmento.com/en/projetos"));
+  check("há um alternate por idioma e o x-default", ["pt-BR https://leosarmento.com/projetos", "en-US https://leosarmento.com/en/projetos", "zh-CN https://leosarmento.com/zh/projetos", "x-default https://leosarmento.com/projetos"].every((x) => links.includes(`alternate ${x}`)));
 
   console.log("Erro 404 e o menu do celular");
   await go("/en/nao-existe", () => document.body.innerText.includes("Page not found"));
@@ -81,7 +115,7 @@ try {
   await sleep(700);
   await evaluate(`document.querySelector('button[aria-label="打开菜单"]').click()`);
   await sleep(900);
-  check("a gaveta do celular fala chinês e tem o seletor", await evaluate(`(() => { const d = document.querySelector('dialog[aria-label="菜单"]'); return !!d && d.innerText.includes('文章') && !!d.querySelector("a[lang='en-US']"); })()`));
+  check("a gaveta do celular fala chinês e tem o seletor", await evaluate(`(() => { const d = document.querySelector('dialog[aria-label="菜单"]'); return !!d && d.innerText.includes('文章') && !!d.querySelector("a[lang='en-US']") && !!d.querySelector('[aria-pressed]'); })()`));
   await shot("5-gaveta-zhongwen");
 
   check("sem erros de hidratação em nenhum idioma", !b.consoleMessages.some((m) => /hydrat|did not match/i.test(m)));

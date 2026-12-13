@@ -176,9 +176,12 @@ dialog.side-sheet[open]::backdrop {
   }
 }
 
-/* The site is dark only: native controls and scrollbars follow. Chip rows scroll without a bar. */
+/* The theme (lib/theme.ts) puts `dark` on <html>, or not: native controls and scrollbars follow it. Chip rows scroll without a bar. */
 html.dark {
   color-scheme: dark;
+}
+html:not(.dark) {
+  color-scheme: light;
 }
 .no-scrollbar {
   scrollbar-width: none;
@@ -194,7 +197,7 @@ html.dark {
   }
 }
 .sk {
-  background: #202020;
+  background: var(--selected);
   border-radius: 6px;
   animation: pulse-bar 1.6s ease-in-out infinite;
 }

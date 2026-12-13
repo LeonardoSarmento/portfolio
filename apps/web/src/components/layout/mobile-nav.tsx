@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
-import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { PreferencesInline } from "@/components/layout/site-preferences";
 import { useT } from "@/i18n/react";
 import type { TextKey } from "@/i18n/translate";
 import { BotAvatar } from "@/components/ui/bot-avatar";
@@ -165,7 +165,7 @@ export function MobileDrawer() {
             <Link to="/configuracoes" className={row} onClick={closeDrawer}>{t("nav.settings")}</Link>
           </nav>
         ) : null}
-        <LanguageSwitcher touch className="px-3 py-2" />
+        <PreferencesInline />
         </div>
         <div className="flex items-center gap-2.5 border-t px-4 pt-3 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
           <p className="text-muted-foreground flex-1 text-xs leading-snug">
