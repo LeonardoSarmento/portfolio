@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Github } from "@portfolio/api/services/github";
 
+import { useI18n } from "@/i18n/react";
 import { ABOUT } from "@/lib/about";
+import { aboutFor } from "@/lib/about-text";
 import { dayOf } from "@/lib/dates";
 import { useTRPC } from "@/utils/trpc";
 
@@ -21,10 +23,14 @@ const brDay = (day: string) => day.split("-").reverse().join("/");
  * `ABOUT`), while the totals, the languages and each card's stars and language come from the synced snapshot. Before
  * the first sync (or if it cannot be read) the copy kept in the code is shown, and says so.
  */
-export function mergeGithub(base: Static, live: Github | null): GithubView {
+/** How the note under the block is worded: the original (pt-BR) unless the caller passes the page's language. */
+export type GithubNotes = { updated: (day: string) => string; snapshot: (day: string) => string };
+const PT_NOTES: GithubNotes = { updated: (day) => `Atualizado do GitHub em ${day}.`, snapshot: (day) => `Retrato do perfil público do GitHub em ${day}.` };
+
+export function mergeGithub(base: Static, live: Github | null, notes: GithubNotes = PT_NOTES): GithubView {
   const { snapshot, ...rest } = base;
   if (!live) {
-    return { ...rest, live: false, note: `Retrato do perfil público do GitHub em ${brDay(snapshot)}.` };
+    return { ...rest, live: false, note: notes.snapshot(brDay(snapshot)) };
   }
   return {
     ...rest,
@@ -36,7 +42,7 @@ export function mergeGithub(base: Static, live: Github | null): GithubView {
       return facts ? { ...repo, stars: facts.stars, language: facts.language ?? repo.language } : repo;
     }),
     live: true,
-    note: `Atualizado do GitHub em ${brDay(dayOf(live.syncedAt))}.`,
+    note: notes.updated(brDay(dayOf(live.syncedAt))),
   };
 }
 
@@ -44,5 +50,6 @@ export function mergeGithub(base: Static, live: Github | null): GithubView {
 export function useGithub(): GithubView {
   const trpc = useTRPC();
   const live = useQuery({ ...trpc.about.github.queryOptions(), retry: false, meta: { silent: true } });
-  return mergeGithub(ABOUT.github, live.data ?? null);
+  const { t, locale } = useI18n();
+  return mergeGithub(aboutFor(locale).github, live.data ?? null, { updated: (day) => t("about.githubUpdated", day), snapshot: (day) => t("about.githubSnapshot", day) });
 }

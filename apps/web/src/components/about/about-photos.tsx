@@ -1,4 +1,5 @@
 import { toast } from "@portfolio/ui/components/toast";
+import { useT } from "@/i18n/react";
 import { useRef, useState } from "react";
 
 import {
@@ -18,6 +19,7 @@ const danger = "border-destructive text-destructive inline-flex h-8 items-center
 
 /** One row of the author's editor: the photo, its description, the order and the removal. */
 function EditRow({ photo, index, count }: { photo: AboutPhoto; index: number; count: number }) {
+  const t = useT();
   const { setAlt, move, remove } = useAboutPhotoChanges();
   const [alt, setAltText] = useState(photo.alt);
   const [confirming, setConfirming] = useState(false);
@@ -30,9 +32,9 @@ function EditRow({ photo, index, count }: { photo: AboutPhoto; index: number; co
     setProblem(null);
     try {
       await setAlt.mutateAsync({ id: photo.id, alt });
-      toast.success("Descrição salva");
+      toast.success(t("about.altSaved"));
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : "Não foi possível salvar a descrição.");
+      setProblem(error instanceof Error ? error.message : t("about.altFailed"));
     }
   };
   const run = async (action: () => Promise<unknown>, fallback: string) => {
@@ -55,22 +57,22 @@ function EditRow({ photo, index, count }: { photo: AboutPhoto; index: number; co
           id={`foto-alt-${photo.id}`}
           value={alt}
           maxLength={ABOUT_ALT_MAX}
-          placeholder="O que aparece na foto (para quem usa leitor de tela)"
+          placeholder={t("about.altPlaceholder")}
           onChange={(event) => setAltText(event.target.value)}
           onBlur={() => void saveAlt()}
           className="bg-field-2 border-line-2 text-foreground h-9 w-full rounded-lg border px-2.5 text-[13px] outline-none focus-visible:border-signal"
         />
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-dim mr-auto truncate text-xs" title={photo.name}>{photo.name} · {formatSize(photo.size)}</span>
-          <button type="button" aria-label={`Mover a foto ${index + 1} para antes`} disabled={index === 0 || move.isPending} onClick={() => void run(() => move.mutateAsync({ id: photo.id, direction: "earlier" }), "Não foi possível mover.")} className={small}>←</button>
-          <button type="button" aria-label={`Mover a foto ${index + 1} para depois`} disabled={index === count - 1 || move.isPending} onClick={() => void run(() => move.mutateAsync({ id: photo.id, direction: "later" }), "Não foi possível mover.")} className={small}>→</button>
+          <button type="button" aria-label={t("about.moveBefore", index + 1)} disabled={index === 0 || move.isPending} onClick={() => void run(() => move.mutateAsync({ id: photo.id, direction: "earlier" }), t("about.moveFailed"))} className={small}>←</button>
+          <button type="button" aria-label={t("about.moveAfter", index + 1)} disabled={index === count - 1 || move.isPending} onClick={() => void run(() => move.mutateAsync({ id: photo.id, direction: "later" }), t("about.moveFailed"))} className={small}>→</button>
           {confirming ? (
             <>
-              <button type="button" data-agent-confirm={`Remove a foto ${photo.name} da página Sobre`} disabled={remove.isPending} onClick={() => void run(async () => { await remove.mutateAsync({ id: photo.id }); toast.success("Foto removida"); }, "Não foi possível remover.")} className={danger}>Confirmar remoção</button>
-              <button type="button" onClick={() => setConfirming(false)} className={small}>Cancelar</button>
+              <button type="button" data-agent-confirm={`Remove a foto ${photo.name} da página Sobre`} disabled={remove.isPending} onClick={() => void run(async () => { await remove.mutateAsync({ id: photo.id }); toast.success(t("about.photoRemoved")); }, t("about.removeFailed"))} className={danger}>{t("about.confirmRemoval")}</button>
+              <button type="button" onClick={() => setConfirming(false)} className={small}>{t("common.cancel")}</button>
             </>
           ) : (
-            <button type="button" onClick={() => setConfirming(true)} className={small}>Remover</button>
+            <button type="button" onClick={() => setConfirming(true)} className={small}>{t("about.remove")}</button>
           )}
         </div>
         {problem ? <p role="alert" className="text-destructive m-0 text-xs">{problem}</p> : null}
@@ -81,6 +83,7 @@ function EditRow({ photo, index, count }: { photo: AboutPhoto; index: number; co
 
 /** The author's editor: add photos, describe, reorder, remove. Only rendered for a signed-in author. */
 function Editor({ photos }: { photos: Array<AboutPhoto> }) {
+  const t = useT();
   const input = useRef<HTMLInputElement>(null);
   const { upload } = useAboutPhotoChanges();
   const [problem, setProblem] = useState<string | null>(null);
@@ -99,7 +102,7 @@ function Editor({ photos }: { photos: Array<AboutPhoto> }) {
       try {
         await upload.mutateAsync(file);
       } catch (error) {
-        setProblem(error instanceof AttachmentError ? error.message : "Não foi possível enviar agora. Tente de novo.");
+        setProblem(error instanceof AttachmentError ? error.message : t("about.uploadFailed"));
         break;
       } finally {
         setSending(null);
@@ -115,7 +118,7 @@ function Editor({ photos }: { photos: Array<AboutPhoto> }) {
         type="file"
         accept={PHOTO_ACCEPT}
         multiple
-        aria-label="Arquivos das fotos"
+        aria-label={t("about.photoFiles")}
         className="sr-only"
         tabIndex={-1}
         onChange={(event) => {
@@ -126,13 +129,13 @@ function Editor({ photos }: { photos: Array<AboutPhoto> }) {
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="text-dim text-xs tabular-nums">{photos.length} / {ABOUT_PHOTOS_MAX} fotos</span>
         <button type="button" disabled={full || sending !== null} onClick={() => input.current?.click()} className={`${small} ml-auto`}>
-          {sending ? `Enviando ${sending}…` : "Adicionar fotos"}
+          {sending ? t("about.sendingPhotos", String(sending)) : t("about.addPhotos")}
         </button>
       </div>
       {full ? <p className="text-dim m-0 mb-3 text-xs">A página aceita até {ABOUT_PHOTOS_MAX} fotos. Remova uma para enviar outra.</p> : null}
       {problem ? <p role="alert" className="text-destructive m-0 mb-3 text-xs">{problem}</p> : null}
       {photos.length === 0 ? (
-        <p className="text-dim m-0 text-xs">Nenhuma foto ainda. PNG, JPG, WebP ou GIF, até 5 MB cada.</p>
+        <p className="text-dim m-0 text-xs">{t("about.noPhotosYet")}</p>
       ) : (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
           {photos.map((photo, index) => <EditRow key={photo.id} photo={photo} index={index} count={photos.length} />)}
@@ -147,6 +150,7 @@ function Editor({ photos }: { photos: Array<AboutPhoto> }) {
  * gallery; the signed-in author also gets "Editar fotos", and sees the section even while it is empty.
  */
 export function AboutPhotos({ className }: { className: string }) {
+  const t = useT();
   const { author } = useAuthorAccess();
   const { data } = useAboutPhotos();
   const [editing, setEditing] = useState(false);
@@ -155,12 +159,12 @@ export function AboutPhotos({ className }: { className: string }) {
     return null;
   }
   return (
-    <section aria-label="Fora do código">
+    <section aria-label={t("about.outside")}>
       <div className="mb-4 flex items-baseline gap-3">
-        <h2 className={`${className} mb-0 flex-1`}>Fora do código</h2>
+        <h2 className={`${className} mb-0 flex-1`}>{t("about.outside")}</h2>
         {author ? (
           <button type="button" aria-expanded={editing} onClick={() => setEditing(!editing)} className={small}>
-            {editing ? "Concluir" : "Editar fotos"}
+            {editing ? t("about.finishEditing") : t("about.editPhotos")}
           </button>
         ) : null}
       </div>
@@ -174,7 +178,7 @@ export function AboutPhotos({ className }: { className: string }) {
           ))}
         </ul>
       ) : (
-        <p className="text-dim m-0 text-[13px]">Ainda sem fotos. Use “Editar fotos” para adicionar.</p>
+        <p className="text-dim m-0 text-[13px]">{t("about.noPhotos")}</p>
       )}
     </section>
   );

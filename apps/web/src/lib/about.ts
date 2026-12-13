@@ -9,6 +9,10 @@
  * The résumé (/curriculo) is built from this file and from the projects, so adding a timeline item
  * or a project is all it takes to grow it: nothing is written twice.
  */
+import { DEFAULT_LOCALE } from "@/i18n/config";
+import type { Locale } from "@/i18n/config";
+
+
 export type TimelineItem = {
   /** Work goes under "Experiência profissional" in the résumé, education under "Formação". */
   kind: "work" | "education";
@@ -23,17 +27,22 @@ export type TimelineItem = {
   notes: Array<string>;
 };
 
-const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+const MONTHS: Record<Locale, ReadonlyArray<string>> = {
+  "pt-BR": ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"],
+  "en-US": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  "zh-CN": ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
+};
 
-/** "2024-02" → "Fev 2024". */
-export function formatMonth(month: string) {
+/** "2024-02" → "Fev 2024" (pt-BR), "Feb 2024", "2024年2月". */
+export function formatMonth(month: string, locale: Locale = DEFAULT_LOCALE) {
   const [year, m] = month.split("-");
-  return `${MONTHS[Number(m) - 1] ?? m} ${year}`;
+  const name = MONTHS[locale][Number(m) - 1] ?? m;
+  return locale === "zh-CN" ? `${year}年${name}` : `${name} ${year}`;
 }
 
 /** "Fev 2024 – hoje" (or "Fev 2023 – Fev 2024"). */
-export function formatPeriod(item: Pick<TimelineItem, "start" | "end">, present = "hoje") {
-  return `${formatMonth(item.start)} – ${item.end ? formatMonth(item.end) : present}`;
+export function formatPeriod(item: Pick<TimelineItem, "start" | "end">, present = "hoje", locale: Locale = DEFAULT_LOCALE) {
+  return `${formatMonth(item.start, locale)} – ${item.end ? formatMonth(item.end, locale) : present}`;
 }
 
 /** A research and development project, from the Lattes résumé. */

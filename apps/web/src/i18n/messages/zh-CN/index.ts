@@ -21,8 +21,10 @@ import { login } from "./login";
 import { contact } from "./contact";
 import { onboarding } from "./onboarding";
 import { projects } from "./projects";
+import { about } from "./about";
 
 export const zhCN: Messages = {
+  about,
   projects,
   onboarding,
   contact,

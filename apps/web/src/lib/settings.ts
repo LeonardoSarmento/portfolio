@@ -4,7 +4,11 @@ import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { AvatarDefinition } from "open-bot-avatar";
 
 import defaultPortrait from "@/assets/leonardo-avatar.jpg";
+import { DEFAULT_LOCALE } from "@/i18n/config";
+import type { Locale } from "@/i18n/config";
+import { useI18n } from "@/i18n/react";
 import { ABOUT } from "@/lib/about";
+import { aboutFor } from "@/lib/about-text";
 import { COMPANION } from "@/lib/avatar-definition";
 import type { Festive } from "@/lib/festivities";
 import { useTRPC } from "@/utils/trpc";
@@ -33,19 +37,24 @@ export type Profile = {
   links: { github: string | null; linkedin: string | null; instagram: string | null; email: string | null };
 };
 
-/** What the site says when the author has changed nothing: lib/about.ts. */
-export const PROFILE_DEFAULTS: Profile = {
-  name: ABOUT.name,
-  headline: ABOUT.headline,
-  tagline: ABOUT.tagline,
-  role: ABOUT.role,
-  intro: ABOUT.intro,
-  focus: ABOUT.focus,
-  work: ABOUT.work,
-  availableFor: ABOUT.availableFor,
-  city: ABOUT.city,
-  links: { ...ABOUT.links },
-};
+/** What the site says when the author has changed nothing, in a language: lib/about.ts (and its translations). */
+export function profileDefaultsFor(locale: Locale): Profile {
+  const about = aboutFor(locale);
+  return {
+    name: about.name,
+    headline: about.headline,
+    tagline: about.tagline,
+    role: about.role,
+    intro: about.intro,
+    focus: about.focus,
+    work: about.work,
+    availableFor: about.availableFor,
+    city: about.city,
+    links: { ...about.links },
+  };
+}
+
+export const PROFILE_DEFAULTS: Profile = profileDefaultsFor(DEFAULT_LOCALE);
 
 type Overrides = Partial<Omit<Profile, "links">> & { links?: Partial<Profile["links"]> };
 const filled = (value: unknown): value is string => typeof value === "string" && value.trim() !== "";
@@ -70,7 +79,12 @@ export function mergeProfile(overrides: Overrides | null | undefined, defaults: 
 }
 
 export function useProfile(): Profile {
-  return mergeProfile(useSiteSettings()?.profile as Overrides | undefined);
+  const { locale } = useI18n();
+  const overrides = useSiteSettings()?.profile as Overrides | undefined;
+  // The author writes the profile in one language (the original): the texts apply to that language only, and the
+  // other languages show the translation. The name and the links are the same in every language.
+  const scoped: Overrides | undefined = locale === DEFAULT_LOCALE ? overrides : { name: overrides?.name, links: overrides?.links };
+  return mergeProfile(scoped, profileDefaultsFor(locale));
 }
 
 /** The face used for the author: the photo sent in the settings, or the one bundled with the site. */
@@ -106,9 +120,9 @@ export function useCompanion(): { definition: AvatarDefinition; color: string; o
 }
 
 /** The About facts of lib/about.ts with the author's own profile over them: what the résumé is built from. */
-export function aboutWithProfile(profile: Profile): typeof ABOUT {
+export function aboutWithProfile(profile: Profile, about: typeof ABOUT = ABOUT): typeof ABOUT {
   return {
-    ...ABOUT,
+    ...about,
     name: profile.name,
     headline: profile.headline,
     tagline: profile.tagline,
@@ -118,6 +132,6 @@ export function aboutWithProfile(profile: Profile): typeof ABOUT {
     work: profile.work,
     availableFor: profile.availableFor,
     city: profile.city,
-    links: { ...ABOUT.links, ...profile.links },
+    links: { ...about.links, ...profile.links },
   };
 }

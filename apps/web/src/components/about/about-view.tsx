@@ -22,6 +22,7 @@ import { AmbientBackground } from "@/components/layout/ambient";
 import { PageHeader } from "@/components/layout/page-header";
 import { useProfile } from "@/lib/settings";
 import { ABOUT } from "@/lib/about";
+import { useT } from "@/i18n/react";
 import { openContact } from "@/lib/contact-sheet";
 import { useActiveHeading } from "@/lib/active-heading";
 import { siteNow } from "@/lib/dates";
@@ -50,6 +51,7 @@ function yearsSince(month: string) {
 
 /** Design 14: the About page as a signed welcome e-mail, in the same three columns as the inbox. */
 export function AboutView() {
+  const t = useT();
   const profile = useProfile();
   const projects = useQuery(projectsQueryOptions);
   const recent = useRecentPosts().data ?? [];
@@ -62,13 +64,13 @@ export function AboutView() {
     { label: "Instagram", value: "@leonardo.a.sarmento", href: profile.links.instagram, icon: <InstagramLogoIcon size={20} aria-hidden="true" /> },
   ];
   // Only the sections that are on the page are in the contents list.
-  const sections = SECTIONS.filter(([id]) => (id === "posts" ? recent.length > 0 : id === "destaques" ? featured.length > 0 : true));
+  const sections = SECTIONS.filter(([id]) => (id === "posts" ? recent.length > 0 : id === "destaques" ? featured.length > 0 : true)).map(([id, label]): [string, string] => [id, t(label)]);
   const active = useActiveHeading(sections.map(([id]) => id));
   const stats: Array<[string, string]> = [
-    ["Experiência", `${years}+ anos`],
-    ["Projetos", String(projects.data?.length ?? 0)],
+    [t("about.experience"), t("about.years", years)],
+    [t("about.projects"), String(projects.data?.length ?? 0)],
     // The list is one page long: at the page's limit the real total is unknown, and with no list there is no number.
-    ...(recent.length > 0 ? ([["Posts", recent.length >= POSTS_PAGE.max ? `${POSTS_PAGE.max}+` : String(recent.length)]] as Array<[string, string]>) : []),
+    ...(recent.length > 0 ? ([[t("about.posts"), recent.length >= POSTS_PAGE.max ? `${POSTS_PAGE.max}+` : String(recent.length)]] as Array<[string, string]>) : []),
   ];
   return (
     <div className="font-ui flex h-full min-h-0 text-sm">
@@ -77,11 +79,11 @@ export function AboutView() {
       <main className="relative isolate flex min-w-0 flex-1 flex-col overflow-y-auto">
         <AmbientBackground />
         <PageHeader
-          trail={[{ label: "Sobre" }, { label: profile.headline }]}
-          meta={profile.availableFor ? <span className="text-signal-softer inline-flex items-center gap-2"><span aria-hidden="true" className="bg-signal size-1.5 rounded-full" />Disponível para {profile.availableFor}</span> : null}
+          trail={[{ label: t("nav.about") }, { label: profile.headline }]}
+          meta={profile.availableFor ? <span className="text-signal-softer inline-flex items-center gap-2"><span aria-hidden="true" className="bg-signal size-1.5 rounded-full" />{t("contact.availableFor", profile.availableFor)}</span> : null}
         >
-          <Link to="/curriculo" className="border-line-3 text-foreground inline-flex h-8 items-center rounded-lg border px-3 text-[13px] active:scale-[0.97] hover:[@media(hover:hover)]:bg-row-hover max-sm:hidden">Currículo</Link>
-          <button type="button" onClick={() => openContact()} data-press className="bg-cta inline-flex h-8 items-center rounded-lg px-3 text-[13px] font-semibold text-white active:scale-[0.97]">Escrever mensagem</button>
+          <Link to="/curriculo" className="border-line-3 text-foreground inline-flex h-8 items-center rounded-lg border px-3 text-[13px] active:scale-[0.97] hover:[@media(hover:hover)]:bg-row-hover max-sm:hidden">{t("about.resume")}</Link>
+          <button type="button" onClick={() => openContact()} data-press className="bg-cta inline-flex h-8 items-center rounded-lg px-3 text-[13px] font-semibold text-white active:scale-[0.97]">{t("contact.writeMessage")}</button>
         </PageHeader>
         <style href="about-entrance" precedence="default">{entrance}</style>
         <div className="mx-auto flex w-full max-w-[1240px] items-start gap-10 px-5 py-8 md:px-10">

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import { useT } from "@/i18n/react";
 import { ghostButton } from "@/components/about/about-styles";
 import { Known } from "@/components/about/known";
 import { AuthorAvatar } from "@/components/ui/author-avatar";
@@ -9,6 +10,7 @@ import { openContact } from "@/lib/contact-sheet";
 export type AboutContact = { label: string; value: string; href: string | null; icon: React.ReactNode };
 
 export function AboutHero({ contacts, stats }: { contacts: Array<AboutContact>; stats: Array<[string, string]> }) {
+  const t = useT();
   const profile = useProfile();
   return (
     <>
@@ -26,22 +28,22 @@ export function AboutHero({ contacts, stats }: { contacts: Array<AboutContact>; 
             </span>
             <div className="min-w-0 pb-1">
               <h1 className="font-display m-0 mb-2.5 text-[40px] leading-[1.05] font-extrabold tracking-tight text-balance md:text-[52px]">{profile.name}</h1>
-              <p className="text-soft m-0 mb-3 text-base md:text-lg"><Known value={profile.tagline} placeholder="Uma linha: o que você faz" /></p>
+              <p className="text-soft m-0 mb-3 text-base md:text-lg"><Known value={profile.tagline} placeholder={t("about.phTagline")} /></p>
               <div data-testid="availability" className="text-signal-softer inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
                 <span className="inline-flex items-center gap-2">
                   <span aria-hidden="true" className="bg-signal size-2 rounded-full" />
-                  Disponível para <Known value={profile.availableFor} placeholder="TIPO DE TRABALHO" />
+                  {t("contact.availableFor", "")}<Known value={profile.availableFor} placeholder={t("about.phAvailable")} />
                 </span>
                 <span aria-hidden="true" className="text-faint max-sm:hidden">·</span>
-                <span className="text-dim"><Known value={profile.city} placeholder="CIDADE" /></span>
+                <span className="text-dim"><Known value={profile.city} placeholder={t("about.phCity")} /></span>
               </div>
             </div>
           </div>
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-2.5">
-          <button type="button" onClick={() => openContact()} data-press className="bg-cta inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold text-white active:scale-[0.97]">Escrever mensagem</button>
-          <Link to="/curriculo" data-press className={ghostButton}>Ver currículo</Link>
-          <Link to="/projetos" data-press className={ghostButton}>Ver projetos</Link>
+          <button type="button" onClick={() => openContact()} data-press className="bg-cta inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold text-white active:scale-[0.97]">{t("contact.writeMessage")}</button>
+          <Link to="/curriculo" data-press className={ghostButton}>{t("about.viewResume")}</Link>
+          <Link to="/projetos" data-press className={ghostButton}>{t("about.viewProjects")}</Link>
           <span className="flex-1" />
           <div className="flex gap-2">
             {contacts.map((c) => c.href ? (
@@ -50,14 +52,14 @@ export function AboutHero({ contacts, stats }: { contacts: Array<AboutContact>; 
           </div>
         </div>
         <p className="font-serif mt-7 mb-0 text-[20px] leading-[1.55]">
-          <Known value={profile.intro} placeholder="Apresentação em 2–3 frases: quem você é, o que constrói, o que busca." />
+          <Known value={profile.intro} placeholder={t("about.phIntro")} />
         </p>
       </div>
 
       <dl className="border-line bg-card m-0 grid grid-cols-2 overflow-hidden rounded-[14px] border @xl:grid-cols-4 @xl:divide-x @xl:divide-[var(--line)]">
         <div className="border-line col-span-2 border-b px-4 py-3 @xl:col-span-1 @xl:border-b-0">
-          <dt className="text-faint text-[11px] tracking-[0.06em] uppercase">Foco</dt>
-          <dd className="m-0 mt-1 font-semibold"><Known value={profile.focus} placeholder="foco atual" /></dd>
+          <dt className="text-faint text-[11px] tracking-[0.06em] uppercase">{t("about.focus")}</dt>
+          <dd className="m-0 mt-1 font-semibold"><Known value={profile.focus} placeholder={t("about.phFocus")} /></dd>
         </div>
         {stats.map(([label, value]) => (
           <div key={label} className="px-4 py-3">
