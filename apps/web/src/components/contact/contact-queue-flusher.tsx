@@ -1,4 +1,5 @@
 import { toast } from "@portfolio/ui/components/toast";
+import { useT } from "@/i18n/react";
 import { useMutation } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 import { useEffect, useRef } from "react";
@@ -13,6 +14,7 @@ import { useTRPC } from "@/utils/trpc";
  * One try per change of connection or of the queue, so a failing send does not loop.
  */
 export function ContactQueueFlusher() {
+  const t = useT();
   const trpc = useTRPC();
   const { mutateAsync } = useMutation(trpc.contact.send.mutationOptions());
   const sendRef = useRef(mutateAsync);
@@ -30,14 +32,14 @@ export function ContactQueueFlusher() {
       .current(message)
       .then(() => {
         clearQueue();
-        toast.success("Mensagem enviada");
+        toast.success(t("contact.sentToast"));
       })
       .catch((error: unknown) => {
         // The server answered and refused (limit, invalid): it will not succeed later, so it leaves the
         // queue and the person is told. A network failure stays queued for the next change of connection.
         if (error instanceof TRPCClientError && error.data) {
           clearQueue();
-          toast.error("Não foi possível enviar a mensagem da fila. Tente de novo em instantes.");
+          toast.error(t("contact.queueFailed"));
         }
       })
       .finally(() => {

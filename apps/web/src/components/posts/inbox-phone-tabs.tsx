@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { PathIcon, ICON } from "@/components/ui/path-icon";
 import type { InboxFiltro, InboxTab } from "@/lib/use-inbox-filters";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/react";
 
 /** Phone: the tabs Todos, Não lidas and Favoritos (board 07), and the active label filter with a way to clear it. */
 export function InboxPhoneTabs({
@@ -18,9 +19,10 @@ export function InboxPhoneTabs({
   labelList: Array<string>;
   filtro: InboxFiltro;
 }) {
+  const t = useT();
   return (
     <div role="tablist" className="border-line flex gap-5 border-b px-4 md:hidden">
-      {([["all", "Todos"], ["unread", "Não lidas"], ["starred", "Favoritos"]] as const).map(([id, text]) => (
+      {([["all", t("inbox.tabAll")], ["unread", t("inbox.tabUnread")], ["starred", t("inbox.tabStarred")]] as const).map(([id, text]) => (
         <button
           key={id}
           type="button"
@@ -37,7 +39,7 @@ export function InboxPhoneTabs({
         <Link
           to="/posts"
           search={{ ...filtro, labels: undefined }}
-          aria-label={`Tirar os temas ${labelList.join(", ")} do filtro`}
+          aria-label={t("inbox.removeTopics", labelList.join(", "))}
           className="text-signal-soft ml-auto flex min-h-11 min-w-0 items-center gap-1 text-xs"
         >
           <span className="truncate">{labelList.join(", ")}</span> <PathIcon d={ICON.close} size={12} strokeWidth={2} />

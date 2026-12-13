@@ -1,5 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
+import { useT } from "@/i18n/react";
 import type { ReactNode } from "react";
 
 import { AmbientBackground } from "@/components/layout/ambient";
@@ -61,6 +62,7 @@ export function Inbox({
   panelOpen?: boolean;
   children: ReactNode;
 }) {
+  const t = useT();
   const { data: posts } = usePosts();
   const read = useReadSlugs();
   const later = useReadLater();
@@ -92,7 +94,7 @@ export function Inbox({
   return (
     <div className="font-ui flex h-full min-h-0 text-sm">
       <section
-        aria-label="Lista de posts"
+        aria-label={t("inbox.list")}
         className={cn("border-line relative min-w-0 flex-none flex-col border-r md:flex md:w-[340px]", reading ? "hidden" : "flex w-full")}
       >
         <InboxDesktopHeader unreadOnly={view.unreadOnly} onToggleUnread={() => view.setUnreadOnly((v) => !v)} />

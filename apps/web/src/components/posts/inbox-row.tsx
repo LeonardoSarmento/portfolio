@@ -6,6 +6,7 @@ import type { Vista } from "@/lib/library";
 import { shortDay } from "@/lib/dates";
 import type { ListSearch, Post } from "@/lib/posts";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/react";
 
 const chip = "border-line-3 text-soft rounded-full border px-2 py-px text-[11px] whitespace-nowrap";
 
@@ -33,6 +34,7 @@ export function InboxRow({
   /** The dot colour of a label, the same one the sidebar gives it. */
   colorOf?: (label: string) => string;
 }) {
+  const t = useT();
   return (
     <Link
       to="/posts/$slug"
@@ -48,7 +50,7 @@ export function InboxRow({
     >
       <div className="flex min-w-0 flex-1 flex-col gap-1">
       <div className="flex items-center gap-2">
-        {unread ? <span role="img" aria-label="Não lido" className="bg-signal size-2 shrink-0 rounded-full" /> : null}
+        {unread ? <span role="img" aria-label={t("inbox.unreadDot")} className="bg-signal size-2 shrink-0 rounded-full" /> : null}
         <b className="min-w-0 flex-1 truncate font-semibold">{post.from}</b>
         <span className="text-dim shrink-0 text-xs whitespace-nowrap tabular-nums">{shortDay(post.date)}</span>
       </div>
@@ -57,8 +59,8 @@ export function InboxRow({
       {offline ? (
         <div className="text-dim mt-0.5 flex items-center gap-1.5 text-xs md:hidden">
           <span className={cn("size-1.5 rounded-full", saved ? "bg-signal" : "bg-faint")} />
-          {saved ? "salvo" : "não baixado"}
-          {saved ? null : <span className="text-faint">· Precisa de conexão</span>}
+          {saved ? t("inbox.saved") : t("inbox.notDownloaded")}
+          {saved ? null : <span className="text-faint">· {t("inbox.needsConnection")}</span>}
         </div>
       ) : null}
       {post.labels.length > 0 || post.attachments > 0 ? (
@@ -79,7 +81,7 @@ export function InboxRow({
             <span
               data-testid="row-attachments"
               role="img"
-              aria-label={post.attachments === 1 ? "1 anexo" : `${post.attachments} anexos`}
+              aria-label={t("inbox.attachments", post.attachments)}
               className="text-dim ml-auto inline-flex items-center gap-1 text-xs tabular-nums"
             >
               <PathIcon d="M21 12.5l-8.5 8.5a5 5 0 01-7-7l9-9a3.5 3.5 0 015 5l-9 9a2 2 0 01-3-3l8-8" size={13} strokeWidth={2} />

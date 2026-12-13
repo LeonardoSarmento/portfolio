@@ -1,5 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
 
+import { useT } from "@/i18n/react";
 import { StatusPage } from "@/components/structure/status-page";
 import { btnGhost, btnPrimary } from "@/components/ui/button-styles";
 import { authClient } from "@/lib/auth-client";
@@ -11,14 +12,15 @@ import { authClient } from "@/lib/auth-client";
  */
 export function ForbiddenPage({ unauthorized = false }: { unauthorized?: boolean }) {
   const router = useRouter();
+  const t = useT();
   if (unauthorized) {
     return (
       <StatusPage
         tone="warning"
         code="401"
-        title="Sua sessão terminou"
-        text="Entre de novo para continuar de onde parou."
-        actions={<Link to="/login" className={btnPrimary}>Entrar</Link>}
+        title={t("states.sessionEnded")}
+        text={t("states.signInAgain")}
+        actions={<Link to="/login" className={btnPrimary}>{t("nav.signIn")}</Link>}
       />
     );
   }
@@ -26,17 +28,17 @@ export function ForbiddenPage({ unauthorized = false }: { unauthorized?: boolean
     <StatusPage
       tone="warning"
       code="403"
-      title="Sem permissão"
-      text="Esta área é só para o autor do site. Você entrou com uma conta que não é a dele."
+      title={t("states.noPermission")}
+      text={t("states.authorOnly")}
       actions={
         <>
-          <Link to="/posts" search={{}} className={btnPrimary}>Voltar ao início</Link>
+          <Link to="/posts" search={{}} className={btnPrimary}>{t("states.backHome")}</Link>
           <button
             type="button"
             onClick={() => void authClient.signOut().then(() => router.navigate({ to: "/login" }))}
             className={btnGhost}
           >
-            Sair e trocar de conta
+            {t("states.switchAccount")}
           </button>
         </>
       }

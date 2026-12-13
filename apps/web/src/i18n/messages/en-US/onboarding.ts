@@ -1,0 +1,27 @@
+import type { Messages } from "../pt-BR";
+
+export const onboarding: Messages["onboarding"] = {
+  tips: "Tips",
+  threeTips: "Three quick tips",
+  eachPostIsEmail: "Every post is an e-mail. Use it like one.",
+  swipeTitle: "Swipe left",
+  swipeHint: "archives or stars a post",
+  pullTitle: "Pull the list down",
+  pullHint: "fetches new posts",
+  tocTitle: "Tap the title while reading",
+  tocHint: "opens the post's outline",
+  skip: "Skip",
+  understood: "Got it",
+  install: "Install on your phone",
+  installText: "Opens straight from the home screen, full screen.",
+  tapShare: "Tap Share",
+  chooseAdd: "Choose “Add to Home Screen”",
+  notNow: "Not now",
+  welcomeLabel: "Welcome",
+  welcome: "Welcome to my portfolio",
+  tagline: "Posts, projects and my story, shaped like an inbox.",
+  forYou: "For you",
+  from: "From Leonardo Sarmento · Portfolio",
+  open: "Open the message",
+  resume: "Résumé",
+};

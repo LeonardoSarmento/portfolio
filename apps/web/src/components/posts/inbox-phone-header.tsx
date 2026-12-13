@@ -1,8 +1,10 @@
 import { MenuButton } from "@/components/layout/mobile-nav";
 import { PathIcon } from "@/components/ui/path-icon";
+import { useT } from "@/i18n/react";
 
 /** Phone header of the list: the menu, and the filter button with the count of active filters. */
 export function InboxPhoneHeader({ ativos, onOpenFilters }: { ativos: number; onOpenFilters: () => void }) {
+  const t = useT();
   return (
     <header className="flex items-center gap-1 px-2 pt-2.5 pb-1 md:hidden">
       <MenuButton />
@@ -10,7 +12,7 @@ export function InboxPhoneHeader({ ativos, onOpenFilters }: { ativos: number; on
       <button
         type="button"
         onClick={onOpenFilters}
-        aria-label="Filtrar e ordenar"
+        aria-label={t("inbox.filterAndSort")}
         aria-haspopup="dialog"
         aria-describedby={ativos > 0 ? "filtros-ativos" : undefined}
         className="relative flex size-11 items-center justify-center rounded-xl"
@@ -21,7 +23,7 @@ export function InboxPhoneHeader({ ativos, onOpenFilters }: { ativos: number; on
             {ativos}
           </span>
         ) : null}
-        {ativos > 0 ? <span id="filtros-ativos" className="sr-only">{ativos === 1 ? "1 filtro ativo" : `${ativos} filtros ativos`}</span> : null}
+        {ativos > 0 ? <span id="filtros-ativos" className="sr-only">{t("inbox.activeFilters", ativos)}</span> : null}
       </button>
     </header>
   );

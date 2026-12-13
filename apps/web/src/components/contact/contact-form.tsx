@@ -1,4 +1,5 @@
 import { contactFormInput } from "@portfolio/api/schemas/message";
+import { useT } from "@/i18n/react";
 import type { ContactFormInput } from "@portfolio/api/schemas/message";
 import { toast } from "@portfolio/ui/components/toast";
 import { useAppForm } from "@portfolio/form/public";
@@ -18,12 +19,12 @@ import { SIZE_MIN, useDockedWindowSize } from "@/lib/docked-window";
 import { SendErrorBanner } from "@/components/ui/states";
 import { useTRPC } from "@/utils/trpc";
 
-/** Only the rate limit has a message worth showing; anything else gets a generic text in Portuguese. */
-function errorMessage(error: unknown) {
+/** Only the rate limit has a message worth showing; anything else gets a generic text in the page's language. */
+function errorMessage(error: unknown, generic: string) {
   if (error instanceof TRPCClientError && error.data?.code === "TOO_MANY_REQUESTS") {
     return error.message;
   }
-  return "Não foi possível enviar agora. Tente de novo em instantes.";
+  return generic;
 }
 
 const EMAIL = /[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+/;
@@ -39,7 +40,7 @@ function splitFrom(text: string) {
 const MAX_BODY = 4000;
 
 /** Quick starts: each fills the subject (the person can still change it). */
-const TOPICS = ["Proposta de trabalho", "Dúvida", "Colaboração", "Só dizer oi"];
+const TOPICS = ["contact.topicProposal", "contact.topicQuestion", "contact.topicCollab", "contact.topicHello"] as const;
 
 const rowLabel = "w-12 flex-none text-[13px] text-dim";
 const plainField =
@@ -56,6 +57,7 @@ const underline =
  * and so do the X button and a click outside it. The error never clears what the person typed.
  */
 export function ContactForm() {
+  const t = useT();
   const profile = useProfile();
   const trpc = useTRPC();
   const [sent, setSent] = useState(false);
@@ -88,7 +90,7 @@ export function ContactForm() {
         setSent(true);
       } catch (error) {
         setFailed(true);
-        toast.error(errorMessage(error));
+        toast.error(errorMessage(error, t("contact.sendFailed")));
       }
     },
   });
@@ -113,7 +115,7 @@ export function ContactForm() {
       await navigator.clipboard.writeText("contato@leosarmento.com");
       toast.success("E-mail copiado");
     } catch {
-      toast.error("Não foi possível copiar o e-mail");
+      toast.error(t("contact.copyEmailFailed"));
     }
   };
 
@@ -121,7 +123,7 @@ export function ContactForm() {
     <>
       <dialog
         ref={dialog}
-        aria-label="Nova mensagem"
+        aria-label={t("contact.newMessage")}
         // Only a close the person made (Esc, X, backdrop): the store already knows when it asked.
         onClose={() => {
           closeContact();
@@ -141,11 +143,11 @@ export function ContactForm() {
         <div
           role="separator"
           tabIndex={0}
-          aria-label="Redimensionar a mensagem"
+          aria-label={t("contact.resize")}
           aria-orientation="vertical"
           aria-valuenow={Math.round(size?.w ?? 560)}
           aria-valuemin={SIZE_MIN.w}
-          title="Arraste para redimensionar (duplo clique restaura)"
+          title={t("contact.resizeHint")}
           onPointerDown={startResize}
           onKeyDown={resizeByKey}
           onDoubleClick={() => resize(null)}
@@ -158,15 +160,15 @@ export function ContactForm() {
             <AuthorAvatar size={38} />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="font-display m-0 text-[15px] leading-tight font-extrabold">Nova mensagem</h2>
+            <h2 className="font-display m-0 text-[15px] leading-tight font-extrabold">{t("contact.newMessage")}</h2>
             <p className="text-dim m-0 mt-0.5 flex items-center gap-1.5 truncate text-xs">
               <span aria-hidden="true" className="bg-signal size-1.5 flex-none rounded-full" />
-              <span className="truncate">{profile.availableFor ? `Disponível para ${profile.availableFor}` : "Respondo por e-mail"}</span>
+              <span className="truncate">{profile.availableFor ? t("contact.availableFor", profile.availableFor) : t("contact.replyByEmail")}</span>
             </p>
           </div>
-          <button type="button" onClick={copyEmail} className="border-line-3 text-soft hover:text-foreground h-7 flex-none rounded-[7px] border bg-transparent px-2.5 text-xs active:scale-[0.97]">Copiar e-mail</button>
+          <button type="button" onClick={copyEmail} className="border-line-3 text-soft hover:text-foreground h-7 flex-none rounded-[7px] border bg-transparent px-2.5 text-xs active:scale-[0.97]">{t("contact.copyEmail")}</button>
           <span aria-hidden="true" className="text-dim text-xs max-md:hidden">Esc</span>
-          <button type="button" aria-label="Fechar" onClick={closeContact} className="text-dim hover:text-foreground focus-visible:ring-signal flex size-8 flex-none items-center justify-center rounded-lg outline-none focus-visible:ring-2 active:scale-[0.97]">
+          <button type="button" aria-label={t("common.close")} onClick={closeContact} className="text-dim hover:text-foreground focus-visible:ring-signal flex size-8 flex-none items-center justify-center rounded-lg outline-none focus-visible:ring-2 active:scale-[0.97]">
             <PathIcon d="M6 6l12 12M18 6L6 18" size={16} strokeWidth={2} />
           </button>
         </header>
@@ -192,7 +194,7 @@ export function ContactForm() {
           >
             {failed ? <div className="pt-3"><SendErrorBanner /></div> : null}
             <div className="flex items-center gap-3">
-              <label htmlFor={ids.to} className={rowLabel}>Para</label>
+              <label htmlFor={ids.to} className={rowLabel}>{t("contact.to")}</label>
               <input id={ids.to} className={`${plainField} py-2.5`} value="Leonardo Sarmento" readOnly />
             </div>
 
@@ -201,7 +203,7 @@ export function ContactForm() {
             <form.Field name="name">{() => null}</form.Field>
             <form.Field name="email">{() => null}</form.Field>
             <div className="flex items-center gap-3">
-              <span aria-hidden="true" className={rowLabel}>De</span>
+              <span aria-hidden="true" className={rowLabel}>{t("contact.from")}</span>
               <form.AppField
                 name="from"
                 listeners={{
@@ -212,7 +214,7 @@ export function ContactForm() {
                   },
                 }}
               >
-                {(f) => <f.TextField label="De" hideLabel hideError className={`${underline} flex-1`} placeholder="Seu nome e e-mail" autoComplete="name email" />}
+                {(f) => <f.TextField label={t("contact.from")} hideLabel hideError className={`${underline} flex-1`} placeholder={t("contact.fromPlaceholder")} autoComplete="name email" />}
               </form.AppField>
             </div>
             <form.Subscribe selector={(state) => [...(state.fieldMeta.name?.errors ?? []), ...(state.fieldMeta.email?.errors ?? [])] as Array<{ message?: string } | undefined>}>
@@ -222,22 +224,22 @@ export function ContactForm() {
                     {[...new Set(errors.map((e) => e?.message))].map((m) => <p key={m} className="m-0">{m}</p>)}
                   </div>
                 ) : (
-                  <div className="text-faint ml-[60px] pt-1 pb-0.5 text-xs">Só para eu poder responder — não entra em nenhuma lista.</div>
+                  <div className="text-faint ml-[60px] pt-1 pb-0.5 text-xs">{t("contact.fromHint")}</div>
                 )
               }
             </form.Subscribe>
 
             <div className="flex items-center gap-3">
-              <span aria-hidden="true" className={rowLabel}>Assunto</span>
+              <span aria-hidden="true" className={rowLabel}>{t("contact.subject")}</span>
               <form.AppField name="subject">
-                {(f) => <f.TextField label="Assunto" hideLabel className={`${underline} flex-1`} placeholder="Sobre o que você quer falar?" />}
+                {(f) => <f.TextField label={t("contact.subject")} hideLabel className={`${underline} flex-1`} placeholder={t("contact.subjectPlaceholder")} />}
               </form.AppField>
             </div>
 
             <form.Subscribe selector={(state) => state.values.subject}>
               {(subject) => (
-                <div role="group" aria-label="Assuntos rápidos" className="ml-[60px] flex flex-wrap gap-1.5 pt-2.5 pb-1 max-md:ml-0">
-                  {TOPICS.map((topic) => (
+                <div role="group" aria-label={t("contact.quickTopics")} className="ml-[60px] flex flex-wrap gap-1.5 pt-2.5 pb-1 max-md:ml-0">
+                  {TOPICS.map((key) => t(key)).map((topic) => (
                     <button
                       key={topic}
                       type="button"
@@ -258,9 +260,9 @@ export function ContactForm() {
             <form.AppField name="body">
               {(f) => (
                 <>
-                  <f.TextareaField label="Mensagem" hideLabel className="mt-3 flex min-h-40 flex-1 flex-col [&_textarea]:field-sizing-fixed! [&_textarea]:min-h-[180px]! [&_textarea]:flex-1! [&_textarea]:resize-none! [&_textarea]:rounded-xl! [&_textarea]:border! [&_textarea]:border-line-2! [&_textarea]:bg-background/40! [&_textarea]:px-3.5! [&_textarea]:py-3! [&_textarea]:text-sm! [&_textarea]:shadow-none! [&_textarea]:ring-0! [&_textarea:focus]:border-signal!" rows={9} placeholder="Escreva sua mensagem (aceita markdown)" onModEnter={() => void form.handleSubmit()} />
+                  <f.TextareaField label={t("contact.message")} hideLabel className="mt-3 flex min-h-40 flex-1 flex-col [&_textarea]:field-sizing-fixed! [&_textarea]:min-h-[180px]! [&_textarea]:flex-1! [&_textarea]:resize-none! [&_textarea]:rounded-xl! [&_textarea]:border! [&_textarea]:border-line-2! [&_textarea]:bg-background/40! [&_textarea]:px-3.5! [&_textarea]:py-3! [&_textarea]:text-sm! [&_textarea]:shadow-none! [&_textarea]:ring-0! [&_textarea:focus]:border-signal!" rows={9} placeholder={t("contact.messagePlaceholder")} onModEnter={() => void form.handleSubmit()} />
                   <div className="text-faint mt-2 flex gap-2 text-xs">
-                    <span className="flex-1">Aceita Markdown</span>
+                    <span className="flex-1">{t("contact.markdown")}</span>
                     <span className="tabular-nums">{f.state.value.length} / {MAX_BODY}</span>
                   </div>
                 </>
@@ -270,20 +272,20 @@ export function ContactForm() {
             {/* Honeypot: invisible to people and to screen readers; bots fill it. */}
             <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
               <form.AppField name="website">
-                {(f) => <f.TextField label="Não preencha este campo" autoComplete="off" tabIndex={-1} hideError />}
+                {(f) => <f.TextField label={t("contact.honeypot")} autoComplete="off" tabIndex={-1} hideError />}
               </form.AppField>
             </div>
 
             <div className="mt-4 flex items-center gap-2.5">
               <form.AppForm>
                 <form.SubmitButton data-agent-confirm="Envia esta mensagem ao autor do site" className="bg-cta h-10 rounded-lg px-5 text-sm font-semibold text-white hover:bg-cta/90">
-                  Enviar
+                  {t("contact.send")}
                 </form.SubmitButton>
               </form.AppForm>
               <span className="text-dim text-xs">
                 <kbd className="border-line-3 rounded-sm border px-1.5 py-px">Ctrl</kbd> + <kbd className="border-line-3 rounded-sm border px-1.5 py-px">Enter</kbd>
               </span>
-              <span className="text-faint ml-auto text-right text-xs max-sm:hidden">A resposta chega por e-mail.</span>
+              <span className="text-faint ml-auto text-right text-xs max-sm:hidden">{t("contact.answerByEmail")}</span>
             </div>
           </form>
         )}

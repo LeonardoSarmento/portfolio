@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { PathIcon } from "@/components/ui/path-icon";
 import { formatSize, isImageName, isInlineText, usePublicAttachments } from "@/lib/attachments";
 import type { Attachment } from "@/lib/attachments";
+import { useT } from "@/i18n/react";
 
 const sheetButton = "border-line-2 text-soft flex size-9 items-center justify-center rounded-[10px] border active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-signal outline-none";
 const head = "text-faint mb-2 block text-[11px] font-semibold tracking-[0.08em] uppercase";
@@ -17,6 +18,7 @@ type Text = { url: string; status: "loading" } | { url: string; status: "ready";
  * URL (?anexo=). Images show inline; small text files are read here; the rest downloads.
  */
 export function AttachmentSheet({ slug, id, onClose, onSelect }: { slug: string; id?: string; onClose: () => void; onSelect: (id: string) => void }) {
+  const t = useT();
   const dialog = useRef<HTMLDialogElement>(null);
   const { data } = usePublicAttachments(slug);
   const files = (data ?? []).filter((a) => a.kind !== "cover");
@@ -67,9 +69,9 @@ export function AttachmentSheet({ slug, id, onClose, onSelect }: { slug: string;
     if (shownText?.status !== "ready") {return;}
     try {
       await navigator.clipboard.writeText(shownText.body);
-      toast.success("Texto copiado");
+      toast.success(t("reader.attachment.textCopied"));
     } catch {
-      toast.error("Não foi possível copiar");
+      toast.error(t("reader.attachment.copyFailed"));
     }
   };
   const extension = current?.name.includes(".") ? (current.name.split(".").pop() ?? "").toUpperCase() : "ARQUIVO";
@@ -78,7 +80,7 @@ export function AttachmentSheet({ slug, id, onClose, onSelect }: { slug: string;
     <dialog
       ref={dialog}
       tabIndex={-1}
-      aria-label={current ? `Anexo: ${current.name}` : "Anexo"}
+      aria-label={current ? t("reader.attachment.named", current.name) : t("reader.attachment.label")}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === dialog.current) {onClose();}
@@ -97,11 +99,11 @@ export function AttachmentSheet({ slug, id, onClose, onSelect }: { slug: string;
             </div>
             {files.length > 1 ? (
               <>
-                <button type="button" aria-label="Anexo anterior" onClick={() => step(-1)} className={sheetButton}><PathIcon d="M15 5l-7 7 7 7" size={16} strokeWidth={2} /></button>
-                <button type="button" aria-label="Próximo anexo" onClick={() => step(1)} className={sheetButton}><PathIcon d="M9 5l7 7-7 7" size={16} strokeWidth={2} /></button>
+                <button type="button" aria-label={t("reader.attachment.previous")} onClick={() => step(-1)} className={sheetButton}><PathIcon d="M15 5l-7 7 7 7" size={16} strokeWidth={2} /></button>
+                <button type="button" aria-label={t("reader.attachment.next")} onClick={() => step(1)} className={sheetButton}><PathIcon d="M9 5l7 7-7 7" size={16} strokeWidth={2} /></button>
               </>
             ) : null}
-            <button type="button" aria-label="Fechar" onClick={onClose} className={sheetButton}><PathIcon d="M6 6l12 12M18 6L6 18" size={16} strokeWidth={2.2} /></button>
+            <button type="button" aria-label={t("common.close")} onClick={onClose} className={sheetButton}><PathIcon d="M6 6l12 12M18 6L6 18" size={16} strokeWidth={2.2} /></button>
           </header>
 
           <div className="flex flex-1 flex-col gap-[18px] overflow-y-auto px-[22px] py-5">
@@ -113,18 +115,18 @@ export function AttachmentSheet({ slug, id, onClose, onSelect }: { slug: string;
                 {shownText?.status === "ready" ? (
                   <pre className="m-0 overflow-x-auto px-3 py-3.5 font-mono text-[12.5px] leading-[1.75] whitespace-pre-wrap break-words text-soft">{shownText.body}</pre>
                 ) : shownText?.status === "error" ? (
-                  <p className="text-dim m-0 px-3 py-4 text-sm">Não foi possível carregar o conteúdo. Use “Baixar arquivo”.</p>
+                  <p className="text-dim m-0 px-3 py-4 text-sm">{t("reader.attachment.loadFailed")}</p>
                 ) : (
-                  <div className="p-3" role="status" aria-label="Carregando o conteúdo"><Skeleton className="h-32 w-full rounded-md" /></div>
+                  <div className="p-3" role="status" aria-label={t("reader.attachment.loading")}><Skeleton className="h-32 w-full rounded-md" /></div>
                 )}
               </div>
             ) : (
-              <p className="text-dim m-0 text-sm leading-normal">Não há pré-visualização para este tipo de arquivo. Use “Baixar arquivo”.</p>
+              <p className="text-dim m-0 text-sm leading-normal">{t("reader.attachment.noPreview")}</p>
             )}
 
             {files.length > 1 ? (
               <div>
-                <span className={head}>Outros anexos</span>
+                <span className={head}>{t("reader.attachment.others")}</span>
                 {files.filter((a) => a.id !== current.id).map((a) => (
                   <button key={a.id} type="button" onClick={() => onSelect(a.id)} className="border-line text-foreground mb-1.5 flex w-full items-center gap-2.5 rounded-[10px] border px-2.5 py-2 text-left text-[13px]">
                     <span className="flex-1 truncate">{a.name}</span>
@@ -137,7 +139,7 @@ export function AttachmentSheet({ slug, id, onClose, onSelect }: { slug: string;
 
           <footer className="border-line flex gap-2.5 border-t border-t-[#222] bg-side px-[22px] pt-3.5 pb-[18px]">
             {shownText?.status === "ready" ? (
-              <button type="button" onClick={() => void copy()} className="border-line-2 text-foreground flex h-10 flex-1 items-center justify-center rounded-[10px] border text-[13px] active:scale-[0.97]">Copiar texto</button>
+              <button type="button" onClick={() => void copy()} className="border-line-2 text-foreground flex h-10 flex-1 items-center justify-center rounded-[10px] border text-[13px] active:scale-[0.97]">{t("reader.attachment.copyText")}</button>
             ) : null}
             <a
               href={current.url}
@@ -146,7 +148,7 @@ export function AttachmentSheet({ slug, id, onClose, onSelect }: { slug: string;
               rel="noopener"
               className="bg-cta flex h-10 flex-1 items-center justify-center rounded-[10px] text-[13px] font-semibold text-white no-underline active:scale-[0.97]"
             >
-              {isImageName(current.name) ? "Abrir imagem" : "Baixar arquivo"}
+              {isImageName(current.name) ? t("reader.attachment.openImage") : t("reader.attachment.download")}
             </a>
           </footer>
         </div>

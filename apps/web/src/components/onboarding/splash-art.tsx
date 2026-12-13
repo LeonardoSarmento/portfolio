@@ -1,8 +1,10 @@
 import { AuthorAvatar } from "@/components/ui/author-avatar";
+import { useT } from "@/i18n/react";
 import { useProfile } from "@/lib/settings";
 
 /** A small, true picture of the portfolio's front page (the letter inside the envelope). */
 export function MiniDesktop() {
+  const t = useT();
   const profile = useProfile();
   const row = (label: string, on = false) => (
     <div className={`flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm ${on ? "bg-line text-foreground" : "text-soft"}`}><span className="bg-line-3 size-[18px] rounded" />{label}</div>
@@ -12,17 +14,17 @@ export function MiniDesktop() {
       <div className="border-line flex h-10 flex-none items-center justify-center border-b" style={{ background: "#0f0f0f" }}><span className="bg-signal h-[22px] w-[22px] rounded-md" /></div>
       <div className="flex min-h-0 flex-1">
         <div className="bg-side border-line flex w-[272px] flex-none flex-col gap-1 border-r p-3">
-          <div className="mb-2 flex items-center gap-2.5"><span className="bg-signal size-8 rounded-lg" /><div><b className="font-display block leading-tight font-extrabold">Leonardo Sarmento</b><span className="text-dim text-xs">Portfólio · inbox</span></div></div>
-          <div className="border-line text-dim mb-1 flex h-10 items-center rounded-[10px] border px-3.5">Buscar em tudo</div>
-          {row("Posts")}{row("Projetos")}{row("Sobre", true)}{row("Contato")}{row("Arquivo")}
+          <div className="mb-2 flex items-center gap-2.5"><span className="bg-signal size-8 rounded-lg" /><div><b className="font-display block leading-tight font-extrabold">Leonardo Sarmento</b><span className="text-dim text-xs">{t("brand.tagline")}</span></div></div>
+          <div className="border-line text-dim mb-1 flex h-10 items-center rounded-[10px] border px-3.5">{t("nav.search")}</div>
+          {row(t("nav.posts"))}{row(t("nav.projects"))}{row(t("nav.about"), true)}{row(t("nav.contact"))}{row(t("nav.archive"))}
         </div>
         <div className="border-line flex w-[340px] flex-none flex-col border-r">
-          <div className="border-line border-b px-4 py-3.5"><b className="font-display text-lg font-extrabold">Sobre</b></div>
+          <div className="border-line border-b px-4 py-3.5"><b className="font-display text-lg font-extrabold">{t("nav.about")}</b></div>
           <div className="bg-selected border-l-signal border-line flex flex-col gap-1 border-b border-l-[3px] px-4 py-3.5"><b className="font-semibold">Leonardo Sarmento</b><span className="font-semibold">{profile.headline}</span><span className="text-dim text-xs">{profile.tagline}</span></div>
-          <div className="border-line flex flex-col gap-1 border-b px-4 py-3.5"><b className="font-semibold">Leonardo Sarmento</b><span className="font-semibold">Currículo</span></div>
+          <div className="border-line flex flex-col gap-1 border-b px-4 py-3.5"><b className="font-semibold">Leonardo Sarmento</b><span className="font-semibold">{t("onboarding.resume")}</span></div>
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="border-line text-dim border-b px-6 py-2.5 text-[13px]">Sobre / <span className="text-foreground">{profile.headline}</span></div>
+          <div className="border-line text-dim border-b px-6 py-2.5 text-[13px]">{t("nav.about")} / <span className="text-foreground">{profile.headline}</span></div>
           <div className="flex flex-col gap-6 px-10 py-8">
             <div className="border-line flex min-h-[240px] flex-col justify-end overflow-hidden rounded-[18px] border bg-[linear-gradient(135deg,#14532d_0%,#0a2e18_45%,#0a0a0a_100%)] p-8">
               <div className="flex items-end gap-6">

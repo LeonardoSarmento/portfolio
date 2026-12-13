@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import { useT } from "@/i18n/react";
 import type { InboxFiltro } from "@/lib/use-inbox-filters";
 import { filterChip, filterRow } from "@/components/ui/filter-chip";
 import { cn } from "@/lib/utils";
@@ -16,10 +17,11 @@ export function InboxLabelChips({
   labelList: Array<string>;
   filtro: InboxFiltro;
 }) {
+  const t = useT();
   return (
     <div className={cn(filterRow, "pb-3 md:py-2.5 max-md:hidden")}>
       <Link to="/posts" search={{ ...filtro, labels: undefined }} className={filterChip(labelList.length === 0, "hidden md:inline-flex")}>
-        todos
+        {t("inbox.all")}
       </Link>
       {labels.map((l) => {
         const on = labelList.includes(l);

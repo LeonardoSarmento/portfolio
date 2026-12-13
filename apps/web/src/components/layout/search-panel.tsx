@@ -1,4 +1,7 @@
 import { POSTS_SEARCH } from "@portfolio/api/schemas/post";
+import { useDates, useI18n } from "@/i18n/react";
+import type { TextKey } from "@/i18n/translate";
+import { joinLocale } from "@/i18n/url";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -10,7 +13,6 @@ import { LABEL_COLORS, mockCoverText } from "@/lib/mock";
 import { listPostsOptions, previewOf } from "@/lib/posts";
 import { projectsQueryOptions } from "@/lib/projects";
 import { closeSearch, openSearch, useSearchOpen } from "@/lib/search-panel";
-import { shortDay } from "@/lib/dates";
 import { useAuthorAccess } from "@/lib/author";
 import { openContact } from "@/lib/contact-sheet";
 import { useTRPC } from "@/utils/trpc";
@@ -22,10 +24,10 @@ type Entry =
   | { type: "label"; key: string; name: string; count: number; color: string }
   | { type: "action"; key: string; title: string; hint: string };
 
-const TABS: Array<[Tab, string]> = [["all", "Tudo"], ["posts", "Posts"], ["projects", "Projetos"], ["labels", "Labels"], ["actions", "Ações"]];
+const TABS: Array<[Tab, TextKey]> = [["all", "search.all"], ["posts", "search.posts"], ["projects", "search.projects"], ["labels", "search.labels"], ["actions", "search.actions"]];
 /** How many of the newest posts the panel lists before anything is typed. */
 const BROWSE_POSTS = 8;
-const GROUP: Record<Entry["type"], string> = { post: "Posts", project: "Projetos", label: "Labels", action: "Ações" };
+const GROUP: Record<Entry["type"], TextKey> = { post: "search.posts", project: "search.projects", label: "search.labels", action: "search.actions" };
 
 /** The term wrapped in <mark>, matched case-insensitively and literally (no regex from user text). */
 function Highlight({ text, term }: { text: string; term: string }) {
@@ -45,14 +47,16 @@ function Highlight({ text, term }: { text: string; term: string }) {
   );
 }
 
-const kbd = "border-[#3a3a3a] bg-selected text-soft rounded-[5px] border border-b-2 px-1.5 text-[11px] leading-snug font-semibold font-ui";
-const chip = "border-[#3a3a3a] text-soft rounded-full border px-2 text-[11px] leading-[18px] whitespace-nowrap";
+const kbd = "border-line-3 bg-selected text-soft rounded-[5px] border border-b-2 px-1.5 text-[11px] leading-snug font-semibold font-ui";
+const chip = "border-line-3 text-soft rounded-full border px-2 text-[11px] leading-[18px] whitespace-nowrap";
 
 // Global search (design 02): Ctrl K opens a 920 px panel with tabs, grouped results and a preview.
 // Posts come from the server (post.search); projects and labels are filtered from what the site
 // already loaded. A native <dialog> gives the focus trap and the backdrop; it opens and closes
 // without animation on purpose (keyboard driven, used all day).
 export function SearchPanel() {
+  const { t, locale } = useI18n();
+  const { shortDay } = useDates();
   const isOpen = useSearchOpen();
   const dialog = useRef<HTMLDialogElement>(null);
   const [text, setText] = useState("");
@@ -63,7 +67,7 @@ export function SearchPanel() {
   const trpc = useTRPC();
   const { author: isAuthor } = useAuthorAccess();
 
-  useHotkey("Mod+K", () => (isOpen ? closeSearch() : openSearch()), { preventDefault: true, meta: { name: "Busca global" } });
+  useHotkey("Mod+K", () => (isOpen ? closeSearch() : openSearch()), { preventDefault: true, meta: { name: t("shortcuts.globalSearch") } });
 
   useEffect(() => {
     const el = dialog.current;
@@ -95,7 +99,7 @@ export function SearchPanel() {
           .filter(([name]) => browsing || name.toLowerCase().includes(needle))
           .map(([name, count], i): Entry => ({ type: "label", key: `l-${name}`, name, count, color: LABEL_COLORS[i % LABEL_COLORS.length] })),
         ...(isAuthor
-          ? [{ type: "action", key: "a-write", title: browsing ? "Escrever um post novo" : `Escrever post sobre “${term}”`, hint: browsing ? "Abre o editor em branco" : "Abre o editor com o assunto preenchido" } as Entry]
+          ? [{ type: "action", key: "a-write", title: browsing ? t("search.writeNew") : t("search.writeAbout", term), hint: browsing ? t("search.writeNewHint") : t("search.writeAboutHint") } as Entry]
           : []),
   ];
   const counts: Record<Tab, number> = {
@@ -122,7 +126,7 @@ export function SearchPanel() {
   const open = (entry: Entry, newTab = false) => {
     if (newTab && entry.type !== "action") {
       const path = entry.type === "post" ? `/posts/${entry.slug}` : entry.type === "project" ? `/projetos/${entry.slug}` : `/?label=${encodeURIComponent(entry.name)}`;
-      window.open(path, "_blank", "noopener");
+      window.open(joinLocale(path, locale), "_blank", "noopener");
       return;
     }
     closeSearch();
@@ -155,19 +159,19 @@ export function SearchPanel() {
   return (
     <dialog
       ref={dialog}
-      aria-label="Busca global"
+      aria-label={t("search.label")}
       onClose={closeSearch}
       onClick={(event) => {
         if (event.target === dialog.current) {closeSearch();}
       }}
-      className="search-panel font-ui text-foreground m-0 mx-auto mt-[72px] w-[min(920px,calc(100vw-1.5rem))] overflow-hidden rounded-[18px] border border-[#2e2e2e] bg-[#121212] p-0 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_40px_90px_rgba(0,0,0,0.7)] backdrop:bg-[rgba(5,5,5,0.7)] backdrop:backdrop-blur-[3px]"
+      className="search-panel font-ui text-foreground m-0 mx-auto mt-[72px] w-[min(920px,calc(100vw-1.5rem))] overflow-hidden rounded-[18px] border border-line-2 bg-field-2 p-0 shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_40px_90px_rgba(0,0,0,0.7)] backdrop:bg-[rgba(5,5,5,0.7)] backdrop:backdrop-blur-[3px]"
     >
       <div className="flex h-[66px] items-center gap-3.5 px-5">
         <PathIcon d={ICON.search} size={22} strokeWidth={2} className="text-signal-soft flex-none" />
         <input
           autoFocus
           role="combobox"
-          aria-label="Buscar em tudo"
+          aria-label={t("search.placeholder")}
           aria-expanded={shown.length > 0}
           aria-autocomplete="list"
           aria-controls={shown.length > 0 ? "search-results" : undefined}
@@ -176,18 +180,18 @@ export function SearchPanel() {
           onChange={(event) => setText(event.target.value)}
           onKeyDown={onKeyDown}
           maxLength={POSTS_SEARCH.maxTerm}
-          placeholder="Buscar em tudo"
+          placeholder={t("search.placeholder")}
           className="font-display placeholder:text-faint min-w-0 flex-1 border-0 bg-transparent text-xl font-bold text-foreground outline-none"
         />
         {text ? (
-          <button type="button" aria-label="Limpar busca" onClick={() => setText("")} className="bg-line text-soft flex size-7 flex-none items-center justify-center rounded-full">
+          <button type="button" aria-label={t("search.clear")} onClick={() => setText("")} className="bg-line text-soft flex size-7 flex-none items-center justify-center rounded-full">
             <PathIcon d={ICON.close} size={14} strokeWidth={2.4} />
           </button>
         ) : null}
         <kbd className={`${kbd} hidden md:inline`}>Esc</kbd>
       </div>
 
-      <div className="flex items-end border-y border-[#222] bg-side px-[22px]">
+      <div className="flex items-end border-y border-line bg-side px-[22px]">
         {TABS.map(([id, label]) => (
           <button
             key={id}
@@ -197,35 +201,35 @@ export function SearchPanel() {
             onClick={() => setTab(id)}
             className={`mr-[18px] flex h-10 items-center gap-1.5 border-0 border-b-2 bg-transparent px-1 text-[13px] ${activeTab === id ? "border-b-signal text-foreground" : "text-dim border-b-transparent"} disabled:text-faint disabled:cursor-default`}
           >
-            {label}
-            <span className={`rounded-full px-[7px] text-[11px] leading-[18px] ${activeTab === id ? "bg-callout-line text-signal-softer" : "bg-[#222] text-dim"}`}>{counts[id]}</span>
+            {t(label)}
+            <span className={`rounded-full px-[7px] text-[11px] leading-[18px] ${activeTab === id ? "bg-callout-line text-signal-softer" : "bg-line text-dim"}`}>{counts[id]}</span>
           </button>
         ))}
         <span className="flex-1" />
-        <span className="text-faint hidden h-10 items-center gap-1.5 text-xs md:flex"><kbd className={kbd}>Tab</kbd> trocar aba</span>
+        <span className="text-faint hidden h-10 items-center gap-1.5 text-xs md:flex"><kbd className={kbd}>Tab</kbd> {t("search.switchTab")}</span>
       </div>
 
       <div className="flex min-h-[440px]">
-        <div className="w-full flex-none border-r border-[#222] bg-[#121212] pb-2.5 md:w-[500px]">
-          <div aria-live="polite" id="search-results" role={shown.length > 0 ? "listbox" : undefined} aria-label="Resultados" className="max-h-[440px] overflow-y-auto">
+        <div className="w-full flex-none border-r border-line bg-field-2 pb-2.5 md:w-[500px]">
+          <div aria-live="polite" id="search-results" role={shown.length > 0 ? "listbox" : undefined} aria-label={t("search.results")} className="max-h-[440px] overflow-y-auto">
             {browsing && entries.length === 0 && (posts.isPending || projects.isPending) ? (
-              <p className="text-dim px-[22px] py-6 text-sm">Carregando…</p>
+              <p className="text-dim px-[22px] py-6 text-sm">{t("search.loading")}</p>
             ) : !browsing && search.isError ? (
-              <p role="alert" className="px-[22px] py-6 text-sm">Não foi possível buscar agora. Verifique a conexão e continue digitando para tentar de novo.</p>
+              <p role="alert" className="px-[22px] py-6 text-sm">{t("search.failed")}</p>
             ) : !browsing && search.isPending ? (
-              <p className="text-dim px-[22px] py-6 text-sm">Buscando…</p>
+              <p className="text-dim px-[22px] py-6 text-sm">{t("search.searching")}</p>
             ) : shown.length === 0 ? (
               <NoResultsState
                 term={term}
                 suggestions={(posts.data?.items ?? []).flatMap((p) => p.labels).filter((l, i, all) => all.indexOf(l) === i).slice(0, 3).map((l) => (
                   <button key={l} type="button" onClick={() => setText(l)} className="border-line-2 text-soft rounded-full border px-2.5 py-0.5 text-xs">{l}</button>
                 ))}
-                action={<button type="button" onClick={() => { closeSearch(); openContact({ subject: `Sugestão de tema: ${term}` }); }} className="border-line-3 text-foreground inline-flex h-9 items-center rounded-lg border px-4 text-[13px] font-semibold">Sugerir este tema ao autor</button>}
+                action={<button type="button" onClick={() => { closeSearch(); openContact({ subject: t("search.suggestSubject", term) }); }} className="border-line-3 text-foreground inline-flex h-9 items-center rounded-lg border px-4 text-[13px] font-semibold">{t("search.suggestTopic")}</button>}
               />
             ) : (
               groups.map(([type, list]) => (
-                <div key={type} role="group" aria-label={GROUP[type]}>
-                  <div className="text-faint flex items-center px-[22px] pt-3.5 pb-1.5 text-[11px] tracking-[0.07em] uppercase"><span>{GROUP[type]}</span><span className="flex-1" /><span className="tracking-normal">{list.length}</span></div>
+                <div key={type} role="group" aria-label={t(GROUP[type])}>
+                  <div className="text-faint flex items-center px-[22px] pt-3.5 pb-1.5 text-[11px] tracking-[0.07em] uppercase"><span>{t(GROUP[type])}</span><span className="flex-1" /><span className="tracking-normal">{list.length}</span></div>
                   {list.map((entry) => {
                     const on = entry.key === current?.key;
                     return (
@@ -237,9 +241,9 @@ export function SearchPanel() {
                         data-active={on}
                         onMouseMove={() => setActive(shown.indexOf(entry))}
                         onClick={() => open(entry)}
-                        className={`mx-2.5 my-0.5 flex cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 ${on ? "bg-[#1d1d1d] shadow-[inset_0_0_0_1px_#2f5a3d]" : ""} ${entry.type === "label" || entry.type === "action" ? "items-center" : ""}`}
+                        className={`mx-2.5 my-0.5 flex cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 ${on ? "bg-selected shadow-[inset_0_0_0_1px_var(--callout-line)]" : ""} ${entry.type === "label" || entry.type === "action" ? "items-center" : ""}`}
                       >
-                        <div className={`flex size-[34px] flex-none items-center justify-center rounded-[9px] border ${on && entry.type === "post" ? "border-callout-line bg-[#0f2417] text-signal-soft" : "border-[#2c2c2c] bg-[#1a1a1a] text-soft"}`}>
+                        <div className={`flex size-[34px] flex-none items-center justify-center rounded-[9px] border ${on && entry.type === "post" ? "border-callout-line bg-callout text-signal-soft" : "border-line-2 bg-selected text-soft"}`}>
                           <PathIcon d={entry.type === "post" ? ICON.posts : entry.type === "project" ? ICON.projects : entry.type === "label" ? ICON.tag : ICON.write} size={entry.type === "post" ? 18 : 17} />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -266,7 +270,7 @@ export function SearchPanel() {
                             </>
                           )}
                         </div>
-                        {entry.type === "label" ? <span className="text-faint text-xs">{entry.count} {entry.count === 1 ? "post" : "posts"}</span> : null}
+                        {entry.type === "label" ? <span className="text-faint text-xs">{t("search.posts_count", entry.count)}</span> : null}
                         {on ? <kbd className={`${kbd} mt-0.5 hidden md:inline`}>{entry.type === "action" ? "N" : "↵"}</kbd> : null}
                       </div>
                     );
@@ -295,25 +299,25 @@ export function SearchPanel() {
                 </div>
                 <div className="font-serif text-[13.5px] leading-[1.75] text-soft line-clamp-6">{preview.excerpt}</div>
               </div>
-              <div className="flex items-center gap-2.5 border-t border-[#222] px-6 py-3.5">
-                <span className="text-faint flex-1 text-xs">{browsing ? "Post recente" : "Post mais recente com esse termo"}</span>
+              <div className="flex items-center gap-2.5 border-t border-line px-6 py-3.5">
+                <span className="text-faint flex-1 text-xs">{browsing ? t("search.recentPost") : t("search.newestWithTerm")}</span>
                 <button type="button" onClick={() => open(preview)} className="bg-cta inline-flex h-9 items-center gap-2 rounded-[9px] px-3.5 text-[13px] font-semibold text-white active:scale-[0.97]">
-                  Abrir post <kbd className="rounded-[5px] border border-white/35 bg-black/25 px-1.5 text-[11px] text-white">↵</kbd>
+                  {t("search.openPost")} <kbd className="rounded-[5px] border border-white/35 bg-black/25 px-1.5 text-[11px] text-white">↵</kbd>
                 </button>
               </div>
             </>
           ) : (
-            <p className="text-faint m-auto px-6 text-center text-sm">A prévia do resultado aparece aqui.</p>
+            <p className="text-faint m-auto px-6 text-center text-sm">{t("search.preview")}</p>
           )}
         </div>
       </div>
 
-      <footer className="text-faint hidden h-11 items-center gap-5 border-t border-[#222] bg-[#0d0d0d] px-[22px] text-xs md:flex">
-        <span className="flex items-center gap-1.5"><kbd className={kbd}>↑</kbd><kbd className={kbd}>↓</kbd> navegar</span>
-        <span className="flex items-center gap-1.5"><kbd className={kbd}>↵</kbd> abrir</span>
-        <span className="flex items-center gap-1.5"><kbd className={kbd}>Ctrl</kbd><kbd className={kbd}>↵</kbd> nova aba</span>
+      <footer className="text-faint hidden h-11 items-center gap-5 border-t border-line bg-side px-[22px] text-xs md:flex">
+        <span className="flex items-center gap-1.5"><kbd className={kbd}>↑</kbd><kbd className={kbd}>↓</kbd> {t("search.navigate")}</span>
+        <span className="flex items-center gap-1.5"><kbd className={kbd}>↵</kbd> {t("search.open")}</span>
+        <span className="flex items-center gap-1.5"><kbd className={kbd}>Ctrl</kbd><kbd className={kbd}>↵</kbd> {t("search.newTab")}</span>
         <span className="flex-1" />
-        <span>Posts, projetos, labels e ações</span>
+        <span>{t("search.scope")}</span>
       </footer>
     </dialog>
   );

@@ -5,10 +5,12 @@ import { useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 
 import { highlightMarkdownCode, markdownThemeCss } from "@/lib/markdown-highlighter";
+import { useT } from "@/i18n/react";
 
 // A code block with a button that copies its text (H7). The text is read from the rendered <code>,
 // so what lands on the clipboard is exactly what the reader sees, without the highlighter's markup.
 function CodeBlock({ children, ...props }: ComponentProps<"pre">) {
+  const t = useT();
   const pre = useRef<HTMLPreElement>(null);
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
@@ -38,11 +40,11 @@ function CodeBlock({ children, ...props }: ComponentProps<"pre">) {
         <button
           type="button"
           onClick={copy}
-          aria-label="Copiar código"
+          aria-label={t("states.copyCode")}
           className="border-line-3 text-soft rounded-md border px-2 py-0.5 text-xs active:scale-[0.97]"
         >
           <span aria-live="polite">
-            {state === "copied" ? "Copiado" : state === "failed" ? "Não foi possível" : "Copiar"}
+            {state === "copied" ? t("states.copied") : state === "failed" ? t("states.copyFailedShort") : t("states.copy")}
           </span>
         </button>
       </div>

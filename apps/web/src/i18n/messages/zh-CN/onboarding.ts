@@ -1,0 +1,27 @@
+import type { Messages } from "../pt-BR";
+
+export const onboarding: Messages["onboarding"] = {
+  tips: "提示",
+  threeTips: "三个小提示",
+  eachPostIsEmail: "每篇文章都是一封邮件，像用邮箱一样使用它。",
+  swipeTitle: "向左滑动",
+  swipeHint: "归档或收藏文章",
+  pullTitle: "下拉列表",
+  pullHint: "获取新文章",
+  tocTitle: "阅读时点按标题",
+  tocHint: "打开文章目录",
+  skip: "跳过",
+  understood: "知道了",
+  install: "安装到手机",
+  installText: "直接从主屏幕全屏打开。",
+  tapShare: "点按“分享”",
+  chooseAdd: "选择“添加到主屏幕”",
+  notNow: "暂不",
+  welcomeLabel: "欢迎",
+  welcome: "欢迎来到我的作品集",
+  tagline: "文章、项目和我的故事，以收件箱的形式呈现。",
+  forYou: "给你",
+  from: "来自 Leonardo Sarmento · 作品集",
+  open: "打开信件",
+  resume: "简历",
+};

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import { useT } from "@/i18n/react";
 import { EmptyListState, btnGhost } from "@/components/ui/states";
 import type { Vista } from "@/lib/library";
 
@@ -17,13 +18,14 @@ export function InboxEmpty({
   /** Resets the unread switch and the search term, then the link goes to the unfiltered list. */
   onClearFilters: () => void;
 }) {
+  const t = useT();
   return (
     <EmptyListState
       label={labelList.length > 0 ? labelList.join(" e ") : undefined}
       onClear={
         filtersActive ? (
           <Link to="/posts" search={{ vista }} onClick={onClearFilters} className={btnGhost}>
-            Limpar filtro
+            {t("states.clearFilter")}
           </Link>
         ) : null
       }

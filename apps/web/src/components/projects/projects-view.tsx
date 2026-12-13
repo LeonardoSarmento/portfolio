@@ -1,4 +1,5 @@
 import { ProjectsLanding } from "@/components/projects/projects-landing";
+import { useT } from "@/i18n/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
@@ -13,6 +14,7 @@ import { projectsQueryOptions } from "@/lib/projects";
 
 /** Design 04, left side: the list of projects as e-mail conversations. */
 export function ProjectsView({ children }: { children: ReactNode }) {
+  const t = useT();
   const { data: projects } = useSuspenseQuery(projectsQueryOptions);
   const reading = useParams({ strict: false }).slug !== undefined;
   const slug = useParams({ strict: false }).slug;
@@ -29,14 +31,14 @@ export function ProjectsView({ children }: { children: ReactNode }) {
 
   return (
     <div className="font-ui flex h-full min-h-0 text-sm">
-      <section aria-label="Lista de projetos" className={`border-line min-w-0 flex-none flex-col border-r md:flex md:w-[360px] ${reading ? "hidden" : "flex w-full"}`}>
+      <section aria-label={t("projects.list")} className={`border-line min-w-0 flex-none flex-col border-r md:flex md:w-[360px] ${reading ? "hidden" : "flex w-full"}`}>
         <header className="border-line flex items-center gap-2 border-b px-4 py-3.5">
           <span className="md:hidden"><MenuButton /></span>
-          <h2 className="font-display m-0 flex-1 text-lg font-extrabold">Projetos</h2>
+          <h2 className="font-display m-0 flex-1 text-lg font-extrabold">{t("nav.projects")}</h2>
           <span className="text-dim text-xs" aria-live="polite">{filtered ? `${shown.length} de ${projects.length}` : `${projects.length}`} conversas</span>
         </header>
         <div className="px-4 pt-2.5">
-          <ListSearch term={term} onTermChange={setTerm} placeholder="Buscar nos projetos" />
+          <ListSearch term={term} onTermChange={setTerm} placeholder={t("projects.searchPlaceholder")} />
         </div>
         <div className={filterRow}>
           <button type="button" onClick={() => setTag(undefined)} aria-pressed={!tag} className={filterChip(!tag)}>todos</button>
@@ -46,7 +48,7 @@ export function ProjectsView({ children }: { children: ReactNode }) {
         </div>
         <ul className="min-h-0 flex-1 overflow-y-auto">
           {shown.length === 0 ? (
-            <li className="text-dim px-4 py-6 text-sm">{filtered ? "Nenhum projeto com esse filtro." : "Nenhum projeto ainda."}</li>
+            <li className="text-dim px-4 py-6 text-sm">{filtered ? t("projects.noneFiltered") : t("projects.none")}</li>
           ) : (
             shown.map((project) => {
               const selected = project.slug === slug;

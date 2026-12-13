@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useT } from "@/i18n/react";
 import type { ReactNode } from "react";
 
 import { MenuButton } from "@/components/layout/mobile-nav";
@@ -13,10 +14,11 @@ export type Crumb = { label: string; to?: string };
  * and with the list column beside it. The phone gets the menu button in front of the trail.
  */
 export function PageHeader({ trail, meta, children, className }: { trail: Array<Crumb>; meta?: ReactNode; children?: ReactNode; className?: string }) {
+  const t = useT();
   return (
     <div data-ambient-inset className={cn("border-line flex h-[57px] flex-none items-center gap-3 border-b px-4 text-[13px] md:px-6", className)}>
       <span className="md:hidden"><MenuButton /></span>
-      <nav aria-label="Você está em" className="text-dim min-w-0 flex-1">
+      <nav aria-label={t("states.breadcrumb")} className="text-dim min-w-0 flex-1">
         <ol className="m-0 flex min-w-0 list-none items-center gap-1.5 p-0">
           {trail.map((crumb, index) => {
             const last = index === trail.length - 1;

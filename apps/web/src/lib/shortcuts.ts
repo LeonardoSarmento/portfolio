@@ -2,25 +2,28 @@
  * What the help panel (?) lists, written by hand. J, K and Esc are registered in the inbox; the
  * rest in GlobalShortcuts. Change a key there and here together.
  */
+import type { TextKey } from "@/i18n/translate";
+
+
 export const SHORTCUT_GROUPS = [
   {
-    title: "Leitura",
+    title: "shortcuts.reading",
     items: [
-      { label: "Próximo e-mail", keys: ["J"] },
-      { label: "E-mail anterior", keys: ["K"] },
-      { label: "Voltar à lista", keys: ["Esc"] },
-      { label: "Recolher barra lateral", keys: ["B"] },
+      { label: "shortcuts.next", keys: ["J"] },
+      { label: "shortcuts.previous", keys: ["K"] },
+      { label: "shortcuts.backToList", keys: ["Esc"] },
+      { label: "shortcuts.collapseSidebar", keys: ["B"] },
     ],
   },
   {
-    title: "Navegação",
+    title: "shortcuts.navigation",
     items: [
-      { label: "Ir para Posts", keys: ["G", "I"] },
-      { label: "Ir para Projetos", keys: ["G", "P"] },
-      { label: "Busca global", keys: ["Ctrl", "K"] },
-      { label: "Buscar nesta lista", keys: ["/"] },
-      { label: "Escrever post", keys: ["N"] },
-      { label: "Nova mensagem (Contato)", keys: ["C"] },
+      { label: "shortcuts.goPosts", keys: ["G", "I"] },
+      { label: "shortcuts.goProjects", keys: ["G", "P"] },
+      { label: "shortcuts.globalSearch", keys: ["Ctrl", "K"] },
+      { label: "shortcuts.searchList", keys: ["/"] },
+      { label: "shortcuts.write", keys: ["N"] },
+      { label: "shortcuts.newMessage", keys: ["C"] },
     ],
   },
-] as const;
+] as const satisfies ReadonlyArray<{ title: TextKey; items: ReadonlyArray<{ label: TextKey; keys: ReadonlyArray<string> }> }>;

@@ -1,0 +1,17 @@
+export const period = {
+  last24: "Últimas 24 h",
+  last7: "Últimos 7 dias",
+  last30: "Últimos 30 dias",
+  last90: "Últimos 90 dias",
+  from: (day: string) => `A partir de ${day}`,
+  until: (day: string) => `Até ${day}`,
+  anyDate: "Qualquer data",
+  title: "Período de publicação",
+  shortcuts: "Atalhos de período",
+  inclusive: (range: string) => `${range} · dias inclusivos`,
+  pickDates: "Selecione a data inicial e a data final.",
+  apply: "Aplicar período",
+  clear: "Limpar período",
+  label: "Período",
+  invalid: "A data “De” é depois da “Até”. Ajuste o período; nenhum post aparece enquanto isso.",
+};

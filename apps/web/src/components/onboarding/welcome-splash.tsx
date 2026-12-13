@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { useT } from "@/i18n/react";
 import { AmbientBackground } from "@/components/layout/ambient";
 import { LOCALES, LOCALE_INFO } from "@/i18n/config";
 import { markSeen } from "@/lib/first-visit";
@@ -33,6 +34,7 @@ type Phase = "closed" | "opening" | "emerging" | "done";
 type Layout = "desktop" | "phone";
 
 export function WelcomeSplash() {
+  const t = useT();
   const profile = useProfile();
   const root = useRef<HTMLDivElement>(null);
   const letter = useRef<HTMLDivElement>(null);
@@ -133,13 +135,13 @@ export function WelcomeSplash() {
   if (!active) {return null;}
   const phone = layout === "phone";
     return (
-    <div id="splash" ref={root} data-phase={phase} data-layout={layout} lang="pt-BR" role="dialog" aria-modal="true" aria-label="Boas-vindas" className="font-ui fixed inset-0 z-[100] flex-col items-center justify-center gap-12 text-foreground">
+    <div id="splash" ref={root} data-phase={phase} data-layout={layout} role="dialog" aria-modal="true" aria-label={t("onboarding.welcomeLabel")} className="font-ui fixed inset-0 z-[100] flex-col items-center justify-center gap-12 text-foreground">
       <style href="welcome-splash" precedence="default">{css}</style>
       <div className="sp-scrim" aria-hidden="true"><AmbientBackground /><div className="sp-aurora" /><div className="sp-rings" /></div>
       <div className="sp-head">
         <span className="sp-chip"><i />1 nova mensagem</span>
-        <h1 className="font-display m-0 text-[28px] leading-tight font-extrabold tracking-tight md:text-[34px]">Bem-vindo ao meu portfólio</h1>
-        <p className="text-dim m-0 max-w-[420px] text-sm leading-relaxed">{profile.tagline ?? "Posts, projetos e a minha história, em formato de caixa de entrada."}</p>
+        <h1 className="font-display m-0 text-[28px] leading-tight font-extrabold tracking-tight md:text-[34px]">{t("onboarding.welcome")}</h1>
+        <p className="text-dim m-0 max-w-[420px] text-sm leading-relaxed">{profile.tagline ?? t("onboarding.tagline")}</p>
       </div>
       <div className="sp-stage" onPointerMove={onMove} onPointerLeave={onLeave}>
         <div className="sp-shadow" aria-hidden="true" />
@@ -154,8 +156,8 @@ export function WelcomeSplash() {
           <div className="sp-pocket" aria-hidden="true" />
           <div className="sp-crease" aria-hidden="true" />
           <div className="sp-address" aria-hidden="true">
-            <svg viewBox="0 0 170 30"><text x="0" y="22">Para você</text></svg>
-            <span>De Leonardo Sarmento · Portfólio</span>
+            <svg viewBox="0 0 170 30"><text x="0" y="22">{t("onboarding.forYou")}</text></svg>
+            <span>{t("onboarding.from")}</span>
           </div>
           <div className="sp-flap" aria-hidden="true"><i className="face" /><i className="under" /></div>
           <div className="sp-light" aria-hidden="true" />
@@ -169,9 +171,9 @@ export function WelcomeSplash() {
           onClick={open}
           className="bg-cta inline-flex h-11 items-center gap-2 rounded-[10px] px-6 text-[15px] font-semibold text-white transition-[transform] active:scale-[0.97]"
         >
-          Abrir a mensagem
+          {t("onboarding.open")}
         </button>
-        <button type="button" onClick={finish} className="text-dim min-h-9 px-3 text-[13px] hover:text-foreground">Pular</button>
+        <button type="button" onClick={finish} className="text-dim min-h-9 px-3 text-[13px] hover:text-foreground">{t("onboarding.skip")}</button>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import { useT } from "@/i18n/react";
 import type { Project } from "@/lib/projects";
 
 /** A cover drawn from the slug (projects carry no image): same green family as a post cover, a different angle per project. */
@@ -37,6 +38,7 @@ export function ProjectCover({ project, className = "" }: { project: Project; cl
 
 /** One project as a card: cover, title, summary, stack and the two ways out (demo and code). */
 export function ProjectCard({ project }: { project: Project }) {
+  const t = useT();
   return (
     <article className="border-line bg-card hover:[@media(hover:hover)]:border-line-3 group flex min-w-0 flex-col overflow-hidden rounded-[14px] border transition-colors">
       <Link to="/projetos/$slug" params={{ slug: project.slug }} search={{}} data-press className="flex min-w-0 flex-1 flex-col text-left">
@@ -59,10 +61,10 @@ export function ProjectCard({ project }: { project: Project }) {
       {project.demo || project.repo ? (
         <div className="border-line flex gap-2 border-t px-4 py-2.5 text-xs">
           {project.demo ? (
-            <a href={project.demo} target="_blank" rel="noopener noreferrer" className="text-signal-soft hover:underline">Demonstração ↗</a>
+            <a href={project.demo} target="_blank" rel="noopener noreferrer" className="text-signal-soft hover:underline">{t("projects.demo")}</a>
           ) : null}
           {project.repo ? (
-            <a href={project.repo} target="_blank" rel="noopener noreferrer" className="text-dim hover:text-foreground hover:underline">Código ↗</a>
+            <a href={project.repo} target="_blank" rel="noopener noreferrer" className="text-dim hover:text-foreground hover:underline">{t("projects.code")}</a>
           ) : null}
         </div>
       ) : null}

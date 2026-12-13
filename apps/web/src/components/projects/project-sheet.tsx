@@ -1,4 +1,5 @@
 import { Button } from "@portfolio/ui/components/button";
+import { useT } from "@/i18n/react";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@portfolio/ui/components/sheet";
 import { XIcon } from "@phosphor-icons/react";
 
@@ -15,14 +16,15 @@ const action = "border-line-2 text-foreground inline-flex h-10 items-center gap-
  * Back closes it and the state can be linked; the route decides how closing touches the history.
  */
 export function ProjectSheet({ project, open, onOpenChange }: { project: Project; open: boolean; onOpenChange: (open: boolean) => void }) {
+  const t = useT();
   const year = project.date.slice(0, 4);
   // Only what the project states. A project with a demo is on the air; without one, nothing is claimed about its state.
-  const status = project.status ?? (project.demo ? "No ar" : undefined);
+  const status = project.status ?? (project.demo ? t("projects.live") : undefined);
   const facts: Array<[string, string]> = [
-    ...(project.role ? [["Papel", project.role] as [string, string]] : []),
-    ...(year ? [["Ano", year] as [string, string]] : []),
-    ...(project.client ? [["Cliente", project.client] as [string, string]] : []),
-    ...(status ? [["Status", status] as [string, string]] : []),
+    ...(project.role ? [[t("projects.role"), project.role] as [string, string]] : []),
+    ...(year ? [[t("projects.year"), year] as [string, string]] : []),
+    ...(project.client ? [[t("projects.client"), project.client] as [string, string]] : []),
+    ...(status ? [[t("projects.status"), status] as [string, string]] : []),
   ];
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -31,11 +33,11 @@ export function ProjectSheet({ project, open, onOpenChange }: { project: Project
           <div className="min-w-0 flex-1">
             <p className="text-dim mb-1 text-xs">Projeto{year ? ` · ${year}` : ""}</p>
             <SheetTitle className="font-display m-0 text-xl leading-tight font-extrabold text-balance">{project.title}</SheetTitle>
-            <SheetDescription className="text-dim mt-1.5 text-[13px] leading-normal">Ficha rápida do projeto. O estudo de caso completo continua na leitura.</SheetDescription>
+            <SheetDescription className="text-dim mt-1.5 text-[13px] leading-normal">{t("projects.sheetIntro")}</SheetDescription>
           </div>
           <SheetClose render={<Button variant="ghost" size="icon" className="border-line-2 text-soft size-9 flex-none rounded-[10px] border" />}>
             <XIcon size={16} aria-hidden="true" />
-            <span className="sr-only">Fechar</span>
+            <span className="sr-only">{t("common.close")}</span>
           </SheetClose>
         </SheetHeader>
 
@@ -43,12 +45,12 @@ export function ProjectSheet({ project, open, onOpenChange }: { project: Project
           <ProjectCover project={project} className="aspect-[16/9] w-full flex-none rounded-xl" />
 
           <section aria-labelledby="ficha-label">
-            <span id="ficha-label" className={label}>Ficha</span>
+            <span id="ficha-label" className={label}>{t("projects.fact")}</span>
             <dl className="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-[13px]">
               {facts.map(([term, value]) => (
                 <div key={term} className="contents">
                   <dt className="text-dim">{term}</dt>
-                  <dd className="m-0 flex items-center gap-1.5">{term === "Status" ? <span className="bg-signal size-2 flex-none rounded-full" aria-hidden="true" /> : null}{value}</dd>
+                  <dd className="m-0 flex items-center gap-1.5">{term === t("projects.status") ? <span className="bg-signal size-2 flex-none rounded-full" aria-hidden="true" /> : null}{value}</dd>
                 </div>
               ))}
             </dl>
@@ -56,7 +58,7 @@ export function ProjectSheet({ project, open, onOpenChange }: { project: Project
 
           {project.stack.length > 0 ? (
             <section aria-labelledby="stack-label">
-              <span id="stack-label" className={label}>Stack</span>
+              <span id="stack-label" className={label}>{t("projects.stack")}</span>
               <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
                 {project.stack.map((tech) => (
                   <li key={tech} className="border-line-2 text-soft rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap">{tech}</li>
@@ -67,9 +69,9 @@ export function ProjectSheet({ project, open, onOpenChange }: { project: Project
         </div>
 
         <footer className="flex gap-2.5 border-t border-t-[#222] bg-side px-[22px] pt-3.5 pb-[calc(1.125rem+env(safe-area-inset-bottom,0px))]">
-          <SheetClose className="bg-cta flex h-10 min-w-max flex-1 items-center justify-center rounded-[10px] px-3 text-[13px] font-semibold whitespace-nowrap text-white active:scale-[0.97]">Ler estudo de caso</SheetClose>
-          {project.demo ? <a href={project.demo} target="_blank" rel="noopener noreferrer" className={action}>Demo ↗</a> : null}
-          {project.repo ? <a href={project.repo} target="_blank" rel="noopener noreferrer" className={action}>GitHub ↗</a> : null}
+          <SheetClose className="bg-cta flex h-10 min-w-max flex-1 items-center justify-center rounded-[10px] px-3 text-[13px] font-semibold whitespace-nowrap text-white active:scale-[0.97]">{t("projects.readCase")}</SheetClose>
+          {project.demo ? <a href={project.demo} target="_blank" rel="noopener noreferrer" className={action}>{t("projects.demoShort")}</a> : null}
+          {project.repo ? <a href={project.repo} target="_blank" rel="noopener noreferrer" className={action}>{t("projects.github")}</a> : null}
         </footer>
       </SheetContent>
     </Sheet>
