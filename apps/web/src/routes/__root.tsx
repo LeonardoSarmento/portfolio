@@ -102,15 +102,13 @@ function RootFrame() {
           <Outlet />
         ) : (
           <div className="font-ui flex h-svh flex-col text-sm">
-            {/* Not translated yet (the companion's lines, the lists, the readers): they say so to screen readers. Drop each
-                `lang` as its screen moves to src/i18n. */}
-            <div lang="pt-BR" className="contents"><SectionBoundary silent label="a barra do companheiro"><CompanionBar /></SectionBoundary></div>
+            <SectionBoundary silent label="a barra do companheiro"><CompanionBar /></SectionBoundary>
             <div className="flex min-h-0 flex-1">
               <SectionBoundary silent label="a barra lateral"><AppSidebar /></SectionBoundary>
               {/* The screens of the inbox scroll inside their own columns; every other page scrolls here. */}
               <div className="flex min-w-0 flex-1 flex-col">
                 <SectionBoundary silent label="a barra do celular"><MobileTopBar /></SectionBoundary>
-                <div data-scroll-root lang="pt-BR" className="min-h-0 flex-1 overflow-y-auto">
+                <div data-scroll-root className="min-h-0 flex-1 overflow-y-auto">
                   <Outlet />
                 </div>
               </div>

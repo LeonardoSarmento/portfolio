@@ -77,6 +77,9 @@ try {
 
   check("sem avisos de hidratação nem de propriedades inválidas do React", !b.consoleMessages.some((message) => /hydrat|did not match|invalid|empty string was passed/i.test(message)));
   check("sem exceções não tratadas no console", b.consoleErrors.length === 0);
+  if (b.consoleErrors.length > 0) {
+    console.log(b.consoleErrors.map((m) => m.slice(0, 600)));
+  }
 } finally {
   b?.close();
   await stack.stop();

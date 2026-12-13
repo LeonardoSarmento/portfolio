@@ -60,7 +60,8 @@ function CodeBlock({ children, ...props }: ComponentProps<"pre">) {
 // would show up as text.
 function MarkdownBodyContent({ children, variant = "doc" }: { children: string; variant?: "doc" | "inbox" }) {
   return (
-    <div className={`markdown-renderer typeset typeset-docs ${variant === "inbox" ? "inbox-prose" : "max-w-[42em]"}`}>
+    // The posts and projects are the author's own text, written in Portuguese whatever the page's language.
+    <div lang="pt-BR" className={`markdown-renderer typeset typeset-docs ${variant === "inbox" ? "inbox-prose" : "max-w-[42em]"}`}>
       <style href="markdown-highlight" precedence="default">
         {markdownThemeCss}
       </style>

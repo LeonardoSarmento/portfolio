@@ -31,7 +31,7 @@ export function MiniDesktop() {
                 <span className="bg-background border-background rounded-full border-4"><AuthorAvatar size={128} /></span>
                 <div>
                   <div className="font-display mb-2 text-[52px] leading-[1.05] font-extrabold tracking-tight">{profile.name}</div>
-                  <div className="text-signal-softer text-[13px]"><span className="bg-signal mr-2 inline-block size-2 rounded-full" />Disponível para {profile.availableFor}</div>
+                  <div className="text-signal-softer text-[13px]"><span className="bg-signal mr-2 inline-block size-2 rounded-full" />{t("contact.availableFor", profile.availableFor ?? "")}</div>
                 </div>
               </div>
             </div>
@@ -44,6 +44,7 @@ export function MiniDesktop() {
 }
 
 export function MiniPhone() {
+  const t = useT();
   const profile = useProfile();
   return (
     <div className="sp-screen font-ui bg-background flex flex-col text-sm text-foreground" style={{ width: 390, height: 844 }}>
@@ -51,7 +52,7 @@ export function MiniPhone() {
       <div className="flex flex-col gap-4 px-5 py-6">
         <AuthorAvatar size={96} />
         <div className="font-display text-[32px] leading-[1.1] font-extrabold">{profile.name}</div>
-        <div className="text-signal-softer text-[13px]"><span className="bg-signal mr-2 inline-block size-2 rounded-full" />Disponível para {profile.availableFor}</div>
+        <div className="text-signal-softer text-[13px]"><span className="bg-signal mr-2 inline-block size-2 rounded-full" />{t("contact.availableFor", profile.availableFor ?? "")}</div>
         <p className="font-serif m-0 line-clamp-6 text-[17px] leading-[1.6]">{profile.intro}</p>
       </div>
     </div>

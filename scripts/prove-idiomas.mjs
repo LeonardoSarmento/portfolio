@@ -84,7 +84,7 @@ try {
   check("Contato em inglês", has(body, "Shall we talk?") && has(body, "Social media") && !has(body, "Vamos conversar"));
   await evaluate(`[...document.querySelectorAll('button')].find((x) => x.textContent.includes('Write a message')).click()`);
   await sleep(900);
-  check("a janela de nova mensagem fala inglês", await evaluate(`!!document.querySelector('[aria-label="New message"]') && document.body.innerText.includes('Quick subjects') || document.body.innerText.includes('Work proposal')`));
+  check("a janela de nova mensagem fala inglês", await b.waitFor(`document.body.innerText.includes('Work proposal') && document.body.innerText.includes('Markdown accepted')`));
   await shot("10-nova-mensagem-english");
   await go("/zh/arquivo", hasText("归档"));
   await sleep(700);
