@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { SectionBoundary } from "@/components/structure/section-boundary";
-import { FESTIVE_INFO, FESTIVES, festiveFor } from "@/lib/festivities";
-import type { Festive } from "@/lib/festivities";
+import { FESTIVE_INFO, festiveFor, isFestive } from "@/lib/festivities";
 import { useBackground } from "@/lib/settings";
 import type { Background } from "@/lib/settings";
 
@@ -33,7 +32,6 @@ const between = (a: number, b: number) => a + Math.random() * (b - a);
 /** The festivities with something hanging from the top. */
 const HANGS: ReadonlySet<string> = new Set(["natal", "junina"]);
 
-const isFestive = (mode: string): mode is Festive => (FESTIVES as ReadonlyArray<string>).includes(mode);
 
 /** The look in effect: "auto" is the festivity of the day (known only in the browser, after mounting), or the dots. */
 export function resolveMode(chosen: Background["mode"], today: Date | null): Exclude<Background["mode"], "auto"> {

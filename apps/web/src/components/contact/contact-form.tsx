@@ -17,6 +17,7 @@ import { enqueueMessage, useQueuedMessage } from "@/lib/contact-queue";
 import { closeContact, useContactSheet } from "@/lib/contact-sheet";
 import { SIZE_MIN, useDockedWindowSize } from "@/lib/docked-window";
 import { SendErrorBanner } from "@/components/ui/states";
+import { splitFrom } from "@/lib/contact-from";
 import { useTRPC } from "@/utils/trpc";
 
 /** Only the rate limit has a message worth showing; anything else gets a generic text in the page's language. */
@@ -25,15 +26,6 @@ function errorMessage(error: unknown, generic: string) {
     return error.message;
   }
   return generic;
-}
-
-const EMAIL = /[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+/;
-
-/** The design has one "De" field ("Seu nome e e-mail"); the API wants a name and an e-mail. */
-function splitFrom(text: string) {
-  const email = EMAIL.exec(text)?.[0] ?? "";
-  const name = text.replace(email, "").replaceAll(/[<>]/g, "").trim() || email.split("@")[0] || "";
-  return { name, email };
 }
 
 /** Where the "Copiar e-mail" button points: the author's address is configuration, not shown here. */

@@ -19,12 +19,14 @@ import { MarkdownBody } from "@/components/ui/markdown";
 import { ListSkeleton } from "@/components/ui/states";
 import { dayOf } from "@/lib/posts";
 import { useT } from "@/i18n/react";
-import { createTranslate } from "@/i18n/translate";
+import { titleHead } from "@/lib/page-head";
 import type { TextKey, Translate } from "@/i18n/translate";
+import { filterDrafts } from "@/lib/drafts-filter";
+import type { DraftOrder, DraftTab } from "@/lib/drafts-filter";
 import { ADMIN_LIST_LIMIT, usePostMutations, useAdminPost, useAdminPosts } from "@/lib/posts-admin";
 
 export const Route = createFileRoute("/_auth/rascunhos")({
-  head: ({ match }) => ({ meta: [{ title: createTranslate(match.context.i18n.locale)("drafts.title") }] }),
+  head: titleHead("drafts.title"),
   loader: ({ context }) =>
     context.queryClient.ensureQueryData(
       context.trpc.post.adminList.queryOptions({ limit: ADMIN_LIST_LIMIT }),
@@ -59,15 +61,8 @@ const PENCIL = "M4 20l1-5L16 4l4 4L9 19z";
 const EXTERNAL = "M14 3h7v7M10 14L21 3M21 14v5a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h5";
 const TRASH = "M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M10 11v6M14 11v6";
 
-type Tab = "todos" | "rascunhos" | "publicados";
-type Order = "recentes" | "antigos" | "titulo";
-/** Whether a post was touched inside the period; both ends are inclusive local days (yyyy-mm-dd), either may be open. */
-function inPeriod(updatedAt: unknown, de: string | undefined, ate: string | undefined) {
-  const at = new Date(updatedAt as string).getTime();
-  if (de && at < new Date(`${de}T00:00:00`).getTime()) {return false;}
-  if (ate && at > new Date(`${ate}T23:59:59.999`).getTime()) {return false;}
-  return true;
-}
+type Tab = DraftTab;
+type Order = DraftOrder;
 const ORDERS: Record<Order, TextKey> = { recentes: "drafts.orderRecent", antigos: "drafts.orderOld", titulo: "drafts.orderTitle" };
 
 // The author's workshop on one screen: a filterable list on the left (tabs, search, order) and the post
@@ -95,14 +90,8 @@ function Drafts() {
 
   const drafts = data.items.filter((post) => post.status !== "published");
   const publishedCount = data.items.length - drafts.length;
-  const time = (post: Post) => new Date(post.updatedAt as string).getTime();
-  const needle = query.trim().toLowerCase();
-  const rows = data.items
-    .filter((post) => (tab === "todos" ? true : tab === "publicados" ? post.status === "published" : post.status !== "published"))
-    .filter((post) => themes.length === 0 || themes.some((theme) => post.labels.includes(theme)))
-    .filter((post) => inPeriod(post.updatedAt, range.de, range.ate))
-    .filter((post) => !needle || `${post.subject} ${post.slug} ${post.labels.join(" ")}`.toLowerCase().includes(needle))
-    .sort((a, b) => (order === "titulo" ? a.subject.localeCompare(b.subject, "pt-BR") : order === "antigos" ? time(a) - time(b) : time(b) - time(a)));
+  const needle = query.trim();
+  const rows = filterDrafts(data.items, { tab, order, themes, de: range.de, ate: range.ate, query });
   const counts = new Map<string, number>();
   for (const post of data.items) {for (const label of post.labels) {counts.set(label, (counts.get(label) ?? 0) + 1);}}
   const themeOptions = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR")).map(([id, count]) => ({ id, label: `#${id}`, count }));

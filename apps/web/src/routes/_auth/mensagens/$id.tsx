@@ -5,12 +5,12 @@ import { initialsOf } from "@/components/messages/messages-view";
 import { NotFound } from "@/components/ui/not-found";
 import { PathIcon } from "@/components/ui/path-icon";
 import { useDates, useT } from "@/i18n/react";
-import { createTranslate } from "@/i18n/translate";
+import { titleHead } from "@/lib/page-head";
 import { useInboxMessage, useMessageMutations } from "@/lib/messages-admin";
 import { isNotFound } from "@/lib/posts";
 
 export const Route = createFileRoute("/_auth/mensagens/$id")({
-  head: ({ match }) => ({ meta: [{ title: createTranslate(match.context.i18n.locale)("messages.pageTitle") }] }),
+  head: titleHead("messages.pageTitle"),
   loader: async ({ context, params }) => {
     try {
       await context.queryClient.ensureQueryData(

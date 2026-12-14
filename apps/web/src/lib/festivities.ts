@@ -2,6 +2,9 @@
 export const FESTIVES = ["natal", "ano-novo", "carnaval", "junina", "halloween", "namorados"] as const;
 export type Festive = (typeof FESTIVES)[number];
 
+/** Whether a background mode is one of the festivities. */
+export const isFestive = (mode: string): mode is Festive => (FESTIVES as ReadonlyArray<string>).includes(mode);
+
 /** What the picker shows for each festivity, and the colours of the soft glow behind its particles. */
 export const FESTIVE_INFO: Record<Festive, { label: string; emoji: string; hint: string; glow: string; sample: string }> = {
   natal: {

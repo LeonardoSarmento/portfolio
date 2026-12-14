@@ -2,13 +2,13 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 
 import { NotFound } from "@/components/ui/not-found";
 import { useT } from "@/i18n/react";
-import { createTranslate } from "@/i18n/translate";
+import { titleHead } from "@/lib/page-head";
 import { PostEditor } from "@/components/posts/post-editor";
 import { isNotFound } from "@/lib/posts";
 import { useAdminPost } from "@/lib/posts-admin";
 
 export const Route = createFileRoute("/_auth/escrever/$id")({
-  head: ({ match }) => ({ meta: [{ title: createTranslate(match.context.i18n.locale)("editor.editTitle") }] }),
+  head: titleHead("editor.editTitle"),
   loader: async ({ context, params }) => {
     try {
       await context.queryClient.ensureQueryData(
