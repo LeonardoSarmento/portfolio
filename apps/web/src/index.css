@@ -290,3 +290,37 @@ html:not(.dark) {
     }
   }
 }
+
+/* TanStack Charts: the palette and the tooltip follow the site's own tokens, so the dark and light themes need no second set. */
+.chart-host {
+  color: var(--soft);
+  --ts-chart-1: var(--signal);
+  --ts-chart-2: #38bdf8;
+  --ts-chart-3: #fbbf24;
+  --ts-chart-4: #a78bfa;
+  --ts-chart-5: #fb7185;
+  --ts-chart-6: #2dd4bf;
+  --chart-good: #34d399;
+  --chart-needs: #fbbf24;
+  --chart-poor: #f87171;
+  --ts-chart-tooltip-background: color-mix(in oklab, var(--card) 94%, transparent);
+  --ts-chart-tooltip-color: var(--foreground);
+  --ts-chart-tooltip-border: 1px solid var(--line-3);
+  --ts-chart-tooltip-border-radius: 12px;
+  --ts-chart-tooltip-shadow: 0 14px 34px -8px rgb(0 0 0 / 0.45);
+  --ts-chart-tooltip-padding: 10px 12px;
+  --ts-chart-tooltip-max-width: min(260px, 70vw);
+  --ts-chart-tooltip-active-row-background: color-mix(in oklab, var(--signal) 14%, transparent);
+  touch-action: pan-y;
+}
+html:not(.dark) .chart-host {
+  --ts-chart-2: #0284c7;
+  --ts-chart-3: #d97706;
+  --ts-chart-4: #7c3aed;
+  --ts-chart-5: #e11d48;
+  --ts-chart-6: #0d9488;
+  --chart-good: #059669;
+  --chart-needs: #d97706;
+  --chart-poor: #dc2626;
+  --ts-chart-tooltip-shadow: 0 14px 34px -8px rgb(0 0 0 / 0.18);
+}

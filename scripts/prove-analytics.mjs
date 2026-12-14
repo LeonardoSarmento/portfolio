@@ -116,7 +116,7 @@ try {
   const viewsInDb = events().filter((e) => e.type === "view").length;
   await go("/dashboard", () => !!document.querySelector("[data-testid=week-chart]"));
   check("o cartão de visitas mostra as visualizações do banco", (await evaluate(`document.querySelector('[data-testid=count-visits]')?.innerText`)) === String(viewsInDb));
-  check("o gráfico da semana tem sete dias", await evaluate(`document.querySelector('[data-testid=week-chart]').children.length === 7`));
+  check("o gráfico da semana tem sete dias", await evaluate(`document.querySelector('[data-testid=week-chart]').getAttribute("data-days") === "7" && !!document.querySelector("[data-testid=week-chart] svg")`));
   check("a semana lista o post mais lido pelo título", await evaluate(`document.body.innerText.includes(${JSON.stringify(SUBJECT)})`));
   check("o resumo diz o que espera pelo autor", await evaluate(`/Hoje você tem|Tudo em dia/.test(document.body.innerText)`));
   check("os contadores de rascunhos, publicados e mensagens seguem lá", await evaluate(`['count-drafts','count-published','count-unread'].every((id) => !!document.querySelector('[data-testid='+id+']'))`));
@@ -143,9 +143,9 @@ try {
   check("mostra 1 conversão (o download)", (await total("conversions")) === "1");
   check("a tabela de posts mostra o título, não o endereço", await evaluate(`document.querySelector('[data-testid=table-posts]')?.innerText.includes(${JSON.stringify(SUBJECT)})`));
   check("a leitura até o fim aparece como 100%", await evaluate(`document.querySelector('[data-testid=table-posts]')?.innerText.includes('100%')`));
-  check("o gráfico tem uma barra por dia", await evaluate(`document.querySelector('[data-testid=series]').children.length === 30`));
+  check("o gráfico tem uma barra por dia", await evaluate(`document.querySelector("[data-testid=series]").getAttribute("data-days") === "30" && !!document.querySelector("[data-testid=series] svg")`));
   await clickText("7 dias");
-  check("o período 7 dias entra no endereço e no gráfico", await waitFor(`location.search.includes('dias=7') && document.querySelector('[data-testid=series]').children.length === 7`));
+  check("o período 7 dias entra no endereço e no gráfico", await waitFor(`location.search.includes('dias=7') && document.querySelector('[data-testid=series]').getAttribute("data-days") === "7" && !!document.querySelector("[data-testid=series] svg")`));
   await shot("2-analytics-7-dias");
   await clickText("30 dias");
   await waitFor(`!location.search.includes('dias=')`);

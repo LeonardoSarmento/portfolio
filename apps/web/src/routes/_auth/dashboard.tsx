@@ -8,13 +8,15 @@ import { ICON, PathIcon } from "@/components/ui/path-icon";
 import { nf } from "@/lib/analytics-admin";
 import { SITE_TZ } from "@/lib/dates";
 import { useDates, useI18n, useT } from "@/i18n/react";
-import { createTranslate } from "@/i18n/translate";
+import { titleHead } from "@/lib/page-head";
+import { DayBars } from "@/components/charts/day-bars";
+import { Sparkline } from "@/components/charts/sparkline";
 import { INBOX_LIMIT, useInbox, useUnreadCount } from "@/lib/messages-admin";
 import { ADMIN_LIST_LIMIT, useAdminPosts } from "@/lib/posts-admin";
 import { useTRPC } from "@/utils/trpc";
 
 export const Route = createFileRoute("/_auth/dashboard")({
-  head: ({ match }) => ({ meta: [{ title: createTranslate(match.context.i18n.locale)("dashboard.title") }] }),
+  head: titleHead("dashboard.title"),
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.ensureQueryData(context.trpc.post.adminList.queryOptions({ limit: ADMIN_LIST_LIMIT })),
@@ -169,7 +171,6 @@ function Visits({ query }: { query: WeekQuery }) {
   const t = useT();
   const data = query.data;
   const change = data ? delta(data.totals.views, data.previous.views) : null;
-  const max = Math.max(1, ...(data?.series.map((d) => d.views) ?? [1]));
   return (
     <li>
       <Link to="/analytics" className={`${panel} group hover:[@media(hover:hover)]:border-line-3 flex h-full flex-col gap-3 p-5 transition-colors active:scale-[0.99]`}>
@@ -182,16 +183,14 @@ function Visits({ query }: { query: WeekQuery }) {
           <div className="bg-muted h-10 w-24 animate-pulse rounded-md" />
         ) : data ? (
           <>
-            <div className="flex items-end justify-between gap-3">
+            <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
               <div className="flex items-baseline gap-2">
                 <b className="font-display text-[38px] leading-none font-extrabold tabular-nums" data-testid="count-visits">{nf.format(data.totals.views)}</b>
                 {change === null ? <span className="text-dim text-[13px]">{t("dashboard.viewsWord")}</span> : (
                   <span className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${change >= 0 ? "bg-emerald-400/10 text-emerald-400" : "bg-red-400/10 text-red-400"}`}>{change >= 0 ? "▲" : "▼"} {Math.abs(change)}%</span>
                 )}
               </div>
-              <div className="flex h-9 w-20 items-end gap-0.5" aria-hidden="true">
-                {data.series.map((d) => <span key={d.day} className={`flex-1 rounded-t-sm ${d.views ? "bg-cta" : "bg-line-2"}`} style={{ height: d.views ? `${Math.max(12, (d.views / max) * 100)}%` : "2px" }} />)}
-              </div>
+              <Sparkline series={data.series} />
             </div>
             <span className="text-dim text-xs">{plural(data.totals.visitors, t("dashboard.visitorOne"), t("dashboard.visitorMany"))} · {plural(data.sessions.total, t("dashboard.sessionOne"), t("dashboard.sessionMany"))}</span>
           </>
@@ -209,10 +208,8 @@ function Visits({ query }: { query: WeekQuery }) {
 
 /** The week at a glance: views per day and what was read most. */
 function Week({ query, titleOf }: { query: WeekQuery; titleOf: Map<string, string> }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const data = query.data;
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
-  const max = Math.max(1, ...(data?.series.map((d) => d.views) ?? [1]));
   const top = data?.posts.slice(0, 4) ?? [];
   return (
     <section aria-label={t("dashboard.yourWeek")} className={`${panel} flex flex-col lg:col-span-2`}>
@@ -225,15 +222,7 @@ function Week({ query, titleOf }: { query: WeekQuery; titleOf: Map<string, strin
         <Empty icon={ICON.chart}>{t("dashboard.noVisits")}</Empty>
       ) : (
         <>
-          <div className="flex h-36 items-end gap-3 px-5 pt-4" data-testid="week-chart">
-            {data.series.map((d) => (
-              <div key={d.day} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5" title={`${plural(d.views, t("dashboard.viewOne"), t("dashboard.viewMany"))} · ${plural(d.visitors, t("dashboard.visitorOne"), t("dashboard.visitorMany"))}`}>
-                <span className="text-dim text-[11px] tabular-nums">{d.views || ""}</span>
-                <span className={`w-full max-w-10 rounded-t-md ${d.views ? "bg-cta" : "bg-line-2"}`} style={{ height: d.views ? `${Math.max(6, (d.views / max) * 70)}%` : "2px" }} />
-                <span className="text-faint pt-0.5 text-[11px] capitalize">{weekday.format(new Date(`${d.day}T12:00:00Z`)).replace(".", "")}</span>
-              </div>
-            ))}
-          </div>
+          <DayBars series={data.series} label={t("dashboard.yourWeek")} />
           <div className="border-line mt-4 border-t px-5 py-4">
             <h3 className={`${eyebrow} m-0 mb-2.5`}>{t("dashboard.mostRead")}</h3>
             {top.length === 0 ? <p className="text-dim m-0 text-[13px]">{t("dashboard.noneOpened")}</p> : (

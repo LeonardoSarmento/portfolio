@@ -6,6 +6,12 @@ import { useI18n, useT } from "@/i18n/react";
 import type { TextKey, Translate } from "@/i18n/translate";
 import { PageHeader } from "@/components/layout/page-header";
 import { PathIcon } from "@/components/ui/path-icon";
+import { AudienceChart } from "@/components/charts/audience-chart";
+import { DevicesChart } from "@/components/charts/devices-chart";
+import { LcpChart } from "@/components/charts/lcp-chart";
+import { ReadingChart } from "@/components/charts/reading-chart";
+import { WeekdayChart } from "@/components/charts/weekday-chart";
+import { change, longDay } from "@/lib/analytics-charts";
 import {
   duration,
   nf,
@@ -66,13 +72,15 @@ const ICONS = {
 
 /** The author's numbers: how the posts, projects and screens are being read (ADR 0040). */
 export function AnalyticsView() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const days = parseDays(route.useSearch().dias);
   const { data } = useOverview(days);
   const titles = useTitles();
   const empty = data.totals.views === 0;
   const { totals, previous, sessions } = data;
   const vs = t("analytics.vs", days);
+  const peakDay = data.series.reduce<(typeof data.series)[number] | null>((top, d) => (top === null || d.views > top.views ? d : top), null);
+  const peakTakeaway = peakDay && peakDay.views > 0 ? t("analytics.takeawayPeak", longDay(peakDay.day, locale), nf.format(peakDay.views)) : undefined;
 
   return (
     <div className="font-ui relative isolate min-h-full text-sm">
@@ -105,7 +113,10 @@ export function AnalyticsView() {
         </Section>
 
         <Section title={t("analytics.audience")} hint={t("analytics.audienceHint")}>
-          <Series series={data.series} />
+          <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <AudienceChart series={data.series} takeaway={peakTakeaway} />
+            <WeekdayChart series={data.series} />
+          </div>
         </Section>
 
         <Section title={t("analytics.sessions")} hint={t("analytics.sessionsHint")}>
@@ -126,6 +137,11 @@ export function AnalyticsView() {
           </div>
           <Table slug="telas" title={t("analytics.tableScreens")} rows={data.pages} name={(path) => (PAGE_IDS[path] ? named(t, "pageNames", PAGE_IDS[path]) : path)} lcp
             note={t("analytics.screensNote")} />
+          <div className="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))]">
+            <ReadingChart title={t("analytics.chartReadingPostsTitle")} hint={t("analytics.chartReadingHint")} rows={data.posts.map((r) => ({ ...r, title: titles.posts?.get(r.target) ?? r.target }))} />
+            <ReadingChart title={t("analytics.chartReadingProjectsTitle")} hint={t("analytics.chartReadingHint")} rows={data.projects.map((r) => ({ ...r, title: titles.projects?.get(r.target) ?? r.target }))} />
+            <LcpChart rows={data.pages.map((r) => ({ ...r, title: PAGE_IDS[r.target] ? named(t, "pageNames", PAGE_IDS[r.target]!) : r.target }))} />
+          </div>
         </Section>
 
         <Section title={t("analytics.navigation")} hint={t("analytics.navigationHint")}>
@@ -138,11 +154,11 @@ export function AnalyticsView() {
         </Section>
 
         <Section title={t("analytics.origin")} hint={t("analytics.originHint")}>
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          <DevicesChart devices={data.devices} />
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             <Ranking title={t("analytics.referrers")} hint={t("analytics.referrersHint")} rows={data.referrers} empty={t("analytics.noReferrers")} />
             <Ranking title={t("analytics.outbound")} hint={t("analytics.outboundHint")} rows={data.outbound} empty={t("analytics.noOutbound")} />
             <Ranking title={t("analytics.conversionsTitle")} hint={t("analytics.conversionsRankHint")} rows={data.conversions.map((c) => ({ ...c, name: named(t, "conversionNames", c.name) }))} empty={t("analytics.noneYet")} />
-            <Ranking title={t("analytics.devices")} hint={t("analytics.devicesHint")} rows={data.devices.map((d) => ({ ...d, name: d.name === "mobile" ? t("analytics.mobile") : t("analytics.desktop") }))} empty={t("analytics.noData")} />
           </div>
         </Section>
 
@@ -150,12 +166,6 @@ export function AnalyticsView() {
       </div>
     </div>
   );
-}
-
-/** Percent change against the period before; null when there is nothing to compare with. */
-function change(now: number | null, before: number | null) {
-  if (now === null || before === null || before === 0) {return null;}
-  return Math.round(((now - before) / before) * 100);
 }
 
 function Section({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
@@ -229,50 +239,6 @@ function Kpi({ icon, name, value, test, hint, delta, vs, small }: { icon: string
   );
 }
 
-/** Views per day as bars (the full bar) with the visitors inside it; a few day marks and a scale to read them by. */
-function Series({ series }: { series: Data["series"] }) {
-  const peak = Math.max(0, ...series.map((d) => d.views));
-  const max = Math.max(1, peak);
-  const dm = (day: string) => day.split("-").reverse().slice(0, 2).join("/");
-  const { t } = useI18n();
-  const marks = [0, Math.floor((series.length - 1) / 2), series.length - 1];
-  return (
-    <div className={`${card} p-5`}>
-      <div className="text-dim mb-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
-        <span className="flex items-center gap-1.5"><i className="bg-cta/35 inline-block size-2.5 rounded-sm" />{t("analytics.kpiViews")}</span>
-        <span className="flex items-center gap-1.5"><i className="bg-cta inline-block size-2.5 rounded-sm" />{t("analytics.kpiVisitors")}</span>
-        <span className="ml-auto">{t("analytics.peakPerDay", nf.format(peak))}</span>
-      </div>
-      <div className="relative">
-        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between" aria-hidden="true">
-          {[0, 1, 2].map((i) => <span key={i} className="border-line-2 w-full border-t border-dashed" />)}
-        </div>
-        <div className="relative flex h-40 items-end gap-[3px]" data-testid="series">
-          {series.map((d) => (
-            <div
-              key={d.day}
-              className="group flex h-full min-w-0 flex-1 items-end"
-              title={t("analytics.dayTitle", dm(d.day), d.views, d.visitors)}
-            >
-              {d.views ? (
-                <div className="bg-cta/35 group-hover:bg-cta/55 relative flex w-full items-end rounded-t-sm" style={{ height: `${Math.max(5, (d.views / max) * 100)}%` }}>
-                  <div className="bg-cta w-full rounded-t-sm" style={{ height: `${Math.max(12, (d.visitors / d.views) * 100)}%` }} />
-                </div>
-              ) : <div className="bg-line-2 h-px w-full" />}
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="text-faint mt-2 flex justify-between text-[11px] tabular-nums" aria-hidden="true">
-        {marks.map((i) => <span key={i}>{dm(series[i]!.day)}</span>)}
-      </div>
-      <ul className="sr-only">
-        {series.map((d) => <li key={d.day}>{t("analytics.dayViews", d.day, d.views)}</li>)}
-      </ul>
-    </div>
-  );
-}
-
 type Link_ = { to: "/posts/$slug" | "/projetos/$slug"; params: { slug: string } };
 
 const lcpTone = (ms: number | null) => (ms === null ? "text-dim" : ms <= 2500 ? "text-emerald-400" : ms <= 4000 ? "text-amber-400" : "text-red-400");
@@ -335,8 +301,9 @@ function Table({ slug, title, rows, name, href, reading, lcp, note }: { slug: st
 
 function Ranking({ title, hint, rows, empty }: { title: string; hint: string; rows: Array<{ name: string; count: number }>; empty: string }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
+  const total = rows.reduce((sum, r) => sum + r.count, 0);
   return (
-    <section aria-label={title} className={`${card} flex flex-col p-5`}>
+    <section aria-label={title} className={`${card} flex min-w-0 flex-col p-5`}>
       <h3 className="m-0 text-[15px] font-semibold">{title}</h3>
       <p className="text-dim m-0 mt-1 mb-4 text-xs leading-relaxed">{hint}</p>
       {rows.length === 0 ? <p className="text-faint m-0 mt-auto text-[13px]">{empty}</p> : (
@@ -347,6 +314,7 @@ function Ranking({ title, hint, rows, empty }: { title: string; hint: string; ro
                 <span className="text-faint w-4 flex-none text-[11px] tabular-nums">{i + 1}</span>
                 <span className="min-w-0 flex-1 truncate" title={row.name}>{row.name}</span>
                 <b className="tabular-nums">{nf.format(row.count)}</b>
+                <span className="text-faint w-9 flex-none text-right text-[11px] tabular-nums" >{total > 0 ? percent(row.count / total) : ""}</span>
               </span>
               <span className="bg-line-2 ml-6 h-1 rounded-full"><span className="bg-cta block h-full rounded-full" style={{ width: `${(row.count / max) * 100}%` }} /></span>
             </li>
