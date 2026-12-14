@@ -156,31 +156,35 @@ function TimelineMap({ years, nowKey }: { years: Array<ArchiveYear>; nowKey: str
           {t("archive.less")} <i className="bg-line/40 size-3 rounded-sm" /><i className="bg-cta/25 size-3 rounded-sm" /><i className="bg-cta/45 size-3 rounded-sm" /><i className="bg-cta/70 size-3 rounded-sm" /><i className="bg-cta size-3 rounded-sm" /> {t("archive.morePosts")}
         </span>
       </div>
-      <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5">
+      <div className="grid grid-cols-[3.75rem_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 md:grid-cols-[2.75rem_minmax(0,1fr)_auto] md:gap-x-3">
         <span />
         <div className="grid grid-cols-12 gap-1" aria-hidden="true">
           {INITIALS.map((initial, i) => <span key={FULL[i]} className="text-faint text-center text-[10px]">{initial}</span>)}
         </div>
-        <span />
+        <span className="hidden md:block" />
         {rows.map((year) => {
           const months = byYear.get(year);
           const count = months ? [...months.values()].reduce((sum, n) => sum + n, 0) : 0;
           return (
             <div key={year} className="contents" data-testid="timeline-map-year">
-              <span className={`font-display text-sm font-extrabold tabular-nums ${count === 0 ? "text-faint" : ""}`}>{year}</span>
+              <span className={`font-display text-sm font-extrabold tabular-nums ${count === 0 ? "text-faint" : ""}`}>
+                {year}
+                {/* On a phone the year's total sits under it, so the twelve cells keep the whole row. */}
+                <span className="text-dim block text-[10px] leading-tight font-normal whitespace-nowrap md:hidden">{count === 0 ? t("archive.noPosts") : t("archive.count", count)}</span>
+              </span>
               <div className="grid grid-cols-12 gap-1">
                 {FULL.map((name, i) => {
                   const n = months?.get(i + 1) ?? 0;
                   const key = `${year}-${String(i + 1).padStart(2, "0")}`;
-                  const cell = `flex h-8 min-w-0 items-center justify-center rounded-md text-[11px] font-semibold tabular-nums ${shade(n)} ${key === nowKey ? "ring-1 ring-signal/70" : ""}`;
+                  const cell = `flex h-8 min-w-0 items-center justify-center overflow-hidden rounded-md ${n > 99 ? "text-[8px] tracking-tighter" : n >= 10 ? "text-[10px] tracking-tighter" : "text-[11px]"} font-semibold tabular-nums ${shade(n)} ${key === nowKey ? "ring-1 ring-signal/70" : ""}`;
                   return n > 0 ? (
-                    <a key={key} href={`#mes-${key}`} title={t("archive.monthYearCount", name, year, n)} aria-label={t("archive.monthYearCount", name, year, n)} className={`${cell} hover:[@media(hover:hover)]:brightness-125`}>{n}</a>
+                    <a key={key} href={`#mes-${key}`} title={t("archive.monthYearCount", name, year, n)} aria-label={t("archive.monthYearCount", name, year, n)} className={`${cell} hover:[@media(hover:hover)]:brightness-125`}>{n > 99 ? "99+" : n}</a>
                   ) : (
                     <span key={key} aria-hidden="true" className={cell} title={t("archive.monthYearNone", name, year)} />
                   );
                 })}
               </div>
-              <span className="text-dim w-16 text-right text-xs">{count === 0 ? t("archive.noPosts") : t("archive.count", count)}</span>
+              <span className="text-dim hidden min-w-16 text-right text-xs whitespace-nowrap md:block">{count === 0 ? t("archive.noPosts") : t("archive.count", count)}</span>
             </div>
           );
         })}

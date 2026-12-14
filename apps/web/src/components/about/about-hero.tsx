@@ -40,14 +40,15 @@ export function AboutHero({ contacts, stats }: { contacts: Array<AboutContact>; 
             </div>
           </div>
         </div>
-        <div className="mt-5 flex flex-wrap items-center gap-2.5">
-          <button type="button" onClick={() => openContact()} data-press className="bg-cta inline-flex h-10 items-center rounded-lg px-5 text-sm font-semibold text-white active:scale-[0.97]">{t("contact.writeMessage")}</button>
-          <Link to="/curriculo" data-press className={ghostButton}>{t("about.viewResume")}</Link>
-          <Link to="/projetos" data-press className={ghostButton}>{t("about.viewProjects")}</Link>
-          <span className="flex-1" />
-          <div className="flex gap-2">
+        {/* A phone gets a tidy block: the main action across the width, the two links side by side, the four contacts as equal tiles. */}
+        <div className="mt-5 grid grid-cols-2 gap-2.5 @xl:flex @xl:flex-wrap @xl:items-center">
+          <button type="button" onClick={() => openContact()} data-press className="bg-cta col-span-2 inline-flex h-11 items-center justify-center rounded-lg px-5 text-sm font-semibold text-white active:scale-[0.97] @xl:col-auto @xl:h-10">{t("contact.writeMessage")}</button>
+          <Link to="/curriculo" data-press className={`${ghostButton} justify-center`}>{t("about.viewResume")}</Link>
+          <Link to="/projetos" data-press className={`${ghostButton} justify-center`}>{t("about.viewProjects")}</Link>
+          <span className="hidden flex-1 @xl:block" />
+          <div className="col-span-2 grid grid-cols-4 gap-2 @xl:flex">
             {contacts.map((c) => c.href ? (
-              <a key={c.label} href={c.href} target={c.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" aria-label={c.label} title={c.label} className="border-line-2 text-soft hover:text-foreground flex size-10 items-center justify-center rounded-lg border hover:[@media(hover:hover)]:bg-row-hover">{c.icon}</a>
+              <a key={c.label} href={c.href} target={c.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" aria-label={c.label} title={c.label} className="border-line-2 text-soft hover:text-foreground flex h-11 w-full items-center justify-center rounded-lg border hover:[@media(hover:hover)]:bg-row-hover @xl:size-10">{c.icon}</a>
             ) : null)}
           </div>
         </div>
