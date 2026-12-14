@@ -80,9 +80,9 @@ try {
   await go(`/posts?de=${from}&ate=${to}`, hasText("Caixa de entrada"));
   await sleep(500);
   check(`de=${from}&ate=${to} lista só os posts do período (pontas incluídas)`, same(await listed(), posts.filter(inRange).map((p) => p.slug)));
-  check("o botão Período descreve o período em palavras (não são mais dois campos)", await evaluate(`(() => { const b = document.querySelector('button[aria-label="Período"]'); return !!b && /–/.test(b.innerText) && !document.querySelector('input[aria-label="De"]'); })()`));
+  check("o botão Período descreve o período em palavras (não são mais dois campos)", await evaluate(`(() => { const b = document.querySelector('button[aria-label^="Período"]'); return !!b && /–/.test(b.innerText) && !document.querySelector('input[aria-label="De"]'); })()`));
   console.log("Período: o popover, com atalhos e calendário");
-  await evaluate(`document.querySelector('button[aria-label="Período"]').click()`);
+  await evaluate(`document.querySelector('button[aria-label^="Período"]').click()`);
   check("o popover abre com atalhos, calendário de intervalo e “Limpar período”", await waitFor(`!!document.querySelector('[aria-label="Atalhos de período"]') && document.querySelectorAll('[role=grid], table').length >= 1 && [...document.querySelectorAll('button')].some((x) => x.innerText.trim() === 'Limpar período')`));
   await shot("2b-periodo-popover");
   await evaluate(`[...document.querySelectorAll('button')].find((x) => x.innerText.trim() === 'Limpar período').click()`);
@@ -110,7 +110,7 @@ try {
   await sleep(700);
   check("a folha tem as labels como caixas de seleção", await evaluate(`document.querySelectorAll('dialog[open] input[type=checkbox], dialog[open] [role=checkbox]').length >= 2`));
   check("a folha explica que a seleção pede todas as labels", (await text()).includes("todas as labels"));
-  check("a folha tem o botão Período", await evaluate(`!!document.querySelector('dialog[open] button[aria-label="Período"]')`));
+  check("a folha tem o botão Período", await evaluate(`!!document.querySelector('dialog[open] button[aria-label^="Período"]')`));
   await evaluate(`${sheet(la)}.click()`);
   await sleep(500);
   await evaluate(`${sheet(lc)}.click()`);

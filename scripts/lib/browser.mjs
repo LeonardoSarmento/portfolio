@@ -138,6 +138,14 @@ export async function openBrowser({ baseUrl, outDir, name, firstVisit = false, s
           `(() => { const el = document.querySelector('a, button'); return !!el && Object.keys(el).some((k) => k.startsWith('__reactProps')); })()`,
         );
         if (styled && hydrated && (await evaluate(`(${ready})()`))) {
+          // The shortcut and search panels are separate files fetched once the page is idle (Deferred): a proof that presses a
+          // key right after the page appears waits for them, as a person would not. Soft: a page without them is fine.
+          for (let j = 0; j < 100; j += 1) {
+            if (await evaluate(`document.documentElement.dataset.panels === 'ready'`)) {
+              break;
+            }
+            await sleep(150);
+          }
           await sleep(300);
           return;
         }

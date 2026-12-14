@@ -22,6 +22,11 @@ try {
   author = await bootstrapAuthor(stack);
   b = await openBrowser({ baseUrl: stack.webUrl, outDir: "proof/primeira-visita", name: "primeira-visita", firstVisit: true });
   const { go, shot, evaluate, viewport, send, text } = b;
+  // The first-visit sheets open a moment after the person first touches the page (never over a page just drawn): move the pointer, then wait.
+  const engage = async () => {
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 200, y: 120 });
+    await sleep(2000);
+  };
   const click = (label) => evaluate(`[...document.querySelectorAll('dialog[open] button')].find((x) => x.innerText.trim() === ${JSON.stringify(label)}).click()`);
 
   console.log("48 · dicas de gestos");
@@ -31,7 +36,7 @@ try {
   check("no desktop as dicas não aparecem", !(await evaluate(dialogOpen("Dicas"))));
   await viewport(390, 844, true);
   await go("/posts", hasText("Caixa de entrada"));
-  await sleep(600);
+  await engage();
   check("na primeira visita no celular as dicas abrem", await evaluate(dialogOpen("Dicas")));
   check("mostram as três dicas", await evaluate(`['Deslize para a esquerda','Puxe a lista para baixo','Toque no título ao ler'].every((t) => document.querySelector('dialog[open]').innerText.includes(t))`));
   await shot("48-dicas");
@@ -39,20 +44,20 @@ try {
   await sleep(300);
   check("Entendi fecha as dicas", !(await evaluate(dialogOpen("Dicas"))));
   await go("/posts", hasText("Caixa de entrada"));
-  await sleep(500);
+  await engage();
   check("e elas não voltam na visita seguinte", !(await evaluate(dialogOpen("Dicas"))));
 
   console.log("49 · instalar como app");
   check("fora do iPhone o passo a passo de instalar não aparece", !(await evaluate(dialogOpen("Instale no seu celular"))));
   await send("Emulation.setUserAgentOverride", { userAgent: IPHONE });
   await go("/posts", hasText("Caixa de entrada"));
-  await sleep(600);
+  await engage();
   check("no iPhone, depois das dicas, abre o passo a passo", await evaluate(dialogOpen("Instale no seu celular")));
   await shot("49-instalar");
   await click("Agora não");
   await sleep(300);
   await go("/posts", hasText("Caixa de entrada"));
-  await sleep(500);
+  await engage();
   check("Agora não fecha e não volta", !(await evaluate(dialogOpen("Instale no seu celular"))));
   await send("Emulation.setUserAgentOverride", { userAgent: "" });
 
