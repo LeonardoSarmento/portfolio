@@ -23,34 +23,7 @@ html[data-sidebar="collapsed"] aside[aria-label="Barra lateral"] {
   overflow: hidden;
 }
 
-/* Phone menu drawer (prototype 16): enters from the left on the drawer curve; it leaves at once.
-   Only transform and opacity move; reduced motion keeps a short fade. */
-@keyframes drawer-in {
-  from {
-    transform: translateX(-100%);
-  }
-}
-@keyframes drawer-scrim {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes drawer-fade {
-  from {
-    opacity: 0;
-  }
-}
-dialog.drawer[open] {
-  animation: drawer-in 380ms var(--ui-ease-drawer) both;
-}
-dialog.drawer[open]::backdrop {
-  animation: drawer-scrim 260ms ease-out both;
-}
-@media (prefers-reduced-motion: reduce) {
-  dialog.drawer[open] {
-    animation: drawer-fade 200ms ease-out both;
-  }
-}
+/* The phone menu drawer (components/layout/mobile-nav.tsx) is a Base UI Drawer: it follows the finger and fades its scrim with the swipe. */
 
 /* Press feedback: every pressable answers the finger. It uses the `scale` property with the same 0.97
    as the `active:scale-[0.97]` utility, so the two never stack; a control that must not move says

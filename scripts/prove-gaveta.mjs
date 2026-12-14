@@ -14,7 +14,7 @@ let b;
 try {
   b = await openBrowser({ baseUrl: stack.webUrl, outDir: "proof/gaveta", name: "gaveta" });
   const { go, shot, evaluate, viewport, noHScroll, textFits, send } = b;
-  const drawerOpen = () => evaluate(`!!document.querySelector('dialog[aria-label=Menu]')?.open`);
+  const drawerOpen = () => evaluate(`!!document.querySelector('[role=dialog][aria-label=Menu]') && getComputedStyle(document.querySelector('[role=dialog][aria-label=Menu]')).visibility !== 'hidden'`);
   const path = () => evaluate(`location.pathname`);
   const visible = (sel) => evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).display !== 'none'; })()`);
   const esc = async () => {
@@ -38,13 +38,13 @@ try {
   await evaluate(`document.querySelector('button[aria-label="Abrir menu"]').click()`);
   await sleep(700);
   check("o botão abre a gaveta", await drawerOpen());
-  const width = await evaluate(`Math.round(document.querySelector('dialog[aria-label=Menu]').getBoundingClientRect().width)`);
+  const width = await evaluate(`Math.round(document.querySelector('[role=dialog][aria-label=Menu]').getBoundingClientRect().width)`);
   console.log("  largura da gaveta:", width);
   check("a gaveta tem a largura do protótipo (316 px)", width === 316);
-  const drawer = await evaluate(`document.querySelector('dialog[aria-label=Menu]').innerText`);
+  const drawer = await evaluate(`document.querySelector('[role=dialog][aria-label=Menu]').innerText`);
   check("tem busca, pastas e o convite para entrar", ["Buscar em tudo", "Posts", "Projetos", "Sobre", "Contato", "Entrar"].every((t) => drawer.includes(t)));
-  check("os alvos de toque têm ao menos 44 px", await evaluate(`[...document.querySelectorAll('dialog[aria-label=Menu] a, dialog[aria-label=Menu] button')].every((e) => e.getBoundingClientRect().height >= 44)`));
-  check("a entrada anima só transform (animation-name definido)", await evaluate(`getComputedStyle(document.querySelector('dialog[aria-label=Menu]')).animationName.includes('drawer-in')`));
+  check("os alvos de toque têm ao menos 44 px", await evaluate(`[...document.querySelectorAll('[role=dialog][aria-label=Menu] a, [role=dialog][aria-label=Menu] button')].every((e) => e.getBoundingClientRect().height >= 44)`));
+  check("a gaveta acompanha o dedo: a entrada é uma transição de transform", await evaluate(`getComputedStyle(document.querySelector('[role=dialog][aria-label=Menu]')).transitionProperty.includes('transform')`));
   await shot("2-gaveta");
 
   console.log("Fechar");
@@ -60,7 +60,7 @@ try {
   console.log("Navegar pela gaveta");
   await evaluate(`document.querySelector('button[aria-label="Abrir menu"]').click()`);
   await sleep(500);
-  await evaluate(`[...document.querySelectorAll('dialog[aria-label=Menu] a')].find((a) => a.innerText.trim() === 'Sobre').click()`);
+  await evaluate(`[...document.querySelectorAll('[role=dialog][aria-label=Menu] a')].find((a) => a.innerText.trim() === 'Sobre').click()`);
   await sleep(1200);
   check("um link leva à página", (await path()) === "/");
   check("e a gaveta fecha sozinha, sem cobrir a nova página", !(await drawerOpen()));
@@ -70,7 +70,7 @@ try {
   console.log("Toque no mesmo caminho");
   await evaluate(`document.querySelector('button[aria-label="Abrir menu"]').click()`);
   await sleep(500);
-  await evaluate(`[...document.querySelectorAll('dialog[aria-label=Menu] a')].find((a) => a.innerText.trim() === 'Sobre').click()`);
+  await evaluate(`[...document.querySelectorAll('[role=dialog][aria-label=Menu] a')].find((a) => a.innerText.trim() === 'Sobre').click()`);
   await sleep(900);
   check("tocar na pasta onde já está também fecha a gaveta", (await path()) === "/" && !(await drawerOpen()));
 
@@ -88,7 +88,7 @@ try {
   console.log("Buscar pela gaveta");
   await evaluate(`document.querySelector('button[aria-label="Abrir menu"]').click()`);
   await sleep(500);
-  await evaluate(`[...document.querySelectorAll('dialog[aria-label=Menu] button')].find((x) => x.innerText.includes('Buscar em tudo')).click()`);
+  await evaluate(`[...document.querySelectorAll('[role=dialog][aria-label=Menu] button')].find((x) => x.innerText.includes('Buscar em tudo')).click()`);
   await sleep(600);
   check("a busca abre e a gaveta fecha", (await evaluate(`!!document.querySelector('dialog[aria-label="Busca global"]')?.open`)) && !(await drawerOpen()));
   await esc();
@@ -108,7 +108,7 @@ try {
   check("nenhum texto cortado a 320 px", await textFits());
   await evaluate(`document.querySelector('button[aria-label="Abrir menu"]').click()`);
   await sleep(700);
-  check("a gaveta cabe a 320 px", (await drawerOpen()) && (await evaluate(`document.querySelector('dialog[aria-label=Menu]').getBoundingClientRect().right <= window.innerWidth`)));
+  check("a gaveta cabe a 320 px", (await drawerOpen()) && (await evaluate(`document.querySelector('[role=dialog][aria-label=Menu]').getBoundingClientRect().right <= window.innerWidth`)));
   await shot("5-gaveta-320px");
   await esc();
 
@@ -119,7 +119,9 @@ try {
   check("a barra lateral volta", await visible('aside[aria-label="Barra lateral"]'));
   await shot("6-desktop");
 
+  for (const m of b.consoleMessages.filter((message) => /hydrat|did not match|invalid|empty string was passed/i.test(message)).slice(0, 2)) { console.log(m.slice(0, 700)); }
   check("sem avisos de hidratação nem de propriedades inválidas do React", !b.consoleMessages.some((message) => /hydrat|did not match|invalid|empty string was passed/i.test(message)));
+  if (b.consoleErrors.length > 0) { console.log(b.consoleErrors.slice(0, 3).join("\n").slice(0, 900)); }
   check("sem exceções não tratadas no console", b.consoleErrors.length === 0);
 } finally {
   b?.close();

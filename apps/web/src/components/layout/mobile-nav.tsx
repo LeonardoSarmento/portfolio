@@ -1,7 +1,8 @@
+import { Drawer } from "@base-ui/react/drawer";
 import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 
 import { PreferencesInline } from "@/components/layout/site-preferences";
 import { useT } from "@/i18n/react";
@@ -53,7 +54,6 @@ export function MenuButton() {
 export function MobileDrawer() {
   const t = useT();
   const open = useDrawerOpen();
-  const dialog = useRef<HTMLDialogElement>(null);
   const { data: session } = authClient.useSession();
   const { author: isAuthor } = useAuthorAccess();
   const trpc = useTRPC();
@@ -66,20 +66,10 @@ export function MobileDrawer() {
   const triage = useTriage();
   const vistaCount = { "nao-lidas": items.filter((p) => !read.has(p.slug) && !triage.isArchived(p.slug)).length, favoritos: triage.starredCount, "ler-depois": undefined, arquivadas: items.filter((p) => triage.isArchived(p.slug)).length } as const;
 
-  useEffect(() => {
-    const el = dialog.current;
-    if (!el) {return;}
-    if (open && !el.open) {
-      el.showModal();
-      el.focus({ preventScroll: true });
-    }
-    if (!open && el.open) {el.close();}
-  }, [open]);
-
   useEffect(() => closeDrawer(), [pathname]);
 
-  // A modal <dialog> hidden by `md:hidden` stays modal: it would leave a desktop page that ignores
-  // every click. Growing past the phone breakpoint with the drawer open closes it.
+  // A modal drawer hidden by `md:hidden` would still hold the page: growing past the phone breakpoint with the drawer
+  // open closes it.
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 64rem)");
     const onChange = () => wide.matches && closeDrawer();
@@ -89,16 +79,17 @@ export function MobileDrawer() {
 
   const row = "flex h-12 items-center gap-3 rounded-[10px] px-3 data-[status=active]:bg-muted active:scale-[0.99]";
   return (
-    <dialog
-      ref={dialog}
-      tabIndex={-1}
-      aria-label={t("nav.menu")}
-      onClose={closeDrawer}
-      onClick={(event) => {
-        if (event.target === dialog.current) {closeDrawer();}
-      }}
-      className="outline-none drawer bg-background text-foreground m-0 mr-auto h-svh max-h-none w-[min(316px,calc(100vw-3rem))] border-r p-0 backdrop:bg-black/65 md:hidden"
-    >
+    // Swipe left to close (the panel follows the finger, the scrim fades with it); swipe right from the left edge of the screen to open.
+    <Drawer.Root open={open} onOpenChange={(next) => (next ? openDrawer() : closeDrawer())} swipeDirection="left">
+      <Drawer.SwipeArea className="fixed inset-y-0 left-0 z-40 w-5 md:hidden" />
+      <Drawer.Portal>
+        <Drawer.Backdrop className="fixed inset-0 z-50 bg-black/65 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-[260ms] ease-out data-swiping:duration-0 data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*260ms)] md:hidden" />
+        <Drawer.Viewport className="fixed inset-0 z-50 flex items-stretch justify-start md:hidden">
+          <Drawer.Popup
+            aria-label={t("nav.menu")}
+            className="bg-background text-foreground h-full w-[min(316px,calc(100vw-3rem))] touch-auto overflow-y-auto border-r outline-none [transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-swiping:duration-0 data-swiping:select-none data-starting-style:[transform:translateX(-100%)] data-ending-style:[transform:translateX(-100%)] data-ending-style:duration-[calc(var(--drawer-swipe-strength)*320ms)] motion-reduce:duration-200"
+          >
+            <Drawer.Content className="flex h-full flex-col">
       <div className="flex h-full flex-col">
         <div className="flex items-center gap-2.5 py-4 pr-3 pl-4">
           <BotAvatar size={36} />
@@ -178,7 +169,11 @@ export function MobileDrawer() {
           )}
         </div>
       </div>
-    </dialog>
+            </Drawer.Content>
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>
   );
 }
 

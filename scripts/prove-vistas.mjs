@@ -19,7 +19,7 @@ try {
   const rows = `[...document.querySelectorAll('section[aria-label="Lista de posts"] a[href^="/posts/"]')].filter((a) => a.offsetParent)`;
   const SIDE = "aside[aria-label='Barra lateral']";
   const vista = (label) => `[...document.querySelectorAll("${SIDE} nav[aria-label=Vistas] a")].find((a) => a.getAttribute('aria-label') === ${JSON.stringify(label)})`;
-  const count = (label) => evaluate(`(${vista(label)})?.lastElementChild?.innerText ?? ''`);
+  const count = (label) => evaluate(`(${vista(label)})?.getAttribute('data-count') ?? ''`);
 
   await viewport(1360, 1000, false);
   console.log("Sidebar");
@@ -108,12 +108,13 @@ try {
   await sleep(700);
   await evaluate(`document.querySelector('button[aria-label="Abrir menu"]').click()`);
   await sleep(900);
-  const drawer = `document.querySelector('dialog[aria-label=Menu]')`;
+  const drawer = `document.querySelector('[role=dialog][aria-label=Menu]')`;
   check("a gaveta tem Vistas, Temas e Continuar lendo", await evaluate(`(() => { const d = ${drawer}; return !!d.querySelector('nav[aria-label=Vistas]') && !!d.querySelector('nav[aria-label=Temas]') && !!d.querySelector('a[aria-label^="Continuar lendo"]'); })()`));
   await shot("4-gaveta-celular");
   await evaluate(`${drawer}.querySelector('nav[aria-label=Vistas] a[href*="favoritos"]').click()`);
   await sleep(1000);
-  check("tocar em Favoritos fecha a gaveta e filtra a lista", !(await evaluate(`${drawer}.open`)) && (await evaluate(`location.search`)).includes("vista=favoritos"));
+  await b.waitFor(`!${drawer}`).catch(() => undefined); // the drawer is gone once its exit transition ends
+  check("tocar em Favoritos fecha a gaveta e filtra a lista", !(await evaluate(`!!${drawer}`)) && (await evaluate(`location.search`)).includes("vista=favoritos"));
 
   check("sem exceções no console", b.consoleErrors.length === 0);
   if (b.consoleErrors.length) {
