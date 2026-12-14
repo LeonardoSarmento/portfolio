@@ -1,0 +1,40 @@
+# Temporary, read-only: prints the migration history recorded in the production D1 next to the hashes of the local files.
+name: diag-migrations
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    environment: Production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Compare
+        run: |
+          node --input-type=module -e '
+          import fs from "node:fs"; import crypto from "node:crypto";
+          const A = process.env.CLOUDFLARE_ACCOUNT_ID, H = { authorization: "Bearer " + process.env.CLOUDFLARE_API_TOKEN, "content-type": "application/json" };
+          const api = async (p, o) => (await fetch(`https://api.cloudflare.com/client/v4/accounts/${A}${p}`, { headers: H, ...o })).json();
+          const list = await api("/d1/database");
+          if (!list.success) { console.log("list failed", JSON.stringify(list.errors)); process.exit(1); }
+          console.log("databases:", list.result.map((d) => d.name).join(", "));
+          const db = list.result.find((d) => /portfolio/.test(d.name)) ?? list.result[0];
+          const q = await api(`/d1/database/${db.uuid}/query`, { method: "POST", body: JSON.stringify({ sql: "select name, hash from __alchemy_migrations order by name" }) });
+          if (!q.success) { console.log("query failed", JSON.stringify(q.errors)); process.exit(1); }
+          const sha = (s) => crypto.createHash("sha256").update(s).digest("hex");
+          const dir = "packages/db/src/migrations";
+          for (const r of q.result[0].results) {
+            const f = `${dir}/${r.name}/migration.sql`;
+            if (!fs.existsSync(f)) { console.log(r.name, "NO LOCAL FILE"); continue; }
+            const lf = fs.readFileSync(f, "utf8");
+            const crlf = lf.replace(/\r?\n/g, "\r\n");
+            const h = { stored: r.hash, lf: sha(lf), crlf: sha(crlf), trimmed: sha(lf.trimEnd()), trimmedNl: sha(lf.trimEnd() + "\n") };
+            const match = Object.entries(h).filter(([k, v]) => k !== "stored" && v === r.hash).map(([k]) => k);
+            console.log(r.name, h.stored === h.lf ? "OK(lf)" : "DIFF", "matches:", match.join(",") || "none", "len", lf.length);
+          }
+          '
