@@ -113,7 +113,7 @@ export function LoginScreen({ bootstrap }: { bootstrap: boolean }) {
             {FEATURES.map(([d, text]) => (
               <li key={text} className="border-line bg-background/60 flex items-center gap-3.5 rounded-xl border px-4 py-3 text-sm backdrop-blur-sm">
                 <span className="text-signal-soft bg-line flex size-9 flex-none items-center justify-center rounded-lg"><PathIcon d={d} size={18} strokeWidth={1.9} /></span>
-                <span className="text-soft">{text}</span>
+                <span className="text-soft">{t(text)}</span>
               </li>
             ))}
           </ul>
@@ -134,7 +134,7 @@ export function LoginScreen({ bootstrap }: { bootstrap: boolean }) {
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {FEATURES.map(([d, text]) => (
               <li key={text} className="flex items-center gap-2.5 text-[13px] text-soft">
-                <span className="text-signal-soft bg-line flex size-7 flex-none items-center justify-center rounded-lg"><PathIcon d={d} size={16} strokeWidth={1.9} /></span>{text}
+                <span className="text-signal-soft bg-line flex size-7 flex-none items-center justify-center rounded-lg"><PathIcon d={d} size={16} strokeWidth={1.9} /></span>{t(text)}
               </li>
             ))}
           </ul>
