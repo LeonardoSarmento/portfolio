@@ -41,7 +41,7 @@ export function ArchiveView() {
   const since = all.at(-1);
 
   return (
-    <div className="font-ui relative isolate min-h-full text-sm">
+    <main className="font-ui relative isolate min-h-full text-sm">
       <AmbientBackground />
       <PageHeader trail={[{ label: t("nav.posts"), to: "/posts" }, { label: t("archive.title") }]} meta={total > 0 && since ? <span>{t("archive.since", total, short(since.month), since.key.slice(0, 4))}</span> : null} />
       <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-8 px-5 py-8 md:px-12">
@@ -128,7 +128,7 @@ export function ArchiveView() {
           </>
         )}
       </div>
-    </div>
+    </main>
   );
 }
 

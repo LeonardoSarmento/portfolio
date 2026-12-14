@@ -34,7 +34,7 @@ function subscribe(listener: () => void) {
 export const useSeen = (key: SeenKey) =>
   useSyncExternalStore(subscribe, () => read(key), () => true);
 
-const phone = "(max-width: 47.99rem)";
+const phone = "(max-width: 63.99rem)";
 /** True on a phone-sized screen; false on the server. */
 export function useIsPhone() {
   return useSyncExternalStore(

@@ -1,13 +1,10 @@
 import { sql } from "drizzle-orm";
 import { check, index, snakeCase, uniqueIndex } from "drizzle-orm/sqlite-core";
 
+import { ABOUT_ALT_MAX, ABOUT_PHOTOS_MAX } from "../limits";
 import { ATTACHMENT_LIMITS, ATTACHMENT_NAME_MAX } from "./attachment";
 
-/** At most this many photos on the About page ("Fora do código"). */
-export const ABOUT_PHOTOS_MAX = 12;
-
-/** Longest alt text, in characters. */
-export const ABOUT_ALT_MAX = 160;
+export { ABOUT_ALT_MAX, ABOUT_PHOTOS_MAX };
 
 /**
  * Photos of the About page, stored in R2 like attachments but owned by no post (the page is not a post).

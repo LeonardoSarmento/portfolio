@@ -99,7 +99,7 @@ try {
   await click('button[aria-label^="Mais ações para"]');
   check("o botão ⋯ abre o mesmo menu", await waitFor(`!!document.querySelector('[role=menu]') && document.querySelector('[role=menu]').innerText.includes('Excluir')`));
   await b.press("Escape");
-  await click('button[aria-label="Período"]');
+  await click('button[aria-label^="Período"]');
   check("o filtro de período abre os atalhos e o calendário", await waitText("Selecione a data inicial e a data final."));
   await shot("2c-filtro-de-periodo");
   await b.press("Escape");

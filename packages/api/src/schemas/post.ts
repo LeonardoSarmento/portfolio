@@ -1,32 +1,17 @@
-import { POST_VERSIONS_MAX } from "@portfolio/db/schema/post-version";
 import { z } from "zod";
 
+import { POSTS_SEARCH, POSTS_PAGE, POST_VERSIONS_PAGE, SLUG_MAX, SLUG_PATTERN, slugify } from "./post-limits";
 import { hasUnsafeChars, noUnsafe } from "./text";
 
-/** Server-side ceiling for list pages (ADR 0034, DB9): a caller can ask for less, never more. */
-export const POSTS_PAGE = { default: 20, max: 50 } as const;
+// The numbers and `slugify` are in post-limits.ts (no zod, for the browser); the server keeps importing them from here.
+export { POSTS_PAGE, POSTS_SEARCH, POST_VERSIONS_PAGE, slugify };
 
 const slug = z
   .string()
   .trim()
   .min(1, "Informe o endereço")
-  .max(80, "No máximo 80 caracteres")
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use letras minúsculas, números e hífens");
-
-/**
- * A URL segment from a title: lowercase, accents removed, anything else becomes one hyphen.
- * Always satisfies the `slug` rule below, or is empty when the title has no letters or digits.
- */
-export function slugify(title: string) {
-  return title
-    .normalize("NFD")
-    .replaceAll(/\p{M}/gu, "")
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9]+/g, "-")
-    .replaceAll(/^-+|-+$/g, "")
-    .slice(0, 80)
-    .replaceAll(/-+$/g, "");
-}
+  .max(SLUG_MAX, "No máximo 80 caracteres")
+  .regex(SLUG_PATTERN, "Use letras minúsculas, números e hífens");
 
 const label = z
   .string()
@@ -68,7 +53,6 @@ export const postListInput = z
   .default({ limit: POSTS_PAGE.default });
 
 /** Search ceiling: a term is a few words, and a page of hits is one screen of the search panel. */
-export const POSTS_SEARCH = { minTerm: 2, maxTerm: 60, hits: 20 } as const;
 
 export const postSearchInput = z.object({
   term: z
@@ -92,8 +76,6 @@ export const postPublishInput = z.object({
     .refine((value) => Date.parse(value) <= Date.now() + 60_000, "A data não pode estar no futuro")
     .optional(),
 });
-/** Version history: the list pages at most as big as the store keeps per post. */
-export const POST_VERSIONS_PAGE = { default: 20, max: POST_VERSIONS_MAX } as const;
 
 export const postVersionsInput = z.object({
   id: z.uuid(),

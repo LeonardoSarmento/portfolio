@@ -1,4 +1,4 @@
-import { POSTS_SEARCH } from "@portfolio/api/schemas/post";
+import { POSTS_SEARCH } from "@portfolio/api/schemas/post-limits";
 import { useDates, useI18n } from "@/i18n/react";
 import type { TextKey } from "@/i18n/translate";
 import { joinLocale } from "@/i18n/url";

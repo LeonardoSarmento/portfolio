@@ -7,15 +7,41 @@
 @import "@fontsource-variable/noto-sans";
 @import "@fontsource-variable/nunito-sans";
 @import "./typeset.css";
+/* While a web font downloads, text is set in a system font adjusted to the same widths and line metrics (computed from the
+   font files against Arial and Georgia), so the swap does not reflow the page: no layout shift. */
+@font-face {
+  font-family: "Noto Sans Fallback";
+  src: local("Arial"), local("Helvetica");
+  size-adjust: 107.35%;
+  ascent-override: 99.6%;
+  descent-override: 27.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Nunito Sans Fallback";
+  src: local("Arial"), local("Helvetica");
+  size-adjust: 98.4%;
+  ascent-override: 102.7%;
+  descent-override: 35.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Merriweather Fallback";
+  src: local("Georgia");
+  size-adjust: 107.7%;
+  ascent-override: 91.4%;
+  descent-override: 25.3%;
+  line-gap-override: 0%;
+}
 @source "../../../apps/**/*.{ts,tsx}";
 @source "../**/*.{ts,tsx}";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --font-merriweather: "Merriweather Variable", serif;
-  --font-nunito-sans: "Nunito Sans Variable", sans-serif;
-  --font-noto-sans: "Noto Sans Variable", sans-serif;
+  --font-merriweather: "Merriweather Variable", "Merriweather Fallback", serif;
+  --font-nunito-sans: "Nunito Sans Variable", "Nunito Sans Fallback", sans-serif;
+  --font-noto-sans: "Noto Sans Variable", "Noto Sans Fallback", sans-serif;
 
   /* The inbox design (prototype canvas), light values; the dark ones are under .dark. One definition per theme, so
      no component writes a hex. Names say the role, not the colour. */
@@ -175,10 +201,10 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
-  --font-serif: "Merriweather Variable", serif;
-  --font-heading: "Noto Sans Variable", sans-serif;
-  --font-display: "Nunito Sans Variable", sans-serif;
-  --font-ui: "Noto Sans Variable", sans-serif;
+  --font-serif: "Merriweather Variable", "Merriweather Fallback", serif;
+  --font-heading: "Noto Sans Variable", "Noto Sans Fallback", sans-serif;
+  --font-display: "Nunito Sans Variable", "Nunito Sans Fallback", sans-serif;
+  --font-ui: "Noto Sans Variable", "Noto Sans Fallback", sans-serif;
   --color-side: var(--side);
   --color-selected: var(--selected);
   --color-row-hover: var(--row-hover);

@@ -37,7 +37,7 @@ export async function startStack({ timeoutMs = 240_000, allowSignup = "false" } 
       ALLOW_SIGNUP: allowSignup,
       SERVER_PORT: String(SERVER_PORT),
       WEB_PORT: String(WEB_PORT),
-      CORS_ORIGIN: WEB_URL,
+      CORS_ORIGIN: process.env.PROVE_CORS_ORIGIN ?? WEB_URL,
       ALCHEMY_DIR,
       VITE_CACHE_DIR: join(ALCHEMY_DIR, "vite-cache"),
     },

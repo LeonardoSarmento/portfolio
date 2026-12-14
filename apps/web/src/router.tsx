@@ -26,7 +26,7 @@ function createQueryClient(i18n: LocaleStore) {
         // An optional extra on a page (the week's visits on the panel) draws its own "unavailable" state: no toast for it.
         if (query.meta?.silent) {return;}
         // On the phone the ended session has its own sheet (board 51), not a toast.
-        if (noteSessionExpired(error) && typeof window !== "undefined" && window.matchMedia("(max-width: 47.99rem)").matches) {return;}
+        if (noteSessionExpired(error) && typeof window !== "undefined" && window.matchMedia("(max-width: 63.99rem)").matches) {return;}
         // The server sanitizes its own errors (ADR 0027); a network failure has no `data` and its
         // raw message ("Failed to fetch") means nothing to a visitor.
         // The server's text for these is English and internal; the person is told what it means, in their language.

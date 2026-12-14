@@ -1,3 +1,4 @@
+import { Image } from "@portfolio/ui/components/image";
 import { usePortrait } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
@@ -9,11 +10,12 @@ import { cn } from "@/lib/utils";
 export function AuthorAvatar({ size = 40, className }: { size?: number; className?: string }) {
   const portrait = usePortrait();
   return (
-    <img
+    <Image
       src={portrait}
       alt=""
       width={size}
       height={size}
+      loading="eager"
       decoding="async"
       className={cn("flex-none rounded-full object-cover", className)}
       style={{ width: size, height: size }}

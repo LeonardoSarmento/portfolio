@@ -1,4 +1,4 @@
-import { ABOUT_ALT_MAX, ABOUT_PHOTOS_MAX } from "@portfolio/api/schemas/about";
+import { ABOUT_ALT_MAX, ABOUT_PHOTOS_MAX } from "@portfolio/api/schemas/limits";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { AttachmentError, ATTACHMENT_MAX, ACCEPT, isImageName, messageOf, serverUrl, formatSize } from "@/lib/attachments";

@@ -1,3 +1,4 @@
+import { CoverImage } from "@/components/ui/cover-image";
 import { Link } from "@tanstack/react-router";
 
 import type { Post } from "@/lib/posts";
@@ -7,7 +8,7 @@ export function PostCard({ post }: { post: Post }) {
   return (
     <Link to="/posts/$slug" params={{ slug: post.slug }} data-press className="border-line bg-card hover:[@media(hover:hover)]:border-line-3 flex min-w-0 flex-col overflow-hidden rounded-[14px] border transition-colors">
       {post.cover ? (
-        <img src={post.cover} alt="" loading="lazy" className="aspect-[16/8] w-full object-cover" />
+        <CoverImage src={post.cover} alt="" sizes="(min-width: 768px) 50vw, 100vw" loading="lazy" className="aspect-[16/8] w-full object-cover" />
       ) : (
         <div aria-hidden="true" className="aspect-[16/8] w-full bg-[linear-gradient(135deg,#14532d_0%,#0a2e18_50%,#0a0a0a_100%)]" />
       )}

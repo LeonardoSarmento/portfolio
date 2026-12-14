@@ -1,10 +1,10 @@
 import { sql } from "drizzle-orm";
 import { check, index, snakeCase } from "drizzle-orm/sqlite-core";
 
+import { POST_VERSIONS_MAX } from "../limits";
 import { post } from "./post";
 
-/** How many versions each post keeps (oldest are pruned in the same batch as the write). */
-export const POST_VERSIONS_MAX = 50;
+export { POST_VERSIONS_MAX };
 
 /**
  * Earlier states of a post's content, recorded inside the same batch as each author change that

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { PRIVATE_PREFIXES, isPrivatePath } from "./private-paths";
+import { PRIVATE_PREFIXES, ROBOTS_BLOCKED, isPrivatePath } from "./private-paths";
 
 describe("isPrivatePath", () => {
   it("covers the author's screens, in every language", () => {
@@ -16,13 +16,20 @@ describe("isPrivatePath", () => {
 });
 
 describe("robots.txt", () => {
-  it("disallows every private prefix (one list, two readers)", async () => {
+  it("disallows the author area in every language (one list, two readers)", async () => {
     const { readFileSync } = await import("node:fs");
     const robots = readFileSync(new URL("../../public/robots.txt", import.meta.url), "utf8");
-    for (const prefix of PRIVATE_PREFIXES) {
+    for (const prefix of ROBOTS_BLOCKED) {
       for (const language of ["", "/en", "/zh"]) {
         expect(robots, language + prefix).toContain(`Disallow: ${language}${prefix}`);
       }
     }
+  });
+  it("leaves the sign-in page crawlable, but never cached", async () => {
+    const { readFileSync } = await import("node:fs");
+    const robots = readFileSync(new URL("../../public/robots.txt", import.meta.url), "utf8");
+    expect(robots).not.toContain("login");
+    expect(PRIVATE_PREFIXES).toContain("/login");
+    expect(ROBOTS_BLOCKED).not.toContain("/login");
   });
 });

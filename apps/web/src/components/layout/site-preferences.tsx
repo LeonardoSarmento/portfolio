@@ -35,7 +35,7 @@ export function LanguageMenu() {
   const addressIn = useAddressIn();
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={`${t("language.label")}: ${LOCALE_INFO[locale].name}`} className={trigger}>
+      <DropdownMenuTrigger aria-label={`${t("language.label")}: ${LOCALE_INFO[locale].name} ${LOCALE_INFO[locale].short}`} className={trigger}>
         <PathIcon d={ICON_PATH.globe} size={15} />
         {LOCALE_INFO[locale].short}
       </DropdownMenuTrigger>

@@ -2,7 +2,7 @@ import {
   ATTACHMENT_KINDS,
   ATTACHMENT_LIMITS,
   ATTACHMENT_NAME_MAX,
-} from "@portfolio/db/schema/attachment";
+} from "@portfolio/db/limits";
 import { z } from "zod";
 
 export type AttachmentKind = (typeof ATTACHMENT_KINDS)[number];

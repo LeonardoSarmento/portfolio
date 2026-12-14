@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { AmbientBackground } from "@/components/layout/ambient";
 import { BottomNav } from "@/components/layout/mobile-nav";
 import { FirstVisitSheets } from "@/components/onboarding/first-visit-sheets";
+import { useIsPhone } from "@/lib/first-visit";
 import { FilterSheet } from "@/components/posts/mobile-sheets";
 import { InboxDesktopHeader } from "@/components/posts/inbox-desktop-header";
 import { InboxEmpty } from "@/components/posts/inbox-empty";
@@ -91,9 +92,13 @@ export function Inbox({
   const reading = slug !== undefined;
   const colorOf = (l: string) => LABEL_COLORS[Math.max(view.labels.indexOf(l), 0) % LABEL_COLORS.length]!;
 
+  // A phone shows one pane at a time: with the list on screen the reading pane (the <main>) is hidden, so the list is the main landmark.
+  const phone = useIsPhone();
+
   return (
     <div className="font-ui flex h-full min-h-0 text-sm">
       <section
+        role={phone && !reading ? "main" : undefined}
         aria-label={t("inbox.list")}
         className={cn("border-line relative min-w-0 flex-none flex-col border-r md:flex md:w-[340px]", reading ? "hidden" : "flex w-full")}
       >
@@ -154,7 +159,7 @@ export function Inbox({
           <BottomNav />
         </div>
       </section>
-      <FirstVisitSheets />
+      <FirstVisitSheets listShowing={!reading} />
       <FilterSheet
         open={filterSheet}
         onClose={() => setFilterSheet(false)}

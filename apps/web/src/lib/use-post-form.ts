@@ -1,6 +1,6 @@
 import { useAppForm } from "@portfolio/form/public";
 import { useStore } from "@tanstack/react-form";
-import { slugify } from "@portfolio/api/schemas/post";
+import { slugify } from "@portfolio/api/schemas/post-limits";
 import { useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 

@@ -1,3 +1,4 @@
+import { Image } from "@portfolio/ui/components/image";
 import { toast } from "@portfolio/ui/components/toast";
 import { useT } from "@/i18n/react";
 import { useRef, useState } from "react";
@@ -48,7 +49,7 @@ function EditRow({ photo, index, count }: { photo: AboutPhoto; index: number; co
 
   return (
     <li className="border-line-2 flex gap-3 rounded-[10px] border p-3" data-testid="about-photo-row">
-      <img src={photo.url} alt="" className="border-line-3 size-20 flex-none rounded-lg border object-cover" />
+      <Image src={photo.url} alt="" className="border-line-3 size-20 flex-none rounded-lg border object-cover" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <label className="text-faint text-[11px] tracking-[0.06em] uppercase" htmlFor={`foto-alt-${photo.id}`}>
           Descrição da foto {index + 1}
@@ -173,7 +174,7 @@ export function AboutPhotos({ className }: { className: string }) {
         <ul className="m-0 grid list-none grid-cols-2 gap-3 p-0 md:grid-cols-3" data-testid="about-gallery">
           {photos.map((photo) => (
             <li key={photo.id} className="m-0">
-              <img src={photo.url} alt={photo.alt} loading="lazy" className="border-line bg-card aspect-[4/3] w-full rounded-[14px] border object-cover" />
+              <Image src={photo.url} alt={photo.alt} loading="lazy" className="border-line bg-card aspect-[4/3] w-full rounded-[14px] border object-cover" />
             </li>
           ))}
         </ul>

@@ -1,0 +1,202 @@
+[
+ {
+  "form": "desktop",
+  "page": "/",
+  "at": "2026-12-14T13:12:56.353Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "desktop",
+  "page": "/arquivo",
+  "at": "2026-12-14T13:13:33.719Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "desktop",
+  "page": "/contato",
+  "at": "2026-12-14T13:13:28.303Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "desktop",
+  "page": "/curriculo",
+  "at": "2026-12-14T13:13:39.394Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "desktop",
+  "page": "/design/graficos",
+  "at": "2026-12-14T13:13:50.815Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "desktop",
+  "page": "/login",
+  "at": "2026-12-14T13:13:45.087Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "desktop",
+  "page": "/posts",
+  "at": "2026-12-14T13:13:02.354Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "desktop",
+  "page": "/posts/wordle",
+  "at": "2026-12-14T13:13:09.086Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "desktop",
+  "page": "/projetos",
+  "at": "2026-12-14T13:13:16.057Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "desktop",
+  "page": "/projetos/data-table",
+  "at": "2026-12-14T13:13:22.246Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "mobile",
+  "page": "/",
+  "at": "2026-12-14T13:11:57.140Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "mobile",
+  "page": "/arquivo",
+  "at": "2026-12-14T13:12:34.349Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "mobile",
+  "page": "/contato",
+  "at": "2026-12-14T13:12:28.979Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "mobile",
+  "page": "/curriculo",
+  "at": "2026-12-14T13:12:39.785Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "mobile",
+  "page": "/design/graficos",
+  "at": "2026-12-14T13:12:50.772Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "mobile",
+  "page": "/login",
+  "at": "2026-12-14T13:12:45.344Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "mobile",
+  "page": "/posts",
+  "at": "2026-12-14T13:15:47.511Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "mobile",
+  "page": "/posts/wordle",
+  "at": "2026-12-14T13:12:10.384Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "mobile",
+  "page": "/projetos",
+  "at": "2026-12-14T13:12:17.149Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ },
+ {
+  "form": "mobile",
+  "page": "/projetos/data-table",
+  "at": "2026-12-14T13:12:23.026Z",
+  "performance": 100,
+  "accessibility": 100,
+  "best-practices": 100,
+  "seo": 100,
+  "agentic-browsing": 100
+ }
+]

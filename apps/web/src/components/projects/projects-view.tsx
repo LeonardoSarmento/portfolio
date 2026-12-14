@@ -30,7 +30,7 @@ export function ProjectsView({ children }: { children: ReactNode }) {
   const filtered = Boolean(tag) || needle !== "";
 
   return (
-    <div className="font-ui flex h-full min-h-0 text-sm">
+    <main className="font-ui flex h-full min-h-0 text-sm">
       <section aria-label={t("projects.list")} className={`border-line min-w-0 flex-none flex-col border-r md:flex md:w-[360px] ${reading ? "hidden" : "flex w-full"}`}>
         <header className="border-line flex items-center gap-2 border-b px-4 py-3.5">
           <span className="md:hidden"><MenuButton /></span>
@@ -77,7 +77,7 @@ export function ProjectsView({ children }: { children: ReactNode }) {
           )}
         </ul>
       </section>
-      <main className={`relative isolate min-w-0 flex-1 flex-col overflow-y-auto md:flex ${reading ? "flex" : "hidden"}`}>
+      <div className={`relative isolate min-w-0 flex-1 flex-col overflow-y-auto md:flex ${reading ? "flex" : "hidden"}`}>
         <AmbientBackground />
         {reading ? (
           <Link to="/projetos" className="text-dim border-line block border-b px-4 py-3 text-sm md:hidden">{t("projects.backToProjects")}</Link>
@@ -85,7 +85,7 @@ export function ProjectsView({ children }: { children: ReactNode }) {
           <ProjectsLanding />
         )}
         {children}
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

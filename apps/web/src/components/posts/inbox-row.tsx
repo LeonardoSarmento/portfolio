@@ -1,3 +1,4 @@
+import { CoverImage } from "@/components/ui/cover-image";
 import { Link } from "@tanstack/react-router";
 
 import { PathIcon } from "@/components/ui/path-icon";
@@ -93,7 +94,8 @@ export function InboxRow({
       </div>
       {/* Phone (board 07): a small cover on the right of each item: the post's own, or the gradient without one. */}
       {post.cover ? (
-        <img
+        <CoverImage
+          sizes="56px"
           src={post.cover}
           alt=""
           data-testid="row-cover"

@@ -1,0 +1,26 @@
+# The quality gate, reusable: called by the pull-request check (ci.yml) and by the delivery pipeline (cd.yml).
+# No secrets here: it also runs on pull requests.
+name: _ci
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Any address: the build only bakes it in, nothing is called.
+      VITE_SERVER_URL: https://api.example.test
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Types (the web app builds too)
+        run: pnpm check-types
+      - name: Tests
+        run: pnpm test

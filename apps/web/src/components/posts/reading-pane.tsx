@@ -1,3 +1,4 @@
+import { CoverImage } from "@/components/ui/cover-image";
 import { toast } from "@portfolio/ui/components/toast";
 import { outlineOf, readingMinutes } from "@portfolio/ui/lib/markdown-outline";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -130,7 +131,7 @@ export function ReadingPane({ post, prev, next, onAttachment }: { post: Full; pr
           {/* cover: the one the author sent in the editor; no cover, no figure (also on the phone) */}
           {(post.cover ?? coverFor("posts", post.slug)) ? (
             <figure className="mb-7 hidden md:block">
-              <img src={post.cover ?? coverFor("posts", post.slug)!} alt={t("reader.coverAlt", post.subject)} className="border-line aspect-[16/6] w-full rounded-[14px] border object-cover" />
+              <CoverImage priority sizes="(min-width: 1280px) 820px, 100vw" src={post.cover ?? coverFor("posts", post.slug)!} alt={t("reader.coverAlt", post.subject)} className="border-line aspect-[16/6] w-full rounded-[14px] border object-cover" />
               <figcaption className="text-dim mt-2 text-xs">{t("reader.coverCaption")}</figcaption>
             </figure>
           ) : null}

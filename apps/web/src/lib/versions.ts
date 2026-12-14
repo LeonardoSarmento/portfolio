@@ -1,5 +1,5 @@
 import type { AppRouter } from "@portfolio/api/routers/index";
-import { POST_VERSIONS_PAGE } from "@portfolio/api/schemas/post";
+import { POST_VERSIONS_PAGE } from "@portfolio/api/schemas/post-limits";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 

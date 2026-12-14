@@ -1,3 +1,4 @@
+import { CoverImage } from "@/components/ui/cover-image";
 import { Link } from "@tanstack/react-router";
 
 import { useT } from "@/i18n/react";
@@ -15,7 +16,7 @@ function hue(slug: string) {
 /** The generated cover of a project: gradient, grid and the first letters of the title. */
 export function ProjectCover({ project, className = "" }: { project: Project; className?: string }) {
   if (project.cover) {
-    return <img src={project.cover} alt="" loading="lazy" className={`border-line object-cover ${className}`} />;
+    return <CoverImage src={project.cover} alt="" loading="lazy" className={`border-line object-cover ${className}`} />;
   }
   const angle = 120 + (hue(project.slug) % 90);
   const initials = project.title
