@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { ComponentType } from "react";
 
+import { whenSettled } from "@/lib/settled";
+
 // Keys pressed while the deferred pieces are still being fetched (a shortcut typed the moment the page opens) are kept and
 // replayed once the last of them is in place, so the first keystroke is never lost.
 const keys: Array<{ init: KeyboardEventInit; original: KeyboardEvent }> = [];
@@ -55,7 +57,7 @@ function end() {
  * the first paint or with hydrating what is on screen. `after` staggers the pieces, so they do not all land in one long
  * task. Nothing is drawn by the server for it.
  */
-export function Deferred({ load, after = 0 }: { load: () => Promise<{ default: ComponentType }>; after?: number }) {
+export function Deferred({ load, after = 0, settled = false }: { load: () => Promise<{ default: ComponentType }>; after?: number; /** Wait for the page to settle (the first touch, or a moment after it loaded) instead of the next idle moment: for what only matters once the person acts. */ settled?: boolean }) {
   const [Loaded, setLoaded] = useState<ComponentType | null>(null);
   useEffect(() => {
     let current = true;
@@ -80,6 +82,14 @@ export function Deferred({ load, after = 0 }: { load: () => Promise<{ default: C
           .finally(finish);
       }, after);
     };
+    if (settled) {
+      void whenSettled().then(run);
+      return () => {
+        current = false;
+        window.clearTimeout(timer);
+        finish();
+      };
+    }
     const idle = typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(run, { timeout: 1500 }) : window.setTimeout(run, 500);
     return () => {
       current = false;

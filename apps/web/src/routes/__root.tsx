@@ -1,5 +1,4 @@
 import type { AppRouter } from "@portfolio/api/routers/index";
-import { Toaster } from "@portfolio/ui/components/toast";
 import type { QueryClient } from "@tanstack/react-query";
 import { HeadContent, Outlet, Scripts, createRootRouteWithContext, useRouter, useRouterState } from "@tanstack/react-router";
 
@@ -33,6 +32,7 @@ export interface RouterAppContext {
   i18n: LocaleStore;
 }
 
+const loadToaster = () => import("@portfolio/ui/components/toast").then((m) => ({ default: m.Toaster }));
 const loadShortcuts = () => import("@/components/layout/global-shortcuts").then((m) => ({ default: m.GlobalShortcuts }));
 const loadSearch = () => import("@/components/layout/search-panel").then((m) => ({ default: m.SearchPanel }));
 const loadContactSheet = () => import("@/components/contact/contact-sheet").then((m) => ({ default: m.ContactSheetHost }));
@@ -141,7 +141,7 @@ function RootFrame() {
         <ServiceWorkerRegister />
         <AnalyticsTracker />
         <Deferred load={loadSessionSheet} after={320} />
-        <Toaster />
+        <Deferred load={loadToaster} settled after={300} />
     </>
   );
 }
