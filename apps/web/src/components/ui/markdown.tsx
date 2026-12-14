@@ -4,7 +4,8 @@ import { Markdown } from "@tanstack/markdown/react";
 import { useEffect, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 
-import { highlightMarkdownCode, markdownThemeCss } from "@/lib/markdown-highlighter";
+import type { CodeHighlighter } from "@tanstack/markdown";
+
 import { useT } from "@/i18n/react";
 
 // A code block with a button that copies its text (H7). The text is read from the rendered <code>,
@@ -58,14 +59,34 @@ function CodeBlock({ children, ...props }: ComponentProps<"pre">) {
 // @tanstack/markdown escapes raw HTML and removes unsafe URLs by default, and renders to React
 // elements (no HTML string, no dangerouslySetInnerHTML). Comments are dropped first: escaped, they
 // would show up as text.
+type Highlight = { highlighter: CodeHighlighter; themeCss: string };
+
+// Colouring code is the costliest part of drawing a post, and the server (a Worker with a few milliseconds of CPU per
+// request) answered 503 for a post with shell blocks. So the server and the first paint draw plain, escaped code
+// (readable at once, same HTML on both sides), and the colours are loaded and applied once the page is in the browser.
+function useHighlight(): Highlight | null {
+  const [loaded, setLoaded] = useState<Highlight | null>(null);
+  useEffect(() => {
+    let live = true;
+    void import("@/lib/markdown-highlighter").then((module) => {
+      if (live) {setLoaded({ highlighter: module.highlightMarkdownCode, themeCss: module.markdownThemeCss });}
+    });
+    return () => { live = false; };
+  }, []);
+  return loaded;
+}
+
 function MarkdownBodyContent({ children, variant = "doc" }: { children: string; variant?: "doc" | "inbox" }) {
+  const highlight = useHighlight();
   return (
     // The posts and projects are the author's own text, written in Portuguese whatever the page's language.
     <div lang="pt-BR" className={`markdown-renderer typeset typeset-docs ${variant === "inbox" ? "inbox-prose" : "max-w-[42em]"}`}>
-      <style href="markdown-highlight" precedence="default">
-        {markdownThemeCss}
-      </style>
-      <Markdown highlighter={highlightMarkdownCode} components={{ pre: CodeBlock }}>
+      {highlight ? (
+        <style href="markdown-highlight" precedence="default">
+          {highlight.themeCss}
+        </style>
+      ) : null}
+      <Markdown highlighter={highlight?.highlighter} components={{ pre: CodeBlock }}>
         {stripHtmlComments(children)}
       </Markdown>
     </div>
