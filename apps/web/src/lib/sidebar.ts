@@ -2,10 +2,10 @@ import { useSyncExternalStore } from "react";
 
 // Whether the side navigation is collapsed to its 4 rem rail (B). A tiny store like search-panel:
 // it is UI state, not a page. The server renders it open. On the client the person's choice is kept
-// in localStorage; with no choice yet it follows the screen: a rail below 1100 px, where the open
+// in localStorage; with no choice yet it follows the screen: a rail below 1280 px, where the open
 // sidebar (272 px) plus a 340 px list would leave the reading column too narrow.
 const KEY = "sidebar:collapsed";
-const NARROW = "(max-width: 1099px)";
+const NARROW = "(max-width: 1279px)";
 
 /**
  * Runs in the <head>, before the first paint: it flags <html> when the sidebar is to be a rail, so the

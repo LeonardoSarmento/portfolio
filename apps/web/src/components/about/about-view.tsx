@@ -1,4 +1,4 @@
-import { POSTS_PAGE } from "@portfolio/api/schemas/post";
+import { POSTS_PAGE } from "@portfolio/api/schemas/post-limits";
 import { GithubLogoIcon, InstagramLogoIcon, LinkedinLogoIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -29,16 +29,17 @@ import { siteNow } from "@/lib/dates";
 import { useRecentPosts } from "@/lib/posts";
 import { projectsQueryOptions } from "@/lib/projects";
 
-// The only screen with a staggered entrance (docs: Telas → Sobre): each block rises 8 px and fades
-// in, 40 ms after the one before. Reduced motion keeps only the fade.
+// The only screen with a staggered entrance (docs: Telas → Sobre): each block rises 8 px, 40 ms after the one
+// before. It only moves (transform): a block that starts at opacity 0 is not painted yet, and the browser then
+// counts the largest text as "shown" only after the animation (Lighthouse LCP went from 2 s to 6.8 s).
+// Reduced motion keeps the blocks still.
 const entrance = `
-@keyframes about-enter { from { opacity: 0; transform: translateY(8px); } }
-@keyframes about-fade { from { opacity: 0; } }
+@keyframes about-enter { from { transform: translateY(8px); } }
 .about-enter > * { animation: about-enter 300ms cubic-bezier(0.23, 1, 0.32, 1) both; }
 .about-enter > *:nth-child(2) { animation-delay: 50ms; }
 .about-enter > *:nth-child(3) { animation-delay: 90ms; }
 .about-enter > *:nth-child(n + 4) { animation-delay: 120ms; }
-@media (prefers-reduced-motion: reduce) { .about-enter > * { animation-name: about-fade; } }
+@media (prefers-reduced-motion: reduce) { .about-enter > * { animation: none; } }
 `;
 
 /** Whole years since "YYYY-MM": "3+ anos". */

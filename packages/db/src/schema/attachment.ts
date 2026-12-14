@@ -3,17 +3,9 @@ import { check, index, snakeCase, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 import { post } from "./post";
 
-/** Upload ceilings in bytes (ADR 0029). The database enforces them too; the API checks first. */
-export const ATTACHMENT_LIMITS = {
-  file: 10 * 1024 * 1024,
-  image: 5 * 1024 * 1024,
-} as const;
+import { ATTACHMENT_KINDS, ATTACHMENT_LIMITS, ATTACHMENT_NAME_MAX } from "../limits";
 
-/** Longest stored file name, in characters. */
-export const ATTACHMENT_NAME_MAX = 120;
-
-/** `file`: download; `image`: inline in the body; `cover`: the post's cover (one per post). */
-export const ATTACHMENT_KINDS = ["file", "image", "cover"] as const;
+export { ATTACHMENT_KINDS, ATTACHMENT_LIMITS, ATTACHMENT_NAME_MAX };
 
 /** Files and images stored in R2. The row points to the object by `key` (a server-made uuid). */
 export const attachment = snakeCase.table(

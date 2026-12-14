@@ -13,6 +13,8 @@ html[data-splash="1"] #splash{display:flex}
 html[data-splash="1"] body{overflow:hidden}
 #splash{--w:min(380px,86vw);--ar:.588;--pw:.86;--paper:#e9e3d3;--paper-2:#f1ecdf;--ink:#1a1a17;--lining:#1d6a3e}
 #splash[data-layout="phone"]{--w:min(340px,86vw);--ar:2.164;--pw:.25}
+/* The phone proportions from the first frame (the layout state is only known after hydration): the envelope is drawn once, at its final size. */
+@media (max-width:63.99rem){#splash{--w:min(340px,86vw);--ar:2.164;--pw:.25}}
 .sp-scrim{position:absolute;inset:0;background:#0a0a0a;isolation:isolate;overflow:hidden;transition:opacity 700ms ease 250ms}
 .sp-stage{position:relative;width:var(--w);height:calc(var(--w)*.64);perspective:1100px;touch-action:manipulation}
 .sp-shadow{position:absolute;left:6%;right:6%;bottom:-26px;height:34px;border-radius:50%;background:rgba(0,0,0,.75);filter:blur(16px);transition:opacity 400ms ease}

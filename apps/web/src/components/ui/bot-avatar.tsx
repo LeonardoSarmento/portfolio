@@ -1,9 +1,9 @@
 import type { AvatarDefinition, AvatarMood, AvatarState } from "open-bot-avatar";
-import { mountAvatar } from "open-bot-avatar/dom";
 import type { AvatarMaterial, MountedAvatar } from "open-bot-avatar/dom";
 import { useEffect, useRef, useState } from "react";
 
 import { SectionBoundary } from "@/components/structure/section-boundary";
+import { whenSettled } from "@/lib/settled";
 import { useCompanion } from "@/lib/settings";
 import type { CompanionMaterial, CompanionOptions } from "@/lib/settings";
 
@@ -95,22 +95,21 @@ function BotAvatarBody({
   const host = useRef<HTMLDivElement>(null);
   const avatar = useRef<MountedAvatar | null>(null);
 
+  // The latest props, for the moment the drawing library arrives (it is a separate file, loaded after the page is up).
+  const latest = useRef({ color, state, mood, still, label, followPointer: follow, eyeColor, depth: options.depth, material });
+  latest.current = { color, state, mood, still, label, followPointer: follow, eyeColor, depth: options.depth, material };
+
   useEffect(() => {
     if (!host.current) {return;}
-    avatar.current = mountAvatar(host.current, {
-      definition,
-      color,
-      state,
-      mood,
-      still,
-      label,
-      followPointer: follow,
-      eyeColor,
-      depth: options.depth,
-      material,
-      reducedMotion: "system",
+    const element = host.current;
+    let current = true;
+    // Drawn once the page has settled: the drawing is a few hundred ms of work that the first paint does not need.
+    void Promise.all([whenSettled(), import("open-bot-avatar/dom")]).then(([, { mountAvatar }]) => {
+      if (!current) {return;}
+      avatar.current = mountAvatar(element, { definition, ...latest.current, reducedMotion: "system" });
     });
     return () => {
+      current = false;
       avatar.current?.destroy();
       avatar.current = null;
     };

@@ -46,7 +46,7 @@ export function WelcomeSplash() {
   // Seen already (the head script did not flag the page): nothing to show, nothing to keep.
   useEffect(() => {
     if (document.documentElement.dataset.splash !== "1") {setActive(false);}
-    setLayout(window.matchMedia("(max-width: 47.99rem)").matches ? "phone" : "desktop");
+    setLayout(window.matchMedia("(max-width: 63.99rem)").matches ? "phone" : "desktop");
   }, []);
 
   // The miniature is drawn at the screen's real size (1360×800 or 390×844) and scaled to fit the letter.
@@ -95,9 +95,21 @@ export function WelcomeSplash() {
   useEffect(() => {
     if (!active) {return;}
     const host = root.current;
-    const behind = [...document.body.children].filter((el) => el !== host && el.tagName !== "SCRIPT" && !(el as HTMLElement).inert);
-    if (document.documentElement.dataset.splash === "1") {behind.forEach((el) => ((el as HTMLElement).inert = true));}
-    return () => behind.forEach((el) => ((el as HTMLElement).inert = false));
+    const behind = new Set<HTMLElement>();
+    const lock = (el: Element) => {
+      if (el !== host && el.tagName !== "SCRIPT" && el instanceof HTMLElement && !el.inert && document.documentElement.dataset.splash === "1") {
+        el.inert = true;
+        behind.add(el);
+      }
+    };
+    [...document.body.children].forEach(lock);
+    // Pieces of the page that arrive while the envelope is up (the shortcut and search panels are fetched once the page is idle) are out of reach too.
+    const arrivals = new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => node instanceof Element && lock(node))));
+    arrivals.observe(document.body, { childList: true });
+    return () => {
+      arrivals.disconnect();
+      behind.forEach((el) => (el.inert = false));
+    };
   }, [active]);
 
   useEffect(() => {

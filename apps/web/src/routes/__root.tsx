@@ -8,6 +8,7 @@ import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { LocaleStore } from "@/i18n/react";
 import { createTranslate } from "@/i18n/translate";
 import { SectionBoundary } from "@/components/structure/section-boundary";
+import { Deferred } from "@/components/structure/deferred";
 import { RootErrorComponent } from "@/components/structure/root-error";
 import { CompanionBar } from "@/components/layout/companion-bar";
 import { settingsOptions } from "@/lib/settings";
@@ -16,14 +17,11 @@ import { languageLinks } from "@/i18n/seo";
 import { SITE_URL } from "@/lib/site";
 import { pageMeta, siteJsonLd } from "@/lib/seo";
 import { THEME_HEAD_SCRIPT } from "@/lib/theme";
+import { FONT_PRELOADS } from "@/lib/fonts";
 import { SPLASH_HEAD_SCRIPT, WelcomeSplash } from "@/components/onboarding/welcome-splash";
 import { ContactQueueFlusher } from "@/components/contact/contact-queue-flusher";
-import { ContactSheetHost } from "@/components/contact/contact-sheet";
 import { MobileDrawer, MobileTopBar } from "@/components/layout/mobile-nav";
 import { AppSidebar } from "@/components/layout/sidebar";
-import { GlobalShortcuts } from "@/components/layout/global-shortcuts";
-import { SessionExpiredSheet } from "@/components/auth/session-expired-sheet";
-import { SearchPanel } from "@/components/layout/search-panel";
 import { ServiceWorkerRegister } from "@/components/layout/service-worker";
 import { AnalyticsTracker } from "@/components/layout/analytics-tracker";
 
@@ -34,6 +32,11 @@ export interface RouterAppContext {
   /** The language of the address being served (filled in by the router's URL rewrite). */
   i18n: LocaleStore;
 }
+
+const loadShortcuts = () => import("@/components/layout/global-shortcuts").then((m) => ({ default: m.GlobalShortcuts }));
+const loadSearch = () => import("@/components/layout/search-panel").then((m) => ({ default: m.SearchPanel }));
+const loadContactSheet = () => import("@/components/contact/contact-sheet").then((m) => ({ default: m.ContactSheetHost }));
+const loadSessionSheet = () => import("@/components/auth/session-expired-sheet").then((m) => ({ default: m.SessionExpiredSheet }));
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
   // The cat and the author's portrait come from the settings: loaded with the page, so the first paint already has them.
@@ -69,6 +72,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         rel: "stylesheet",
         href: appCss,
       },
+      ...FONT_PRELOADS,
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
       // The same page in each language, and which address is this one: the deepest match knows the page.
@@ -130,13 +134,13 @@ function RootFrame() {
         )}
         {standalone ? null : <MobileDrawer />}
         <SectionBoundary silent label="a abertura"><WelcomeSplash /></SectionBoundary>
-        <SectionBoundary silent label="os atalhos"><GlobalShortcuts /></SectionBoundary>
-        <SectionBoundary silent label="a busca"><SearchPanel /></SectionBoundary>
-        <SectionBoundary silent label="o contato"><ContactSheetHost /></SectionBoundary>
+        <SectionBoundary silent label="os atalhos"><Deferred load={loadShortcuts} after={200} /></SectionBoundary>
+        <SectionBoundary silent label="a busca"><Deferred load={loadSearch} after={80} /></SectionBoundary>
+        <SectionBoundary silent label="o contato"><Deferred load={loadContactSheet} /></SectionBoundary>
         <ContactQueueFlusher />
         <ServiceWorkerRegister />
         <AnalyticsTracker />
-        <SessionExpiredSheet />
+        <Deferred load={loadSessionSheet} after={320} />
         <Toaster />
     </>
   );

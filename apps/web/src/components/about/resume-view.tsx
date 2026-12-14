@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useT } from "@/i18n/react";
 import { CheckCircleIcon, DownloadSimpleIcon, WarningCircleIcon, XCircleIcon } from "@phosphor-icons/react";
+import { whenSettled } from "@/lib/settled";
 import { useEffect, useMemo, useState } from "react";
 
 import { AmbientBackground } from "@/components/layout/ambient";
@@ -34,8 +35,12 @@ export function ResumeView() {
     let url: string | undefined;
     let cancelled = false;
     setPdf({ status: "building" });
-    import("@/lib/resume-pdf")
-      .then(async ({ auditPdf, buildResumePdf }) => {
+    // After the page has settled: building the PDF is a few hundred ms of work that the text above does not wait for.
+    Promise.all([whenSettled(), import("@/lib/resume-pdf")])
+      .then(async ([, { auditPdf, buildResumePdf }]) => {
+        if (cancelled) {
+          return;
+        }
         const bytes = await buildResumePdf(resume);
         const audit = await auditPdf(bytes, resume);
         if (cancelled) {
@@ -77,7 +82,7 @@ export function ResumeView() {
 
   return (
     <div className="font-ui flex h-full min-h-0 text-sm">
-      <main className="relative isolate flex min-w-0 flex-1 flex-col overflow-y-auto">
+      <main className="relative isolate flex min-w-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable]">
         <AmbientBackground />
         <PageHeader
           trail={[{ label: t("nav.about"), to: "/" }, { label: t("about.resume") }]}
@@ -109,8 +114,9 @@ export function ResumeView() {
 
           <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
             <article aria-label={t("about.resume")} className="flex min-w-0 flex-1 flex-col gap-3" data-testid="resume">
-              {pdf.status === "ready" ? (
-                <div role="group" aria-label={t("resumePage.format")} className="border-line bg-card hidden w-fit gap-1 rounded-lg border p-1 md:flex">
+              {/* While the PDF is being built the switch is already there, invisible: when it is ready nothing below it moves. */}
+              {pdf.status !== "failed" ? (
+                <div role="group" aria-label={t("resumePage.format")} aria-hidden={pdf.status !== "ready"} inert={pdf.status !== "ready"} className={`border-line bg-card hidden w-fit gap-1 rounded-lg border p-1 md:flex ${pdf.status === "ready" ? "" : "invisible"}`}>
                   <button type="button" aria-pressed={view === "text"} onClick={() => setView("text")} className={tab(view === "text")}>{t("resumePage.text")}</button>
                   <button type="button" aria-pressed={view === "pdf"} onClick={() => setView("pdf")} className={tab(view === "pdf")}>PDF</button>
                 </div>

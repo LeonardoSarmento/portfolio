@@ -74,6 +74,9 @@ export function AppSidebar() {
     : pathname.startsWith("/configuracoes") ? "configuracoes"
     : undefined;
 
+  // The number at the end of a row is drawn by CSS from `data-count`: it is not text of the link, so the link's name (its aria-label)
+  // is exactly the visible text, which is what "label in name" asks for.
+  const COUNT = "after:text-dim after:text-xs after:content-[attr(data-count)] [&:not([data-count])]:after:hidden";
   const row = (id: string) =>
     `flex items-center gap-2.5 rounded-lg hover:[@media(hover:hover)]:bg-selected ${
       current === id ? "bg-line text-foreground" : "text-soft"
@@ -81,14 +84,9 @@ export function AppSidebar() {
 
   const folderLink = (f: Folder) => (
     <NavTip key={f.id} label={f.label} show={collapsed}>
-      <Link to={f.to} search={f.to === "/posts" ? {} : undefined} aria-label={f.label} aria-current={current === f.id ? "page" : undefined} className={row(f.id)}>
+      <Link to={f.to} search={f.to === "/posts" ? {} : undefined} aria-label={f.label} aria-current={current === f.id ? "page" : undefined} data-count={collapsed ? undefined : f.count} className={`${row(f.id)} ${COUNT}`}>
         <PathIcon d={f.icon} className="shrink-0" />
-        {collapsed ? null : (
-          <>
-            <span className="flex-1 text-sm">{f.label}</span>
-            {f.count === undefined ? null : <span className="text-dim text-xs">{f.count}</span>}
-          </>
-        )}
+        {collapsed ? null : <span className="flex-1 text-sm">{f.label}</span>}
       </Link>
     </NavTip>
   );
@@ -140,10 +138,9 @@ export function AppSidebar() {
             </button>
           </NavTip>
         ) : (
-          <button type="button" onClick={openSearch} aria-label={t("nav.search")} className="bg-field-2 border-line-2 text-dim flex h-[38px] flex-1 items-center gap-2 rounded-[10px] border px-2.5 text-left active:scale-[0.97]">
+          <button type="button" onClick={openSearch} aria-label={t("nav.search")} data-key="Ctrl K" className="bg-field-2 border-line-2 text-dim flex h-[38px] flex-1 items-center gap-2 rounded-[10px] border px-2.5 text-left active:scale-[0.97] after:border-line-3 after:text-soft after:font-ui after:rounded-sm after:border after:px-1.5 after:py-px after:text-[11px] after:content-[attr(data-key)]">
             <PathIcon d={ICON.search} size={16} strokeWidth={2} />
             <span className="flex-1 text-[13px]">{t("nav.search")}</span>
-            <kbd className="border-line-3 text-soft rounded-sm border px-1.5 py-px font-ui text-[11px]">Ctrl K</kbd>
           </button>
         )}
       </div>
@@ -176,14 +173,9 @@ export function AppSidebar() {
           {collapsed ? null : <div className={sectionLabel}>{t("nav.authorArea")}</div>}
           {authorLinks.map((link) => (
             <NavTip key={link.id} label={link.label} show={collapsed}>
-              <Link to={link.to} aria-label={link.label} aria-current={current === link.id ? "page" : undefined} className={row(link.id)}>
+              <Link to={link.to} aria-label={link.label} aria-current={current === link.id ? "page" : undefined} data-count={collapsed || link.id !== "rascunhos" ? undefined : drafts.data} className={`${row(link.id)} ${COUNT}`}>
                 <PathIcon d={link.icon} className="shrink-0" />
-                {collapsed ? null : (
-                  <>
-                    <span className="flex-1 text-sm">{link.label}</span>
-                    {link.id === "rascunhos" && drafts.data !== undefined ? <span className="text-dim text-xs">{drafts.data}</span> : null}
-                  </>
-                )}
+                {collapsed ? null : <span className="flex-1 text-sm">{link.label}</span>}
               </Link>
             </NavTip>
           ))}
@@ -194,14 +186,9 @@ export function AppSidebar() {
         {collapsed ? null : <div className={sectionLabel}>{t("nav.views")}</div>}
         {VISTAS.map((v) => (
           <NavTip key={v.id} label={t(v.label)} show={collapsed}>
-            <Link to="/posts" search={{ vista: v.id }} aria-label={t(v.label)} aria-current={current === v.id ? "page" : undefined} className={row(v.id)}>
+            <Link to="/posts" search={{ vista: v.id }} aria-label={t(v.label)} aria-current={current === v.id ? "page" : undefined} data-count={collapsed ? undefined : vistaCount[v.id]} className={`${row(v.id)} ${COUNT}`}>
               <PathIcon d={v.d} className="shrink-0" />
-              {collapsed ? null : (
-                <>
-                  <span className="flex-1 text-sm">{t(v.label)}</span>
-                  {vistaCount[v.id] === undefined ? null : <span className="text-dim text-xs">{vistaCount[v.id]}</span>}
-                </>
-              )}
+              {collapsed ? null : <span className="flex-1 text-sm">{t(v.label)}</span>}
             </Link>
           </NavTip>
         ))}

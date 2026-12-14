@@ -26,7 +26,7 @@ export function BottomSheet({ open, onClose, label, children }: { open: boolean;
   });
   useEffect(() => {
     if (!open) {return;}
-    const wide = window.matchMedia("(min-width: 48rem)");
+    const wide = window.matchMedia("(min-width: 64rem)");
     const onChange = () => wide.matches && closeRef.current();
     onChange();
     wide.addEventListener("change", onChange);

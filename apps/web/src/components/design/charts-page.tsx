@@ -51,7 +51,7 @@ export function ChartsPage() {
   const series = useMemo(() => makeSeries(DAYS[days] ?? 30, kind), [days, kind]);
   const empty = kind === "empty";
   return (
-    <div className="font-ui mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-8 text-sm">
+    <main className="font-ui mx-auto flex max-w-[1200px] flex-col gap-6 px-5 py-8 text-sm">
       <header className="flex flex-wrap items-center gap-4">
         <h1 className="font-display m-0 flex-1 text-2xl font-extrabold">Design · gráficos</h1>
         <label className="text-dim flex items-center gap-2">Dias
@@ -65,6 +65,7 @@ export function ChartsPage() {
           </select>
         </label>
       </header>
+      <h2 className="sr-only">Gráficos</h2>
       <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <AudienceChart series={series} takeaway="Texto de leitura do gráfico." />
         <WeekdayChart series={series} />
@@ -79,6 +80,6 @@ export function ChartsPage() {
         <ReadingChart title="Quem leu até o fim: projetos" hint="A parcela das visitas que rolou a página até 75%." rows={empty ? [] : READING.slice(0, 2)} />
         <LcpChart rows={empty ? [] : LCP} />
       </div>
-    </div>
+    </main>
   );
 }

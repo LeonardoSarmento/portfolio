@@ -81,7 +81,7 @@ export function MobileDrawer() {
   // A modal <dialog> hidden by `md:hidden` stays modal: it would leave a desktop page that ignores
   // every click. Growing past the phone breakpoint with the drawer open closes it.
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 48rem)");
+    const wide = window.matchMedia("(min-width: 64rem)");
     const onChange = () => wide.matches && closeDrawer();
     wide.addEventListener("change", onChange);
     return () => wide.removeEventListener("change", onChange);
@@ -203,7 +203,7 @@ export function BottomNav() {
 }
 
 /** Pages that draw their own phone header (with the menu button) and so need no bar from the shell. */
-const OWN_HEADER = [/^\/$/, /^\/posts(\/|$)/, /^\/projetos\/?$/, /^\/sobre\/?$/, /^\/curriculo\/?$/, /^\/contato\/?$/, /^\/design(\/|$)/];
+const OWN_HEADER = [/^\/$/, /^\/posts(\/|$)/, /^\/projetos(\/|$)/, /^\/(analytics|configuracoes|dashboard|rascunhos|mensagens)(\/|$)/, /^\/sobre\/?$/, /^\/curriculo\/?$/, /^\/contato\/?$/, /^\/arquivo\/?$/, /^\/design(\/|$)/];
 
 /** The phone bar for every other page (sign-in, dashboard, the author's screens): menu button and name. */
 export function MobileTopBar() {

@@ -1,3 +1,4 @@
+import { Image } from "@portfolio/ui/components/image";
 import { ArrowUpRightIcon, EnvelopeSimpleIcon, GithubLogoIcon, InstagramLogoIcon, LinkedinLogoIcon, MapPinIcon } from "@phosphor-icons/react";
 import { useT } from "@/i18n/react";
 import { toast } from "@portfolio/ui/components/toast";
@@ -51,7 +52,7 @@ export function ContactPage() {
   };
 
   return (
-    <main data-testid="contact-page" className="font-ui relative isolate flex h-full min-h-0 flex-col overflow-y-auto text-sm">
+    <main data-testid="contact-page" className="font-ui relative isolate flex h-full min-h-0 flex-col overflow-y-auto text-sm [scrollbar-gutter:stable]">
       <AmbientBackground />
       <PageHeader trail={[{ label: t("nav.contact") }]} meta={profile.availableFor ? <span>{t("contact.availableFor", profile.availableFor)}</span> : undefined} />
       <div className="mx-auto grid w-full max-w-[1240px] flex-none grid-cols-1 gap-5 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-6 md:p-10">
@@ -111,7 +112,7 @@ export function ContactPage() {
         <section aria-label={t("contact.letsLabel")} className="border-line bg-card/40 relative isolate flex min-h-[320px] flex-1 flex-col items-center justify-center gap-4 overflow-hidden rounded-[16px] border px-6 py-9 text-center backdrop-blur-[2px] md:min-h-[360px]">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_38%,rgba(74,222,128,0.14),transparent_70%)]" />
           {photo ? (
-            <img src={photo.url} alt={photo.alt} className="border-line max-h-[260px] w-full max-w-[420px] rounded-xl border object-cover shadow-[0_12px_40px_rgba(0,0,0,0.4)]" />
+            <Image priority src={photo.url} alt={photo.alt} width={420} height={260} className="border-line h-[260px] w-full max-w-[420px] rounded-xl border object-cover shadow-[0_12px_40px_rgba(0,0,0,0.4)]" />
           ) : (
             <AuthorAvatar size={148} className="border-line-2 border shadow-[0_0_60px_rgba(74,222,128,0.12)]" />
           )}

@@ -1,4 +1,4 @@
-import { postSlug } from "@portfolio/api/schemas/post";
+import { isSlug } from "@portfolio/api/schemas/post-limits";
 import { useT } from "@/i18n/react";
 import { createFileRoute, notFound, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/posts/$slug")({
     const { queryClient, trpc } = context;
     // A slug the server would refuse (uppercase, underscore, too long) is "no such post", not a failure.
     // The list is still part of the page (the column beside it), so it loads before the 404.
-    if (!postSlug.safeParse({ slug: params.slug }).success) {
+    if (!isSlug(params.slug)) {
       await Promise.allSettled([queryClient.ensureQueryData(listPostsOptions(trpc))]);
       throw notFound();
     }

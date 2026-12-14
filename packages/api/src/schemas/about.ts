@@ -1,4 +1,4 @@
-import { ABOUT_ALT_MAX, ABOUT_PHOTOS_MAX } from "@portfolio/db/schema/about-media";
+import { ABOUT_ALT_MAX, ABOUT_PHOTOS_MAX } from "@portfolio/db/limits";
 import { z } from "zod";
 
 export { ABOUT_ALT_MAX, ABOUT_PHOTOS_MAX };

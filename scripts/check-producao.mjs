@@ -12,7 +12,9 @@ import { check } from "./lib/browser.mjs";
 
 const SITE = (process.env.SITE ?? "https://leosarmento.com").replace(/\/$/, "");
 const API = (process.env.API ?? "https://api.leosarmento.com").replace(/\/$/, "");
-const PRIVATE = ["/login", "/dashboard", "/escrever", "/mensagens", "/rascunhos", "/analytics", "/configuracoes"];
+// The sign-in page is private (never cached, not in the sitemap) but crawlable: robots.txt blocks only the author area.
+const ROBOTS_BLOCKED = ["/dashboard", "/escrever", "/mensagens", "/rascunhos", "/analytics", "/configuracoes"];
+const PRIVATE = ["/login", ...ROBOTS_BLOCKED];
 const get = (url, init = {}) => fetch(url, { redirect: "manual", ...init });
 const text = async (url, init) => (await get(url, init)).text();
 const section = (title) => console.log(`\n${title}`);
@@ -116,7 +118,7 @@ check("og.png existe (image/png)", (await get(`${SITE}/og.png`)).headers.get("co
 
 section("11. robots.txt, sitemap e llms.txt");
 const robots = await text(`${SITE}/robots.txt`);
-check("robots.txt libera o site e bloqueia as áreas privadas", PRIVATE.every((p) => robots.includes(`Disallow: ${p}`)) && robots.includes("Allow: /"));
+check("robots.txt libera o site e bloqueia as áreas privadas", ROBOTS_BLOCKED.every((p) => robots.includes(`Disallow: ${p}`)) && robots.includes("Allow: /"));
 check("robots.txt aponta para o sitemap", robots.includes(`Sitemap: ${SITE}/sitemap.xml`));
 const sitemap = await text(`${SITE}/sitemap.xml`);
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);

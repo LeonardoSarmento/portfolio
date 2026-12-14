@@ -133,7 +133,7 @@ export function PeriodFilter({
     <div className={cn("flex flex-col gap-1.5", className)}>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
-          render={<Button type="button" variant="outline" aria-label={t("period.label")} className={cn("w-full justify-start", compact ? "h-8 text-xs" : "h-11 text-base")} />}
+          render={<Button type="button" variant="outline" aria-label={`${t("period.label")}: ${labelOf({ de, ate }, t, locale)}`} className={cn("w-full justify-start", compact ? "h-8 text-xs" : "h-11 text-base")} />}
         >
           <CalendarBlankIcon aria-hidden="true" />
           <span className="truncate">{labelOf(applied, t, locale)}</span>

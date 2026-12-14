@@ -1,5 +1,12 @@
 @import "@portfolio/ui/globals.css";
 
+/* The frame (sidebar + list + reading column) needs about 1024 px: below it, a tablet in portrait gets the
+   phone layout (top bar, drawer, one column at a time) instead of three squeezed columns. `md:` in this app
+   means "has room for the side navigation"; keep the JS media queries (63.99rem) in step with it. */
+@theme {
+  --breakpoint-md: 64rem;
+}
+
 /* The motion curves of the site (Emil Kowalski: the built-in easings are too weak). ease-out for what
    enters or answers a touch, ease-in-out for what moves across the screen, the drawer curve for
    sheets that slide in from an edge. Nothing here uses ease-in: it starts slow and feels late. */
@@ -81,7 +88,7 @@ a[data-press] {
   color: var(--body-text);
 }
 /* Phone only: the reader's own font, size and spacing (board 46). */
-@media (max-width: 47.99rem) {
+@media (max-width: 63.99rem) {
   .inbox-prose {
     font-family: var(--reader-font, var(--font-serif));
     font-size: var(--reader-size, 15px);
