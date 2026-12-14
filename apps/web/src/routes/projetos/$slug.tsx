@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useDates, useT } from "@/i18n/react";
 import { createTranslate } from "@/i18n/translate";
+import { pageMeta } from "@/lib/seo";
 import { outlineOf } from "@portfolio/ui/lib/markdown-outline";
 import { Link, createFileRoute, notFound, useNavigate, useParams, useRouter, useSearch } from "@tanstack/react-router";
 
@@ -23,9 +24,15 @@ export const Route = createFileRoute("/projetos/$slug")({
     const projects = await context.queryClient.ensureQueryData(projectsQueryOptions);
     const project = projects.find((p) => p.slug === params.slug);
     if (!project) {throw notFound();}
-    return { title: project.title };
+    return { title: project.title, summary: project.summary };
   },
-  head: ({ loaderData, match }) => ({ meta: [{ title: loaderData?.title ?? createTranslate(match.context.i18n.locale)("pages.projects") }] }),
+  head: ({ loaderData, match }) => {
+    const { locale } = match.context.i18n;
+    const t = createTranslate(locale);
+    const title = loaderData ? `${loaderData.title} · ${t("brand.name")}` : t("pages.projects");
+    const description = loaderData?.summary || t("pages.projectsDescription");
+    return { meta: [{ title }, ...pageMeta({ title, description, path: match.pathname, locale, siteName: t("brand.name") })] };
+  },
   notFoundComponent: ProjectMissing,
   component: ProjectPage,
 });

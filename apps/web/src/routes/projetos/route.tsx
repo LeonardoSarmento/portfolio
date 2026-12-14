@@ -1,11 +1,11 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-import { createTranslate } from "@/i18n/translate";
+import { pageHead } from "@/lib/page-head";
 import { ProjectsView } from "@/components/projects/projects-view";
 import { projectsQueryOptions } from "@/lib/projects";
 
 export const Route = createFileRoute("/projetos")({
-  head: ({ match }) => ({ meta: [{ title: createTranslate(match.context.i18n.locale)("pages.projects") }] }),
+  head: pageHead("pages.projects", "pages.projectsDescription"),
   loader: ({ context }) => context.queryClient.ensureQueryData(projectsQueryOptions),
   component: () => (
     <ProjectsView>

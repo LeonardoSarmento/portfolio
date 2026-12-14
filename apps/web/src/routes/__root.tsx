@@ -14,6 +14,7 @@ import { settingsOptions } from "@/lib/settings";
 import { SIDEBAR_HEAD_SCRIPT } from "@/lib/sidebar";
 import { languageLinks } from "@/i18n/seo";
 import { SITE_URL } from "@/lib/site";
+import { pageMeta, siteJsonLd } from "@/lib/seo";
 import { THEME_HEAD_SCRIPT } from "@/lib/theme";
 import { SPLASH_HEAD_SCRIPT, WelcomeSplash } from "@/components/onboarding/welcome-splash";
 import { ContactQueueFlusher } from "@/components/contact/contact-queue-flusher";
@@ -44,7 +45,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
     }
     return context.queryClient.ensureQueryData(settingsOptions(context.trpc)).catch(() => null);
   },
-  head: ({ match, matches }) => ({
+  head: ({ match, matches }) => {
+    const locale = match.context.i18n.locale;
+    const t = createTranslate(locale);
+    const leaf = matches.at(-1) ?? match;
+    return {
     meta: [
       {
         charSet: "utf8",
@@ -54,8 +59,10 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: createTranslate(match.context.i18n.locale)("brand.title"),
+        title: t("brand.title"),
       },
+      // Description and social card of the site; a page with its own (a post) overrides them.
+      ...pageMeta({ title: t("brand.title"), description: t("brand.description"), path: leaf.pathname, locale, siteName: t("brand.name") }),
     ],
     links: [
       {
@@ -68,8 +75,14 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       ...languageLinks(SITE_URL, (matches.at(-1) ?? match).pathname, match.context.i18n.locale),
     ],
     // Runs before the first paint: flags a first visit so the welcome envelope is up with no flash.
-    scripts: [{ children: THEME_HEAD_SCRIPT }, { children: SPLASH_HEAD_SCRIPT }, { children: SIDEBAR_HEAD_SCRIPT }],
-  }),
+    scripts: [
+      { children: THEME_HEAD_SCRIPT },
+      { children: SPLASH_HEAD_SCRIPT },
+      { children: SIDEBAR_HEAD_SCRIPT },
+      siteJsonLd({ name: t("brand.name"), description: t("brand.description"), locale }),
+    ],
+    };
+  },
 
   // The document (html, head, scripts) is the shell: it also wraps the error and not-found pages of the root, so a failure
   // there still has its styles. The application's frame (sidebar, top bar) is the component.

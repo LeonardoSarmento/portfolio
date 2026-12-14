@@ -11,7 +11,9 @@ import { ReadingPane } from "@/components/posts/reading-pane";
 import { usePublicAttachments } from "@/lib/attachments";
 import { parseVista } from "@/lib/library";
 import type { Vista } from "@/lib/library";
-import { isNotFound, listPostsOptions, parseListSearch, postOptions, usePost, usePosts } from "@/lib/posts";
+import { createTranslate } from "@/i18n/translate";
+import { pageMeta, postJsonLd } from "@/lib/seo";
+import { AUTHOR_NAME, isNotFound, listPostsOptions, parseListSearch, postOptions, previewOf, usePost, usePosts } from "@/lib/posts";
 import type { ListSearch } from "@/lib/posts";
 
 type Panel = "sumario" | "texto" | "compartilhar";
@@ -44,6 +46,27 @@ export const Route = createFileRoute("/posts/$slug")({
       if (isNotFound(post.reason)) {throw notFound();}
       throw post.reason;
     }
+  },
+  // The post is in the query cache by now (the loader above waited for it): its own title, description, card and structured data.
+  head: ({ match, params }) => {
+    const { queryClient, trpc, i18n } = match.context;
+    const post = queryClient.getQueryData(postOptions(trpc, params.slug).queryKey);
+    if (!post) {
+      return {};
+    }
+    const t = createTranslate(i18n.locale);
+    const description = previewOf(post.body, 160) || t("brand.description");
+    const title = `${post.subject} · ${t("brand.name")}`;
+    return {
+      meta: [
+        { title },
+        ...pageMeta({ title, description, path: `/posts/${post.slug}`, locale: i18n.locale, type: "article", siteName: t("brand.name") }),
+        ...(post.publishedAt ? [{ property: "article:published_time", content: new Date(post.publishedAt).toISOString() }] : []),
+        { property: "article:author", content: AUTHOR_NAME },
+        ...post.labels.map((label) => ({ property: "article:tag", content: label })),
+      ],
+      scripts: [postJsonLd({ subject: post.subject, description, publishedAt: post.publishedAt ? new Date(post.publishedAt).toISOString() : null, slug: post.slug, locale: i18n.locale, author: AUTHOR_NAME })],
+    };
   },
   notFoundComponent: PostNotFound,
   component: PostPage,

@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { createTranslate } from "@/i18n/translate";
+import { titleHead } from "@/lib/page-head";
+import { NO_INDEX } from "@/lib/seo";
 import { LoginScreen } from "@/components/auth/login-screen";
 
 export const Route = createFileRoute("/login")({
-  head: ({ match }) => ({ meta: [{ title: createTranslate(match.context.i18n.locale)("pages.login") }] }),
+  head: titleHead("pages.login", NO_INDEX),
   // Read from the router, not `window`: this route renders on the server too.
   // `?cadastro` (empty) or `?cadastro=true` opens the bootstrap form; anything else is ignored.
   validateSearch: (s: Record<string, unknown>): { cadastro?: true } =>

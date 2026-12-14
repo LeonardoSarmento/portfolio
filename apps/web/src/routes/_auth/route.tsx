@@ -3,9 +3,11 @@ import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 import { AuthorRouteError } from "@/components/ui/route-error";
 import { ForbiddenError } from "@/lib/errors";
 import { authClient } from "@/lib/auth-client";
+import { NO_INDEX } from "@/lib/seo";
 
 export const Route = createFileRoute("/_auth")({
   ssr: false,
+  head: () => ({ meta: [NO_INDEX] }),
   errorComponent: AuthorRouteError,
   component: AuthLayout,
   beforeLoad: async ({ context }) => {

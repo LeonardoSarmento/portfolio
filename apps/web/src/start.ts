@@ -1,6 +1,8 @@
 import { createMiddleware, createStart } from "@tanstack/react-start";
 import { log } from "evlog";
 
+import { privateCache } from "@/middleware/private-cache";
+
 /** Files and framework plumbing: no value in measuring them. */
 const SKIPPED = /\.[a-z0-9]{2,5}$|^\/_serverFn\/|^\/@|^\/node_modules\//i;
 
@@ -39,5 +41,5 @@ const requestHealth = createMiddleware().server(async ({ next, request }) => {
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [requestHealth],
+  requestMiddleware: [requestHealth, privateCache],
 }));
