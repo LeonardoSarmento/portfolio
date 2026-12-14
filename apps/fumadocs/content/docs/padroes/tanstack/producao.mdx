@@ -1,0 +1,63 @@
+---
+title: "Checklist de produção"
+description: "Os 15 itens do checklist de produção do TanStack Start, o que cada um pede, como o site cumpre e como repetir a conferência."
+icon: ListChecks
+---
+
+Fontes: [Production checklist](https://tanstack.com/start/latest/docs/framework/react/guide/production-checklist), [SEO](https://tanstack.com/start/latest/docs/framework/react/guide/seo) e [GEO](https://tanstack.com/start/latest/docs/framework/react/guide/geo) do TanStack Start. Conferido em produção (`https://leosarmento.com`, API `https://api.leosarmento.com`) em 14/12/2026.
+
+## Como repetir
+
+```bash
+node scripts/check-producao.mjs
+# com login do autor (testa sessão, cookies e saída):
+CHECK_EMAIL=... CHECK_PASSWORD=... node scripts/check-producao.mjs
+```
+
+O script cobre os itens que dão para provar por HTTP. Os que precisam de uma pessoa ou do navegador estão marcados **Manual**. Rode depois de cada deploy.
+
+## Os 15 itens
+
+| # | Item | Situação | Como o site cumpre, e a prova |
+| --- | --- | --- | --- |
+| 1 | Variáveis de ambiente em tempo de execução | <Status>Feito</Status> | O deploy lê `CORS_ORIGIN`, `AUTHOR_EMAIL`, `BETTER_AUTH_SECRET` e os demais do Alchemy; sem elas o deploy falha. Prova: a API responde e o CORS devolve o site. |
+| 2 | Segredos fora do navegador | <Status>Feito</Status> | Nenhum valor de segredo nos JS do cliente; source maps respondem 404. O nome `BETTER_AUTH_SECRET` aparece na lista interna do Better Auth, só como nome. |
+| 3 | Endpoints chamados direto | <Status>Feito</Status> | `analytics.overview` sem sessão: 401. Escritas sem sessão não passam. A proteção é no servidor (tRPC), não só em `beforeLoad`. |
+| 4 | Sessão, saída e cookies | <Status>Feito, com senha</Status> | O script testa login, `Secure`/`HttpOnly`/`SameSite` e que a sessão antiga volta a dar 401 depois de sair, quando recebe `CHECK_EMAIL` e `CHECK_PASSWORD`. |
+| 5 | Escritas inválidas e de outra origem | <Status>Feito</Status> | Outra origem: 403 `INVALID_ORIGIN`. JSON malformado: 4xx. Cadastro: 400 `EMAIL_PASSWORD_SIGN_UP_DISABLED`. |
+| 6 | Isolamento entre contas | <Status>Feito</Status> | Há um único autor e o HTML das telas privadas sem sessão não traz dado dele. A cópia de borda (item 7) nunca guarda tela privada nem visitante com sessão (`lib/edge-cache.ts`, com testes). |
+| 7 | Cabeçalhos de cache | <Status>Feito</Status> | Telas privadas: `Cache-Control: no-store` (`middleware/private-cache.ts`, lista única em `lib/private-paths.ts`). Páginas públicas: `s-maxage=120`. Arquivos com hash: `immutable` (`public/_headers`). |
+| 8 | Visita direta × navegação no cliente | <Status>Manual</Status> | Os loaders rodam no servidor, então o HTML inicial tem o conteúdo. A comparação com a navegação no cliente (voltar, recarregar, aviso de hidratação) fica para as provas de navegador (`scripts/prove-*.mjs`). |
+| 9 | Sucesso, ausente, redirecionamento, erro | <Status>Feito</Status> | Página, post e projeto inexistentes: 404. `www` → 301 para o site. Páginas públicas: 200. |
+| 10 | HTML público antes do JavaScript | <Status>Feito</Status> | Título, descrição, canonical, `hreflang`, Open Graph, Twitter, JSON-LD (Person, WebSite, BlogPosting), nas três línguas. Prova no script. |
+| 11 | `robots.txt`, sitemap e descoberta | <Status>Feito</Status> | `robots.txt` bloqueia as telas privadas e aponta o sitemap; `sitemap.xml` dinâmico com `hreflang`; `llms.txt`. Todo endereço do sitemap responde 200. |
+| 12 | Peso e rede | <Status>Parcial</Status> | Linha de base: cerca de 467 kB de JS (gzip) na home, 9 arquivos. O percurso em rede lenta com CPU reduzida é **manual** (Lighthouse ou DevTools). |
+| 13 | Erro controlado nos logs | <Status>Manual</Status> | Os logs vão ao Cloudflare (`alchemy logs`); o Axiom é opcional (`AXIOM=on`). Falta provocar um erro e conferir rota e versão no registro. |
+| 14 | Ponto de entrada e retorno de versão | <Status>Parcial</Status> | O script testa link direto, arquivo estático, rota de servidor e a API. O **ensaio de rollback** não foi feito. |
+| 15 | Registro da versão testada | <Status>Feito</Status> | Esta página, mais a saída de `scripts/check-producao.mjs` (data, site e API). As verificações HTTP repetíveis já são um script. |
+
+## SEO e GEO (guias do TanStack Start)
+
+| Recomendação | Situação | Onde |
+| --- | --- | --- |
+| `head` por rota: título, descrição | <Status>Feito</Status> | `lib/page-head.ts` (`pageHead`, `titleHead`), `routes/*` |
+| Meta dinâmica por post e projeto | <Status>Feito</Status> | `routes/posts/$slug.tsx`, `routes/projetos/$slug.tsx` |
+| Open Graph e Twitter, com imagem | <Status>Feito</Status> | `lib/seo.ts` (`pageMeta`), `public/og.png` (1200 × 630) |
+| URL canônica e `hreflang` | <Status>Feito</Status> | `i18n/seo.ts` |
+| JSON-LD: `Person`, `WebSite`, `BlogPosting` | <Status>Feito</Status> | `lib/seo.ts` |
+| SSR para rastreadores | <Status>Feito</Status> | padrão do Start; as telas do autor ficam com `ssr: false` e `noindex` |
+| `robots.txt` | <Status>Feito</Status> | `public/robots.txt` (um teste confere que ele lista toda tela privada) |
+| Sitemap dinâmico | <Status>Feito</Status> | `routes/sitemap[.]xml.ts` |
+| `llms.txt` | <Status>Feito</Status> | `routes/llms[.]txt.ts` |
+| Endpoints legíveis por máquina | <Status>Feito</Status> | a API pública (`/trpc/post.list`) e o `llms.txt` |
+| Pré-renderização estática | <Status>Não adotada</Status> | os dados vêm da API em tempo de execução; no lugar disso há cópia de borda por 2 minutos |
+| Rich Results Test e Search Console | <Status>Manual</Status> | precisa da conta do autor |
+
+## Limite de CPU do Worker
+
+Em 14/12/2026 cerca de uma em cada três requisições ao Worker do site respondia **503 (erro 1102, "Worker exceeded CPU time limit")**. O plano gratuito da Cloudflare dá poucos milissegundos de CPU por requisição, e desenhar uma página no servidor estava no limite. Duas medidas entraram:
+
+1. O destaque de código dos posts roda só no navegador (`components/ui/markdown.tsx`). O servidor entrega o código em texto simples, legível de imediato.
+2. As páginas públicas ficam 2 minutos na borda (`server.ts`, `lib/edge-cache.ts`), e a maioria das visitas nem chega a renderizar.
+
+O limite continua perto. Uma rajada de páginas **ainda não guardadas** pode falhar uma vez; o plano **Workers Paid** (US$ 5 por mês) remove o limite de 10 ms.

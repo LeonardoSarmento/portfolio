@@ -1,0 +1,41 @@
+---
+title: "Gráficos"
+description: "Quais gráficos o site usa, a pergunta que cada um responde, como os tooltips funcionam e como conferir a responsividade."
+icon: ChartLine
+---
+
+Os gráficos usam o [TanStack Charts](https://tanstack.com/charts) (`@tanstack/charts`), uma gramática de gráficos com tooltip, foco por teclado e tamanho responsivo. Ficam em `apps/web/src/components/charts/`. Os números vêm de `analytics.overview` e são preparados por funções puras em `lib/analytics-charts.ts` (com testes).
+
+## O que cada gráfico responde
+
+| Gráfico | Tipo | Pergunta | Onde |
+| --- | --- | --- | --- |
+| Audiência por dia | duas linhas sobre áreas | A audiência sobe ou desce? Teve pico? | Análises |
+| Semana típica | colunas, melhor dia em destaque | Em que dia da semana as pessoas vêm? | Análises |
+| Aparelhos | anel e lista | Celular ou computador? | Análises |
+| Quem leu até o fim | barras horizontais, rótulo no fim | Que texto prende e qual é largado? | Análises (posts e projetos) |
+| Velocidade das telas | barras horizontais com limites de 2,5 s e 4 s | Onde o site está lento? | Análises |
+| Semana (colunas) e tendência (linha pequena) | colunas e *sparkline* | Como foi a minha semana? | Painel |
+
+A tabela e os rankings continuam: lista é o formato certo para nomes longos e para ordenar. Cada ranking ganhou a participação de cada item no total.
+
+## Regras
+
+- **Cada gráfico traz uma frase de leitura** (`takeaway`): o que olhar nele ("O melhor dia da semana é seg, com 20,8 visualizações em média"). Um gráfico sem conclusão obriga a pessoa a calcular.
+- **Cor tem um significado fixo.** Verde é o destaque do site, azul é o segundo conjunto, verde/âmbar/vermelho só para bom, atenção e ruim. As variáveis estão em `index.css` (`.chart-host`) e seguem o tema claro e escuro.
+- **Tooltip com o dia por extenso e todos os números do ponto.** O gráfico de audiência busca os números pelo dia, não pelo ponto sob o ponteiro. As linhas ativas ficam em destaque. Funciona com mouse, toque e teclado (setas); clicar fixa o tooltip para selecionar o texto.
+- **O texto do gráfico está no dicionário** (`analytics.chart*`, `analytics.takeaway*`) nas três línguas; datas e números seguem a língua da página.
+- **Sem dados, não há gráfico:** audiência e semana típica mostram "Sem dados"; os gráficos de leitura e de velocidade somem quando nada foi medido (as tabelas acima já dizem isso).
+- **Nomes longos não se confundem:** o eixo usa o endereço do item como categoria e só imprime o título cortado, então dois títulos que começam igual não ocupam a mesma linha.
+- **O gráfico da tela inicial do painel é só desenho** (`aria-hidden`, sem tooltip): o cartão em volta é um link e os números estão no cartão e no gráfico da semana.
+
+## Responsividade
+
+- O card tem `min-w-0`, o gráfico mede a largura do card e a altura é fixa (colunas e linhas) ou proporcional ao número de itens (barras horizontais).
+- A definição recebe a largura (`chart: ({ width }) => …`): abaixo de 460 px os nomes são cortados mais cedo e há menos marcas no eixo; os rótulos do eixo de datas se afinam sozinhos.
+- Nomes longos são cortados com `…` (`clip`) e o nome inteiro aparece no tooltip.
+- As telas do autor não usam SSR (`ssr: false`), então o gráfico não gasta CPU do Worker.
+
+## Como conferir
+
+A página `/design/graficos` (só em desenvolvimento ou por endereço direto, com `noindex`) mostra todos os gráficos com dados inventados, com o seletor de **7, 30 e 90 dias** e os casos **normal**, **um dia muito alto**, **um único dia** e **vazio**. Abra em 390 px e em 1280 px, passe o mouse e confira que não há rolagem horizontal. A prova de ponta a ponta é `node scripts/prove-analytics.mjs` (capturas em `proof/analytics/`).
