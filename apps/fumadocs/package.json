@@ -1,0 +1,44 @@
+{
+  "name": "fumadocs",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "dev": "vp dev --port=4000",
+    "build": "vp build",
+    "start": "vp preview",
+    "preview": "vp preview",
+    "types:check": "tsc --noEmit",
+    "lint": "oxlint"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fumadocs/language": "^0.2.22",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-router-devtools": "1.167.5",
+    "@tanstack/react-start": "1.170.1",
+    "bpmn-js": "^18.33.1",
+    "cn": "^0.5.2",
+    "fumadocs-core": "16.19.11",
+    "fumadocs-mdx": "15.6.6",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.19.11",
+    "lucide-react": "^1.87.0",
+    "mermaid": "^12.4.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "takumi-js": "^2.22.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "nitro": "3.0.261103-rc",
+    "oxlint": "^1.96.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

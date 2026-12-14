@@ -1,0 +1,59 @@
+---
+title: "Arquitetura da API"
+description: "O ciclo de uma chamada tRPC, o que roda onde e as fronteiras de confiança."
+icon: Workflow
+---
+
+## Visão
+
+```mermaid
+flowchart TD
+  web["Navegador (apps/web)<br/>trpc.posts.list.queryOptions()<br/>httpBatchLink, credentials: include"]
+  web -- "HTTPS: GET query, POST mutation<br/>lote no mesmo tick" --> evlog
+  subgraph server ["apps/server (Worker, Hono)"]
+    evlog["1. evlog: registra a requisição"] --> identify["2. identifyUser: anota o usuário"]
+    identify --> cors["3. cors: origem exata, credenciais"]
+    cors --> trpc["4. trpcServer: /trpc"]
+  end
+  trpc --> ctx["createContext<br/>db + sessão, uma vez por requisição"]
+  ctx --> proc["middlewares → input Zod → resolver → output Zod"]
+  proc --> svc["serviço (função) → Drizzle → D1"]
+```
+
+Dois Workers com responsabilidades separadas: **o web não tem servidor tRPC**, só o cliente. Toda regra de acesso está no servidor.
+
+## O ciclo de uma chamada
+
+1. O cliente junta as chamadas feitas no mesmo instante em **uma** requisição (`httpBatchLink`). Queries viram `GET`, mutations viram `POST`. **[Oficial]**
+2. O Hono executa os middlewares na **ordem de registro**. O código depois de `await next()` roda na volta. **[Oficial]**
+3. O `trpcServer` entrega a requisição ao `fetchRequestHandler`. Se o `endpoint` não bater com o caminho montado, **toda chamada responde 404** `NOT_FOUND`. **[Oficial]**
+4. `createContext` roda **uma vez por requisição HTTP**; chamadas em lote **compartilham** o mesmo contexto. **[Oficial]**
+5. Para cada procedimento: middlewares na ordem da cadeia, depois a validação de `input`, o resolver e a validação de `output`. **[Oficial]**
+6. Qualquer erro vira `TRPCError`; o que não for `TRPCError` vira `INTERNAL_SERVER_ERROR` com o original em `cause`. O erro passa pelo `errorFormatter` e, antes, pelo `onError`. **[Oficial]**
+
+## O que roda onde
+
+| Peça | Roda em | Observação |
+| --- | --- | --- |
+| `initTRPC`, procedimentos, routers | `packages/api` (importado pelo servidor) | O web só importa o **tipo** |
+| `trpcServer`, `createContext` | `apps/server` | `createContext` do `@hono/trpc-server` recebe o contexto do Hono como segundo argumento |
+| CORS, logs, limite de corpo | `apps/server` (Hono) | Preocupações de HTTP ficam no Hono, não no tRPC |
+| Sessão | `packages/auth`, lida em `createContext` | Ausência de sessão **não** lança erro no contexto |
+| Cliente e `queryOptions` | `apps/web` | Integração `@trpc/tanstack-react-query` |
+
+## Fronteiras de confiança
+
+| Fronteira | Regra |
+| --- | --- |
+| Navegador → servidor | Tudo que chega é não confiável: `input` sempre validado; identidade só da sessão, nunca de campo do corpo |
+| Contexto → procedimento | O contexto traz `session: Session ou null`; quem exige sessão **estreita** o tipo num middleware |
+| Procedimento → serviço | O serviço recebe dados já validados e o que precisa (por exemplo `db`, `userId`); não conhece tRPC |
+| Servidor → navegador | O que sai é o `output` validado; mensagens de erro interno são trocadas por texto genérico |
+
+## Princípios
+
+1. **Hono cuida do HTTP; tRPC cuida do contrato.** CORS, limites de corpo, cabeçalhos de segurança e logs de requisição são middlewares do Hono.
+2. **Autorização no procedimento.** A guarda de rota do web é conforto ([ADR 0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao)).
+3. **Procedimento fino, serviço testável** ([ADR 0030](/docs/decisoes/api/0030-camada-de-servicos-e-testes)).
+4. **Erros são parte do contrato**, com códigos previsíveis ([ADR 0027](/docs/decisoes/api/0027-contrato-de-erros)).
+5. **O que não está na documentação oficial é marcado** como **[Projeto]** e tem um motivo escrito.

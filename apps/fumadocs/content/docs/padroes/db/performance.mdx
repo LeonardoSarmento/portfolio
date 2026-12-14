@@ -1,0 +1,63 @@
+---
+title: "Performance do banco"
+description: "Linhas lidas e escritas, índices, lotes, concorrência no D1, réplicas e o que medir."
+icon: Gauge
+---
+
+<Callout type="info" title="Nada aqui foi medido">
+  Esta página lista **hipóteses fundamentadas** na documentação do D1 e no código, e o que medir para confirmar. Não há números do projeto. A primeira medição define a linha de base.
+</Callout>
+
+## PD1. Custo é linha lida
+
+- A cobrança conta **linhas varridas**, não devolvidas. Um filtro sem índice lê a tabela inteira; o tamanho da linha não importa. **[Oficial]**
+- **Sinal para investigar:** razão alta entre `meta.rows_read` e as linhas devolvidas. **[Oficial]**
+- **Medir:** `rows_read` e `rows_written` das consultas das telas principais (cada resultado do D1 traz em `meta`).
+
+## PD2. Índices certos
+
+- Índice em toda chave estrangeira e coluna de filtro, junção ou ordenação ([DB4](/docs/padroes/db/regras#db4-índices)). **[Oficial]**
+- `EXPLAIN QUERY PLAN` antes de aprovar uma consulta nova; depois de criar índices, `PRAGMA optimize`. **[Oficial]**
+- **Custo de escrita:** cada índice em coluna escrita conta como uma linha escrita a mais. Não crie índice "por via das dúvidas". **[Oficial]**
+- **Medir:** o plano das consultas de `posts.list` e `posts.bySlug` quando existirem.
+
+## PD3. Uma consulta de cada vez
+
+- Cada banco é single-thread: **vazão ≈ 1 / duração média**. Uma consulta de 100 ms limita a cerca de 10 por segundo. A duração reportada **não inclui** a sobrecarga da requisição, então o limite aparece antes. **[Oficial]**
+- Consulta lenta **atrasa todas as outras**. Mantenha cada uma curta; trabalho pesado em blocos pequenos ([DB8](/docs/padroes/db/regras#db8-limites-por-consulta)). **[Oficial, Projeto]**
+- **Medir:** `meta.duration` (milissegundos de SQL) e `served_by_region` nas consultas.
+
+## PD4. Menos idas e voltas
+
+- **`db.batch`** reduz o número de requisições ao D1; o lote conta como uma consulta contra o limite da invocação. **[Oficial]**
+- Máximo de 6 conexões simultâneas por invocação: não dispare dezenas de consultas em `Promise.all`. **[Oficial]**
+- **Evite `N+1`:** use `with` das consultas relacionais ou uma consulta com `inArray`/`json_each` no lugar de um laço de consultas. **[Projeto]**
+- **Sessão na primeira leitura:** a consulta da sessão do Better Auth acontece em toda requisição autenticada; o cache de sessão ([ADR 0023](/docs/decisoes/auth/0023-politica-de-sessao)) a tira do caminho. **[Projeto]**
+
+## PD5. Saída enxuta
+
+- `columns` seleciona só o necessário; listas **nunca** trazem o corpo do post. `limit` sempre. **[Oficial, Projeto]**
+- Resultado de até 50 MB e linha de até 2 MB. Posts em Markdown ficam bem abaixo; imagens vão para outro lugar. **[Oficial]**
+
+## PD6. Escrita
+
+- Inserções em lote (várias linhas num `values([...])`) dentro de 100 KB e 100 parâmetros por comando (**linhas × colunas** não pode passar de 100 parâmetros; por exemplo, 10 colunas dão no máximo 10 linhas por comando; **inferência nossa**: cada valor vira um parâmetro). **[Oficial, Projeto]**
+- Escritas grandes em blocos de cerca de 1000 linhas (exemplo oficial). **[Oficial]**
+- **Medir:** `rows_written` por operação; atenção a cada índice somado.
+
+## PD7. Réplicas de leitura
+
+- Existem, mas só pela API de sessões, e **não é prioridade**: um banco, uma região principal, baixo tráfego. Habilitar não tem custo extra além das linhas lidas e escritas. **[Oficial]**
+- **Medir antes:** de onde vêm os visitantes (`served_by_region`) e a latência de leitura. **Verificar** a compatibilidade com o Drizzle 1.0 RC. **[Projeto, lacuna]**
+
+## PD8. Partida e tamanho
+
+- `createDb` é leve e barato; o custo dominante está no que a requisição consulta. **[Projeto, a medir]**
+- O esquema grande aumenta o tempo de checagem de tipos de `packages/db`; meça o `tsc` quando houver dezenas de tabelas. **[Projeto]**
+
+## PD9. O que não fazer por performance
+
+- Não usar `LIKE '%termo%'` em colunas grandes sem medir; avalie FTS5. **[Oficial]**
+- Não usar `ORDER BY RANDOM()` em tabelas grandes. **[Oficial]**
+- Não executar `CREATE INDEX` por requisição. **[Oficial]**
+- Não ligar `jit` do Drizzle (opção da v1) sem medir; é opt-in. **[Oficial]**

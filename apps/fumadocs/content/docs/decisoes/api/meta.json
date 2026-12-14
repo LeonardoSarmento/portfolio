@@ -1,0 +1,12 @@
+{
+  "title": "API (tRPC)",
+  "icon": "Plug",
+  "pages": [
+    "index",
+    "0026-procedimentos-base-e-contexto",
+    "0027-contrato-de-erros",
+    "0028-serializacao-json-sem-transformador",
+    "0029-lotes-corpos-e-cache",
+    "0030-camada-de-servicos-e-testes"
+  ]
+}

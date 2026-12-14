@@ -1,108 +1,143 @@
-## Portfolio.
+# portfolio
 
-A portfolio for showing various tecnologies i've learned to apply through my work projects.
+This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines React, TanStack Start, Hono, TRPC, and more.
 
-### Techs
+## Features
 
-- Language : `TypeScript` (^5.5.4)
-- Web Application framework : `Vite` (^5.4.1)
-- State management : `@reduxjs/toolkit` (^2.2.7)
-- State management : `@tanstack/react-query` (^5.51.24)
-- Router : `@tanstack/react-router` (^1.48.4)
-- Markdown Viewer : `react-markdown` (^9.0.1)
-- Form : `react-hook-form` (^7.52.2)
-- Validation : `zod` (^3.23.8)
-- Styling : `tailwindcss` (^3.4.10)
+- **TypeScript** - For type safety and improved developer experience
+- **TanStack Start** - SSR framework with TanStack Router
+- **TailwindCSS** - Utility-first CSS for rapid UI development
+- **Shared UI package** - shadcn/ui primitives live in `packages/ui`
+- **Hono** - Lightweight, performant server framework
+- **tRPC** - End-to-end type-safe APIs
+- **workers** - Runtime environment
+- **Drizzle** - TypeScript-first ORM
+- **Cloudflare D1** - Database engine
+- **Authentication** - Better-Auth
+- **Oxlint** - Oxlint + Oxfmt (linting & formatting)
+- **Vite+** - Unified Vite toolchain, workspace task runner, linting, and formatting
 
-- Lint : `eslint` (^8.55.0)
-- Formatting : `prettier` (^3.3.3)
+## Getting Started
 
-# React + TypeScript + Vite
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
-
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default {
-  // other rules...
-  parserOptions: {
-    ecmaVersion: 'latest',
-    sourceType: 'module',
-    project: ['./tsconfig.json', './tsconfig.node.json'],
-    tsconfigRootDir: __dirname,
-  },
-};
-```
-
-- Replace `plugin:@typescript-eslint/recommended` to `plugin:@typescript-eslint/recommended-type-checked` or `plugin:@typescript-eslint/strict-type-checked`
-- Optionally add `plugin:@typescript-eslint/stylistic-type-checked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and add `plugin:react/recommended` & `plugin:react/jsx-runtime` to the `extends` list
-
-# Generating CSS for `markdown`
-
-## Libraries used to obtain `markdown` CSS
-
-- Github Markdown: [`github-markdown-css`](https://github.com/sindresorhus/github-markdown-css): (^5.5.1)
-- Generate CSS: [`generate-github-markdown-css`](https://github.com/sindresorhus/generate-github-markdown-css): (^6.2.1)
-
-Setup the file to generate based on the markdown file you want.
-
-```js
-import * as fs from 'fs';
-import githubMarkdownCss from 'generate-github-markdown-css';
-
-githubMarkdownCss({
-  // The theme to use for light theme.
-  light: 'light',
-  // The theme to use for dark theme.
-  dark: 'dark',
-  // If `true`, will return a list of available themes instead of the CSS.
-  list: false,
-  // If `true`, will preserve the block of variables for a given theme even if
-  // only exporting one theme. By default, variables are applied to the rules
-  // themselves and the resulting CSS will not contain any `var(--variable)`.
-  preserveVariables: false,
-  // Only output the color variables part of the CSS. Forces
-  // `preserveVariables` to be `true`.
-  onlyVariables: false,
-  // Only output the style part of the CSS without any variables. Forces
-  // `preserveVariables` to be `true` and ignores the theme values.
-  // Useful to get the base styles to use multiple themes.
-  onlyStyles: false,
-  // Set the root selector of the rendered Markdown body as it should appear
-  // in the output CSS. Defaults to `.markdown-body`.
-  rootSelector: '.markdown-body',
-}).then((css: string | NodeJS.ArrayBufferView) => {
-  fs.writeFileSync('src/github-markdown.css', css);
-});
-```
-
-Use terminal to run the code.
+First, install the dependencies:
 
 ```bash
-npx tsx src/lib/generate-markdown-css.ts
+pnpm install
 ```
 
----
+## Database Setup
 
-Generate sha256 hash in terminal
+This project uses Cloudflare D1 (SQLite) with Drizzle ORM.
+
+Runtime database access uses the Cloudflare `DB` binding from `packages/infra/alchemy.run.ts`. If a local `DATABASE_URL` is present, it is only for database tooling.
+
+Alchemy provisions the D1 database and applies migrations during `deploy`.
+
+1. Generate migration files:
 
 ```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+pnpm run db:generate
 ```
 
-Update dependencies
+Then, run the development server:
 
 ```bash
-npx npm-check-updates -u
+pnpm run dev
 ```
+
+Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application.
+The API is running at [http://localhost:3000](http://localhost:3000).
+
+## UI Customization
+
+React web apps in this stack share shadcn/ui primitives through `packages/ui`.
+
+- Change design tokens and global styles in `packages/ui/src/styles/globals.css`
+- Update shared primitives in `packages/ui/src/components/*`
+- Adjust shadcn aliases or style config in `packages/ui/components.json` and `apps/web/components.json`
+
+### Add more shared components
+
+Run this from the project root to add more primitives to the shared UI package:
+
+```bash
+npx shadcn@latest add accordion dialog popover sheet table -c packages/ui
+```
+
+Import shared components like this:
+
+```tsx
+import { Button } from "@portfolio/ui/components/button";
+```
+
+### Add app-specific blocks
+
+If you want to add app-specific blocks instead of shared primitives, run the shadcn CLI from `apps/web`.
+
+## Environment Configuration
+
+Each app owns its environment schema in `.env.schema`. Varlock generates `src/env.ts` during installation; run `pnpm run env:generate` after changing a schema. Commit schemas, and keep secrets in ignored env files or your deployment platform.
+
+Import the generated `ENV` accessor in application code. Shared database and auth packages receive configuration or initialized clients from the application. See [Varlock's monorepo guide](https://varlock.dev/guides/monorepos/).
+
+For Cloudflare, Alchemy loads and validates deployment inputs with `varlock/auto-load` in its Node/Bun deployment process. Worker code reads native bindings; web clients use the framework's public env API through `src/env.public.ts` where needed. Alchemy supplies resource URLs and managed database credentials. In-Worker Varlock protections are deferred until an official Alchemy integration is available; see [the non-Wrangler deployment guidance](https://varlock.dev/integrations/cloudflare/#non-wrangler-deploy-tools-alchemy-sst-pulumi).
+
+Bun's automatic env loading is disabled in `bunfig.toml`; the framework integration or server bootstrap loads Varlock. Node deployments must include Varlock and its dependencies alongside the app schema.
+
+Run standalone Node/Bun tools that use Varlock from the owning app directory so they load that app's schema and env files. `env:generate` only generates TypeScript files; it does not initialize environment values in a subsequent command.
+
+## Deployment
+
+### Alchemy
+
+- Target: web on Cloudflare + server on Cloudflare + Axiom observability
+- Configure provider accounts: `cd packages/infra && pnpm exec alchemy profile edit`
+- Dev: pnpm run dev
+- Deploy: pnpm run deploy
+- Destroy: pnpm run destroy
+
+`alchemy profile edit` stores the selected Axiom, Cloudflare, Neon, PlanetScale, and/or Prisma provider profiles under `~/.alchemy`; no provider-specific setup command is required by this scaffold.
+
+Deploys are staged and default to a personal `dev_<username>` stage. For production, run the deploy with an explicit stage from `packages/infra`:
+
+```bash
+cd packages/infra && pnpm exec alchemy deploy --stage production
+```
+
+Alchemy creates a stage-specific Axiom dataset and a least-privilege ingest token. `dev` injects the credentials into the observed apps without writing the token to an env file.
+
+### Production origins
+
+- Required after the first deploy: set `CORS_ORIGIN` in `apps/server/.env` to the exact deployed web origin, such as `https://app.example.com`, then deploy the server again.
+
+## Git Hooks and Formatting
+
+- Optional native Vite+ hooks: `pnpm run hooks:setup`
+- Docs: [Vite+ commit hooks](https://viteplus.dev/guide/commit-hooks)
+- Run checks: `pnpm run check`
+
+## Project Structure
+
+```
+portfolio/
+├── apps/
+│   ├── web/         # Frontend application (React + TanStack Start)
+│   └── server/      # Backend API (Hono, TRPC)
+├── packages/
+│   ├── ui/          # Shared shadcn/ui components and styles
+│   ├── api/         # API layer / business logic
+│   ├── auth/        # Authentication configuration & logic
+│   └── db/          # Database schema & queries
+```
+
+## Available Scripts
+
+- `pnpm run dev`: Start all applications in development mode
+- `pnpm run build`: Build all applications
+- `pnpm run check-types`: Check TypeScript types across all apps
+- `pnpm run db:generate`: Generate database client/types
+- `pnpm run check`: Run Vite+ format/lint checks and workspace TypeScript checks
+- `pnpm run lint`: Run Vite+ lint checks
+- `pnpm run format`: Run Vite+ formatting
+- `pnpm run staged`: Run Vite+ checks against staged files
+- `pnpm run hooks:setup`: Install Vite+ native Git hooks with `vp config`

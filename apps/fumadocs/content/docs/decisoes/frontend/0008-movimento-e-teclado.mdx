@@ -1,0 +1,35 @@
+---
+title: "0008 · Movimento e teclado"
+description: "Por que ações de teclado nunca animam e o que mais ficou decidido sobre movimento."
+icon: Layout
+---
+
+**Status:** Aceita · **Data:** 2026-12-07
+
+## Contexto
+
+Uma interface de caixa de e-mail é usada por teclado, muitas vezes por dia. Animação em ações repetidas deixa a interface lenta e desconectada, mesmo quando o tempo real é o mesmo. As diretrizes vêm das skills de design de Emil Kowalski instaladas no projeto (`.agents/skills`).
+
+## Decisão
+
+1. **Ação por teclado nunca anima:** busca global (Ctrl K), ajuda de atalhos, recolher a barra (B), navegar entre posts (J e K), menu `/` do editor.
+2. **Só `transform` e `opacity` se movem.** Largura, altura, margem e preenchimento não animam.
+3. **Nunca `transition: all`**, nunca `ease-in`, nunca nascer de `scale(0)`.
+4. **A saída é mais rápida que a entrada.**
+5. **Hover só com ponteiro fino:** `@media (hover: hover) and (pointer: fine)`.
+6. **Movimento reduzido:** troca movimento por fade e remove a escala do `:active`.
+7. **Avatar contido:** em telas densas, só pisca (2,5 s depois de abrir, depois a cada 6 s).
+
+Tabela completa de durações e curvas em [Design](/docs/produto/design#movimento).
+
+## Alternativas
+
+- **Animar tudo de forma sutil:** mais “polido” em capturas de tela, mais lento no uso real.
+- **Não animar nada:** previsível, mas perde feedback de pressão e orientação espacial em sheets e popovers.
+
+## Consequências
+
+- A barra lateral recolhe na hora. Se isso parecer abrupto, o caminho é revisar a decisão, não adicionar uma transição de largura.
+- Componentes novos entram na tabela de movimento antes de serem implementados.
+- A revisão de movimento usa uma tabela Antes, Depois e Por quê, com a propriedade, a duração e a curva de cada linha.
+- Ao testar atalhos em automação, lembre da regra de hidratação ([ADR 0007](/docs/decisoes/frontend/0007-bibliotecas-tanstack)).

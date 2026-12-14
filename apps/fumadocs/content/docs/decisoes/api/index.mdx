@@ -1,0 +1,25 @@
+---
+title: "API (tRPC)"
+description: "Procedimentos base, erros, serialização, lotes e camada de serviços."
+icon: Plug
+---
+
+Decisões deste tema. O registro completo, com status, está em [Registro de decisões](/docs/decisoes).
+
+<Cards>
+  <Card title="0026 · Procedimentos base e contexto" href="/docs/decisoes/api/0026-procedimentos-base-e-contexto">
+    Três procedimentos base (público, protegido, do autor), contexto interno pequeno e sessão sob demanda.
+  </Card>
+  <Card title="0027 · Contrato de erros" href="/docs/decisoes/api/0027-contrato-de-erros">
+    Códigos previstos, mensagem genérica para falhas internas, erros do Zod por campo e onError no log.
+  </Card>
+  <Card title="0028 · Serialização: JSON sem transformador" href="/docs/decisoes/api/0028-serializacao-json-sem-transformador">
+    Sem superjson por enquanto: datas como texto ISO e dados serializáveis nas respostas.
+  </Card>
+  <Card title="0029 · Lotes, corpos e cache" href="/docs/decisoes/api/0029-lotes-corpos-e-cache">
+    Tetos de lote e de corpo, e a política de cache HTTP das respostas da API.
+  </Card>
+  <Card title="0030 · Camada de serviços e testes" href="/docs/decisoes/api/0030-camada-de-servicos-e-testes">
+    Procedimentos finos, regra de negócio em funções de serviço e testes com createCaller.
+  </Card>
+</Cards>

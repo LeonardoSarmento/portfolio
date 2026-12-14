@@ -1,0 +1,42 @@
+---
+title: "0024 · Limite de taxa em Workers"
+description: "Armazenamento do contador, identificação do cliente e custo no D1."
+icon: ShieldCheck
+---
+
+**Status:** Aceita (com medição pendente) · **Data:** 2026-12-07 · **Regras:** [BA9](/docs/padroes/auth/regras), [P7](/docs/padroes/auth/performance)
+
+## Contexto
+
+O limitador do Better Auth é ligado por padrão em produção (janela de 10 s e máximo de 100; `/sign-in/email` com 3 por 10 s). O armazenamento padrão é **memória**, que reinicia e, em serverless, não é compartilhada entre instâncias. O IP vem por padrão de `x-forwarded-for`, que o cliente pode forjar; em Workers, a documentação manda usar `cf-connecting-ip`. Workers KV **não** serve como `secondaryStorage`.
+
+## Decisão
+
+1. **Armazenar em banco:** `rateLimit.storage: "database"` (tabela `rateLimit`, gerada pela CLI do Better Auth).
+2. **IP do cliente:** `advanced.ipAddress.ipAddressHeaders: ["cf-connecting-ip"]`, e nada mais. `disableIpTracking` fica `false`.
+3. **Manter as regras de rigor** das rotas sensíveis (login com 3 por 10 s, 2FA com 3 por 10 s).
+4. **Isentar a leitura de sessão:** `customRules: { "<caminho de get-session>": false }`, para o contador não virar uma escrita no D1 em cada chamada autenticada. O caminho exato é **confirmado no servidor** antes de aplicar.
+5. **Formulário de contato:** limite próprio **fora** do Better Auth, no nível do tRPC ou da Cloudflare, porque o limitador do Better Auth só vale para `/api/auth/*`.
+6. Chamadas de `auth.api` no servidor **não** são limitadas; os caminhos internos não dependem disso.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Memória (padrão) | Em Workers reinicia a cada isolate: o limite não vale |
+| `secondary-storage` com KV | A documentação diz que o KV não cumpre o contrato (eventual, expiração mínima de 60 s, sem atômicas) |
+| `secondary-storage` com Redis | Serviço externo e custo; desproporcional para um autor único |
+| Limitar tudo igual, incluindo `get-session` | Dobraria as escritas do caminho mais quente |
+| Delegar tudo ao WAF da Cloudflare | Camada útil, mas independente do Better Auth; pode complementar |
+
+## Consequências
+
+- Cada requisição **limitada** vira uma leitura e uma escrita no D1; o impacto precisa ser medido.
+- Sem a isenção da leitura de sessão, o custo sobe (P7).
+- Se `cf-connecting-ip` faltar (por exemplo em desenvolvimento), todos caem no mesmo balde: **testar em dev** com um valor simulado.
+- A tabela `rateLimit` entra no esquema e nas migrações.
+- O limite do formulário de contato é uma tarefa separada (F1).
+
+## Quando revisitar
+
+Se a medição mostrar custo alto no D1: considerar mover o contador para o limitador da Cloudflare (Workers) e manter só as regras sensíveis do Better Auth.

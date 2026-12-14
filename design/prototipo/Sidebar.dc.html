@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Componente — Sidebar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a}
+a{text-decoration:none}
+@media (hover:hover) and (pointer:fine){.nav-i:hover{background:#1c1c1c !important}}
+@media (hover:hover) and (pointer:fine){.ghost:hover{background:#1c1c1c}.tema:hover{color:#86efac !important}}
+
+/* ── polimento (skills do Emil): tokens, toque, tipografia ── */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+h1{letter-spacing:-.02em}
+button,a[data-press]{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}
+button:active,a[data-press]:active{transform:scale(.97)}
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+@keyframes fade-only{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){button,a[data-press]{transition-property:opacity,background-color,border-color,color}button:active,a[data-press]:active{transform:none}}
+
+.nav-i{transition:background-color 120ms ease}
+[data-tip]{position:relative}
+[data-tip]::after{content:attr(data-tip);position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%) scale(.97);transform-origin:left center;opacity:0;pointer-events:none;background:#1f1f1f;border:1px solid #404040;border-radius:8px;padding:5px 10px;font-size:12px;color:#fafafa;white-space:nowrap;z-index:5;transition:opacity 125ms var(--ease-out),transform 125ms var(--ease-out)}
+[data-tip=""]::after{display:none}
+@media (hover:hover) and (pointer:fine){[data-tip]:hover::after{opacity:1;transform:translateY(-50%) scale(1);transition-delay:300ms}}
+</style>
+</helmet>
+<aside aria-label="Barra lateral" style="{{ rootStyle }}">
+  <!-- cabeçalho + trigger de recolher -->
+  <sc-if value="{{ expanded }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;align-items:center;gap:10px;padding:14px 12px 10px 14px">
+      <dc-import name="Bot" state="idle" size="34" calm="{{ true }}" decorative="{{ true }}" hint-size="34px,34px" style="display:inline-flex;flex:none"></dc-import>
+      <div style="flex:1;min-width:0;line-height:1.25"><div style="font-family:'Nunito Sans';font-weight:800;font-size:15px">Leonardo Sarmento</div><div style="font-size:12px;color:#a3a3a3">Portfólio · inbox</div></div>
+      <button class="ghost" type="button" onClick="{{ toggle }}" aria-label="Recolher barra lateral" aria-expanded="{{ expanded }}" title="Recolher (B)" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#d4d4d4;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM9 5v14"/></svg></button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ collapsed }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 0 10px">
+      <dc-import name="Bot" state="idle" size="34" calm="{{ true }}" decorative="{{ true }}" hint-size="34px,34px" style="display:inline-flex;flex:none"></dc-import>
+      <button class="ghost" type="button" onClick="{{ toggle }}" aria-label="Expandir barra lateral" aria-expanded="{{ expanded }}" title="Expandir (B)" style="width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:#d4d4d4;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM9 5v14"/></svg></button>
+    </div>
+  </sc-if>
+
+  <!-- busca global -->
+  <div style="padding:4px 12px 8px;display:flex;justify-content:center">
+    <sc-if value="{{ expanded }}" hint-placeholder-val="{{ true }}">
+      <a data-press href="Search.dc.html" aria-label="Buscar em tudo" style="flex:1;display:flex;align-items:center;gap:8px;height:38px;border:1px solid #333;border-radius:10px;padding:0 10px;color:#a3a3a3;background:#141414">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4"/></svg>
+        <span style="flex:1;font-size:13px">Buscar em tudo</span>
+        <kbd style="font-family:'Noto Sans';font-size:11px;border:1px solid #404040;border-radius:4px;padding:1px 6px;color:#d4d4d4">Ctrl K</kbd>
+      </a>
+    </sc-if>
+    <sc-if value="{{ collapsed }}" hint-placeholder-val="{{ false }}">
+      <a data-press href="Search.dc.html" aria-label="Buscar em tudo (Ctrl K)" title="Buscar (Ctrl K)" style="width:40px;height:40px;border:1px solid #333;border-radius:10px;color:#d4d4d4;background:#141414;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4"/></svg></a>
+    </sc-if>
+  </div>
+
+  <!-- escrever post (somente autor) -->
+  <sc-if value="{{ isAuthor }}" hint-placeholder-val="{{ true }}">
+  <div style="padding:2px 12px 12px;display:flex;justify-content:center">
+    <sc-if value="{{ expanded }}" hint-placeholder-val="{{ true }}">
+      <a data-press href="Editor.dc.html" style="flex:1;display:flex;align-items:center;gap:8px;height:40px;border-radius:10px;background:#2e7d32;color:#fff;padding:0 12px;font-weight:600;font-size:14px;font-family:'Noto Sans'">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>
+        <span style="flex:1">Escrever post</span>
+        <kbd style="font-family:'Noto Sans';font-size:11px;border:1px solid rgba(255,255,255,.4);border-radius:4px;padding:1px 6px">N</kbd>
+      </a>
+    </sc-if>
+    <sc-if value="{{ collapsed }}" hint-placeholder-val="{{ false }}">
+      <a data-press href="Editor.dc.html" aria-label="Escrever post (N)" title="Escrever post (N)" style="width:40px;height:40px;border-radius:10px;background:#2e7d32;color:#fff;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></a>
+    </sc-if>
+  </div>
+
+  </sc-if>
+
+  <!-- pastas -->
+  <nav aria-label="Pastas" style="padding:0 8px;display:flex;flex-direction:column;gap:2px">
+    <sc-if value="{{ expanded }}" hint-placeholder-val="{{ true }}"><div style="padding:8px 10px 4px;font-size:11px;letter-spacing:.06em;color:#8a8a8a">PASTAS</div></sc-if>
+    <sc-for list="{{ folders }}" as="item" hint-placeholder-count="4">
+      <a class="nav-i" href="{{ item.href }}" data-tip="{{ item.tip }}" aria-label="{{ item.label }}" aria-current="{{ item.current }}" style="{{ item.style }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{ item.d }}"/></svg>
+        <sc-if value="{{ item.showLabel }}" hint-placeholder-val="{{ true }}"><span style="flex:1;font-size:14px">{{ item.label }}</span><span style="font-size:12px;color:#a3a3a3">{{ item.count }}</span></sc-if>
+      </a>
+    </sc-for>
+  </nav>
+
+  <!-- somente autor -->
+  <sc-if value="{{ isAuthor }}" hint-placeholder-val="{{ true }}">
+  <nav aria-label="Seus rascunhos" style="padding:10px 8px 0;display:flex;flex-direction:column;gap:2px">
+    <sc-if value="{{ expanded }}" hint-placeholder-val="{{ true }}"><div style="padding:8px 10px 4px;font-size:11px;letter-spacing:.06em;color:#8a8a8a;display:flex;gap:6px;align-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>SÓ VOCÊ</div></sc-if>
+    <sc-for list="{{ owner }}" as="item" hint-placeholder-count="1">
+      <a class="nav-i" href="{{ item.href }}" data-tip="{{ item.tip }}" aria-label="{{ item.label }}" aria-current="{{ item.current }}" style="{{ item.style }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{ item.d }}"/></svg>
+        <sc-if value="{{ item.showLabel }}" hint-placeholder-val="{{ true }}"><span style="flex:1;font-size:14px">{{ item.label }}</span><span style="font-size:12px;color:#a3a3a3">{{ item.count }}</span></sc-if>
+      </a>
+    </sc-for>
+  </nav>
+
+  </sc-if>
+
+  <!-- vistas: filtros úteis no lugar das labels coloridas -->
+  <nav aria-label="Vistas" style="padding:10px 8px 0;display:flex;flex-direction:column;gap:2px">
+    <sc-if value="{{ expanded }}" hint-placeholder-val="{{ true }}"><div style="padding:8px 10px 4px;font-size:11px;letter-spacing:.06em;color:#8a8a8a">VISTAS</div></sc-if>
+    <sc-for list="{{ views }}" as="item" hint-placeholder-count="3">
+      <a class="nav-i" href="{{ item.href }}" data-tip="{{ item.tip }}" aria-label="{{ item.label }}" aria-current="{{ item.current }}" style="{{ item.style }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{ item.d }}"/></svg>
+        <sc-if value="{{ item.showLabel }}" hint-placeholder-val="{{ true }}"><span style="flex:1;font-size:14px">{{ item.label }}</span><span style="font-size:12px;color:#a3a3a3">{{ item.count }}</span></sc-if>
+      </a>
+    </sc-for>
+  </nav>
+
+  <!-- temas: texto simples, sem bolinha nem contador -->
+  <sc-if value="{{ expanded }}" hint-placeholder-val="{{ true }}">
+    <nav aria-label="Temas" style="padding:10px 18px 0">
+      <div style="padding:8px 0 6px;font-size:11px;letter-spacing:.06em;color:#8a8a8a">TEMAS</div>
+      <div style="display:flex;flex-wrap:wrap;gap:2px 14px">
+        <sc-for list="{{ temas }}" as="t" hint-placeholder-count="3">
+          <a class="tema" href="Main.dc.html" style="min-height:28px;display:inline-flex;align-items:center;font-size:13px;color:#d4d4d4"><span style="color:#8a8a8a;margin-right:1px">#</span>{{ t }}</a>
+        </sc-for>
+      </div>
+    </nav>
+
+    <a data-press href="Main.dc.html" aria-label="Continuar lendo: Por que escolhi TanStack" style="margin:14px 12px 0;display:block;border:1px solid #262626;border-radius:12px;background:#141414;padding:10px 12px;color:#fafafa">
+      <div style="font-size:11px;letter-spacing:.06em;color:#8a8a8a">CONTINUAR LENDO</div>
+      <div style="font-size:13px;font-weight:600;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Por que escolhi TanStack…</div>
+      <div aria-hidden="true" style="height:3px;border-radius:2px;background:#262626;margin-top:8px"><div style="width:38%;height:100%;border-radius:2px;background:#4ade80"></div></div>
+      <div style="font-size:12px;color:#a3a3a3;margin-top:6px">Faltam 2 min</div>
+    </a>
+  </sc-if>
+
+  <div style="flex:1"></div>
+
+  <!-- rodapé: conta -->
+  <div style="border-top:1px solid #262626;padding:10px 12px;display:flex;align-items:center;gap:10px;justify-content:center">
+    <div style="width:34px;height:34px;flex:none;border-radius:50%;background:#262626;display:flex;align-items:center;justify-content:center;font-family:'Nunito Sans';font-weight:800;font-size:13px">LS</div>
+    <sc-if value="{{ expanded }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1;min-width:0;line-height:1.25"><div style="font-size:13px;font-weight:600">Leonardo</div><div style="font-size:12px;color:#a3a3a3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">[seu@email.com]</div></div>
+      <button class="ghost" type="button" aria-label="Menu da conta" style="width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:#a3a3a3;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></button>
+    </sc-if>
+  </div>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","default":"posts","options":["posts","projetos","sobre","contato","arquivo","rascunhos","mensagens"]},"author":{"editor":"boolean","default":true},"startCollapsed":{"editor":"boolean","default":false},"h":{"editor":"int","default":820},"$preview":{"width":272,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { collapsed: !!props.startCollapsed }; }
+  renderVals() {
+    const c = this.state.collapsed;
+    const active = this.props.active ?? 'posts';
+    const h = (this.props.h ?? 820) + 'px';
+    const mk = (id, label, d, count, href) => {
+      const on = id === active;
+      return {
+        label, d, count, href, tip: c ? label : '',
+        current: on ? 'page' : undefined,
+        showLabel: !c,
+        style: 'display:flex;align-items:center;gap:10px;height:' + (c ? 40 : 36) + 'px;' +
+          (c ? 'width:40px;justify-content:center;margin:0 auto;' : 'padding:0 10px;') +
+          'border-radius:8px;color:' + (on ? '#fafafa' : '#d4d4d4') + ';background:' + (on ? '#262626' : 'transparent') + ';'
+      };
+    };
+    return {
+      expanded: !c,
+      collapsed: c,
+      isAuthor: this.props.author ?? true,
+      toggle: () => this.setState({ collapsed: !this.state.collapsed }),
+      rootStyle: 'box-sizing:border-box;display:flex;flex-direction:column;flex:none;width:' + (c ? 64 : 272) + 'px;min-height:' + h + ';background:#0f0f0f;border-right:1px solid #262626;color:#fafafa;font-family:Noto Sans,sans-serif',
+      folders: [
+        mk('posts', 'Posts', 'M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5', '12', 'Main.dc.html'),
+        mk('projetos', 'Projetos', 'M21 3L10 14M21 3l-7 18-4-7-7-4z', '3', 'Projects.dc.html'),
+        mk('sobre', 'Sobre', 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6', '', 'About.dc.html'),
+        mk('contato', 'Contato', 'M3 6h18v12H3zM3 7l9 7 9-7', '', 'Compose.dc.html'),
+        mk('arquivo', 'Arquivo', 'M3 4h18v5H3zM5 9v10h14V9M10 13h4', '24', 'Main.dc.html')
+      ],
+      owner: [ mk('rascunhos', 'Rascunhos', 'M4 20l1-5L16 4l4 4L9 19z', '2', 'Rascunhos.dc.html'), mk('mensagens', 'Mensagens', 'M3 6h18v12H3zM3 7l9 7 9-7', '2', 'Mensagens.dc.html') ],
+      views: [
+        mk('naolidas', 'Não lidas', 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 12h.01', '2', 'Main.dc.html'),
+        mk('favoritos', 'Favoritos', 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z', '3', 'Main.dc.html'),
+        mk('depois', 'Ler depois', 'M6 3h12v18l-6-4-6 4z', '', 'Main.dc.html')
+      ],
+      temas: ['stack', 'notas', 'novidades']
+    };
+  }
+}
+</script>
+</body>
+</html>

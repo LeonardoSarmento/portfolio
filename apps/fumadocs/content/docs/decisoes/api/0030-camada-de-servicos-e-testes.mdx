@@ -1,0 +1,39 @@
+---
+title: "0030 · Camada de serviços e testes"
+description: "Procedimentos finos, regra de negócio em funções de serviço e testes com createCaller."
+icon: Plug
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [RPC3, RPC6, RPC16](/docs/padroes/api/regras)
+
+## Contexto
+
+A documentação do tRPC desaconselha chamar um procedimento de dentro de outro e manda extrair uma função compartilhada. Também oferece `createCallerFactory` para chamar procedimentos sem HTTP, usando o **contexto interno**. Hoje há dois procedimentos de exemplo, mas posts e mensagens vão trazer regras de verdade (slug único, rascunho, publicação, limite de envio).
+
+## Decisão
+
+1. **Procedimento fino:** valida (`input`), autoriza (procedimento base), chama o serviço e devolve (`output`).
+2. **Serviços** em `packages/api/src/services/`: funções que recebem `db` e dados validados e **não importam tRPC**.
+3. **Esquemas** em `packages/api/src/schemas/`, sem dependência do servidor, para o web reutilizar a mesma validação nos formulários.
+4. **Testes de procedimento** com `t.createCallerFactory(appRouter)` e contexto interno falso; sem HTTP, sem Worker.
+5. **Testes de serviço** com banco de teste (D1 local ou em memória), sem tRPC.
+6. **Teste de segurança obrigatório** por escrita: sem sessão, sessão de quem não é o autor, autor.
+7. **Testes de contrato de erro** ([ADR 0027](/docs/decisoes/api/0027-contrato-de-erros)).
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Lógica dentro do resolver | Só se testa por tRPC; reuso entre procedimentos vira chamada de caller |
+| Camada de repositórios para o Drizzle | Camada extra sem ganho agora; revisar junto com a documentação de `packages/db` |
+| Só testes de ponta a ponta | Lentos e frágeis; não cobrem a matriz de segurança com precisão |
+
+## Consequências
+
+- Mais arquivos por recurso (router, serviço, esquema), em troca de testes simples.
+- O contexto de teste precisa de uma **fábrica** (`testing/`) para não repetir o objeto.
+- `createCaller` não executa o `createContext` do adaptador: o teste passa o contexto, e a ligação real fica coberta por um teste de integração do servidor (a criar).
+
+## Quando revisitar
+
+Se serviços começarem a ficar finos demais (apenas repassam ao Drizzle), reduzir a camada e manter só onde há regra.

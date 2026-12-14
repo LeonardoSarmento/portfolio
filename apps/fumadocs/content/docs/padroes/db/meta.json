@@ -1,0 +1,13 @@
+{
+  "title": "Banco (Drizzle e D1)",
+  "pages": [
+    "index",
+    "arquitetura",
+    "organizacao",
+    "regras",
+    "migracoes",
+    "performance",
+    "fontes-e-limites",
+    "auditoria"
+  ]
+}

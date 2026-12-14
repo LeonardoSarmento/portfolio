@@ -1,0 +1,40 @@
+---
+title: "0025 · Segundo fator do autor"
+description: "Proposta: TOTP, ou passkey, para a única conta de alto valor."
+icon: ShieldCheck
+---
+
+**Status:** **Proposta** · **Data:** 2026-12-07 · **Regras:** [BA6, BA11](/docs/padroes/auth/regras)
+
+## Contexto
+
+O autor é a única conta que escreve no site. A senha sozinha, mesmo longa e fora de listas de vazamento, é o ponto único de falha. O Better Auth tem o plugin `twoFactor` (TOTP e OTP, com códigos de reserva e bloqueio por falhas) e, em pacote separado, o `@better-auth/passkey`.
+
+## Proposta
+
+1. **Ativar o 2FA do autor antes do primeiro deploy público**, preferindo **TOTP** (`better-auth/plugins/two-factor`): mais simples, sem depender do domínio.
+2. **Guardar os códigos de reserva** fora do site (gerenciador de senhas). Gerar novos apaga os anteriores.
+3. **Passkey como evolução**, quando o domínio estiver definido (`rpID` é o domínio efetivo) e o cookie estiver no mesmo site ([ADR 0021](/docs/decisoes/auth/0021-cookies-e-dominios)).
+4. **Não criar caminhos de login que fujam do 2FA.** O desafio vale só para os endpoints de **credencial**; magic link, passkey e OAuth **não** passam por ele sem hooks. Como só há e-mail e senha, isso está atendido; ao acrescentar outro método, tratar o 2FA nele.
+5. **Desenhar o QR code localmente**; nunca por serviço de terceiros.
+6. **Ação sensível exige sessão fresca**; `viewBackupCodes` exige.
+
+## Alternativas
+
+| Opção | Observação |
+| --- | --- |
+| Só senha forte e fora de vazamentos | Mais simples, mas sem defesa se a senha vazar |
+| **TOTP** (proposto) | Aplicativo autenticador; dependência mínima |
+| **Passkey** | O melhor contra phishing; exige `rpID` e domínio definidos, e o pacote extra |
+| OTP por e-mail | Exige provedor de e-mail, que o projeto ainda não tem |
+
+## Consequências
+
+- O login do autor ganha um passo; o desafio aplica o bloqueio de conta por falhas (ligado por padrão no plugin).
+- A recuperação de acesso fica mais sensível: perder o segundo fator **e** os códigos exige o procedimento operacional ([Segurança e operação](/docs/padroes/auth/seguranca-e-operacao#recuperar-o-acesso)), com a tabela de 2FA incluída na limpeza.
+- Mais uma tabela (`twoFactor`) no esquema, e a CLI deve ser rodada de novo.
+- O 2FA entra no checklist de deploy.
+
+## Para decidir
+
+Esta proposta **não está aceita**: depende de escolha entre TOTP e passkey, e de quando o domínio será definido. Está em [decisões em aberto](/docs/decisoes/em-aberto).

@@ -1,0 +1,92 @@
+---
+title: "Design"
+description: "Princípios, cores, tipografia, movimento e toque."
+icon: Palette
+---
+
+## Princípios
+
+| Princípio | Como aparece | Onde |
+| --- | --- | --- |
+| Metáfora honesta | Vocabulário de e-mail só onde ajuda: “para: você”, Responder, Arquivo, anexos, assinatura | Leitura, Projetos, Sobre, Contato |
+| Teclado primeiro | J e K entre posts, B recolhe a barra, N escreve, Ctrl K busca, `?` lista os atalhos. A dica do atalho fica visível nos botões | Todas as telas desktop |
+| Leitura em primeiro lugar | Estilo editorial do `typeset`, coluna estreita, código destacado, nada disputando atenção com o texto | Leitura, Editor (prévia) |
+| Densidade com respiro | Três linhas por item na lista, espaçamento em múltiplos de 4 px, bordas finas em vez de sombras | Lista, Busca, Sidebar |
+| Um único acento | O verde marca só três coisas: não lido, seleção e ação principal | Todas |
+| Movimento com propósito | Ver [Movimento](#movimento) | Sidebar, Busca, Contato |
+| Estados completos | Vazio, carregando, erro e sem resultados desenhados em cada tela | Lista, Busca, Contato, Editor |
+| Conteúdo real | Sem métricas inventadas; o que ainda não existe aparece como `[PLACEHOLDER]` | Projetos, Sobre |
+
+## Cores
+
+As cores vêm do preset do shadcn `bkE7dwYTo` (estilo `ui-sdk-mira`) e vivem como variáveis CSS em `packages/ui/src/styles/globals.css`. **Use sempre as variáveis semânticas** (`bg-background`, `text-muted-foreground`, `bg-primary`), nunca um hex.
+
+| Papel | Variável | Valor (claro) |
+| --- | --- | --- |
+| Acento e ação principal | `--primary` | `oklch(0.527 0.154 150.069)` |
+| Texto sobre o acento | `--primary-foreground` | `oklch(0.982 0.018 155.826)` |
+| Erro | `--destructive` | `oklch(0.577 0.245 27.325)` |
+
+O site hoje renderiza só no tema escuro (`className="dark"` em `__root.tsx`). Tema claro é uma [decisão em aberto](/docs/decisoes/em-aberto).
+
+<Callout type="warn" title="Hex dos protótipos">
+  Os protótipos do canvas usam hex aproximados (fundo `#0a0a0a`, acento `#4ade80`) porque não leem as variáveis do projeto. Ao implementar, troque pelos tokens.
+</Callout>
+
+## Tipografia
+
+| Uso | Fonte | Onde está configurada |
+| --- | --- | --- |
+| Corpo de texto editorial | Merriweather Variable | `--font-serif` e `--typeset-font-body` |
+| Títulos do conteúdo | Nunito Sans Variable | `--typeset-font-heading` |
+| Código e interface compacta | Noto Sans Variable | `--typeset-font-mono` e `--font-heading` |
+
+Conteúdo em Markdown é renderizado dentro de `typeset typeset-docs max-w-[42em]`. O preset `.typeset-docs` fixa tamanho de 15 px, entrelinha de 1,6 e fluxo de 1 em. Detalhes em [ADR 0005](/docs/decisoes/produto-e-stack/0005-typeset-e-fontes).
+
+<Callout type="warn" title="Lacuna conhecida">
+  O preset declara `--font-sans: "Inter Variable"` mas a fonte não é importada, então a interface cai no sans-serif do sistema. Importe `@fontsource-variable/inter` ou troque a variável antes de refinar a tipografia da interface.
+</Callout>
+
+Texto: títulos com `text-wrap: balance` e tracking de −0,02 em, parágrafos com `text-wrap: pretty`, números com `tabular-nums`.
+
+## Movimento
+
+Regra de ouro: **tudo que é acionado por teclado ou usado dezenas de vezes por dia não anima**. Só `transform` e `opacity` se movem. Nada nasce de `scale(0)`, nada usa `ease-in`, a saída é mais rápida que a entrada.
+
+Curvas:
+
+```css
+--ease-out: cubic-bezier(0.23, 1, 0.32, 1);      /* entrada, feedback */
+--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);  /* movimento na tela */
+--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);   /* sheets e gavetas */
+```
+
+| Elemento | Anima? | Como | Duração |
+| --- | --- | --- | --- |
+| Sidebar: recolher | Não | Troca instantânea; largura nunca anima | 0 |
+| Busca global, atalhos, J e K, menu `/` | Não | Ação de teclado | 0 |
+| Hover em linhas e links | Só cor | `background-color`, só com `(hover: hover) and (pointer: fine)` | 120–150 ms |
+| Botões | Sim | `scale(.97)` no `:active` | 160 ms |
+| Tooltip | Sim | opacity + `scale(.97)`, atraso de 300 ms no primeiro | 125 ms |
+| Popover e menu | Sim | opacity + `scale(.95)`, origem no gatilho | 200 ms (sai 140) |
+| Composer de Contato | Sim | opacity + `translateY(8px)` + `scale(.97)`, origem no canto inferior direito | 200 ms |
+| Sheet lateral e gaveta | Sim | `translateX(±100%)`, curva de gaveta | 380–420 ms (sai 250) |
+| Bottom sheet | Sim | `translateY(100%)`; sem transição durante o arrasto | 460 ms (sai 280) |
+| Controle segmentado | Sim | O indicador desliza com `translateX` | 200–220 ms |
+| Troca Editar, Markdown, Prévia | Sim | opacity + `blur(2px)` | 180 ms |
+| Skeleton | Pulso | Só opacidade, e só em carregamentos acima de 300 ms | 1,6 s |
+| Sobre (primeira visita) | Sim | Uma entrada por contêiner, atrasos de 0, 50, 90 e 120 ms | 300 ms |
+| Movimento reduzido | Reduz | Troca movimento por fade; sem escala no `:active` | 200 ms |
+
+A especificação com demonstrações vivas está no canvas, na tela “Especificação de movimento”.
+
+## Toque e mobile
+
+- Alvos de toque de 44 px. Campos de 16 px (evita zoom no iOS).
+- `touch-action: manipulation`, tap highlight desligado, `100dvh` no contêiner do app.
+- `env(safe-area-inset-bottom)` em barras fixas e sheets.
+- Hover somente com ponteiro fino.
+
+## Sem saltos de layout
+
+Capa e imagens com `aspect-ratio`, skeleton com a forma real das linhas, números com `tabular-nums`, botões que não mudam de largura ao trocar o rótulo. Sempre se corrige a causa, nunca esconde o salto com fade.

@@ -1,0 +1,31 @@
+---
+title: "Princípios de projeto (SOLID)"
+description: "Como SOLID aparece nas regras de arquitetura do projeto e como cada uma é verificada."
+icon: Layers
+---
+
+SOLID não é uma lista a seguir à letra: aqui cada princípio vira uma **regra de dependência** com um jeito de conferir. Código que ainda não segue está nas auditorias de [API](/docs/padroes/api/auditoria), [Auth](/docs/padroes/auth/auditoria) e [DB](/docs/padroes/db/auditoria).
+
+| Princípio | Regra do projeto | Como é verificado |
+| --- | --- | --- |
+| **S**: responsabilidade única | Uma pasta por responsabilidade (`core/`, `policies/`, `client/`, `schema/`, `routers/`, `services/`), sem pilhas de arquivos soltos. Procedimentos finos; regra de negócio em `services/` | Revisão; limite informal de ~5 arquivos por pasta |
+| **O**: aberto/fechado | Recurso novo = router + service + schema + uma linha em `routers/index.ts`. Política nova = arquivo novo em `policies/` | Tabela "onde cada coisa nova entra" de cada pacote |
+| **L**: Liskov | Sem herança. Os procedimentos formam uma cadeia `public ⊂ protected ⊂ author`; cada um **estreita** o contexto e nunca remove o que o anterior garantia | Testes de `createCaller` (sem sessão, outra conta, autor) |
+| **I**: segregação de interfaces | Pacotes recebem só o que usam: `Pick<AuthConfig, "AUTHOR_EMAIL">`, `Database`, funções como `isAuthor`. O contexto do tRPC fica pequeno | Tipos; `AuthConfig` por política |
+| **D**: inversão de dependência | `packages/*` **recebem** `Database` e config; não criam cliente nem leem ambiente. O web só importa **tipos** do servidor | **Lint** (abaixo) |
+
+## Fronteiras impostas pelo lint
+
+Configuradas em `vite.config.ts`, com o preset `@cloudflare/oxlint-config`:
+
+| Regra | Efeito |
+| --- | --- |
+| `apps/web` não importa `@portfolio/db` nem `@portfolio/auth` | Falha o `pnpm lint` |
+| `apps/web` só importa `@portfolio/api` com `import type` | Falha com import de valor; `import type { AppRouter }` passa |
+| `packages/*` não importam `drizzle-orm/d1` | Só `packages/db/src/client` cria o cliente |
+
+## Pendências deste tema
+
+- Instância única do auth e do banco por Worker (AB4, AD6): hoje `createAuth()` e `getDb()` ainda são chamados por requisição.
+- Contexto do tRPC com sessão sob demanda ([ADR 0026](/docs/decisoes/api/0026-procedimentos-base-e-contexto)): hoje o `createContext` ainda consulta a sessão sempre.
+- Regras de lint por pasta (limite de arquivos) não existem; vale a revisão.

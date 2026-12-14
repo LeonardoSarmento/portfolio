@@ -1,0 +1,10 @@
+{
+  "title": "Guias",
+  "description": "Fluxo de trabalho e como contribuir",
+  "icon": "Compass",
+  "root": true,
+  "pages": [
+    "index",
+    "fluxo-de-trabalho"
+  ]
+}

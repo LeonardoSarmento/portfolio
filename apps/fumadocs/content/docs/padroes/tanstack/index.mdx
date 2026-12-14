@@ -1,0 +1,71 @@
+---
+title: "Padrões TanStack"
+description: "Regras para Query, Router, Start, Table e Hotkeys, vindas do TkDodo e da documentação oficial."
+icon: Layers
+---
+
+Este é o conjunto de regras para trabalhar com as bibliotecas TanStack neste projeto. Ele nasceu de três fontes, comparadas entre si e conferidas contra as **versões instaladas**:
+
+| Fonte | O que é | Como usamos |
+| --- | --- | --- |
+| **Documentação oficial** | `tanstack.com` (Query, Router) | Verdade sobre o comportamento e os padrões |
+| **TanStack Intent** | Skills que o próprio pacote distribui em `node_modules/@tanstack/*/skills` | Verdade sobre a versão instalada; traz os "erros comuns" |
+| **TkDodo** | Blog do mantenedor do Query (`tkdodo.eu/blog`) | O porquê, as armadilhas e os casos de uso |
+
+Quando as fontes divergem, vale esta ordem: **versão instalada (tipos e `@deprecated`)**, depois a documentação oficial e o Intent, e por fim o blog. Posts antigos do TkDodo ensinam ideias que continuam certas, mas parte dos nomes mudou na v5.
+
+<Callout type="info" title="O que é o TanStack Intent">
+  Uma forma de as bibliotecas distribuírem skills (instruções para agentes e pessoas) dentro do próprio pacote npm, na pasta `skills/`. Estão no projeto para Router, Start, Table e Hotkeys. **O React Query não distribui skills**, então para ele a referência é a documentação publicada. Os arquivos ficam em `node_modules/@tanstack/<pacote>/skills/`.
+</Callout>
+
+## Como ler
+
+<Cards>
+  <Card title="Query" href="/docs/padroes/tanstack/query">
+    Dados do servidor: queryOptions, chaves, staleTime, mutações, invalidação, erros.
+  </Card>
+  <Card title="Router" href="/docs/padroes/tanstack/router">
+    Rotas, loaders com Query, parâmetros de busca, contexto, guardas, erros.
+  </Card>
+  <Card title="Start" href="/docs/padroes/tanstack/start">
+    Server functions, middleware, execução isomórfica, ambiente e Cloudflare.
+  </Card>
+  <Card title="Table e Hotkeys" href="/docs/padroes/tanstack/table-e-hotkeys">
+    Table v9 e atalhos de teclado, com acessibilidade.
+  </Card>
+  <Card title="Comparação das fontes" href="/docs/padroes/tanstack/comparacao">
+    Onde TkDodo, documentação oficial e Intent concordam, divergem e o que decidimos.
+  </Card>
+  <Card title="Auditoria do código atual" href="/docs/padroes/tanstack/auditoria">
+    O que no código de hoje foge das regras, e como corrigir.
+  </Card>
+</Cards>
+
+## As dez regras que resumem tudo
+
+1. **Estado do servidor vive no Query.** Nunca copie para `useState` nem para um store.
+2. **Toda consulta nasce de `queryOptions`**, em um arquivo por feature, e o loader e o componente usam o mesmo objeto.
+3. **O loader aquece o cache; o componente lê o cache.** Leia com `useSuspenseQuery`, não com `useLoaderData`.
+4. **`staleTime` é o botão principal.** Não desligue refetch global para "consertar" excesso de requisições.
+5. **Estado compartilhável vive na URL**, validado por schema no `validateSearch`.
+6. **Nunca anote nem faça cast de tipo inferido** (`useSearch`, `useParams`, `useLoaderData`).
+7. **Guarda de rota é conforto; a segurança está no servidor** (`protectedProcedure` e middleware em server function).
+8. **Todo código só de servidor fica em `createServerFn`.** Loaders são isomórficos: rodam no servidor e no navegador.
+9. **Dados de tabela e `features` precisam ser estáveis** (módulo ou `useMemo`).
+10. **Todo atalho de uma tecla precisa de um interruptor** para ser desligado (WCAG 2.1.4).
+
+## Marcações usadas nas regras
+
+Cada regra tem um código (por exemplo `Q7`, `R3`) para ser citada em pull requests. A origem aparece entre colchetes: **[Oficial]**, **[Intent]**, **[TkDodo]** e **[Projeto]** quando é uma decisão nossa, não de uma fonte.
+
+## Fontes lidas
+
+- **Oficial (Query):** visão geral, defaults, chaves, funções de consulta, `queryOptions`, consultas, invalidação, mutações, atualizações otimistas, dados de placeholder e iniciais, prefetch, Suspense, SSR, otimizações de renderização, testes, modo de rede, cache, desabilitar consultas, consultas dependentes, TypeScript, plugin de ESLint e a integração Router + Query.
+- **Intent:** Router (`router-core`, `react-router`, `router-query`), Start (`start-core`, `start-server-core`, `react-start`, `router-plugin`), Table (`react-table`, `table-core`), Hotkeys (`react-hotkeys`, `hotkeys-core`, `app-hotkeys`).
+- **TkDodo:** 27 posts lidos (a página de *Thinking in React Query* é uma palestra e o texto não veio), entre eles Practical React Query, Effective React Query Keys, The Query Options API, Type-safe React Query, Status Checks, Render Optimizations, Data Transformations, Mastering Mutations, Automatic Query Invalidation, Error Handling, React Query and Forms, Seeding the Query Cache, Testing, React Query meets React Router, React Query as a State Manager, Using WebSockets, Breaking the API on Purpose, Creating Query Abstractions, Inside React Query, The Beauty of TanStack Router, Context Inheritance, TanStack Router and Query, Reliable Query Prefetching, Deriving Client State from Server State, Zustand and React Context e Simplifying useEffect.
+
+Limites da pesquisa: veja [Comparação das fontes](/docs/padroes/tanstack/comparacao#limites-da-pesquisa).
+
+## Próximos passos
+
+Better Auth (`packages/auth`), a API (`packages/api`) e o banco (`packages/db`) vão seguir o mesmo molde: fontes oficiais, regras com código, ADRs e auditoria do código atual.

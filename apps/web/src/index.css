@@ -1,0 +1,326 @@
+@import "@portfolio/ui/globals.css";
+
+/* The motion curves of the site (Emil Kowalski: the built-in easings are too weak). ease-out for what
+   enters or answers a touch, ease-in-out for what moves across the screen, the drawer curve for
+   sheets that slide in from an edge. Nothing here uses ease-in: it starts slow and feels late. */
+:root {
+  --ui-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ui-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ui-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Before React takes over, the sidebar is already as wide as the person left it (SIDEBAR_HEAD_SCRIPT, lib/sidebar.ts):
+   no jump from 272 px to the 64 px rail on load. The component removes the flag once it owns the width. */
+html[data-sidebar="collapsed"] aside[aria-label="Barra lateral"] {
+  width: 4rem;
+  overflow: hidden;
+}
+
+/* Phone menu drawer (prototype 16): enters from the left on the drawer curve; it leaves at once.
+   Only transform and opacity move; reduced motion keeps a short fade. */
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes drawer-scrim {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes drawer-fade {
+  from {
+    opacity: 0;
+  }
+}
+dialog.drawer[open] {
+  animation: drawer-in 380ms var(--ui-ease-drawer) both;
+}
+dialog.drawer[open]::backdrop {
+  animation: drawer-scrim 260ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.drawer[open] {
+    animation: drawer-fade 200ms ease-out both;
+  }
+}
+
+/* Press feedback: every pressable answers the finger. It uses the `scale` property with the same 0.97
+   as the `active:scale-[0.97]` utility, so the two never stack; a control that must not move says
+   data-no-press. Under reduced motion nothing moves. It lives in the base layer, so a utility such as
+   `transition-colors` on the same button wins and keeps its own transition. */
+@layer base {
+  button:not([data-no-press]),
+  a[data-press] {
+    transition: scale 160ms var(--ui-ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    button:not(:disabled):not([data-no-press]):active,
+    a[data-press]:active {
+      scale: 0.97;
+    }
+  }
+}
+
+/* Buttons of the design: a 160 ms press, no press under reduced motion. */
+button,
+a[data-press] {
+  touch-action: manipulation;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-pill] {
+    transition: none !important;
+  }
+}
+
+/* The reading column of the design: Merriweather, 1.75 line height, Nunito section titles. */
+.inbox-prose {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--body-text);
+}
+/* Phone only: the reader's own font, size and spacing (board 46). */
+@media (max-width: 47.99rem) {
+  .inbox-prose {
+    font-family: var(--reader-font, var(--font-serif));
+    font-size: var(--reader-size, 15px);
+    line-height: var(--reader-leading, 1.75);
+  }
+  /* The sticky header (bar + 66 px) must not cover the heading a jump lands on. */
+  main .inbox-prose h2,
+  main .inbox-prose h3 {
+    scroll-margin-top: 84px;
+  }
+}
+.inbox-prose h2,
+.inbox-prose h3 {
+  font-family: var(--font-display);
+  color: var(--foreground);
+  scroll-margin-top: 24px;
+}
+.inbox-prose h2 {
+  font-size: 22px;
+  margin: 1.6em 0 0.6em;
+}
+.inbox-prose h3 {
+  font-size: 18px;
+  margin: 1.4em 0 0.5em;
+}
+.inbox-prose blockquote {
+  margin: 0 0 1.4em;
+  border-left: 3px solid var(--signal);
+  padding-left: 18px;
+  color: var(--soft);
+  font-style: italic;
+}
+
+/* Phone bottom sheet (design 12, 13): rises on the drawer curve, 460 ms; leaves at once. */
+@keyframes sheet-b {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+dialog.bottom-sheet[open] {
+  animation: sheet-b 460ms var(--ui-ease-drawer) both;
+}
+dialog.bottom-sheet[open]::backdrop {
+  animation: drawer-scrim 260ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.bottom-sheet[open] {
+    animation: sheet-fade 200ms ease-out both;
+  }
+}
+
+/* Side sheet (design 09): enters from the right on the drawer curve, 420 ms. */
+@keyframes sheet-r {
+  from {
+    transform: translateX(100%);
+  }
+}
+dialog.side-sheet[open] {
+  animation: sheet-r 420ms var(--ui-ease-drawer) both;
+}
+dialog.side-sheet[open]::backdrop {
+  animation: drawer-scrim 260ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.side-sheet[open] {
+    animation: sheet-fade 200ms ease-out both;
+  }
+}
+
+/* Compose window (design 05): pops from its bottom-right corner in 200 ms; the scrim fades in. */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+.contact-window {
+  transform-origin: 100% 100%;
+  animation: pop 200ms var(--ui-ease-out) both;
+}
+.contact-window::backdrop {
+  animation: drawer-scrim 200ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-window {
+    animation: sheet-fade 200ms ease-out both;
+  }
+}
+
+/* The theme (lib/theme.ts) puts `dark` on <html>, or not: native controls and scrollbars follow it. Chip rows scroll without a bar. */
+html.dark {
+  color-scheme: dark;
+}
+html:not(.dark) {
+  color-scheme: light;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Skeleton bars of the loading state (design 15): a slow pulse, none under reduced motion. */
+@keyframes pulse-bar {
+  50% {
+    opacity: 0.45;
+  }
+}
+.sk {
+  background: var(--selected);
+  border-radius: 6px;
+  animation: pulse-bar 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: none;
+  }
+}
+
+/* Reduced motion keeps what explains (a fade), not what travels: the scrims of sheets and the
+   enter/exit classes of the shared components lose their movement. */
+@media (prefers-reduced-motion: reduce) {
+  dialog::backdrop {
+    animation-duration: 1ms !important;
+  }
+  [class*="animate-in"],
+  [class*="animate-out"] {
+    animation-duration: 1ms !important;
+  }
+}
+
+/* The "aurora" background: three soft green glows that drift slowly. Still under "reduce motion". */
+.ambient-aurora {
+  background:
+    radial-gradient(42% 38% at 82% 6%, rgba(74, 222, 128, 0.16), transparent 70%),
+    radial-gradient(38% 34% at 8% 92%, rgba(34, 197, 94, 0.12), transparent 70%),
+    radial-gradient(30% 28% at 55% 55%, rgba(20, 184, 166, 0.07), transparent 70%);
+  background-size: 140% 140%;
+  animation: ambient-aurora-drift 26s ease-in-out infinite alternate;
+}
+@keyframes ambient-aurora-drift {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-aurora { animation: none; }
+}
+
+/* While a garland or bunting hangs from a page header, the page content starts below it. */
+[data-lights] [data-ambient-inset] {
+  margin-bottom: 3.75rem;
+}
+
+/* The pending page (components/ui/loader.tsx): fades in after 120 ms, so a fast load never flashes it;
+   the bar runs back and forth, and stands still under "reduce motion". */
+@keyframes loader-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes loader-run {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+.loader-enter {
+  animation: loader-enter 240ms var(--ui-ease-out) 120ms both;
+}
+.loader-bar {
+  animation: loader-run 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .loader-enter {
+    animation: none;
+  }
+  .loader-bar {
+    animation: none;
+    transform: translateX(100%);
+  }
+}
+
+/* The archive's timeline: each post eases in as it scrolls into view (where the browser can tie an animation to
+   scrolling); elsewhere, and under "reduce motion", it is simply there. Only opacity and transform move. */
+@keyframes timeline-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .timeline-item {
+      animation: timeline-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+/* TanStack Charts: the palette and the tooltip follow the site's own tokens, so the dark and light themes need no second set. */
+.chart-host {
+  color: var(--soft);
+  --ts-chart-1: var(--signal);
+  --ts-chart-2: #38bdf8;
+  --ts-chart-3: #fbbf24;
+  --ts-chart-4: #a78bfa;
+  --ts-chart-5: #fb7185;
+  --ts-chart-6: #2dd4bf;
+  --chart-good: #34d399;
+  --chart-needs: #fbbf24;
+  --chart-poor: #f87171;
+  --ts-chart-tooltip-background: color-mix(in oklab, var(--card) 94%, transparent);
+  --ts-chart-tooltip-color: var(--foreground);
+  --ts-chart-tooltip-border: 1px solid var(--line-3);
+  --ts-chart-tooltip-border-radius: 12px;
+  --ts-chart-tooltip-shadow: 0 14px 34px -8px rgb(0 0 0 / 0.45);
+  --ts-chart-tooltip-padding: 10px 12px;
+  --ts-chart-tooltip-max-width: min(260px, 70vw);
+  --ts-chart-tooltip-active-row-background: color-mix(in oklab, var(--signal) 14%, transparent);
+  touch-action: pan-y;
+}
+html:not(.dark) .chart-host {
+  --ts-chart-2: #0284c7;
+  --ts-chart-3: #d97706;
+  --ts-chart-4: #7c3aed;
+  --ts-chart-5: #e11d48;
+  --ts-chart-6: #0d9488;
+  --chart-good: #059669;
+  --chart-needs: #d97706;
+  --chart-poor: #dc2626;
+  --ts-chart-tooltip-shadow: 0 14px 34px -8px rgb(0 0 0 / 0.18);
+}

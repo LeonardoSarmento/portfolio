@@ -1,0 +1,38 @@
+---
+title: "0027 · Contrato de erros"
+description: "Códigos previstos, mensagem genérica para falhas internas, erros do Zod por campo e onError no log."
+icon: Plug
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [RPC8, RPC9, RPC10](/docs/padroes/api/regras)
+
+## Contexto
+
+O `initTRPC` do projeto não define `errorFormatter` nem `isDev`. Pela documentação, um erro que não seja `TRPCError` vira `INTERNAL_SERVER_ERROR` **com a mensagem original enviada ao cliente**, e o `stack` só é omitido se `isDev` for falso, cujo padrão depende de `process.env.NODE_ENV` (o valor em Workers **não foi verificado**). Também não há `onError`: nada registra o erro do procedimento no `evlog`. Por fim, o `QueryCache` do web faz toast em qualquer erro.
+
+## Decisão
+
+1. **`isDev` explícito** em `initTRPC.create`, ligado ao ambiente do projeto (`NODE_ENV` validado pelo `varlock`), não ao padrão implícito.
+2. **`errorFormatter`:** `INTERNAL_SERVER_ERROR` sai com mensagem fixa genérica; `BAD_REQUEST` de validação leva `data.zodError` (`flatten()`); nenhum `stack` em produção.
+3. **`onError`** no servidor registra no `evlog`: caminho, tipo, código, usuário (se houver). **Nunca** o `input`. 5xx gera alerta; 4xx só conta.
+4. **Códigos do projeto:** `UNAUTHORIZED` (não logado), `FORBIDDEN` (não é o autor), `NOT_FOUND`, `CONFLICT`, `TOO_MANY_REQUESTS`, `BAD_REQUEST` só por validação. Os demais só com motivo.
+5. **No cliente**, tratamento por código: `UNAUTHORIZED` leva ao login, `BAD_REQUEST` volta para o formulário, o resto vira toast.
+6. Teste de contrato: falha interna não vaza mensagem; validação traz `zodError`.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Deixar os padrões | Vaza mensagens internas e depende de uma variável de ambiente não verificada |
+| Mensagens detalhadas em produção para depurar | O log já tem o erro completo; o cliente não precisa dele |
+| Erros como valores (`{ ok: false }`) no lugar de exceções | Foge do modelo do tRPC e do Query; perde o tratamento por código |
+
+## Consequências
+
+- Formulários recebem erros **por campo** sem montar nada à mão.
+- A mensagem genérica dificulta suporte pelo cliente; o `requestId` do log liga as duas pontas (ver [RPC18](/docs/padroes/api/regras#rpc18-hono-ao-redor-do-trpc)).
+- `ZodError` no `cause` depende da versão do Zod e do Standard Schema; o teste de contrato pega regressões.
+
+## Quando revisitar
+
+Se aparecerem erros de domínio que precisem de códigos próprios (nesse caso, usar `data` do formatador, não novos `code`).

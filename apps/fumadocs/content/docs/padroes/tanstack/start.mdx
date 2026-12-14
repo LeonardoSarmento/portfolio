@@ -1,0 +1,120 @@
+---
+title: "TanStack Start"
+description: "Server functions, middleware, modelo de execução, ambiente e Cloudflare."
+icon: Rocket
+---
+
+Versão instalada: `@tanstack/react-start` 1.170.1, `start-client-core` 1.170.40, `start-server-core` 1.169.46. Fonte: skills do Intent em `@tanstack/start-client-core/skills/start-core/` (e `start-server-core`, `react-start`).
+
+<Callout type="warn" title="As skills estão um pouco atrás">
+  O cabeçalho das skills diz versões mais antigas que as instaladas (por exemplo, `start-core` 1.170.14 contra 1.170.40 instalada). Confira os tipos antes de copiar um trecho. Um exemplo já confirmado: na versão instalada o validador de entrada é **`.validator(...)`**, não `.inputValidator(...)`.
+</Callout>
+
+## Modelo de execução
+
+**Tudo é isomórfico por padrão.** Loaders, `beforeLoad` e o código dos componentes rodam no servidor (SSR) e no navegador (navegação). Trabalho que só pode acontecer no servidor (banco, segredos, cookies) precisa estar atrás de um limite explícito. **[Intent: execution-model]**
+
+| Ferramenta | Faz |
+| --- | --- |
+| `createServerFn` | Roda no servidor; o navegador chama por RPC |
+| `createServerOnlyFn` | Lança erro se for chamada no navegador |
+| `createClientOnlyFn` | Lança erro se for chamada no servidor |
+| `createIsomorphicFn().server(...).client(...)` | Escolhe a implementação por ambiente |
+| `<ClientOnly fallback>` e `useHydrated()` | Renderização só do navegador |
+| `*.server.ts` ou `import '@tanstack/react-start/server-only'` | Marca arquivo só de servidor (recurso experimental) |
+
+## Regras
+
+### S1. Server functions
+
+- **Toda entrada é validada**: `.validator(schema)` com Zod (ou função). O validador **não** valida a saída; teste o que é devolvido. **[Intent: server-functions]**
+- **Toda função que toca dado privado exige autorização**, no handler ou em middleware. Server functions são alcançáveis **sem passar pela rota**. **[Intent]**
+- Chame com os parênteses: `await getItems()`. Sem eles, é uma referência.
+- Em componentes, use `useServerFn(fn)` (ou passe a função direto ao `useMutation`), para o roteador tratar `redirect` e `notFound` lançados.
+- Para redirecionar ou dar 404 de dentro: `throw redirect({ to })` e `throw notFound()`.
+- Depois de uma mutação: `await` a escrita e depois `await router.invalidate({ sync: true })`; confira recarregando.
+- Contexto do servidor (de `@tanstack/react-start/server`): `getRequest`, `getRequestHeader`, `setResponseHeader`, `setResponseStatus`.
+- Organização de arquivos: `*.functions.ts` (seguro de importar em qualquer lugar) e `*.server.ts` (helpers só de servidor). Importe estaticamente; `import()` dinâmico não é seguro aqui.
+- **Nunca `fetch('/api/...')` do próprio loader no SSR**: chame a server function (ou o serviço) direto.
+
+```ts
+export const savePost = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(z.object({ slug: z.string(), body: z.string().max(200_000) }))
+  .handler(async ({ data, context }) => {
+    // context.session veio do middleware; nunca confie em dados vindos do cliente
+    return db.posts.save(context.session.user.id, data);
+  });
+```
+
+### S2. tRPC ou server function?
+
+Já temos uma API tRPC separada (`apps/server`). Regra do projeto **[Projeto]**:
+
+| Caso | Use |
+| --- | --- |
+| Dado de domínio (posts, labels, mensagens) | **tRPC** em `packages/api` (outro cliente poderá usar) |
+| Algo específico do web (ler a sessão no SSR, cookie do próprio site) | **Server function** |
+| Contrato HTTP cru (webhook, feed, `sitemap.xml`, `robots.txt`) | **Server route** |
+
+### S3. Middleware
+
+- Ordem dos métodos: `.middleware()`, `.validator()`, `.client()`, `.server()`. **[Intent: middleware]**
+- **Request middleware** (`createMiddleware()`, só `.server()`) roda no SSR, em server routes e em server functions. **Function middleware** (`createMiddleware({ type: 'function' })`) acrescenta `.client()` e roda só em server functions. Um request middleware **não** pode depender de um function middleware.
+- Contexto: `next({ context })` (servidor), `next({ sendContext })` (cliente para servidor).
+- **`sendContext` não é confiável**: passar na validação de forma não prova nada. Carregue a sessão do cookie, não do que o cliente mandou.
+- **`.client()` roda também no servidor durante o SSR**: proteja `localStorage` com `typeof window !== 'undefined'`.
+- Middleware global em `src/start.ts`, via `createStart(() => ({ requestMiddleware, functionMiddleware }))`.
+- Precedência de cabeçalhos: chamada, depois middleware tardio, depois cedo, depois `createStart`, depois padrão.
+
+### S4. Autenticação no servidor
+
+- **Auth no handler ou no middleware.** Guarda de rota é UX. **[Intent: auth-server-primitives]**
+- **Autorização, não só forma**: um UUID válido prova formato, não posse. Confira se o recurso pertence a `context.session.userId`.
+- Cookies: `httpOnly: true`, `secure: true`, `sameSite: 'lax'` (ou `'none'` quando a origem difere, como aqui), `path: '/'`, prefixo `__Host-` e `maxAge` finito. No projeto o Better Auth define os atributos.
+- Escreva cookies com `setCookie` ou `appendResponseHeader('set-cookie', ...)`. **Nunca** `setResponseHeader('Set-Cookie', ...)`: ele **substitui** todos os cookies da resposta.
+- No login, **revogue** as sessões existentes e emita uma nova (rotação).
+- Reset de senha: mesma resposta e mesmo trabalho se o usuário existe ou não.
+- **CSRF**: compare o `Origin` completo (esquema, host e porta) em requisições que não são GET, em middleware global.
+- **Limite de taxa** nos endpoints de autenticação. O exemplo das skills confia em `cf-connecting-ip` e depois em `x-forwarded-for`, que são forjáveis se a origem não está atrás de um proxy que os define.
+- Ler sessão e cookies **dentro** do handler ou do middleware, nunca no escopo do módulo.
+- Sessão do lado do servidor (registro revogável) permite revogação imediata; deletar o cookie não invalida uma credencial sem estado.
+
+### S5. Cache
+
+`Cache-Control: public` **nunca** em resposta que depende de identidade. Use `private` com `Vary: Cookie, Authorization`, ou `no-store`. **[Intent: server-functions]**
+
+### S6. Ambiente e segredos
+
+- **Só variáveis com prefixo `VITE_` chegam ao navegador.** Segredo nunca leva esse prefixo. **[Intent: execution-model]**
+- **Ler variável dentro do handler**, por requisição. Em Cloudflare Workers, `process.env.X` no escopo do módulo é `undefined`.
+- As skills divergem aqui: o modelo de execução diz "nunca no escopo do módulo", mas a skill de deploy sugere `import { env } from 'cloudflare:workers'`. **Regra do projeto [Projeto]:** use os valores tipados do `varlock` (`ENV`) como o servidor já faz, e na dúvida leia por requisição.
+- Para levar um valor de runtime ao cliente: devolva-o de uma `createServerFn`.
+
+### S7. Server routes
+
+Só quando o contrato HTTP cru **é** o produto (webhook, API pública, feed). Caso contrário, server function. Formato: `createFileRoute('/api/x')({ server: { handlers: { GET: ... } } })`. Lógica compartilhada vai para um serviço de servidor chamado pela rota e pela server function. Sempre `await request.json()`. Teste o handler **sem cookies** e confirme que nenhum dado privado volta. **[Intent: server-routes]**
+
+### S8. Implantação (Cloudflare)
+
+- Plugin da Cloudflare **antes** de `tanstackStart()`, que vem **antes** de `viteReact()`. Aqui o Alchemy faz o deploy do site (`Cloudflare.Website.Vite`), então o `vite.config.ts` do web tem só `tanstackStart()` e `viteReact()`; confirme a ordem. **[Intent: deployment]**
+- Flag `nodejs_compat` obrigatória (o Alchemy já passa). Sem ela, build em Workers quebra.
+- **`verbatimModuleSyntax` desligado.** Com ele ligado, código de servidor vaza para o pacote do cliente. **[Intent: start-core]** O `tsconfig.base.json` do projeto o tem **ligado**: veja a [auditoria](/docs/padroes/tanstack/auditoria).
+- Mantenha `<Scripts />` no fim do `<body>` da rota raiz e `<HeadContent />` no `<head>`.
+- `prerender` e `ssr` por rota existem: `ssr: false` para áreas só do cliente (como `_auth`).
+
+## Armadilhas frequentes
+
+| Armadilha | Correção |
+| --- | --- |
+| Auth só em `beforeLoad` e a server function sem checagem | `.middleware([authMiddleware])` na função |
+| Banco ou `fs` dentro de um loader | Mova para `createServerFn` |
+| `process.env` no escopo do módulo | Leia no handler |
+| `"use server"`, `getServerSideProps`, `loader({request})` | Padrões do Next.js/Remix: não existem aqui |
+| `await getItems` (sem chamar) | `await getItems()` |
+| `Set-Cookie` via `setResponseHeader` | `setCookie` ou `appendResponseHeader` |
+| `Cache-Control: public` em resposta por usuário | `private` + `Vary`, ou `no-store` |
+
+## Decisões relacionadas
+
+[ADR 0016](/docs/decisoes/auth/0016-fronteira-de-autorizacao).

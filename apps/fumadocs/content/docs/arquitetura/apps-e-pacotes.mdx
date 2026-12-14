@@ -1,0 +1,78 @@
+---
+title: "Apps e pacotes"
+description: "O que cada pasta do monorepo faz e quem pode depender de quem."
+icon: Boxes
+---
+
+Monorepo pnpm com workspaces `apps/*` e `packages/*`. Versões de dependências compartilhadas ficam no `catalog` de `pnpm-workspace.yaml`.
+
+## Apps
+
+| App | Papel | Porta (dev) |
+| --- | --- | --- |
+| `apps/web` | Site público e área do autor. TanStack Start | 3001 |
+| `apps/server` | API: Hono, tRPC, Better Auth, logs | 3000 |
+| `apps/fumadocs` | Esta documentação | 4000 |
+
+### `apps/web`
+
+```text
+src/
+  routes/          rotas por arquivo (TanStack Router)
+    __root.tsx       documento HTML, providers, tema escuro
+    index.tsx        caixa de entrada (lista de posts)
+    posts.$slug.tsx  post aberto
+    login.tsx        entrar e criar conta
+    _auth/           rotas que exigem sessão
+  components/      inbox, markdown, bot-avatar, formulários de auth, header
+  lib/             posts.ts (leitura de .md), auth-client.ts, utils.ts
+  content/posts/   posts em Markdown com frontmatter
+  functions/       server functions do TanStack Start (get-user)
+  middleware/      authMiddleware
+  utils/trpc.ts    contexto tRPC para o React
+  env.public.ts    variáveis do cliente (gerado, não editar)
+```
+
+### `apps/server`
+
+Ponto de entrada `src/index.ts`. Monta o Hono com: log estruturado (`evlog` com dreno para o Axiom), identificação do usuário nos logs com e-mail mascarado, CORS com credenciais, rota `/api/auth/*` para o Better Auth e `/trpc/*` para o roteador.
+
+## Pacotes
+
+| Pacote | Conteúdo | Quem usa |
+| --- | --- | --- |
+| `@portfolio/api` | Roteadores tRPC, `publicProcedure`, `protectedProcedure`, tipo `Context` | server, web (só o tipo) |
+| `@portfolio/auth` | Fábrica `createAuth` do Better Auth, tipo `Session` | server |
+| `@portfolio/db` | Drizzle: `createDb`, esquema, relações, migrações | api, auth, server |
+| `@portfolio/ui` | Componentes shadcn (base ui-sdk), hooks, `globals.css`, `typeset.css` | web |
+| `@portfolio/infra` | Alchemy: Workers, D1, Axiom, deploy | só pipeline |
+| `@portfolio/config` | `tsconfig.base.json` compartilhado | todos |
+
+## Regras de dependência
+
+```mermaid
+flowchart LR
+  web --> ui
+  web -. "somente import type" .-> api
+  server --> api & auth & db
+  api -. tipos .-> db
+  auth --> db
+  infra -. "aponta para" .-> server & web & db
+```
+
+- `apps/web` **nunca** importa código de runtime do servidor. Só tipos (`import type { AppRouter }`).
+- `packages/*` não importam de `apps/*`.
+- `@portfolio/ui` não conhece rotas nem dados: recebe tudo por props.
+- Um pacote novo só nasce quando dois apps precisam do mesmo código.
+
+## Onde pôr o quê
+
+| Quero criar... | Vai em... |
+| --- | --- |
+| Uma rota de página | `apps/web/src/routes/` |
+| Um componente de produto (inbox, editor) | `apps/web/src/components/` |
+| Um componente genérico de UI (botão, sheet) | `packages/ui/src/components/` via `shadcn add` |
+| Um procedimento de API | `packages/api/src/routers/` |
+| Uma tabela ou coluna | `packages/db/src/schema/` e gerar migração |
+| Uma variável de ambiente | `.env.schema` do workspace |
+| Uma decisão | [ADR](/docs/decisoes) |

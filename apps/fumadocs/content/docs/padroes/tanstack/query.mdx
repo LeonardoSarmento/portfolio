@@ -1,0 +1,247 @@
+---
+title: "TanStack Query"
+description: "Regras para dados do servidor: queryOptions, chaves, staleTime, mutações, invalidação e erros."
+icon: DatabaseZap
+---
+
+Versão instalada: `@tanstack/react-query` 5.108. Padrão oficial: [tanstack.com/query](https://tanstack.com/query/latest). Blog: [Practical React Query](https://tkdodo.eu/blog/practical-react-query).
+
+## Modelo mental
+
+O Query é um **gerenciador de estado assíncrono**: guarda o resultado de qualquer promessa sob uma chave e o mantém atualizado. O cache só existe em memória. Cada `useQuery` cria um observador; um componente só re-renderiza quando muda um campo que ele leu. **[TkDodo: Inside React Query, React Query as a State Manager]**
+
+Duas ideias que explicam quase todas as regras:
+
+- A **chave é a lista de dependências** da consulta, como em um `useEffect`. **[Oficial, TkDodo]**
+- **`status` descreve os dados** (temos algum?) e **`fetchStatus` descreve a função** (está rodando?). Uma consulta pode estar `pending` sem buscar, por exemplo offline. **[Oficial]**
+
+## Valores padrão
+
+Conforme a documentação oficial. Nos tipos instalados conferi apenas `staleTime: 'static'`; os demais valores não foram verificados no código do pacote.
+
+| Opção | Padrão | Observação |
+| --- | --- | --- |
+| `staleTime` | `0` | Dado é obsoleto de imediato. `'static'` e `Infinity` existem (ver Q5) |
+| `gcTime` | 5 minutos no navegador; `Infinity` no servidor | Contado a partir do último observador |
+| `retry` | 3, com recuo exponencial | Mutações não repetem por padrão |
+| `networkMode` | `online` | Sem rede, a consulta fica `paused` |
+| `structuralSharing` | ligado | Só para dados compatíveis com JSON |
+| `notifyOnChangeProps` | rastreado automaticamente | `'all'` desliga o rastreio |
+
+Refetch ao montar, ao voltar o foco e ao reconectar acontece quando o dado está obsoleto. **[Oficial]**
+
+## Regras
+
+### Q1. Estado do servidor vive no Query
+
+Nunca copie dados de `useQuery` para `useState` ou para um store: você perde as atualizações em segundo plano. Derive o que precisar na leitura, e use a URL (Router) para estado compartilhável. **[TkDodo: Practical React Query, Deriving Client State from Server State]**
+
+Sem `useEffect` para "sincronizar" o estado do cliente com dados do servidor; **derive na hora de ler**:
+
+```tsx
+// Certo: deriva na leitura
+const selectedId = users?.some((u) => u.id === selectedUserId) ? selectedUserId : null;
+```
+
+### Q2. Toda consulta nasce de `queryOptions`
+
+Um arquivo por feature (`posts.queries.ts`) exporta **fábricas de `queryOptions`**. O loader, o componente e o `invalidateQueries` usam o mesmo objeto. **[Oficial, TkDodo: The Query Options API, Creating Query Abstractions]**
+
+```ts
+export const postQueryOptions = (slug: string) =>
+  queryOptions({
+    queryKey: ["posts", "detail", slug],
+    queryFn: () => fetchPost(slug),
+  });
+
+// componente
+useSuspenseQuery(postQueryOptions(slug));
+// loader
+context.queryClient.query({ ...postQueryOptions(slug), staleTime: "static" });
+// invalidação
+queryClient.invalidateQueries(postQueryOptions(slug));
+```
+
+- `queryOptions` não faz nada em tempo de execução: devolve o argumento. Serve para **inferência de tipos** (`getQueryData` fica tipado). **[Oficial]**
+- Customize no ponto de uso espalhando e acrescentando: `useQuery({ ...postQueryOptions(slug), select })`.
+- **Não crie um hook por consulta.** Hook customizado só quando compõe regra de interface, e sempre construído sobre `queryOptions`, porque hook não roda em loader nem em manipulador de evento.
+- **Não afrouxe os genéricos** (`UseQueryOptions<T>`, `Partial<UseQueryOptions>`): `data` vira `unknown` e `select` quebra. **[TkDodo: Creating Query Abstractions]**
+- **Com tRPC** (`@trpc/tanstack-react-query`), a fábrica já existe: `trpc.posts.bySlug.queryOptions({ slug })`. Use-a como o `queryOptions` da regra.
+
+### Q3. Chaves
+
+- Sempre **array**, serializável em JSON, **única** para os dados. **[Oficial]**
+- Do mais genérico ao mais específico: `['posts']`, `['posts', 'list', { label }]`, `['posts', 'detail', slug]`. Assim `invalidateQueries({ queryKey: ['posts'] })` pega tudo por prefixo. **[TkDodo: Effective React Query Keys]**
+- **Todo valor que o `queryFn` lê entra na chave.** Ordem de objetos não importa; ordem de arrays importa. **[Oficial]**
+- Para mudar parâmetros, **mude a chave**; não chame `refetch(params)`. **[TkDodo]**
+- Chaves ficam **junto das `queryOptions`**, não em um arquivo global de chaves.
+- Um objeto de chaves (`postKeys`) só se justifica quando um domínio tem várias consultas que se invalidam juntas. Se houver, ele mora no mesmo arquivo `*.queries.ts` e as fábricas o usam.
+- Nunca compartilhe uma chave entre `useQuery` e `useInfiniteQuery`.
+- Lint: `@tanstack/query/exhaustive-deps` (Q18).
+
+### Q4. Função de consulta
+
+- Tipe o **retorno** (`Promise<Post>`) e deixe o `useQuery` inferir `data`. Evite o genérico "só de retorno" (`axios.get<Post>`): é uma mentira ao compilador. **[TkDodo: Type-safe React Query, Oficial]**
+- **Valide em tempo de execução o que não for confiável** (por exemplo `zod.parse` dentro do `queryFn`): o erro lançado vira o estado `error`.
+- **Lance erro** quando algo falhar. `fetch` não lança em 4xx e 5xx, então cheque `response.ok` e lance você. Nunca resolva `undefined`: é tratado como falha; para "nada", resolva `null`. **[Oficial]**
+- Passe `signal` (do `QueryFunctionContext`) para o `fetch` para permitir cancelamento. **[Oficial]**
+- Transformar dados: no backend se der; senão com `select` (Q8); só no `queryFn` quando for barato e você controlar a camada de API. **[TkDodo: Data Transformations]**
+
+### Q5. `staleTime` é o botão principal
+
+| Tipo de dado | `staleTime` | Por quê |
+| --- | --- | --- |
+| Padrão do app (cliente do SSR) | `60 * 1000` | O servidor não refaz a busca logo após hidratar. Já configurado em `router.tsx` |
+| Conteúdo embutido no build (posts em `.md`) | `'static'` | Não muda durante a execução e nem a invalidação manual o atualiza |
+| Dados que o autor edita (rascunhos) | `0` a poucos segundos | O autor precisa ver a verdade |
+| Dado que só muda por evento conhecido | `Infinity` | Mas a invalidação manual ainda funciona |
+
+- `'static'` é mais forte que `Infinity`: `invalidateQueries()` **não** atualiza uma consulta `'static'`. Use apenas quando o dado não puder mudar enquanto o app roda. **[Oficial]**
+- **Não desligue** `refetchOnWindowFocus`, `refetchOnMount` ou `refetchOnReconnect` globalmente para reduzir requisições; ajuste o `staleTime`. **[TkDodo: React Query as a State Manager]**
+- Defaults por grupo: `queryClient.setQueryDefaults(postKeys.all, { staleTime })`.
+- Não mexa no `gcTime`. No SSR, nunca `gcTime: 0` (causa erro de hidratação) e mantenha `Infinity` no servidor. **[Oficial]**
+
+### Q6. Prefetch e semente de cache
+
+- **Comece a buscar o mais cedo possível:** no loader da rota, ou na intenção (`onMouseEnter`, `onFocus`, ou `defaultPreload: 'intent'` no roteador). **[Oficial, TkDodo]**
+- Evite cascatas: uma consulta suspensa por componente, ou dados pré-carregados. Várias `useSuspenseQuery` no mesmo componente suspendem em sequência; para paralelo, use `useSuspenseQueries`. **[TkDodo: Seeding the Query Cache]**
+- Semear detalhe a partir da lista: `initialData` **com** `initialDataUpdatedAt`, para a obsolescência ficar correta.
+- Se a forma do detalhe difere da lista, use `placeholderData`, que não é gravado no cache. `initialData` nunca com dado parcial. **[Oficial]**
+- Prefetch de baixa prioridade: `void queryClient.query(...).catch(noop)`.
+
+### Q7. Ler dados no componente
+
+- **Padrão: `useSuspenseQuery`.** As rotas já têm fronteiras de Suspense e de erro, então o componente recebe `data` tipado e sem checagem de estado. **[TkDodo: The Beauty of TanStack Router, Oficial]**
+- `useQuery` para dados opcionais ou diferidos (o loader não os aguarda).
+- Com `useQuery`, cheque **nesta ordem**: dados, depois erro, depois carregamento. Se uma atualização em segundo plano falhar, você tem `error` **e** dados antigos, e a tela não deve trocar bons dados por uma tela de erro. **[TkDodo: Status Checks]**
+
+```tsx
+if (todos.data) return <List items={todos.data} />;
+if (todos.error) return <ErrorMessage error={todos.error} />;
+return <Skeleton />;
+```
+
+- Suspense não aceita `enabled` nem `placeholderData`. Para mudar a chave sem mostrar o fallback, use `startTransition`. **[Oficial]**
+- Com Suspense, o erro só vai para a fronteira se **não** houver dados em cache. **[Oficial]**
+
+### Q8. `select`, re-renderizações e desestruturação
+
+A maioria dos apps **não precisa** de otimização de renderização. Faça o simples. **[TkDodo: Render Optimizations]**
+
+- `select` com **referência estável**: função de módulo ou `useCallback`. Um `select` inline roda a cada render. **[Oficial]**
+- `select` **nunca lança erro**: o erro vai no `queryFn`.
+- **Sem `...rest` em resultado de consulta**: assina todos os campos e anula o rastreio. Lint `no-rest-destructuring`.
+- Não coloque o objeto inteiro do resultado em dependências de hook; desestruture a função ou o valor. Lint `no-unstable-deps`.
+- Não configure `notifyOnChangeProps`; o rastreio automático é o padrão desde a v4. **[TkDodo, Oficial]**
+- Mantenha `structuralSharing` ligado, salvo dado que não seja JSON.
+
+### Q9. Sem callbacks no `useQuery`
+
+`onSuccess`, `onError` e `onSettled` foram **removidos** de `useQuery` na v5: rodavam por observador e podiam não rodar com cache fresco. **[TkDodo: Breaking React Query's API on Purpose]**
+
+- Efeito colateral **uma vez por consulta**: `QueryCache({ onError })` global, com mensagem em `meta`.
+- Estado derivado: `select` ou expressões, nunca `onSuccess` + `setState`.
+- Se for mesmo preciso sincronizar com um store externo, um `useEffect` sobre `query.data`.
+
+### Q10. Erros
+
+- Garanta que a camada de busca rejeita em 4xx e 5xx (Q4).
+- **Fronteira de erro** pelo roteador: `defaultErrorComponent`. Para escolher quais erros sobem, `throwOnError` como função: `throwOnError: (error) => error.response?.status >= 500`. **[TkDodo: Error Handling]**
+- **Toast de falha em segundo plano só quando já havia dados**: `if (query.state.data !== undefined) toast(...)`. Na primeira carga, quem mostra o erro é a fronteira, não um toast.
+- 4xx de mutação (validação) se trata **no local**, perto do formulário.
+- Para reiniciar após erro: `QueryErrorResetBoundary` (ou `useQueryErrorResetBoundary`) junto com `router.invalidate()`.
+
+### Q11. Mutações
+
+- Use **`mutate`**, não `mutateAsync`, por padrão. `mutate` captura o erro; `mutateAsync` sem `try/catch` o deixa estourar. **[TkDodo: Mastering Mutations]**
+- **Onde pôr cada coisa:** trabalho de cache (invalidar) nos callbacks do `useMutation`; efeitos de interface (toast, redirecionar) nos callbacks do `mutate(vars, { onSuccess })`. Os de `mutate()` **não rodam** se o componente já desmontou.
+- Retorne a **promessa** de `invalidateQueries` em `onSettled`: a mutação fica `pending` até o refetch terminar.
+- Variáveis em **um objeto** (a `mutationFn` recebe um argumento).
+- Mutações compartilhadas: `mutationOptions` (existe na versão instalada).
+- Mutações rodam em paralelo; para serializar as da mesma entidade, `scope: { id: 'post' }`.
+- Não repetem por padrão (`retry`); opte quando for seguro.
+
+### Q12. Invalidação
+
+- Invalide **por prefixo de chave da feature**, em `onSettled`:
+
+```ts
+useMutation({
+  mutationFn: savePost,
+  onSettled: () => queryClient.invalidateQueries({ queryKey: ["posts"] }),
+});
+```
+
+- **Prefira invalidar a escrever no cache.** O servidor é a fonte da verdade e a invalidação só refaz as consultas ativas. **[Oficial, TkDodo]**
+- Escreva no cache (`setQueryData`) **só** quando a resposta da mutação traz a entidade completa. A atualização é **imutável**: nunca mude `oldData`, devolva um objeto novo. **[Oficial]**
+- Invalidação automática global (`MutationCache.onSuccess` invalidando tudo) é opção futura, quando houver muitas mutações. Se adotar, restrinja com `meta.invalidates` ou `mutationKey`, e use `staleTime: 'static'` para o que não deve ser refeito. **[TkDodo: Automatic Query Invalidation after Mutations]**
+
+### Q13. Atualização otimista
+
+Use **com parcimônia**, onde o retorno instantâneo importa (um interruptor), e escolha uma das duas formas oficiais:
+
+| Forma | Quando | Como |
+| --- | --- | --- |
+| **Pela interface** (padrão) | Só um lugar mostra o resultado | Use `variables` e `isPending` da mutação; `useMutationState` lê mutações pendentes de outros componentes |
+| **Pelo cache** | Vários lugares mostram o mesmo dado | `onMutate`: `cancelQueries`, guarde o valor anterior, escreva; `onError`: restaure; `onSettled`: invalide |
+
+Exemplo do editor: "Salvando…" ao lado do título vem da forma pela interface; a lista de rascunhos na barra lateral, se for atualizar na hora, pede a forma pelo cache. **[Oficial: Optimistic Updates]**
+
+### Q14. Formulários
+
+- O formulário é **um componente separado** que recebe os dados já carregados em `defaultValues`; no mesmo componente do `useQuery` o valor é `undefined` no primeiro render. **[TkDodo: React Query and Forms]**
+- Desabilite o envio enquanto a mutação está `pending`, para evitar envio duplo.
+- Reinicie o formulário depois que a invalidação terminar.
+- Dado "seu" que ninguém mais edita: `staleTime: Infinity` evita que um refetch sobrescreva a edição. É uma troca consciente.
+
+### Q15. O `QueryClient`
+
+- **Um por requisição no servidor, um singleton no navegador.** Nunca no escopo do módulo, nunca dentro de um componente. **[Oficial: SSR, TkDodo: Inside React Query]**
+- Em `router.tsx`, `getRouter()` cria o cliente a cada chamada; no servidor isso é por requisição. Mantenha assim.
+- Passe o **mesmo** cliente ao `createRouter({ context })` e ao provider (`Wrap`) e chame `setupRouterSsrQueryIntegration`, que desidrata e hidrata. **[Oficial, Intent]**
+- Dados que o SSR serializa não devem ter `undefined`, `Date`, `Map`, `Set`, `BigInt`, `Error`: use `superjson` ou `devalue`, e **nunca `JSON.stringify` cru** (risco de XSS). **[Oficial]**
+
+### Q16. Testes
+
+- **Um `QueryClient` novo por teste**, criado no `wrapper`. **[Oficial, TkDodo: Testing React Query]**
+- `retry: false` em `defaultOptions.queries`, não em cada consulta (um `retry` explícito na consulta vence o padrão).
+- Espere `isSuccess` com `waitFor` antes de afirmar.
+- Mock de rede com **MSW**, não mock de `fetch`.
+- Para fluxos reais, a prova é um script de Playwright (ver [Git e entrega](/docs/padroes/git-e-entrega#como-provar)).
+
+### Q17. Modo de rede e consultas desabilitadas
+
+- `networkMode: 'online'` (padrão): sem rede, a consulta pausa. Mutações offline retomam em ordem ao reconectar.
+- `enabled: false` desliga busca automática, invalidação e `refetch` por filtro. Não é o jeito idiomático de "esperar uma dependência" além de consultas preguiçosas ou filtros; para dependência use `enabled: !!id`.
+- `skipToken` (TypeScript) no lugar de `enabled` quando o argumento pode não existir. `refetch()` não funciona com `skipToken`.
+- Consultas dependentes formam cascata; se puder, reestruture o backend para um endpoint só.
+
+### Q18. Lint
+
+Plugin `@tanstack/eslint-plugin-query`, regras recomendadas:
+
+| Regra | O que impede |
+| --- | --- |
+| `exhaustive-deps` | Chave sem um valor que o `queryFn` usa |
+| `no-rest-destructuring` | `...rest` em resultado de consulta |
+| `stable-query-client` | `QueryClient` criado dentro de componente, hook ou render |
+| `no-unstable-deps` | Objeto de resultado em array de dependências de hook |
+| `prefer-query-options` | `queryKey` e `queryFn` fora de `queryOptions` (conjunto estrito) |
+
+O projeto usa **oxlint**. O plugin funciona nele por `jsPlugins`; a regra `no-void-query-fn` precisa de informação de tipos e **não reporta nada** no oxlint. Ver [auditoria](/docs/padroes/tanstack/auditoria).
+
+## API que mudou: loaders
+
+Na versão instalada, `ensureQueryData`, `fetchQuery`, `prefetchQuery` e as variantes `*Infinite*` estão marcadas `@deprecated` e serão removidas na próxima versão maior. O substituto é `queryClient.query(...)` (e `infiniteQuery`):
+
+| Antes | Depois |
+| --- | --- |
+| `ensureQueryData(opts)` | `query({ ...opts, staleTime: 'static' })` |
+| `prefetchQuery(opts)` | `void query(opts).catch(noop)` |
+| `fetchQuery(opts)` | `query(opts)` |
+
+Detalhes e a razão de `staleTime: 'static'` no loader: [Router, regra R3](/docs/padroes/tanstack/router#r3-dados-no-loader-e-no-componente).
+
+## Decisões relacionadas
+
+[ADR 0012](/docs/decisoes/frontend/0012-query-como-fonte-do-estado-do-servidor), [0013](/docs/decisoes/frontend/0013-loaders-aquecem-o-cache), [0015](/docs/decisoes/frontend/0015-mutacoes-invalidacao-e-erros).

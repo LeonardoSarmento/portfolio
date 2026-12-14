@@ -1,0 +1,41 @@
+---
+title: "0032 · Migrações: gerar e aplicar"
+description: "drizzle-kit gera o SQL; o Alchemy aplica no deploy; migração é imutável e linear."
+icon: Database
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [MG1 a MG6, DB17](/docs/padroes/db/migracoes)
+
+## Contexto
+
+O `drizzle-kit` 1.0 RC gera uma pasta por migração e sabe aplicá-la (`migrate`), mas o projeto já usa o **Alchemy**, cujo recurso `Cloudflare.D1.Database` aplica uma pasta de migrações no deploy, guarda o histórico em `__alchemy_migrations`, adota o histórico do `drizzle-kit` ou do `wrangler` por uma conversão sem volta, e **falha** se uma migração aplicada for editada, apagada ou se uma nova ordenar antes de uma aplicada. Duas ferramentas aplicando migrações disputariam o histórico. Hoje a pasta de migrações está **vazia**.
+
+## Decisão
+
+1. **O `drizzle-kit` só gera** (`generate`) e confere (`check`). **O Alchemy aplica**, no deploy.
+2. **`push` e `migrate` do `drizzle-kit`** não são usados contra bancos reais; `push` é permitido só em banco local descartável.
+3. **Migração é imutável e linear:** nunca editar nem apagar uma aplicada; correção por migração nova.
+4. **Uma migração por mudança lógica**, com nome descritivo; estrutura e carga de dados grande em migrações separadas.
+5. **Esquema e migração vão no mesmo PR**, e o CI falha se `generate` produzir algo que não está no commit.
+6. **Migrações destrutivas** (apagar ou recriar tabela com filhos, `NOT NULL` novo) pedem revisão explícita do SQL e um bookmark do Time Travel antes do deploy.
+7. **Sem `down`.** Desfazer é migração nova ou restauração pelo Time Travel ([ADR 0035](/docs/decisoes/banco/0035-ambientes-backup-e-recuperacao)).
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| `drizzle-kit migrate` com `d1-http` | Precisa de credenciais de API na CI e disputa o histórico com o Alchemy |
+| `wrangler d1 migrations apply` | Outro histórico; as pastas aninhadas do v1 exigiriam `migrations_pattern` |
+| `drizzle-kit push` em produção | Sem histórico, sem revisão, sem repetibilidade |
+| Aplicar migração no início do Worker | Corrida entre isolates e custo em toda partida |
+
+## Consequências
+
+- Um único dono do histórico; a ordem é a dos nomes das pastas.
+- O Alchemy executa sobre HTTP, **sem transação**; uma falha no meio de uma migração de vários comandos pode deixar o banco parcial. Reduz-se mantendo migrações pequenas e conferindo o estado.
+- Resquícios (`db:migrate:deploy`, `d1-http` sem credenciais) saem do projeto ([auditoria AD2](/docs/padroes/db/auditoria)).
+- Ainda **falta gerar a primeira migração** ([AD1](/docs/padroes/db/auditoria)).
+
+## Quando revisitar
+
+Se o Alchemy deixar de aplicar a pasta do formato v1, ou se um segundo ambiente precisar de um fluxo diferente.

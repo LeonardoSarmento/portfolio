@@ -1,0 +1,41 @@
+---
+title: "0004 · shadcn na base ui-sdk"
+description: "Por que a base de componentes é o ui-sdk, o que isso muda e o risco de ser beta."
+icon: Boxes
+---
+
+**Status:** Aceita, com risco (o ui-sdk está em beta) · **Data:** 2026-12-06
+
+## Contexto
+
+Os componentes do shadcn podem ser construídos sobre bases diferentes: Base UI, Radix, React Aria e `ui-sdk`. A base muda a API dos componentes (`asChild` ou `render`, providers, formato de valores). Trocar depois custa caro, porque todo componente é reescrito.
+
+## Decisão
+
+Usar a base **`ui-sdk`** (`@ui-sdk/react` e `@ui-sdk/core`, versão `0.1.0-beta.24`), com o preset `bkE7dwYTo`, que resulta em:
+
+- estilo `ui-sdk-mira`;
+- biblioteca de ícones Phosphor (`@phosphor-icons/react`);
+- tema verde sobre neutro.
+
+O scaffold nasceu em Base UI (`base-lyra`); a troca foi feita com `shadcn init --base ui-sdk --preset bkE7dwYTo --force --reinstall` antes de haver componentes customizados.
+
+Componentes ficam em `packages/ui` e são importados como `@portfolio/ui/components/*`. As dependências `@ui-sdk/*` e `@phosphor-icons/react` pertencem a `packages/ui`, porque é lá que o código roda. O `shadcn init` também as listou em `apps/web`; essa duplicação pode ser removida.
+
+## Alternativas
+
+- **Base UI** (ponto de partida): mais maduro. Descartado por escolha de direção do projeto.
+- **Radix:** o mais comum nos exemplos da internet, mas usa `asChild` e `sonner`. Descartado por escolha de direção, sem problema técnico específico.
+
+## Consequências
+
+Regras práticas que mudam em relação ao que a maioria dos tutoriais mostra. Detalhe completo em [Padrões de UI](/docs/padroes/ui):
+
+- Composição por `render`, nunca `asChild`.
+- Sem `TooltipProvider` nem `DirectionProvider`.
+- Toast vem do componente `toast` do projeto; **`sonner` foi removido**.
+- Popups (menus, selects, dialogs) renderizam no lugar, sem portal, no topo da camada pelo atributo `popover` ou `<dialog>`.
+- Atributos de estado booleanos são strings vazias: use `data-[selected]:`, não `data-selected:`.
+- O `globals.css` precisa começar com `@layer ui-sdk;` acima do `@import "tailwindcss"`.
+
+**Risco:** biblioteca em beta pode quebrar API entre versões. Mitigações: versão fixa (sem `^`, como está hoje em `package.json`), ler as notas antes de atualizar, e a documentação instalada em `node_modules/@ui-sdk/react/docs/llms.txt` como fonte de consulta. Se a instabilidade atrapalhar, o plano de saída é regenerar os componentes em Base UI com `shadcn init --base base`.

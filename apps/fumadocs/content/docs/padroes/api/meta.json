@@ -1,0 +1,13 @@
+{
+  "title": "API (tRPC)",
+  "pages": [
+    "index",
+    "arquitetura",
+    "organizacao",
+    "regras",
+    "cliente",
+    "performance",
+    "fontes-e-limites",
+    "auditoria"
+  ]
+}

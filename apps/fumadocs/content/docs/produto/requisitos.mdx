@@ -1,0 +1,67 @@
+---
+title: "Requisitos e histórias de usuário"
+description: "Quem usa o site, o que cada pessoa precisa e em que ordem entregamos."
+icon: ListChecks
+---
+
+## Personas
+
+Quatro papéis usam o site. Os três primeiros são hipóteses a validar com quem já viu o portfólio. A primeira persona define o caminho principal, porque decide em poucos minutos.
+
+| Persona | Quem é | O que procura | Tempo | Ação que queremos |
+| --- | --- | --- | --- | --- |
+| Avaliador | Recrutadora ou tech lead olhando uma candidatura | Prova rápida de competência: projetos reais, stack, qualidade do código | 1 a 3 min | Abrir um ou dois projetos e entrar em contato |
+| Contratante | Cliente ou fundador com um problema a resolver | Resultado entregue, forma de trabalhar, como falar com Leonardo | 3 a 5 min | Ler um estudo de caso e enviar mensagem |
+| Leitor técnico | Dev que chegou por um post ou busca | Conteúdo útil, código copiável, outros posts do mesmo tema | 5 a 15 min | Ler, copiar código, seguir para um post relacionado |
+| Autor | Leonardo, dono do site | Publicar e corrigir posts sem deploy, ver rascunhos | Diário | Escrever, revisar e publicar em poucos cliques |
+
+## Histórias de usuário
+
+Prioridade em MoSCoW: **Must** entra no MVP, **Should** logo depois, **Could** só se sobrar tempo.
+
+| ID | Como | Quero | Para | Prioridade |
+| --- | --- | --- | --- | --- |
+| H1 | Avaliador | ver os projetos em destaque na primeira tela | decidir em segundos se vale continuar | <Status>Must</Status> |
+| H2 | Avaliador | abrir um projeto e ver problema, solução, stack e links | julgar profundidade técnica sem pedir mais informação | <Status>Must</Status> |
+| H3 | Avaliador | abrir o código ou a demonstração em um clique | confirmar que o trabalho existe | <Status>Must</Status> |
+| H4 | Contratante | enviar uma mensagem sem criar conta | iniciar contato com o mínimo de atrito | <Status>Must</Status> |
+| H5 | Contratante | ler como Leonardo trabalha e o que já entregou | decidir se confio nele para o meu problema | <Status>Should</Status> |
+| H6 | Leitor técnico | ler um post com títulos, código destacado e tabelas legíveis | aproveitar o conteúdo sem esforço | <Status>Must</Status> |
+| H7 | Leitor técnico | copiar um bloco de código com um clique | reaproveitar o exemplo | <Status>Should</Status> |
+| H8 | Leitor técnico | filtrar posts por label e buscar por termo | achar o que me interessa | <Status>Must</Status> |
+| H9 | Leitor técnico | ir para o próximo post com J e K | ler em sequência sem usar o mouse | <Status>Should</Status> |
+| H10 | Leitor técnico | ver o sumário e o tempo de leitura | escolher se leio agora | <Status>Should</Status> |
+| H11 | Qualquer visitante | usar o site no celular com lista e leitura em telas separadas | ler em qualquer lugar | <Status>Must</Status> |
+| H12 | Qualquer visitante | recolher a barra lateral | ter mais espaço para ler | <Status>Should</Status> |
+| H13 | Autor | escrever um post com texto rico, blocos e imagens | publicar com mais detalhe do que Markdown puro | <Status>Must</Status> |
+| H14 | Autor | salvar rascunhos automaticamente e ver uma prévia | não perder trabalho e conferir antes de publicar | <Status>Must</Status> |
+| H15 | Autor | agendar a publicação e escolher labels, capa e resumo | controlar como o post aparece na lista | <Status>Should</Status> |
+| H16 | Autor | ver rascunhos que só eu enxergo | manter trabalho em andamento privado | <Status>Must</Status> |
+| H17 | Autor | receber as mensagens de contato em um lugar | responder sem perder ninguém | <Status>Should</Status> |
+
+## Fases de entrega
+
+O caminho do Avaliador vem primeiro. O editor vem logo depois, para o conteúdo deixar de depender de arquivos no repositório.
+
+| Fase | Entrega | Histórias | Pronto quando |
+| --- | --- | --- | --- |
+| **F1 · Leitura** | Sidebar, lista de posts com filtro por label e busca simples, leitura de post, Projetos, Contato, versão mobile, estados (vazio, carregando, erro, 404) | H1, H2, H3, H4, H6, H8, H11 | Um visitante abre um post e um projeto e envia uma mensagem, no celular e no desktop, sem erros no console |
+| **F2 · Autor** | Login, editor de texto rico, rascunhos privados, prévia, salvamento automático, publicação | H13, H14, H16, H12 | O autor cria, revisa e publica um post sem tocar no código |
+| **F3 · Polimento** | Busca global (Ctrl K), atalhos completos, sumário, código copiável, agendamento, anexos, histórico de versões, caixa de mensagens do autor, página Sobre | H5, H7, H9, H10, H15, H17 | Navegação inteira possível só com teclado e metas de desempenho atingidas |
+
+## Requisitos não funcionais
+
+<Callout type="info">
+  Os números abaixo são metas de projeto, não medições. Meça antes de afirmar que foram atingidas.
+</Callout>
+
+- **Desempenho:** Core Web Vitals no celular: LCP até 2,5 s e CLS até 0,1. Fontes variáveis carregadas só com os subconjuntos usados.
+- **Acessibilidade:** contraste mínimo de 4,5:1 no texto, tudo operável por teclado, foco visível, rótulo em todo botão só com ícone, respeito a `prefers-reduced-motion`.
+- **SEO e compartilhamento:** posts renderizados no servidor, título e descrição por post, imagem de capa nas prévias de links (Open Graph), endereços estáveis por slug.
+- **Segurança:** só o autor autenticado acessa editor e rascunhos. Formulário de contato com limite de envios e verificação anti-spam. Conteúdo dos posts sanitizado na renderização.
+- **Plataforma:** roda em Cloudflare Workers com D1, então nada pode depender de sistema de arquivos em tempo de execução. Posts vêm do banco ou são embutidos no build.
+- **Idioma:** interface e posts em português do Brasil; estrutura pronta para um segundo idioma, se for preciso.
+
+## Perguntas em aberto
+
+Estão listadas, com responsável e consequência, em [Decisões em aberto](/docs/decisoes/em-aberto).

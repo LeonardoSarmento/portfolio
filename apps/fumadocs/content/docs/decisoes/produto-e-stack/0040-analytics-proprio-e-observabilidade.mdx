@@ -1,0 +1,41 @@
+---
+title: "0040 · Analytics próprio e observabilidade"
+description: "Como o site mede visitas, leitura, sessões e links sem cookie e sem serviço de terceiros."
+icon: Boxes
+---
+
+**Status:** Aceita · **Data:** 2026-12-12
+
+## Contexto
+
+O autor precisa saber como cada post, projeto e tela é visitado. O guia de observabilidade do TanStack Start não traz uma API de analytics pronta: traz padrões (middleware de requisição, logger isomórfico, métricas) e parceiros externos. O site já tem tRPC, D1 e evlog (Axiom).
+
+## Decisão
+
+1. **Dois níveis, cada um no seu lugar.**
+   - *Comportamento do visitante* (views, leitura, tempo, sessões, links, ações): o script do site chama `analytics.track` (tRPC, público) e o servidor grava na tabela `analytics_event` do D1.
+   - *Saúde do servidor* (tempo e status de cada render): o **middleware global de requisição** do TanStack Start (`apps/web/src/start.ts`) envia ao evlog/Axiom e devolve `Server-Timing`.
+2. **Pseudônimo, sem cookie e sem guardar o endereço.** O visitante é o hash `SHA-256(hash do cliente : dia)`; o hash do cliente já leva um segredo do servidor. O mesmo aparelho é outro visitante a cada dia, então só se contam únicos *por dia*. Não é anonimização forte: quem tivesse o segredo poderia testar endereços contra o hash. A sessão é um id aleatório da aba (`sessionStorage`) que termina após 30 min parada ou na virada do dia (fuso de São Paulo). Vários usuários atrás do mesmo IP (rede de operadora) contam como um visitante.
+3. **O que se mede:** `view`, `read` (25/50/75/100%), `time` (só com a aba visível, mínimo 3 s; cada intervalo de atenção é uma linha), `click` (saída por link, sem query; mailto), `conversion` (mensagem enviada, download), `vital` (LCP), `nav` (de qual tela para qual) e `action` (busca, contato, painéis, filtros, anexos). Painéis e filtros vêm do endereço (ADR 0014), sem tocar nos componentes.
+4. **Não contam:** as visitas do autor logado, as telas de entrada, de design e do autor, e endereços sem rota (404).
+5. **Limites:** 240 eventos por cliente em 10 min (o excedente é descartado em silêncio); retenção de 400 dias, limpa pelo cron diário do servidor.
+6. **Leitura:** `analytics.overview` é `authorProcedure` (ADR 0016); a tela é `/analytics`. Os dias seguem o calendário de São Paulo.
+
+## Dados que deixaram de ser simulados (2026-12-13)
+
+Um levantamento do que o site mostrava sem ter de onde tirar, e o que virou real:
+
+- **Rascunhos na barra lateral:** era o número fixo 2; agora vem da lista do autor (a mesma consulta da tela de Rascunhos e do Painel).
+- **Arquivo:** era um atalho para `/posts` com o número fixo 24; agora é `/arquivo`, a linha do tempo dos posts por ano e mês, com contagem real e os períodos sem posts marcados.
+- **Ficha do projeto:** mostrava textos de rascunho (`[seu papel]`, `[NÚMERO]`) e anexos inventados; agora mostra só o que o projeto informa.
+- **“No GitHub” na página Sobre:** era uma cópia manual de 2026-12-11; agora um cron diário guarda um retrato do perfil público no D1 (`github_snapshot`), e o procedimento do autor `about.refreshGithub` atualiza na hora (ainda sem botão na tela), no máximo uma vez a cada dez minutos. O GitHub limita chamadas anônimas por IP e o Worker divide IP com outros: se o cron falhar com frequência, o próximo passo é um `GITHUB_TOKEN`. Totais, linguagens e estrelas vêm daí; os repositórios em destaque e os textos continuam escolhidos pelo autor. Sem retrato, a página mostra a cópia do código e diz a data dela.
+
+Continuam por conta do dispositivo, de propósito: o que já foi lido e os favoritos (`localStorage`) e o arquivar da caixa de entrada (memória).
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Google Analytics / Plausible / PostHog | Terceiro, cookie ou consentimento, e os dados fora do nosso banco |
+| Só logs no Axiom | Bom para saúde do servidor; ruim para agregar por post e por sessão |
+| Contar views no servidor (SSR) | Não vê navegação dentro do app, leitura nem tempo |

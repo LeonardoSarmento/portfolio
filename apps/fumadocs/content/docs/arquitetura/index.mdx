@@ -1,0 +1,48 @@
+---
+title: "Visão geral da arquitetura"
+description: "Os blocos do sistema e como uma requisição percorre cada um."
+icon: Network
+---
+
+## Blocos
+
+```mermaid
+flowchart TD
+  nav([Navegador]) --> web["apps/web (Worker)<br/>TanStack Start: SSR, rotas, UI<br/>Router, Query, Table"]
+  web -- "tRPC (HTTP, cookies)<br/>VITE_SERVER_URL" --> server["apps/server (Worker)<br/>Hono: /trpc, /api/auth/*<br/>tRPC + Better Auth + evlog"]
+  server -- Drizzle --> d1[("Cloudflare D1<br/>SQLite")]
+  server -- logs --> axiom[("Axiom<br/>dataset")]
+  docs["apps/fumadocs<br/>este site, independente"]:::aside
+  classDef aside stroke-dasharray: 4 4
+```
+
+Dois Workers separados: o **web** renderiza as páginas e o **server** expõe a API e a autenticação. Os dois são implantados juntos pelo Alchemy (`packages/infra`).
+
+## Caminho de uma requisição
+
+<Callout type="info">
+  Hoje só `healthCheck` e `privateData` existem na API. Posts são lidos de arquivos no build (ver [Conteúdo](/docs/arquitetura/conteudo)). O caminho abaixo é o que novas rotas devem seguir.
+</Callout>
+
+1. O componente chama `useTRPC()` (`apps/web/src/utils/trpc.ts`) com TanStack Query.
+2. O cliente `httpBatchLink` envia para `${VITE_SERVER_URL}/trpc` com `credentials: "include"`, para levar o cookie de sessão.
+3. O Hono (`apps/server/src/index.ts`) passa pelo middleware de log (evlog), pelo CORS e chega ao `trpcServer`.
+4. `createContext` abre o banco (`createDb`) e lê a sessão com `auth.api.getSession`.
+5. O procedimento roda: `publicProcedure` para leitura aberta, `protectedProcedure` para o que exige login (lança `UNAUTHORIZED` sem sessão).
+6. O Drizzle lê ou grava no D1 e o resultado volta pelo tRPC, tipado de ponta a ponta (`AppRouter`).
+
+## Autenticação no front
+
+- O cliente do Better Auth (`apps/web/src/lib/auth-client.ts`) fala com `${VITE_SERVER_URL}/api/auth/*`.
+- Rotas sob `_auth` (hoje `/dashboard`) usam `ssr: false` e, em `beforeLoad`, chamam `authClient.getSession()`. Sem sessão, redirecionam para `/login`.
+- O cookie é `httpOnly`, `secure` e `sameSite: none`, porque web e server vivem em origens diferentes. **Isso exige HTTPS** e `CORS_ORIGIN` igual à origem do web.
+
+## Princípios de arquitetura
+
+1. **Tipos fluem do servidor para o cliente.** `AppRouter` é exportado por `@portfolio/api` e importado pelo web. Nenhum tipo de API é redigitado à mão.
+2. **Pacotes compartilham, apps montam.** Regra de negócio e esquema em `packages/*`; apps só ligam as peças.
+3. **Nada de sistema de arquivos em tempo de execução.** Workers não têm. Conteúdo vem do banco ou é embutido no build.
+4. **Uma fonte para UI.** Componentes shadcn vivem em `packages/ui` e são importados como `@portfolio/ui/components/*`.
+5. **Ambiente declarado, não adivinhado.** Variáveis passam pelo `varlock` e geram tipos (ver [Infraestrutura](/docs/arquitetura/infraestrutura)).
+
+Próximos: [Apps e pacotes](/docs/arquitetura/apps-e-pacotes) e [Decisões](/docs/decisoes).

@@ -1,0 +1,112 @@
+---
+title: "Fluxo de trabalho"
+description: "Passo a passo para as tarefas mais comuns do desenvolvimento."
+icon: Workflow
+---
+
+Cada receita termina com a prova exigida pela [definição de pronto](/docs/padroes/git-e-entrega#definição-de-pronto).
+
+## Implementar uma tela do protótipo
+
+<Steps>
+<Step>
+Leia a tela em [Telas](/docs/produto/telas) e a fase em [Requisitos](/docs/produto/requisitos). Abra o protótipo do canvas.
+</Step>
+<Step>
+Liste os componentes necessários; instale os que faltam com `shadcn add` ([UI](/docs/padroes/ui#adicionar-um-componente)).
+</Step>
+<Step>
+Crie a rota em `apps/web/src/routes/` e o componente de produto em `apps/web/src/components/`.
+</Step>
+<Step>
+Use cores e tipografia dos **tokens**, não os hex do protótipo.
+</Step>
+<Step>
+Desenhe os estados: vazio, carregando, erro, 404.
+</Step>
+<Step>
+Cheque texto longo e dados extremos ([UI](/docs/padroes/ui#texto-longo-e-dados-extremos)).
+</Step>
+<Step>
+Aplique a [tabela de movimento](/docs/produto/design#movimento): ação de teclado não anima.
+</Step>
+<Step>
+**Prova:** script que percorre o fluxo e captura as telas (desktop e mobile).
+</Step>
+</Steps>
+
+## Adicionar um post
+
+<Steps>
+<Step>
+Crie `apps/web/src/content/posts/<slug>.md` com `subject`, `from`, `date` e `labels` ([formato](/docs/arquitetura/conteudo#formato-de-um-post)).
+</Step>
+<Step>
+Escreva em Markdown. Código com linguagem (`` ```ts ``) para ganhar destaque.
+</Step>
+<Step>
+Abra `/posts/<slug>` e confira título, tabelas e código.
+</Step>
+<Step>
+**Prova:** captura da página do post.
+</Step>
+</Steps>
+
+## Adicionar um procedimento de API
+
+<Steps>
+<Step>
+Crie ou edite um arquivo em `packages/api/src/routers/` e registre no roteador raiz.
+</Step>
+<Step>
+Valide a entrada com Zod. Leitura pública: `publicProcedure`. Escrita: `authorProcedure` (só o autor); `protectedProcedure` só confere que há sessão.
+</Step>
+<Step>
+Use `ctx.db`; erros com `TRPCError`.
+</Step>
+<Step>
+No front, consuma por `useTRPC()` com TanStack Query.
+</Step>
+<Step>
+**Prova:** teste que chama o procedimento com e sem sessão, e a tela usando o resultado.
+</Step>
+</Steps>
+
+## Mudar o esquema do banco
+
+Veja [Rodar o projeto](/docs/guias#banco). A prova inclui o SQL gerado e a migração revisada.
+
+## Registrar uma decisão
+
+<Steps>
+<Step>
+Copie um ADR existente, numere em sequência e preencha as seções.
+</Step>
+<Step>
+Adicione a linha em [Registro de decisões](/docs/decisoes) e no `meta.json`.
+</Step>
+<Step>
+Se resolveu uma pergunta de [Decisões em aberto](/docs/decisoes/em-aberto), apague-a de lá.
+</Step>
+</Steps>
+
+## Atualizar uma dependência
+
+<Steps>
+<Step>
+Leia as notas da versão. **Atenção especial** a: `@ui-sdk/*` (beta), `@tanstack/react-hotkeys` (abaixo da 1.0), `@tanstack/react-table` (v9), `open-bot-avatar`, Alchemy e Vite+.
+</Step>
+<Step>
+Atualize **uma** dependência por vez e rode `pnpm check-types` e `pnpm build`.
+</Step>
+<Step>
+Se a API mudou, atualize a documentação e os ADRs afetados.
+</Step>
+</Steps>
+
+## Antes de abrir um pull request
+
+- [ ] `pnpm check` e `pnpm check-types` passam.
+- [ ] Prova anexada.
+- [ ] Documentação atualizada no mesmo pull request.
+- [ ] Sem `.env`, segredos ou arquivos gerados no diff.

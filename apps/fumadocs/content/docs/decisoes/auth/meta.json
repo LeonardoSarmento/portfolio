@@ -1,0 +1,14 @@
+{
+  "title": "Autenticação e autorização",
+  "icon": "ShieldCheck",
+  "pages": [
+    "index",
+    "0016-fronteira-de-autorizacao",
+    "0020-autor-unico-cadastro-e-recuperacao",
+    "0021-cookies-e-dominios",
+    "0022-instancia-unica-do-auth",
+    "0023-politica-de-sessao",
+    "0024-limite-de-taxa-em-workers",
+    "0025-segundo-fator-do-autor"
+  ]
+}

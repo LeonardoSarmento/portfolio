@@ -1,0 +1,92 @@
+---
+title: "Git e entrega"
+description: "Branches, commits, o que significa “pronto” e como provar."
+icon: GitBranch
+---
+
+## Branches
+
+| Branch | Papel |
+| --- | --- |
+| `main` | Versão publicada. Hoje ainda é o portfólio antigo |
+| `legacy` | Cópia preservada do portfólio antigo ([ADR 0002](/docs/decisoes/produto-e-stack/0002-branches-legacy-e-v2)) |
+| `v2` | Desenvolvimento da nova versão. Entra na `main` por pull request |
+| `feat/…`, `fix/…`, `docs/…` | Trabalho curto, aberto a partir da `v2` e devolvido a ela |
+
+## Commits
+
+Seguem o formato já usado no histórico do projeto (Conventional Commits):
+
+```text
+tipo(escopo): descrição curta no imperativo, minúscula, sem ponto
+```
+
+| Tipo | Quando |
+| --- | --- |
+| `feat` | Funcionalidade nova |
+| `fix` | Correção de defeito |
+| `refactor` | Muda a estrutura sem mudar o comportamento |
+| `docs` | Só documentação |
+| `chore` | Dependências, configuração, tarefas de manutenção |
+
+Exemplos do histórico: `feat(games): turned games side menu to carrousel`, `fix(pwa): adjust link paths and adding serviceworker`.
+
+- Escopo é a área tocada: `web`, `server`, `ui`, `db`, `docs`, `inbox`, `editor`.
+- **Um assunto por commit.** Se a descrição pede “e”, provavelmente são dois commits.
+- **Nunca commite** `.env`, segredos, `dist`, `.alchemy` ou `.wrangler`. Confira o `git status` antes.
+- Não use `--no-verify` para pular hooks; conserte o que o hook apontou.
+
+## Pull requests
+
+- Título no mesmo formato dos commits.
+- Descrição com: o que mudou, por quê, como testar e **a prova** (capturas, saída de comando).
+- Mudança que afeta uma decisão: link para o ADR (novo ou atualizado).
+- Mudança de comportamento: atualize a documentação no mesmo pull request.
+
+## Definição de pronto
+
+Uma tarefa só está pronta quando **cada item** abaixo tem evidência:
+
+- [ ] `pnpm check-types` passa.
+- [ ] `pnpm check` passa (lint e formatação).
+- [ ] O build do app tocado passa.
+- [ ] O comportamento foi **visto funcionando no app rodando**, não só nos testes.
+- [ ] Estados de vazio, carregando e erro foram vistos (quando a tela tem dados).
+- [ ] Teclado e foco funcionam (quando há interação).
+- [ ] Documentação e ADR atualizados, se a mudança os afeta.
+- [ ] Nenhuma verificação foi afrouxada para passar: testes, tipos e regras de lint continuam como estavam.
+
+## Como provar
+
+Prova é **gerada por script**, não feita à mão, e roda contra a **pilha real**, sem respostas falsas:
+
+1. O script sobe `alchemy dev` (`scripts/lib/stack.mjs`): o Worker do servidor em `localhost:3000`, o web em `localhost:3001` (a origem que o servidor aceita no CORS) e o D1 local com as migrações aplicadas. O cadastro fica **fechado** durante a prova: o script força `ALLOW_SIGNUP` no ambiente do processo, e isso vence o `.env` (verificado: forçado em `true`, o servidor recusa pela trava do e-mail do autor; em `false`, pelo interruptor). As portas 3000 e 3001 precisam estar livres; o script avisa se não estiverem.
+2. Um navegador headless (`scripts/lib/browser.mjs`, Edge ou Chrome pelo protocolo DevTools; defina `EDGE_PATH` se o seu estiver em outro lugar) percorre o fluxo, tira capturas e imprime o que verificou.
+3. O que o servidor gravou é conferido no **arquivo SQLite do D1 local** (`scripts/lib/d1.mjs`), e os dados de partida (os posts do repositório) entram por `scripts/lib/seed-posts.mjs`.
+4. **Abra cada captura** e confira se mostra o que a legenda diz: página certa, sem spinner, sem erro. Uma captura de carregamento **não é prova**.
+5. Para lógica só de servidor, a prova é um teste que exercita o passo.
+
+Scripts hoje: `prove-posts`, `prove-projetos`, `prove-contato`, `prove-login`, `prove-autor`, `prove-editor` e `prove-importar` (`node scripts/prove-<nome>.mjs`). Cada um sobe a pilha por conta própria, o que leva cerca de um minuto.
+
+`prove-autor` é o único que **abre o cadastro** (`ALLOW_SIGNUP=true` só naquela execução): cria a conta do autor pela rota real, com o `AUTHOR_EMAIL` do `apps/server/.env` (nunca impresso) e uma senha aleatória que só existe no processo, entra pela tela e, ao terminar, apaga a conta e os posts que criou. Se já existir no D1 local uma conta com o e-mail do autor, ele aborta sem tocar nela.
+
+O que **não** é resposta falsa, e o que é: a falta de rede é provocada desligando a rede do navegador, não inventando uma resposta do servidor; o limite de envios do contato é atingido com envios reais.
+
+### Crítica visual
+
+Capturas conferem que a tela existe; não dizem se ela **se parece com a prancha**. Para isso há um ciclo com um crítico que não é quem construiu:
+
+1. `node scripts/critica-visual.mjs` guarda as capturas anteriores como **antes**, roda `prove-telas` (**depois**) e gera `proof/critica/index.html` e `manifest.json` com antes, depois e **alvo** lado a lado.
+2. O **alvo** é a prancha do protótipo, em `proof/alvo/<NN>-….png`. As fontes das pranchas estão em `design/prototipo/` (cópia do canvas privado) e `node scripts/export-alvos.mjs` as renderiza; as imagens hospedadas só no canvas aparecem vazias, e a crítica olha layout, tipografia e cor. Para atualizar, copie de novo os arquivos do canvas para essa pasta. Sem alvo, o crítico julga pelas regras de [Design](/docs/produto/design) e avisa que não havia alvo.
+3. O agente `critico-visual` (`.claude/agents/critico-visual.md`) abre as imagens e devolve nota e defeitos por tela. Nota abaixo de 8 é "ajustar": corrija e rode de novo.
+
+O crítico só lê; quem constrói não se auto-aprova. Spinner, erro ou tela em branco zeram a nota.
+
+Dicas que já custaram tempo:
+
+- Espere a **hidratação** antes de clicar ou pressionar teclas (o `go` da biblioteca já espera): um clique antes disso vira uma navegação completa do navegador, não do roteador (ver [ADR 0007](/docs/decisoes/frontend/0007-bibliotecas-tanstack)).
+- Em desenvolvimento o Vite injeta o CSS por JavaScript depois do HTML do servidor; medir layout antes disso dá resultado falso. O `go` também espera as folhas de estilo.
+- Meça a largura **visível** (`clientWidth`), não `innerWidth`: na emulação de celular o `innerWidth` se alarga até caber o conteúdo.
+- O log do Alchemy **mascara** valores que coincidem com segredos do `.env` (por exemplo a URL do web); não leia portas dele.
+- Ao capturar o avatar, espere um pouco: ele desenha em canvas depois da montagem.
+- Erros de rede esperados (o teste de rede desligada) não devem ser confundidos com defeitos; filtre-os e diga que filtrou.

@@ -1,0 +1,62 @@
+---
+title: "0015 · Mutações, invalidação e erros"
+description: "Como o projeto muda dados, atualiza o cache e mostra falhas."
+icon: Layout
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [Query Q9 a Q14](/docs/padroes/tanstack/query)
+
+## Contexto
+
+A F2 traz escrita: salvar rascunho, publicar, enviar mensagem de contato. Três decisões ficam acopladas: **como** disparar a mutação, **como** atualizar as telas depois, e **como** mostrar falhas sem perder o que a pessoa digitou. As fontes divergem em parte, principalmente na invalidação.
+
+## Decisão
+
+### Mutações
+
+- Use **`mutate`** por padrão; `mutateAsync` só com `try/catch` explícito.
+- **Cache** nos callbacks do `useMutation`; **interface** (toast, redirecionar) nos callbacks do `mutate(vars, {...})`, que não rodam se o componente desmontou.
+- Variáveis em **um objeto**. Mutações compartilhadas usam `mutationOptions`.
+
+### Invalidação
+
+- **Direcionada, por prefixo de chave da feature, em `onSettled`**, retornando a promessa (a mutação fica `pending` até o refetch terminar).
+- **Preferir invalidar a escrever no cache.** Escrever (`setQueryData`, de forma imutável) só quando a resposta traz a entidade completa.
+- **Invalidação automática global** (`MutationCache`) **não** entra agora; fica como evolução ([quando revisitar](#quando-revisitar)).
+
+### Atualização otimista
+
+- **Pela interface por padrão** (`variables` e `isPending`; `useMutationState` para outros componentes).
+- **Pelo cache** só quando vários lugares mostram o mesmo dado: `cancelQueries`, guardar o anterior, escrever, restaurar no erro, invalidar no `onSettled`.
+- Usar **com parcimônia**, onde o retorno instantâneo importa.
+
+### Erros
+
+| Situação | Tratamento |
+| --- | --- |
+| Falha na **primeira carga** | **Fronteira de erro** do roteador (`defaultErrorComponent`), com recuperação por `router.invalidate()` |
+| Falha de **refetch em segundo plano** (já havia dados) | **Toast** pelo `QueryCache.onError`, mantendo os dados na tela |
+| Erro 4xx de **mutação** (validação) | Tratado **no local**, no formulário, **sem perder o texto digitado** |
+| Erro 5xx que deve ir à fronteira | `throwOnError` como **função** (`status >= 500`) |
+
+Mensagens vêm de `meta.errorMessage` na consulta, lidas no `onError` global.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Invalidar tudo a cada mutação, no `MutationCache` (TkDodo, 2024) | Mais simples, mas refaz consultas que não mudaram. Com poucas consultas é inofensivo; mas já temos chaves hierárquicas, e a invalidação direcionada evita o custo quando crescer |
+| Atualização otimista no cache em tudo | Mais código e mais modos de falha (restauração, corridas). A pesquisa recomenda uso esporádico |
+| `useQuery({ onError })` para toasts | Removido na v5; rodava por observador |
+| Toast para toda falha, inclusive na primeira carga | Duplica a fronteira de erro e a pessoa vê duas mensagens |
+
+## Consequências
+
+- O toast atual de `router.tsx` precisa passar a ignorar a primeira carga ([auditoria A4](/docs/padroes/tanstack/auditoria)).
+- Mutações **não repetem** por padrão; só opte por `retry` quando for seguro repetir (idempotente).
+- Mutações da mesma entidade que não podem correr juntas usam `scope`.
+- No editor, "Salvando…" vem da própria mutação (forma pela interface), e a lista de rascunhos da barra lateral é o caso de forma pelo cache, se atualizar na hora.
+
+## Quando revisitar
+
+Quando houver **mais de cerca de cinco mutações** com efeitos parecidos, ou quando esquecer de invalidar uma chave causar um defeito real: avaliar a invalidação automática global com `meta.invalidates`, e `staleTime: 'static'` para o que não deve ser refeito.

@@ -1,0 +1,10 @@
+{
+  "title": "Guides",
+  "description": "Workflow and how to contribute",
+  "icon": "Compass",
+  "root": true,
+  "pages": [
+    "index",
+    "fluxo-de-trabalho"
+  ]
+}

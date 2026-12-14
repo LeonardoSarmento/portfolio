@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Desktop — Projetos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Nunito+Sans:wght@600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a}
+a{color:#86efac}@media (hover:hover) and (pointer:fine){a:hover{color:#bbf7d0}}
+@media (hover:hover) and (pointer:fine){.row:hover{background:#171717}}
+@media (hover:hover) and (pointer:fine){.rail-btn:hover{background:#1f1f1f}}
+
+/* ── polimento (skills do Emil): tokens, toque, tipografia ── */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+h1{letter-spacing:-.02em}
+button,a[data-press]{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}
+button:active,a[data-press]:active{transform:scale(.97)}
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+@keyframes fade-only{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){button,a[data-press]{transition-property:opacity,background-color,border-color,color}button:active,a[data-press]:active{transform:none}}
+</style>
+</helmet>
+<div style="display:flex;flex-wrap:wrap;align-content:flex-start;width:100%;min-height:2300px;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px">
+  <header style="flex:0 0 100%;height:40px;box-sizing:border-box;position:relative;background:#0f0f0f;border-bottom:1px solid #262626"><dc-import name="CompanionBar" crumb="Projetos" here="Projects.dc.html" hint-size="1360px,39px" style="position:absolute;left:0;right:0;top:0;bottom:0;display:block"></dc-import></header>
+  <dc-import name="Sidebar" active="projetos" h="2300" author="{{ false }}" hint-size="272px,1160px" style="display:flex;flex:none"></dc-import>
+  <section aria-label="Lista de projetos" style="width:360px;flex:none;border-right:1px solid #262626;display:flex;flex-direction:column;min-width:0">
+    <header style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;align-items:center;gap:8px">
+      <h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:18px;flex:1">Projetos</h2>
+      <span style="font-size:12px;color:#a3a3a3">3 conversas</span>
+    </header>
+    <div style="padding:10px 16px;border-bottom:1px solid #262626;display:flex;gap:6px">
+      <span style="font-size:12px;border:1px solid #4ade80;color:#86efac;border-radius:999px;padding:3px 10px">todos</span>
+      <span style="font-size:12px;border:1px solid #404040;color:#d4d4d4;border-radius:999px;padding:3px 10px">web</span>
+      <span style="font-size:12px;border:1px solid #404040;color:#d4d4d4;border-radius:999px;padding:3px 10px">[LABEL]</span>
+    </div>
+    <div>
+      <div style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:4px;background:#1c1c1c;border-left:3px solid #4ade80">
+        <div style="display:flex;gap:8px;align-items:center"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">[PROJETO 1]</b><span style="font-size:12px;color:#a3a3a3">[ANO]</span></div>
+        <div style="font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Estudo de caso: [título do case]</div>
+        <div style="font-size:12px;color:#a3a3a3;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">[Uma linha sobre o problema e o resultado]</div>
+        <div style="display:flex;gap:6px;align-items:center;margin-top:2px;font-size:12px;color:#a3a3a3"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12l-9 9a6 6 0 01-9-9l9-9a4 4 0 016 6l-9 9a2 2 0 01-3-3l8-8"/></svg>3 anexos</div>
+      </div>
+      <div class="row" style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;gap:8px;align-items:center"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">[PROJETO 2]</b><span style="font-size:12px;color:#a3a3a3">[ANO]</span></div>
+        <div style="font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Estudo de caso: [título do case]</div>
+        <div style="font-size:12px;color:#a3a3a3">[Prévia de uma linha]</div>
+      </div>
+      <div class="row" style="padding:14px 16px;border-bottom:1px solid #262626;display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;gap:8px;align-items:center"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600">[PROJETO 3]</b><span style="font-size:12px;color:#a3a3a3">[ANO]</span></div>
+        <div style="font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Estudo de caso: [título do case]</div>
+        <div style="font-size:12px;color:#a3a3a3">[Prévia de uma linha]</div>
+      </div>
+    </div>
+  </section>
+  <main style="flex:1;min-width:0;display:flex;flex-direction:column;position:relative;isolation:isolate">
+    <dc-import name="Ambient" hint-size="100%,100%" style="position:absolute;inset:0;z-index:-1;display:block"></dc-import>
+    <div style="display:flex;align-items:center;gap:6px;padding:10px 24px;border-bottom:1px solid #262626;color:#a3a3a3;font-size:13px">
+      <span>Projetos</span><span aria-hidden="true">/</span><span style="color:#fafafa">[PROJETO 1]</span><span style="flex:1"></span><a data-press href="ProjectsSheet.dc.html" style="display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid #333;border-radius:8px;color:#fafafa;text-decoration:none;font-size:13px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>Ficha do projeto</a>
+    </div>
+    <article style="padding:32px 48px;max-width:820px">
+      <h1 style="margin:0 0 20px;font-family:'Nunito Sans';font-weight:800;font-size:30px;line-height:1.2">Estudo de caso: [título do case]</h1>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:24px">
+        <dc-import name="Bot" state="idle" size="40" mood="happy" calm="{{ true }}" decorative="{{ true }}" hint-size="40px,40px" style="display:inline-flex;flex:none"></dc-import>
+        <div style="flex:1"><div style="font-weight:600">Leonardo Sarmento</div><div style="font-size:12px;color:#a3a3a3">para: você · [DATA]</div></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:22px;font-size:13px;color:#a3a3a3">
+        <span>[ANO]</span><span aria-hidden="true">·</span><span>Papel: [seu papel]</span><span aria-hidden="true">·</span>
+        <span style="display:flex;gap:6px"><span style="font-size:12px;border:1px solid #333;border-radius:999px;padding:1px 10px;color:#d4d4d4">[tecnologia]</span><span style="font-size:12px;border:1px solid #333;border-radius:999px;padding:1px 10px;color:#d4d4d4">[tecnologia]</span><span style="font-size:12px;border:1px solid #333;border-radius:999px;padding:1px 10px;color:#d4d4d4">[tecnologia]</span></span>
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:28px">
+        <a data-press href="Projects.dc.html" style="display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:8px;background:#2e7d32;color:#fff;text-decoration:none;font-weight:600;font-size:14px">Ver demonstração ↗</a>
+        <a data-press href="Projects.dc.html" style="display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:8px;border:1px solid #404040;color:#fafafa;text-decoration:none;font-size:14px">Ver o código ↗</a>
+      </div>
+      <img src="/_blob/c955509661ec8bd2b21b9fa65b87aa94" alt="Captura da tela inicial do projeto: lista de e-mails e leitura" width="1200" height="750" style="display:block;height:auto;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:top;border-radius:14px;border:1px solid #262626;margin-bottom:28px;background:#111">
+      <div style="font-family:'Merriweather',serif;font-size:15px;line-height:1.7;color:#e5e5e5">
+        <p style="margin:0 0 1em;font-size:17px;color:#fafafa">[Contexto do projeto em 2–3 frases.]</p>
+        <h2 style="font-family:'Nunito Sans';font-size:20px;margin:1.4em 0 .6em;color:#fafafa">Problema</h2>
+        <p style="margin:0 0 1em">[O que não funcionava e para quem.]</p>
+        <h2 style="font-family:'Nunito Sans';font-size:20px;margin:1.4em 0 .6em;color:#fafafa">Solução</h2>
+        <p style="margin:0 0 1em">[Como foi resolvido e por que essas escolhas.]</p>
+        <h2 style="font-family:'Nunito Sans';font-size:20px;margin:1.4em 0 .6em;color:#fafafa">Resultado</h2>
+        <p style="margin:0 0 1em">[O que mudou. Métricas só se forem reais.]</p>
+        <h2 style="font-family:'Nunito Sans';font-size:20px;margin:1.4em 0 .6em;color:#fafafa">O que aprendi</h2>
+        <p style="margin:0 0 1em">[Uma ou duas lições.]</p>
+      </div>
+      <div style="margin-top:28px"><dc-import name="Demo" hint-size="100%,480px" style="display:block"></dc-import></div>
+      <div style="margin-top:28px;border-top:1px solid #262626;padding-top:18px">
+        <div style="font-size:12px;color:#a3a3a3;margin-bottom:10px">3 ANEXOS</div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+          <div style="border:1px solid #262626;border-radius:10px;overflow:hidden;background:#111"><img src="/_blob/c955509661ec8bd2b21b9fa65b87aa94" alt="" width="1200" height="750" style="display:block;height:auto;width:100%;height:96px;object-fit:cover;object-position:top"><div style="padding:8px 10px;font-size:12px">tela-inicial.png</div></div>
+          <div style="border:1px solid #262626;border-radius:10px;overflow:hidden;background:#111"><img src="/_blob/96b50c71cc7ef5ab619b2c68c7a7c186" alt="" width="1200" height="750" style="display:block;height:auto;width:100%;height:96px;object-fit:cover;object-position:top"><div style="padding:8px 10px;font-size:12px">fluxo.png</div></div>
+          <div style="border:1px solid #262626;border-radius:10px;overflow:hidden;background:#111"><div style="height:96px;background:#171717;display:flex;align-items:center;justify-content:center;color:#a3a3a3;font-size:12px">[link]</div><div style="padding:8px 10px;font-size:12px">Ver código · GitHub</div></div>
+        </div>
+      </div>
+      <div style="margin-top:32px;border-top:1px solid #262626;padding-top:18px">
+        <div style="font-size:12px;color:#a3a3a3;margin-bottom:10px">PROJETOS RELACIONADOS</div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+          <a href="Projects.dc.html" style="display:block;border:1px solid #262626;border-radius:10px;padding:12px 14px;text-decoration:none;color:#fafafa"><div style="font-weight:600;font-size:14px">[PROJETO 2]</div><div style="font-size:12px;color:#a3a3a3;margin-top:2px">[uma linha]</div></a>
+          <a href="Projects.dc.html" style="display:block;border:1px solid #262626;border-radius:10px;padding:12px 14px;text-decoration:none;color:#fafafa"><div style="font-weight:600;font-size:14px">[PROJETO 3]</div><div style="font-size:12px;color:#a3a3a3;margin-top:2px">[uma linha]</div></a>
+        </div>
+      </div>
+    </article>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

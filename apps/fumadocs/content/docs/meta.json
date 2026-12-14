@@ -1,0 +1,11 @@
+{
+  "title": "Portfólio",
+  "pages": [
+    "index",
+    "produto",
+    "arquitetura",
+    "decisoes",
+    "padroes",
+    "guias"
+  ]
+}

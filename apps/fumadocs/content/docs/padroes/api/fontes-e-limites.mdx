@@ -1,0 +1,49 @@
+---
+title: "Fontes e limites"
+description: "De onde vêm as regras da API, onde as fontes divergem, o que a documentação não diz e o que não li."
+icon: Scale
+---
+
+## Fontes
+
+| Fonte | O que cobre | Como li |
+| --- | --- | --- |
+| Documentação do tRPC v11 | Routers, procedimentos, contexto, middlewares, autorização, erros, validadores, transformadores, caching, links, integração com Query | Páginas `.md` listadas em `trpc.io/llms.txt` |
+| Skills dos pacotes `@trpc/server`, `@trpc/client`, `@trpc/tanstack-react-query` 11.36.6 | Regras e erros comuns, com exemplos | Lidas nos arquivos instalados em `node_modules` |
+| Documentação do Hono | Workers, rotas, middlewares, CORS, cabeçalhos, validação, testes, presets | Páginas de `hono.dev/docs` |
+| Skill `hono` do projeto | Rotas, middlewares, testes, RPC | Arquivo local |
+| Tipos instalados de `@hono/trpc-server` 0.4.2 | Opções aceitas pelo `trpcServer` | Arquivo `.d.ts` instalado |
+| Código atual | `packages/api`, `apps/server`, `apps/web` | Lido |
+
+## Onde as fontes divergem ou se complementam
+
+| Assunto | O que há | Escolha do projeto |
+| --- | --- | --- |
+| Descrição de `PRECONDITION_REQUIRED` e `PRECONDITION_FAILED` | O texto da skill de erros parece trocado (descrição de uma na outra) | Tabela de código e status HTTP da documentação oficial |
+| Exemplo de erro com `getHTTPStatusCodeFromError` | A skill usa um objeto literal tipado como `TRPCError`, onde `instanceof` daria falso | Tratado como ilustração; não copiado |
+| Cache de respostas públicas | A skill usa o prefixo `public.` nos caminhos; a documentação descreve a condição geral | Condição geral: todas as chamadas públicas, query, sem erro |
+| `ctx` em `responseMeta` | A skill diz que `ctx` serve para pular usuários logados, mas nenhum exemplo o usa | Regra [RPC11](/docs/padroes/api/regras#rpc11-cache-http): resposta que varia por cookie não é pública |
+| Estilo de middleware reutilizável | `.concat()` preferido; `experimental_standaloneMiddleware` obsoleto; `unstable_pipe` com ressalvas | `.concat()` quando precisar de plugin; `t.middleware` dentro do app |
+
+## O que a documentação não diz
+
+- **Adaptador Hono:** o site do tRPC **não tem** página para `@hono/trpc-server`. As opções `onError`, `responseMeta`, `allowBatching` e `maxBatchSize` passam adiante porque o tipo do `trpcServer` é derivado das opções do `fetchRequestHandler` (conferido no `.d.ts` instalado). Os **valores padrão** vêm da página do adaptador de `fetch`.
+- **Valor padrão de `maxBatchSize` no servidor:** as páginas lidas não o declaram.
+- **`isDev` em Workers:** o padrão depende de `process.env.NODE_ENV`; não verifiquei o que isso vale no Worker. Por isso a regra pede `isDev` explícito.
+- **Subscriptions em Workers:** nenhuma fonte diz se funcionam (SSE ou WebSocket) neste adaptador.
+- **SSR com cookie:** as skills de cliente e de Query **não cobrem** o encaminhamento do cookie do visitante em chamadas feitas no servidor do web.
+- **Limite de tamanho de corpo no adaptador de `fetch`:** a opção `maxBodySize` é descrita para os adaptadores de Node; para `fetch`, o teto fica com o Hono (`bodyLimit`). A página do `bodyLimit` não diz qual é a resposta de erro padrão.
+- **Cache da borda:** nenhuma fonte diz se a Cloudflare honra `s-maxage` para respostas de um Worker.
+- **Rate limiting e testes de integração:** o índice do tRPC não tem páginas dedicadas. A skill de chamadas no servidor cobre testes com `createCaller`.
+- **Desempenho:** sem números de Workers (o Hono só descreve os presets).
+
+## O que li apenas em parte ou não li
+
+- **Não li:** as páginas de links gerais, `headers`, CORS, cliente "vanilla", handles, `httpLink`, `wsLink`, `httpSubscriptionLink`, WebSocket, adaptadores de Node, e as páginas de migração do Query clássico (além da skill de migração).
+- **Li pelo resumo de um subagente, não palavra por palavra:** as páginas do site do tRPC e do Hono. Os resumos foram conferidos contra os tipos instalados onde possível (opções do `trpcServer`).
+- **Li no código instalado:** apenas o `.d.ts` do `@hono/trpc-server`. O comportamento de mesclar `env` no contexto e de derivar `endpoint` veio da leitura da fonte do pacote por um subagente e **não foi testado**.
+- **Não executei nada:** nenhuma regra foi rodada em um Worker. Os exemplos de código desta seção são adaptados da documentação e não foram compilados aqui.
+
+## Regra de uso
+
+Quando uma regra tiver a marca **[Projeto]**, ela é decisão nossa, com motivo escrito; pode mudar com medição. As marcas **[Oficial]** e **[Skill]** mudam quando a documentação mudar: revise ao atualizar as bibliotecas ([ADR 0019](/docs/decisoes/produto-e-stack/0019-versoes-pre-1-0-e-skills)).

@@ -1,0 +1,53 @@
+---
+title: "Auditoria do código atual"
+description: "O que packages/api, apps/server e apps/web fazem de diferente das regras RPC, com correção e prioridade."
+icon: ClipboardCheck
+---
+
+Comparação do código de hoje com as [regras RPC](/docs/padroes/api/regras). As pendências **Altas** marcadas "Corrigido" foram aplicadas em 2026-12-07; o resto segue aberto. A prioridade **Alta** significa "antes de qualquer deploy público".
+
+## Pendências
+
+| # | Prioridade | Achado | Regra | Onde |
+| --- | --- | --- | --- | --- |
+| AA1 | <Status>Corrigido</Status> | **`protectedProcedure` só checa "tem sessão".** Não existe `authorProcedure`; com o cadastro aberto ([AB1](/docs/padroes/auth/auditoria)), qualquer conta nova passaria por um procedimento "protegido" | RPC2, RPC7 | `packages/api/src/index.ts` |
+| AA2 | <Status>Corrigido</Status> | **Sem `errorFormatter` e sem `isDev` explícito.** Mensagens de erros internos chegam ao cliente e o `stack` depende de `process.env.NODE_ENV`, **não verificado** em Workers | RPC9 | `packages/api/src/index.ts` (`initTRPC...create()` sem opções) |
+| AA3 | <Status>Média</Status> | **Sem `onError`** no `trpcServer`: erros de procedimento não vão ao `evlog` com caminho, tipo e código | RPC10 | `apps/server/src/index.ts` |
+| AA4 | <Status>Média</Status> | **Sem teto de lote nem de corpo:** nem `maxBatchSize` no servidor, nem `maxItems` e `maxURLLength` no `httpBatchLink`, nem `bodyLimit` no Hono | RPC12 | `apps/server/src/index.ts`, `apps/web/src/router.tsx` |
+| AA5 | <Status>Média</Status> | **`createContext` caro e para todos:** cria banco e instância do auth e consulta o D1 em **toda** requisição, até para o `healthCheck` público | RPC4, PA1 | `apps/server/src/context.ts`, `services.ts` (ver [AB4](/docs/padroes/auth/auditoria), AB5) |
+| AA6 | <Status>Média</Status> | **Sem `app.onError`, `app.notFound`, `secureHeaders` nem `requestId`** no Hono | RPC18 | `apps/server/src/index.ts` |
+| AA7 | <Status>Média</Status> | **Sem testes** de procedimento nem de segurança (sem sessão, outra sessão, autor) | RPC16 | `packages/api` |
+| AA8 | <Status>Média, verificar</Status> | **Duas cópias físicas de `@trpc/server`** no armazenamento do pnpm (uma por versão do TypeScript, 6.0.3 e 7.0.2); tipos do `AppRouter` podem vir de cópias diferentes | RPC17 | `pnpm-lock.yaml`, `node_modules/.pnpm` |
+| AA9 | <Status>Baixa</Status> | `next({ ctx: { ...ctx, session } })` **espalha o contexto inteiro**; a documentação pede só as chaves novas | RPC5 | `packages/api/src/index.ts` |
+| AA10 | <Status>Baixa</Status> | `cause: "No session"` é texto, não um erro, e repete a mensagem; remover | RPC8 | `packages/api/src/index.ts` |
+| AA11 | <Status>Baixa</Status> | O objeto `t` é exportado inteiro, e `initTRPC` mora em `index.ts`, não em `trpc.ts` | RPC1 | `packages/api/src/index.ts` |
+| AA12 | <Status>Baixa</Status> | `@trpc/client` declarado em `packages/api` **sem uso** no código; `@trpc/tanstack-react-query` no web fora do `catalog` (`^11.28.0` solto) e `@trpc/server` também declarado no web | RPC17 | `packages/api/package.json`, `apps/web/package.json` |
+| AA13 | <Status>Baixa</Status> | `@hono/trpc-server` com `^0.4.2` (pré-1.0, intervalo aberto) | RPC17 | `apps/server/package.json` |
+| AA14 | <Status>Baixa</Status> | Cliente criado no módulo com `credentials: "include"`; **sem encaminhar cookie em SSR** (hoje sem efeito por `ssr: false`) | RPC15 | `apps/web/src/router.tsx` |
+| AA15 | <Status>Baixa</Status> | `QueryCache.onError` faz toast em **todo** erro, inclusive `UNAUTHORIZED` | RPC15 | `apps/web/src/router.tsx` (ver auditoria do TanStack) |
+| AA16 | <Status>Baixa</Status> | Um só `routers/index.ts` com os exemplos `healthCheck` e `privateData`; sem `schemas/` nem `services/` | RPC3 | [Organização](/docs/padroes/api/organizacao) |
+
+## O que já está certo
+
+| Regra | Evidência |
+| --- | --- |
+| Uma única chamada de `initTRPC`, com o tipo do contexto | `packages/api/src/index.ts` |
+| `import type { AppRouter }` no web | `router.tsx`, `utils/trpc.ts` |
+| `createContext` **não lança** para sessão ausente (devolve `null`) | `apps/server/src/context.ts` |
+| `protectedProcedure` **estreita** o tipo (`session` deixa de ser nulo) | `packages/api/src/index.ts` |
+| `UNAUTHORIZED` usado para "não logado" | mesmo arquivo |
+| Procedimentos pelo proxy de opções (`queryOptions`), sem chaves à mão | `routes/_auth/dashboard.tsx` |
+| `QueryClient` criado **por chamada** de `getRouter` (não é singleton de módulo) | `router.tsx` |
+| `staleTime` maior que zero para SSR | `router.tsx` (`60 * 1000`) |
+| `endpoint` explícito e igual ao caminho montado | `app.use("/trpc/*", trpcServer({ endpoint: "/trpc" ... }))` |
+| CORS **antes** das rotas, com origem exata e `credentials: true` | `apps/server/src/index.ts` |
+| `@trpc/server`, `client` e `tanstack-react-query` na mesma versão (11.36.6) | `pnpm ls` |
+| Tipo do `AppRouter` exportado do mesmo arquivo do `appRouter` | `routers/index.ts` |
+
+## Ordem sugerida de correção
+
+1. **AA1 e AA2** (autor e erros): bloqueiam qualquer deploy público e dependem de [AB1](/docs/padroes/auth/auditoria).
+2. **AA3 e AA4**: log de erros e tetos; poucas linhas cada.
+3. **AA5**: junto com AB4 e AB5 do Better Auth (instância única e cache de sessão).
+4. **AA7**: testes de segurança antes de criar o primeiro procedimento de escrita real.
+5. O resto, junto com o primeiro recurso real (posts), que também cria `schemas/`, `services/` e `routers/`.

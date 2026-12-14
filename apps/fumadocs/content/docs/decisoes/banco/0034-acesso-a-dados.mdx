@@ -1,0 +1,41 @@
+---
+title: "0034 · Acesso a dados"
+description: "Consultas relacionais v2 para ler, construtores para escrever, parâmetros sempre, limites do D1 e cliente por isolate."
+icon: Database
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [DB6 a DB10, DB13](/docs/padroes/db/regras)
+
+## Contexto
+
+O Drizzle 1.0 oferece consultas relacionais v2 (`db.query.x.findMany`, `where` em objeto) e construtores `select/insert/update/delete`. O D1 limita **100 parâmetros** por consulta, 100 KB por comando, 2 MB por linha, 30 s por consulta e 6 conexões simultâneas por invocação, e cobra por linha **lida**. O `createDb` é um invólucro leve. As tabelas de autenticação têm hash de senha e tokens. Os serviços da API ([ADR 0030](/docs/decisoes/api/0030-camada-de-servicos-e-testes)) são os consumidores futuros.
+
+## Decisão
+
+1. **Ler com `db.query`** (relações e `with`); **`db.select()`** para agregações e junções específicas; **escrever com construtores**.
+2. **Sempre parametrizado.** `sql.raw` só com texto fixo do código; ordenação e colunas escolhidas pelo usuário passam por lista permitida.
+3. **`columns` e `limit` sempre** em listas; listas não trazem o corpo do post; paginação por **cursor** com teto no servidor.
+4. **`inArray` com mais de 100 valores** é dividido em blocos ou usa `json_each`.
+5. **Sem `N+1`:** `with` ou uma consulta agrupada.
+6. **Cliente único por isolate**, criado a partir do binding; serviços recebem o `Database`.
+7. **Tabelas de autenticação nunca saem** por nenhuma resposta; a API monta um objeto próprio.
+8. **Esquemas Zod de saída** derivados do banco (`drizzle-orm/zod`), mas esquemas de **entrada** da API são próprios.
+9. **Sessões de leitura e réplicas ficam fora do escopo** agora ([DB14](/docs/padroes/db/regras#db14-réplicas-de-leitura-e-sessões)).
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Só `db.select()` com junções à mão | Mais código e mais risco de `N+1` |
+| Camada de repositório sobre o Drizzle | Camada extra sem ganho agora |
+| Expor o esquema do banco como contrato da API | Vaza colunas internas e acopla cliente e banco |
+
+## Consequências
+
+- Consultas novas passam por revisão de índice (`EXPLAIN QUERY PLAN`).
+- O tipo de resultado das consultas relacionais muda com `columns` e `with`; os serviços declaram o que devolvem.
+- A relação v2 está em um release candidate; a API pode mudar até a versão final.
+
+## Quando revisitar
+
+Se a versão final do Drizzle 1.0 mudar a API de consulta, ou se aparecerem leituras que justifiquem réplicas.

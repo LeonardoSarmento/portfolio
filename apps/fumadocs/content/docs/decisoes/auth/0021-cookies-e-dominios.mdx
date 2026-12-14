@@ -1,0 +1,44 @@
+---
+title: "0021 · Cookies e domínios"
+description: "Cookies do mesmo site, com domínio próprio, em vez de SameSite=None entre domínios diferentes."
+icon: ShieldCheck
+---
+
+**Status:** Aceita (a escolha de domínio é pendência) · **Data:** 2026-12-07 · **Regras:** [BA3, BA4](/docs/padroes/auth/regras)
+
+## Contexto
+
+Web e servidor são dois Workers com endereços diferentes. O código atual força `sameSite: "none"`, `secure` e `httpOnly` para o cookie de sessão atravessar as origens. A documentação do Better Auth:
+
+- define `SameSite=Lax` como padrão;
+- avisa que o **Safari (ITP) bloqueia cookies de terceiros** e recomenda **proxy reverso no domínio do front** ou **domínio pai compartilhado**;
+- **não traz exemplo** de `SameSite=None` entre sites (só aponta `advanced.defaultCookieAttributes`);
+- oferece `advanced.crossSubDomainCookies` com o domínio mais específico possível.
+
+## Decisão
+
+1. **Em produção, web e API ficam no mesmo site**: domínio próprio com subdomínios (`app.exemplo.com` e `api.exemplo.com`).
+2. Ligar `advanced.crossSubDomainCookies: { enabled: true, domain: "exemplo.com" }` com o **domínio mais específico** possível e as duas origens em `trustedOrigins`; voltar ao `SameSite` padrão (`Lax`) sempre que o arranjo permitir.
+3. `secure: true` e `httpOnly: true` ficam. `advanced.cookiePrefix: "portfolio"`.
+4. **`SameSite=None` entre domínios `workers.dev` é só para desenvolvimento e teste**, e **não** é a configuração de produção.
+5. **Teste obrigatório:** login e chamada autenticada em **Safari** e em **Chrome com cookies de terceiros bloqueados**, antes de liberar.
+
+## Alternativas
+
+| Opção | Por que não, ou quando |
+| --- | --- |
+| Manter `SameSite=None` entre `workers.dev` | Sujeito a bloqueio de cookies de terceiros; a documentação o desaconselha implicitamente e não o documenta |
+| **Proxy reverso**: servir `/api/*` pelo domínio do web (rota ou ligação de serviço) | Mantém **um** site e dispensa `crossSubDomainCookies`. **É uma boa alternativa** se subdomínios forem inconvenientes; exige configurar o roteamento na Cloudflare |
+| Autenticação por token no cabeçalho (`bearer`) | Evita cookies, mas expõe o token ao JavaScript; a documentação manda usar com cautela |
+| Uma instância do Better Auth no web | Remove a origem cruzada para a autenticação, mas duplica configuração e segredo |
+
+## Consequências
+
+- Exige **comprar ou usar um domínio** e configurar DNS e rotas na Cloudflare; o Alchemy precisa declará-los.
+- `CORS_ORIGIN`, `BETTER_AUTH_URL`, `VITE_SERVER_URL` e `trustedOrigins` passam a apontar para os subdomínios.
+- Os cookies passam a valer para todos os subdomínios do domínio escolhido; **só** use subdomínios próprios.
+- Em desenvolvimento local, `localhost` com portas diferentes é o mesmo **site**, então `Lax` funciona sem `None`.
+
+## Quando revisitar
+
+Se o roteamento por proxy reverso ficar mais simples que subdomínios; ou quando a documentação passar a descrever `SameSite=None` entre sites.

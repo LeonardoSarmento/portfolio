@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Especificação de movimento</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&family=Noto+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a}
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}h1{letter-spacing:-.02em}
+button{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease;-webkit-user-select:none;user-select:none}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+.card{border:1px solid #262626;border-radius:14px;background:#111;min-width:0}
+.tag{font-size:11px;letter-spacing:.06em;color:#8a8a8a}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+.tr{display:grid;grid-template-columns:200px 92px minmax(0,1fr) 150px 190px;gap:12px;padding:9px 16px;border-top:1px solid #1f1f1f;align-items:start;font-size:13px;line-height:1.5}
+.no{color:#fca5a5}.yes{color:#86efac}.part{color:#fcd34d}
+.btn{height:36px;padding:0 14px;border-radius:8px;border:1px solid #404040;background:transparent;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:13px;cursor:pointer}
+.pri{background:#2e7d32;border-color:#2e7d32;color:#fff;font-weight:600}
+@media (hover:hover) and (pointer:fine){.btn:hover{background:#1a1a1a}.pri:hover{background:#2a7330}}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</helmet>
+<div style="width:100%;min-height:1100px;box-sizing:border-box;padding:36px 40px;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px">
+  <header style="margin-bottom:24px">
+    <div class="tag" style="margin-bottom:6px">ESPECIFICAÇÃO · movimento e toque</div>
+    <h1 style="margin:0 0 8px;font-family:'Nunito Sans';font-weight:800;font-size:30px;line-height:1.15">O que anima, o que não anima e por quê</h1>
+    <p style="margin:0;color:#a3a3a3;line-height:1.6;max-width:78ch">Regra de ouro: tudo que é acionado por teclado ou usado dezenas de vezes por dia não anima. Só <span class="mono">transform</span> e <span class="mono">opacity</span> se movem. Nada nasce de <span class="mono">scale(0)</span>, nada usa <span class="mono">ease-in</span>, e a saída é mais rápida que a entrada.</p>
+  </header>
+
+  <!-- demos vivas -->
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px">
+    <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;min-height:210px">
+      <div class="tag">BOTÃO · PRESSIONAR</div>
+      <p style="margin:0;font-size:12.5px;color:#a3a3a3;line-height:1.55">scale(.97) no :active, 160 ms ease-out. Responde ao pressionar, não ao soltar.</p>
+      <div style="flex:1;display:flex;align-items:center;justify-content:center"><button type="button" class="btn pri" style="height:42px;padding:0 22px">Segure para ver</button></div>
+    </section>
+
+    <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;min-height:210px">
+      <div class="tag">POPOVER · ORIGEM NO GATILHO</div>
+      <p style="margin:0;font-size:12.5px;color:#a3a3a3;line-height:1.55">opacity + scale(.95) saindo do botão. 200 ms entra, 140 ms sai.</p>
+      <div style="position:relative;flex:1">
+        <button type="button" class="btn" onClick="{{ togglePop }}" aria-expanded="{{ popOpen }}">Menu</button>
+        <div role="menu" style="{{ popStyle }}">
+          <div style="padding:8px 10px;border-radius:7px;font-size:13px">Copiar link</div>
+          <div style="padding:8px 10px;border-radius:7px;font-size:13px">Arquivar</div>
+          <div style="padding:8px 10px;border-radius:7px;font-size:13px;color:#fca5a5">Excluir</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;min-height:210px">
+      <div class="tag">SHEET · CURVA DE GAVETA</div>
+      <p style="margin:0;font-size:12.5px;color:#a3a3a3;line-height:1.55">translateY(100%), cubic-bezier(.32,.72,0,1). Entra em 460 ms, sai em 280 ms.</p>
+      <div style="position:relative;flex:1;min-height:96px;border:1px solid #222;border-radius:10px;overflow:hidden;background:#0d0d0d">
+        <button type="button" class="btn" onClick="{{ toggleSheet }}" style="position:absolute;left:10px;top:10px;height:30px;font-size:12px">Abrir sheet</button>
+        <div aria-hidden="true" style="{{ scrimStyle }}"></div>
+        <div role="dialog" aria-label="Exemplo de sheet" style="{{ sheetStyle }}"><div style="width:32px;height:4px;border-radius:2px;background:#404040;margin:8px auto 8px"></div><div style="padding:0 14px;font-size:12.5px;color:#d4d4d4">Toque fora para fechar</div></div>
+      </div>
+    </section>
+
+    <section class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;min-height:210px">
+      <div class="tag">TOAST · 400 MS</div>
+      <p style="margin:0;font-size:12.5px;color:#a3a3a3;line-height:1.55">Entra e sai pela mesma borda, com transição (não keyframe), para poder ser interrompido.</p>
+      <div style="position:relative;flex:1;min-height:96px;border:1px solid #222;border-radius:10px;overflow:hidden;background:#0d0d0d">
+        <button type="button" class="btn" onClick="{{ toggleToast }}" style="position:absolute;left:10px;top:10px;height:30px;font-size:12px">Mostrar toast</button>
+        <div role="status" style="{{ toastStyle }}"><span style="width:8px;height:8px;border-radius:50%;background:#4ade80;flex:none"></span>Mensagem enviada</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- tabela -->
+  <section class="card" style="overflow:hidden">
+    <div class="tr" style="border-top:0;background:#0e0e0e;color:#8a8a8a;font-size:11px;letter-spacing:.06em"><div>ELEMENTO</div><div>ANIMA?</div><div>COMO</div><div>DURAÇÃO</div><div>CURVA</div></div>
+    <div class="tr"><div>Sidebar: recolher (B)</div><div class="no">Não</div><div style="color:#d4d4d4">Troca instantânea. Largura nunca anima; rótulos somem e voltam sem transição.</div><div class="mono">0</div><div class="mono">—</div></div>
+    <div class="tr"><div>Busca global (Ctrl K)</div><div class="no">Não</div><div style="color:#d4d4d4">Abre por teclado, 100+ vezes por dia. Só o material translúcido (blur 3 px).</div><div class="mono">0</div><div class="mono">—</div></div>
+    <div class="tr"><div>Atalhos (?), J, K, Esc, N</div><div class="no">Não</div><div style="color:#d4d4d4">Ação de teclado: nada anima. A seleção troca de linha na hora.</div><div class="mono">0</div><div class="mono">—</div></div>
+    <div class="tr"><div>Menu “/” e barra flutuante do editor</div><div class="no">Não</div><div style="color:#d4d4d4">Aparecem ao digitar ou selecionar, dezenas de vezes por dia.</div><div class="mono">0</div><div class="mono">—</div></div>
+    <div class="tr"><div>Hover em linhas e links</div><div class="part">Só cor</div><div style="color:#d4d4d4">background-color e color, sem escala. Só com (hover: hover) e (pointer: fine).</div><div class="mono">120–150 ms</div><div class="mono">ease</div></div>
+    <div class="tr"><div>Botões e links-botão</div><div class="yes">Sim</div><div style="color:#d4d4d4">scale(.97) no :active. Propriedades listadas, nunca “all”.</div><div class="mono">160 ms</div><div class="mono">ease-out</div></div>
+    <div class="tr"><div>Tooltip (sidebar recolhida)</div><div class="yes">Sim</div><div style="color:#d4d4d4">opacity + scale(.97) saindo do ícone; atraso de 300 ms antes do primeiro.</div><div class="mono">125 ms</div><div class="mono">ease-out</div></div>
+    <div class="tr"><div>Popover e menu</div><div class="yes">Sim</div><div style="color:#d4d4d4">opacity + scale(.95), origem no gatilho. Itens do menu não escalonam.</div><div class="mono">200 ms (sai 140)</div><div class="mono">ease-out</div></div>
+    <div class="tr"><div>Composer (Contato)</div><div class="yes">Sim</div><div style="color:#d4d4d4">opacity + translateY(8px) + scale(.97), origem no canto inferior direito.</div><div class="mono">200 ms</div><div class="mono">ease-out</div></div>
+    <div class="tr"><div>Sheet lateral e gaveta</div><div class="yes">Sim</div><div style="color:#d4d4d4">translateX(±100%). Fundo escurece em opacity, 260 ms. Clicar no fundo fecha.</div><div class="mono">380–420 ms (sai 250)</div><div class="mono">.32,.72,0,1</div></div>
+    <div class="tr"><div>Bottom sheet (mobile)</div><div class="yes">Sim</div><div style="color:#d4d4d4">translateY(100%). Durante o arrasto não há transição: acompanha o dedo 1:1.</div><div class="mono">460 ms (sai 280)</div><div class="mono">.32,.72,0,1</div></div>
+    <div class="tr"><div>Controles segmentados</div><div class="yes">Sim</div><div style="color:#d4d4d4">O indicador desliza com translateX; o texto não troca de cor em fade.</div><div class="mono">200–220 ms</div><div class="mono">ease-in-out</div></div>
+    <div class="tr"><div>Editar / Markdown / Prévia</div><div class="yes">Sim</div><div style="color:#d4d4d4">opacity + blur(2px) na entrada do conteúdo, para disfarçar a troca.</div><div class="mono">180 ms</div><div class="mono">ease-out</div></div>
+    <div class="tr"><div>Skeleton</div><div class="part">Pulso</div><div style="color:#d4d4d4">Só opacidade, e só em carregamentos acima de 300 ms. Sem shimmer. Mesmo tamanho do conteúdo final.</div><div class="mono">1,6 s</div><div class="mono">ease-in-out</div></div>
+    <div class="tr"><div>Avatar</div><div class="part">Contido</div><div style="color:#d4d4d4">Telas densas: pisca 2,5 s após abrir e a cada 6 s. Telas raras: animação completa. Estados de atividade (thinking, working) fazem loop porque indicam trabalho.</div><div class="mono">—</div><div class="mono">—</div></div>
+    <div class="tr"><div>Sobre (1ª visita)</div><div class="yes">Sim</div><div style="color:#d4d4d4">Uma entrada por contêiner: opacity + translateY(8px), atrasos 0, 50, 90 e 120 ms (não uniformes, limitados ao 5º).</div><div class="mono">300 ms</div><div class="mono">ease-out</div></div>
+    <div class="tr"><div>Movimento reduzido</div><div class="part">Reduz</div><div style="color:#d4d4d4">Troca movimento por fade de opacidade; sem escala no :active; sheets viram fade; avatar fica parado.</div><div class="mono">200 ms</div><div class="mono">ease-out</div></div>
+  </section>
+
+  <section style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px">
+    <div class="card" style="padding:16px"><div class="tag" style="margin-bottom:8px">TOQUE · MOBILE</div><div style="font-size:13px;line-height:1.7;color:#d4d4d4">Alvos de 44 px. Campos de 16 px (sem zoom no iOS). <span class="mono">touch-action: manipulation</span>, tap highlight desligado, <span class="mono">100dvh</span> no shell, <span class="mono">env(safe-area-inset-bottom)</span> em barras e sheets, hover só com ponteiro fino.</div></div>
+    <div class="card" style="padding:16px"><div class="tag" style="margin-bottom:8px">SEM SALTOS DE LAYOUT</div><div style="font-size:13px;line-height:1.7;color:#d4d4d4">Capa e imagens com <span class="mono">aspect-ratio</span>. Skeleton com a forma das linhas reais. Números com <span class="mono">tabular-nums</span>. Botões não mudam de largura ao trocar o rótulo.</div></div>
+    <div class="card" style="padding:16px"><div class="tag" style="margin-bottom:8px">TEXTO E MATERIAL</div><div style="font-size:13px;line-height:1.7;color:#d4d4d4">Títulos com <span class="mono">text-wrap: balance</span> e tracking de −0,02 em. Barra do editor translúcida (blur 14 px, saturate 160%). Foco visível em verde, 2 px.</div></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { pop: false, sheet: false, toast: false }; }
+  renderVals() {
+    const { pop, sheet, toast } = this.state;
+    return {
+      popOpen: pop,
+      togglePop: () => this.setState({ pop: !pop }),
+      toggleSheet: () => this.setState({ sheet: !sheet }),
+      toggleToast: () => this.setState({ toast: !toast }),
+      popStyle: 'position:absolute;left:0;top:42px;width:150px;padding:4px;border-radius:10px;background:#1a1a1a;border:1px solid #333;box-shadow:0 12px 30px rgba(0,0,0,.5);transform-origin:0 0;' +
+        'opacity:' + (pop ? 1 : 0) + ';transform:scale(' + (pop ? 1 : .95) + ');pointer-events:' + (pop ? 'auto' : 'none') + ';' +
+        'transition:opacity ' + (pop ? 200 : 140) + 'ms var(--ease-out),transform ' + (pop ? 200 : 140) + 'ms var(--ease-out)',
+      scrimStyle: 'position:absolute;inset:0;background:rgba(0,0,0,.55);pointer-events:none;opacity:' + (sheet ? 1 : 0) + ';transition:opacity ' + (sheet ? 260 : 200) + 'ms ease-out',
+      sheetStyle: 'position:absolute;left:0;right:0;bottom:0;height:64px;background:#171717;border-top:1px solid #333;border-radius:14px 14px 0 0;' +
+        'transform:translateY(' + (sheet ? 0 : 100) + '%);transition:transform ' + (sheet ? 460 : 280) + 'ms var(--ease-drawer)',
+      toastStyle: 'position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#1f1f1f;border:1px solid #404040;font-size:13px;' +
+        'opacity:' + (toast ? 1 : 0) + ';transform:translateY(' + (toast ? 0 : 100) + '%);transition:opacity 400ms ease,transform 400ms ease'
+    };
+  }
+}
+</script>
+</body>
+</html>

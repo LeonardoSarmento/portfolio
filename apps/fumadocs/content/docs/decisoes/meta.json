@@ -1,0 +1,15 @@
+{
+  "title": "Decisões",
+  "description": "ADRs por tema e decisões em aberto",
+  "icon": "Scale",
+  "root": true,
+  "pages": [
+    "index",
+    "produto-e-stack",
+    "frontend",
+    "auth",
+    "api",
+    "banco",
+    "em-aberto"
+  ]
+}

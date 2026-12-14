@@ -1,75 +1,147 @@
-import { defineConfig } from 'vite';
-import { TanStackRouterVite } from '@tanstack/router-vite-plugin';
-import react from '@vitejs/plugin-react-swc';
-import path from 'path';
-import { VitePWA } from 'vite-plugin-pwa';
-
-// https://vitejs.dev/config/
+import cloudflare from "@cloudflare/oxlint-config/vite-plus";
+import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  plugins: [
-    react(),
-    VitePWA({
-      registerType: 'autoUpdate',
-      injectRegister: 'auto',
-      devOptions: {
-        enabled: true,
+  lint: {
+    extends: [cloudflare],
+    env: cloudflare.env,
+    ignorePatterns: [
+      ...cloudflare.ignorePatterns,
+      // Tooling and generated files we do not own.
+      ".claude/**",
+      ".agents/**",
+      ".cursor/**",
+      "**/routeTree.gen.ts",
+      "apps/*/cloudflare-env.d.ts",
+      "apps/*/src/env.ts",
+      "packages/*/src/env.ts",
+      "node_modules/**",
+      "**/node_modules/**",
+      "apps/web/dist/**",
+      "apps/web/.vinxi/**",
+      "apps/web/.tanstack/**",
+      "apps/web/src/routeTree.gen.ts",
+      "apps/server/dist/**",
+      "packages/db/dist/**",
+      ".alchemy/**",
+      ".wrangler/**",
+      "**/.wrangler/**",
+    ],
+    rules: {
+      // Namespace imports are the idiom of Effect, Alchemy, Drizzle schemas and Radix.
+      "import/no-namespace": "off",
+    },
+    overrides: [
+      {
+        // CLI and proof scripts print to the terminal on purpose.
+        files: ["scripts/**"],
+        rules: { "no-console": "off" },
       },
-      workbox: {
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.origin === self.location.origin,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'static-resources',
-              expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 30 * 24 * 60 * 60, // Cache for 30 days
-              },
+      {
+        // Test doubles (a fake D1, a fake session) cast on purpose.
+        files: ["packages/*/src/testing/**", "packages/*/src/test/**", "**/*.test.ts", "**/*.test.tsx"],
+        rules: {
+          "quality/no-chained-type-assertions": "off",
+          "quality/no-unsafe-dictionary-type": "off",
+        },
+      },
+      {
+        // ADR boundaries (SOLID, see /docs/padroes/principios): the web never imports
+        // server runtime; type-only imports of the router are allowed.
+        files: ["apps/web/**"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                {
+                  group: [
+                    "@portfolio/db",
+                    "@portfolio/db/**",
+                    "@portfolio/auth",
+                    "@portfolio/auth/**",
+                  ],
+                  message: "The web must not import server packages (ADR 0016).",
+                },
+                {
+                  // `@portfolio/api/schemas/**` is shared validation (Zod) and may be imported as a value.
+                  group: [
+                    "@portfolio/api",
+                    "@portfolio/api/core/**",
+                    "@portfolio/api/routers/**",
+                    "@portfolio/api/services/**",
+                    "@portfolio/api/testing/**",
+                  ],
+                  allowTypeImports: true,
+                  message: "The web may only `import type` from the API (except schemas/).",
+                },
+              ],
             },
-          },
-        ],
-        globPatterns: ['**/*.{js,css,html,ico,jpg,png,svg,pdf,webmanifest}'],
-        globDirectory: 'dist',
+          ],
+        },
       },
-      includeAssets: [],
-      manifest: {
-        background_color: '#f0f0f0',
-        description: 'My portfolio where I share all my experiences with you.',
-        dir: 'ltr',
-        display: 'standalone',
-        id: '/',
-        name: 'LEO',
-        orientation: 'portrait',
-        scope: '/',
-        short_name: 'LEO',
-        start_url: '/',
-        theme_color: '#f0f0f0',
-        categories: ['portfolio', 'experiences', 'blog', 'software', 'development'],
-        shortcuts: [],
-        lang: 'en',
+      {
+        // Packages never depend on apps; api/auth do not create their own DB client.
+        files: ["packages/**"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                {
+                  group: ["drizzle-orm/d1"],
+                  message: "Only @portfolio/db creates the client; others receive `Database`.",
+                },
+              ],
+            },
+          ],
+        },
       },
-    }),
-    TanStackRouterVite(),
-    {
-      name: 'markdown-loader',
-      transform(code, id) {
-        if (id.slice(-3) === '.md') {
-          // For .md files, get the raw content
-          return `export default ${JSON.stringify(code)};`;
-        }
+      {
+        files: ["packages/db/src/client/**"],
+        rules: { "no-restricted-imports": "off" },
       },
+      {
+        // Template/shadcn code and legacy web files still to be aligned (tracked in the audit).
+        files: ["apps/web/**", "packages/ui/**"],
+        rules: {
+          "typescript/no-non-null-assertion": "off",
+          "react/button-has-type": "off",
+          "react/set-state-in-effect": "off",
+          "quality/no-unsafe-dictionary-type": "off",
+          "quality/no-known-value-widening": "off",
+        },
+      },
+      {
+        // Generated by Alchemy; the triple-slash reference is its documented form.
+        files: ["apps/server/src/env.server.ts"],
+        rules: { "typescript/triple-slash-reference": "off" },
+      },
+    ],
+    options: {
+      typeAware: false,
+      typeCheck: false,
     },
-  ],
-  resolve: {
-    alias: {
-      '@assets': path.resolve(__dirname, './src/assets'),
-      '@components': path.resolve(__dirname, './src/components'),
-      '@lib': path.resolve(__dirname, './src/lib'),
-      '@services': path.resolve(__dirname, './src/services'),
-      '@constants': path.resolve(__dirname, './src/constants'),
-      '@': path.resolve(__dirname, './src'),
-    },
+  },
+  fmt: {
+    ignorePatterns: [
+      "node_modules/**",
+      "**/node_modules/**",
+      "apps/web/dist/**",
+      "apps/web/.vinxi/**",
+      "apps/web/.tanstack/**",
+      "apps/web/src/routeTree.gen.ts",
+      "apps/server/dist/**",
+      "packages/db/dist/**",
+      ".alchemy/**",
+      ".wrangler/**",
+      "**/.wrangler/**",
+    ],
+    singleQuote: false,
+    semi: true,
+    sortPackageJson: true,
+  },
+  staged: {
+    "*.{js,ts,jsx,tsx,vue,svelte,json,jsonc,css,md}": "vp check --fix",
   },
 });

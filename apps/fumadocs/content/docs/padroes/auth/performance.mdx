@@ -1,0 +1,111 @@
+---
+title: "Performance da autenticação"
+description: "Cache de sessão, instância única, tamanho do pacote, D1, salto entre Workers e o que medir."
+icon: Gauge
+---
+
+<Callout type="warn" title="Nada aqui foi medido">
+  Estas são **hipóteses fundamentadas** na documentação e no código, não números. A regra do projeto é medir antes e depois de cada mudança (veja [P11](#p11-o-que-medir)). Onde a documentação é omissa, está dito.
+</Callout>
+
+## Onde o tempo vai
+
+Em uma navegação típica do autor, a autenticação entra em três pontos:
+
+| Ponto | Custo | Quem paga |
+| --- | --- | --- |
+| `getSession` a cada chamada tRPC (contexto do servidor) | Leitura da tabela `session` e de `user` no D1 | Servidor |
+| `authClient.getSession` na guarda `_auth` e no `authMiddleware` | Pedido HTTP do web ao servidor, **mais** a leitura do D1 | Web e servidor |
+| Login | Hash scrypt (CPU) e gravação da sessão | Servidor |
+
+O visitante comum **não** passa por nada disto: leitura de post e de projeto é pública. A performance de autenticação é, portanto, **a do autor**; a prioridade é correção e segurança, e otimização vem depois de medir.
+
+## Regras de performance
+
+### P1. Cache de sessão
+
+Ligue `session.cookieCache` com `maxAge` de 5 minutos. A sessão passa a ser validada pela assinatura do próprio cookie, e o banco só é consultado quando o cache expira. **[Oficial: guia de performance]**
+
+```ts
+session: {
+  cookieCache: { enabled: true, maxAge: 5 * 60, strategy: "compact" },
+}
+```
+
+- Estratégias: `compact` (padrão, base64url com HMAC-SHA256), `jwt` e `jwe` (criptografado, o maior cookie). Use `jwe` se a sessão guardar dado sensível. **[Oficial]**
+- **Custo:** uma sessão revogada continua válida em outros dispositivos **até cinco minutos**. Aceitável para um autor único; ações sensíveis ignoram o cache (`disableCookieCache: true`). **[Oficial]** Decisão: [ADR 0023](/docs/decisoes/auth/0023-politica-de-sessao).
+- `refreshCache` (padrão `false`) renova o cache aos 80% do `maxAge`. Não é necessário aqui.
+
+### P2. Instância única
+
+O código atual cria uma instância do Better Auth **mais de uma vez por requisição** (`createAuth()` é chamado no escopo do módulo, na rota de auth e em `createContext`). A documentação mostra uma instância exportada no módulo e **não traz** orientação sobre criar uma por requisição em Workers. **[Oficial]**
+
+Regra do projeto: **uma instância por isolate**, criada de forma preguiçosa (na primeira chamada) e reaproveitada. A evidência de que é viável: o `index.ts` já faz `await createAuth()` no escopo do módulo, ou seja, o ambiente (`ENV`, incluindo a ligação `DB`) está disponível ali. **[Projeto]** Decisão: [ADR 0022](/docs/decisoes/auth/0022-instancia-unica-do-auth).
+
+### P3. Tamanho do pacote
+
+Com um adaptador de ORM, importe `better-auth/minimal` em vez de `better-auth`: reduz o pacote. **Limitação:** migrações pelo Better Auth não são suportadas com `minimal`, o que não afeta o projeto (usamos `drizzle-kit`). **[Oficial]** O caminho existe na versão instalada. **[Tipos]**
+
+Workers têm limite de tamanho de script; **meça o tamanho do bundle do servidor** antes e depois. Se a diferença for pequena, a mudança não vale o risco.
+
+### P4. Banco (D1)
+
+- Os índices recomendados pela documentação **já existem** no esquema: `user.email` (único), `session.userId`, `session.token` (único), `account.userId` e `verification.identifier`. **[Oficial, Projeto]**
+- `advanced.database.joins: true` (desde a 1.4, padrão `false`) reduz idas ao banco usando os relacionamentos do Drizzle; o projeto usa as relações v2 do adaptador. Ligue **só se a medição mostrar ganho**. **[Oficial]**
+- `advanced.database.defaultFindManyLimit` tem padrão 100. **[Oficial]**
+- A latência do D1 domina qualquer micro-otimização no código de autenticação.
+
+### P5. Salto entre Workers
+
+`authMiddleware` e a guarda `_auth` fazem um **pedido HTTP do web ao servidor** para ler a sessão. Opções, da menos para a mais invasiva:
+
+| Opção | Efeito | Observação |
+| --- | --- | --- |
+| Manter, com o cache de sessão ligado (P1) | O servidor responde sem tocar no D1 na maioria das vezes | O salto de rede continua |
+| `hydrateSession` no cliente com a sessão buscada no SSR | Evita refazer a leitura na hidratação | Só ajuda onde há SSR com sessão |
+| **Ligação de serviço** (service binding) do web ao servidor | Remove a saída para a rede pública | Recurso da Cloudflare, **não** descrito na documentação do Better Auth; exige mudar o Alchemy |
+| Instância do Better Auth também no web | `auth.api.getSession` sem rede | Duplica configuração e segredo; **não recomendado** |
+
+Comece medindo (P11). Só uma diferença real justifica mudar a infraestrutura.
+
+### P6. Tarefas em segundo plano
+
+Quando houver e-mail (verificação, recuperação), configure `advanced.backgroundTasks.handler` com o `waitUntil` de `cloudflare:workers`, para o envio não segurar a resposta. **Custo:** gravações ficam **eventualmente consistentes**. Em hooks, use `ctx.context.runInBackground`. **[Oficial]** Ainda não é necessário: não há e-mail.
+
+### P7. Limite de taxa e leituras de sessão
+
+`rateLimit.storage: "database"` grava um contador no D1. A regra vale para **todas** as rotas de `/api/auth/*`, e `get-session` é uma delas. Se cada leitura de sessão incrementar o contador, o limitador **dobra o custo de escrita** do caminho mais quente.
+
+Mitigação: **isentar** a rota de leitura de sessão com `customRules: { "/get-session": false }` (`false` desliga o limite do caminho, segundo a documentação) e manter as regras de rigor nas rotas sensíveis. **[Projeto, derivado de `customRules`]** Confirme o caminho exato no servidor. Decisão: [ADR 0024](/docs/decisoes/auth/0024-limite-de-taxa-em-workers).
+
+### P8. Renovação da sessão
+
+- `updateAge` (padrão de 1 dia) faz a renovação na leitura **uma vez por dia**, não a cada pedido. Mantenha. **[Oficial]**
+- `deferSessionRefresh` é para réplicas de leitura (torna o `get-session` somente leitura). Não se aplica ao D1. **[Oficial]**
+- `disableSessionRefresh` desliga a renovação; não é desejável aqui.
+
+### P9. Custo de CPU do scrypt
+
+O hash padrão é scrypt, intensivo em CPU. **A documentação do Better Auth não informa limite nem alternativa para Workers.** Riscos e plano:
+
+1. No primeiro deploy, **meça** o tempo de `sign-in` e de criação do autor em Workers.
+2. Se estourar o limite de CPU do plano, a troca de algoritmo (`password: { hash, verify }`, por exemplo Argon2id ou PBKDF2 do WebCrypto) é uma decisão **a tomar antes de existir o usuário**, porque trocar depois bloqueia quem tem o hash antigo (a skill de e-mail e senha avisa).
+3. Como há **um único usuário**, o custo de migrar é baixo (recriar a senha), mas decida conscientemente.
+
+### P10. Cliente
+
+- `useSession` refaz a leitura ao voltar o foco (`refetchOnWindowFocus: true`). Para o autor, tolerável; ajuste `sessionOptions` se a medição apontar excesso. **[Oficial]**
+- `disableSignal: true` em chamadas cujo resultado não deve re-renderizar os hooks. **[Oficial]**
+- Importe só o necessário: `better-auth/react` (e não o pacote raiz) no web. **[Oficial]**
+
+### P11. O que medir
+
+| Métrica | Como | Meta inicial |
+| --- | --- | --- |
+| Tempo de `GET /api/auth/get-session` (p50 e p95) | Evento `evlog` da requisição, enviado ao Axiom | Definir após a primeira medição |
+| Tempo de `sign-in` | Idem | Definir após a primeira medição |
+| Leituras de `session` no D1 por minuto | Métricas do D1 | Cair depois do P1 |
+| Tamanho do bundle do servidor | Saída do build | Registrar antes e depois do P3 |
+| Salto web para servidor | Tempo do `authMiddleware` | Definir após a primeira medição |
+
+Nenhuma meta numérica é inventada aqui: a primeira medição **define** a linha de base.

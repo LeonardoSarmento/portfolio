@@ -1,0 +1,50 @@
+---
+title: "Fontes e limites"
+description: "De onde vêm as regras do banco, onde as fontes divergem, o que a documentação não diz e o que não li."
+icon: Scale
+---
+
+## Fontes
+
+| Fonte | O que cobre | Como li |
+| --- | --- | --- |
+| Documentação do Drizzle ORM (linha 1.0 RC, SQLite) | Conexão com D1, tipos de coluna, restrições e índices, relações v2, consultas relacionais, inserção e upsert, transações, lote, Zod, `drizzle-kit`, guia da v1 | Páginas listadas em `orm.drizzle.team/llms.txt`, por resumo de subagente |
+| Skills do `drizzle-kit` 1.0.0-rc.6 | `generate`, `push`, `pull`, `up`, `check`, `export`, formato de migração, dicas, saída em JSON | Arquivos instalados em `node_modules`, lidos por subagente |
+| Documentação do Cloudflare D1 | Limites, preços, índices, `PRAGMA`, transações, chaves estrangeiras, API do Worker, migrações, `wrangler`, réplicas, Time Travel, repetição, desenvolvimento local, importação e exportação, segurança dos dados | Páginas listadas em `developers.cloudflare.com/d1/llms.txt`, lidas em 2026-12-07 |
+| Código instalado | `drizzle-orm/d1/session.js` (transação), `@better-auth/drizzle-adapter` (uso de transação), `@alchemy.run/cloudflare` e `@alchemy.run/sql` (migrações) | Lido por mim |
+| Código do projeto | `packages/db`, `packages/infra`, `apps/server` | Lido |
+
+## Onde as fontes divergem ou se complementam
+
+| Assunto | O que há | Escolha do projeto |
+| --- | --- | --- |
+| Desligar chaves estrangeiras | A página de chaves estrangeiras diz que consultas de usuário não alteram; a de comandos SQL lista `PRAGMA foreign_keys` | Tratar como **ligadas** e não contar com desligar |
+| Transações | O Cloudflare rejeita `BEGIN` e `COMMIT`; a documentação do Drizzle mostra `db.transaction` sem ressalva para D1 | Seguir o Cloudflare e **não usar** `db.transaction` ([DB11](/docs/padroes/db/regras#db11-transações-no-d1)) |
+| Atomicidade do `batch` no D1 | A página do Drizzle cita o `batch` do D1 como redução de idas e voltas; a do Cloudflare diz que roda numa transação gerenciada | Seguir o Cloudflare |
+| Estado das migrações | O `drizzle-kit migrate` tem sua tabela (`__drizzle_migrations`); o Alchemy tem a própria (`__alchemy_migrations`) e adota a outra de forma irreversível | O Alchemy é dono ([ADR 0032](/docs/decisoes/banco/0032-migracoes-gerar-e-aplicar)) |
+| Exemplo do `wrangler` na documentação do Drizzle | Um exemplo usa `nodejs_compat`, outro `node_compat = true` com data antiga | O projeto usa `nodejs_compat` (já no Alchemy) |
+| Nomenclatura da versão | O site fala em "v1.0 RC" e instala com `@rc`; um aviso aponta a `1.0.0-beta.2` | Versão fixa `1.0.0-rc.6` |
+
+## O que a documentação não diz
+
+- **Número máximo de comandos por `batch` do D1:** as páginas lidas não o declaram.
+- **`db.transaction` em D1:** nenhuma página do Drizzle lida trata da limitação; ela vem do Cloudflare e da leitura do código (emite `begin`). **Não executei** num D1 real.
+- **Sessões de leitura (`withSession`) com o Drizzle:** nenhuma fonte diz como usar com o cliente do Drizzle 1.0 RC.
+- **`onDelete` e `onUpdate`** nas páginas de restrições do Drizzle lidas: não constam (as tabelas atuais os usam e o tipo aceita, conferido nos tipos instalados `UpdateDeleteAction`).
+- **`$inferSelect`:** não confirmado nas páginas lidas (o tipo aparece em uso comum, mas não verifiquei).
+- **O operador `sql` e injeção:** a página não foi lida; a regra de parametrização é nossa.
+- **Execução padrão do `wrangler d1 execute` e `migrations apply`** (local ou remoto): não declarada; passe `--local` ou `--remote`.
+- **Limpeza automática de sessões** do Better Auth: não encontrei.
+- **Falha no meio de uma migração do Alchemy:** o comentário da fonte diz que não há transação e que um lote é "a unidade mais próxima"; não confirmei o que acontece com migrações de vários comandos.
+- **Backups além do Time Travel:** só a exportação manual.
+
+## O que li apenas em parte ou não li
+
+- **Não li** as páginas do Drizzle sobre `select`, `update`, `delete`, junções, operadores, `sql`, desempenho (`perf-queries`, `perf-serverless`), `push`, `generate`, `pull` e `drizzle.config.ts` em detalhe; o comportamento vem da visão geral, da página de migrações, do guia da v1 e das skills.
+- **Não li** as páginas do D1 `query-d1` (inclui atualizações atômicas condicionais), `query-json`, depuração de erros e localização de dados.
+- **Li por resumo de subagente**, não palavra por palavra: Drizzle e D1. O que dava para conferir no código instalado foi conferido (transação, adaptador, Alchemy).
+- **Não executei nada.** Nenhuma regra foi testada num D1; nenhuma migração foi gerada. Os exemplos de código desta seção são adaptados da documentação.
+
+## Regra de uso
+
+Marcas **[Projeto]** são decisão nossa e mudam com medição. **[Oficial]**, **[Skill]** e **[Código]** mudam quando as bibliotecas mudarem: revise a cada atualização, principalmente por ser um release candidate ([ADR 0019](/docs/decisoes/produto-e-stack/0019-versoes-pre-1-0-e-skills)).

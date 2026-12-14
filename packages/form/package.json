@@ -1,0 +1,36 @@
+{
+  "name": "@portfolio/form",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./public": "./src/public.ts",
+    "./masks": "./src/masks.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "test": "vp test run"
+  },
+  "dependencies": {
+    "@portfolio/ui": "workspace:*",
+    "@tanstack/react-form": "^1.33.5",
+    "cn": "^0.5.2",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@portfolio/config": "workspace:*",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@ui-sdk/react": "0.1.0-beta.24",
+    "jsdom": "^31.0.1",
+    "typescript": "catalog:",
+    "vite-plus": "1.9.0",
+    "zod": "catalog:"
+  }
+}

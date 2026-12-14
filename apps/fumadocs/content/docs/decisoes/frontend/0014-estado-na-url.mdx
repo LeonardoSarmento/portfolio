@@ -1,0 +1,50 @@
+---
+title: "0014 · Estado na URL e sem store global"
+description: "Estado compartilhável vive nos parâmetros de busca, validado por schema; não há store global."
+icon: Layout
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [Router R5 e R6](/docs/padroes/tanstack/router), [Query Q1](/docs/padroes/tanstack/query)
+
+## Contexto
+
+A caixa de e-mail tem estado de interface que a pessoa espera poder recarregar, compartilhar e voltar com o botão do navegador: o filtro por label, a ordenação, qual post está aberto. Há também estado puramente local (menu aberto) e dados do servidor.
+
+## Decisão
+
+Cada tipo de estado tem **um lugar**:
+
+| Tipo | Lugar | Exemplo |
+| --- | --- | --- |
+| Dados do servidor | TanStack Query | lista de posts, post, mensagens |
+| Estado compartilhável e que sobrevive ao recarregar | **URL** (parâmetros de busca e de caminho) | `?label=stack`, `/posts/$slug` |
+| Estado só de interface, de vida curta | `useState` no componente | menu, popover, modo do editor |
+| Estado derivado | **Calcule na leitura** | post selecionado, item ativo |
+| Preferência persistente do usuário | `localStorage` lido no cliente | atalhos de uma tecla ligados, barra recolhida |
+
+Regras que decorrem:
+
+1. **Parâmetros de busca validados por schema** (Zod 4, `.catch()`) em `validateSearch`, em um módulo compartilhado, não funções manuais repetidas.
+2. **Sem store global** (Zustand, Redux, Context mutável). O Context serve para injeção de dependência (cliente, tema), **não** para estado que muda.
+3. **Sem `useEffect` para sincronizar estado**: derive. Se a seleção guardada deixar de existir nos dados, calcule `null` na leitura.
+4. **Assine só o campo necessário** de `useSearch` (`select`), para uma mudança qualquer na URL não re-renderizar a tela inteira.
+5. **Datas na URL como texto ISO.**
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Zustand para filtros e seleção | A URL já dá persistência, compartilhamento e histórico de graça. O TkDodo só recomenda store por subárvore, criado em Provider, nunca global inicializado por efeito |
+| `nuqs` ou biblioteca de estado de URL | O Router já tem busca tipada e validada; outra camada duplica |
+| `useState` para o filtro | Perde o link compartilhável e o botão voltar |
+
+## Consequências
+
+- Voltar e avançar do navegador funcionam sem código.
+- Qualquer valor na URL é **entrada não confiável**: sempre validado, com `.catch` para recuperar de valor inválido.
+- O estado de preferência (atalhos, barra recolhida) não vai na URL; é lido no cliente depois da hidratação, e precisa evitar divergência com o HTML do servidor.
+- A seleção do e-mail aberto é o parâmetro de caminho, não um estado.
+
+## Quando revisitar
+
+Se aparecer estado de cliente complexo e compartilhado entre áreas distantes (por exemplo, um editor com muitos painéis): avaliar um store **por subárvore** com Context, como o TkDodo descreve, e registrar em um ADR.

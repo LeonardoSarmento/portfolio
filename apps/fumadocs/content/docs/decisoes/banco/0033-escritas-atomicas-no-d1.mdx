@@ -1,0 +1,39 @@
+---
+title: "0033 · Escritas atômicas no D1"
+description: "Sem db.transaction: db.batch, atualizações condicionais em um comando e escritas idempotentes."
+icon: Database
+---
+
+**Status:** Aceita, com teste pendente · **Data:** 2026-12-07 · **Regras:** [DB11, DB12](/docs/padroes/db/regras)
+
+## Contexto
+
+O Cloudflare documenta que o D1 **rejeita** `BEGIN`, `COMMIT`, `ROLLBACK`, `SAVEPOINT` e afins no binding, dentro de `batch` e de `exec`; `batch()` roda numa transação gerenciada pelo D1, tudo ou nada. No código instalado, `db.transaction()` do Drizzle para D1 **emite `begin` e `commit` como SQL**. Logo, ele deve falhar no D1, embora a documentação do Drizzle não avise. O Better Auth em SQLite não usa transação por padrão. Além disso, o D1 pode confirmar uma escrita mesmo que o cliente receba falha, e um `UPDATE` sem linhas casadas não falha.
+
+## Decisão
+
+1. **Proibido `db.transaction()`** no projeto.
+2. **Atomicidade com `db.batch([...])`**: os comandos rodam em ordem e se aplicam todos ou nenhum.
+3. **Condição no `WHERE`**, em **um** comando com `RETURNING`, para atualizações condicionais; nada de ler, decidir e escrever em chamadas separadas.
+4. **Escritas repetíveis são idempotentes:** coluna `UNIQUE` de chave de idempotência e `onConflictDoNothing`, junto de um `select`, no mesmo `batch`.
+5. **Lotes pequenos:** sem máximo de comandos declarado, o limite é 30 s e 100 KB por comando; dividir lotes grandes.
+6. **Teste de integração em D1 local** que confirma: `db.transaction` falha, `db.batch` desfaz tudo ao falhar um comando, atualização condicional sem linhas devolve vazio.
+7. **Não ligar `transaction: true`** no adaptador do Better Auth.
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Usar `db.transaction` e confiar no Drizzle | Contradiz o Cloudflare e o código emite `begin` |
+| Sem atomicidade, com compensação em código | Mais código e estados parciais |
+| Mover para um banco com transações (Durable Object com SQLite) | Mudança de arquitetura sem necessidade hoje |
+
+## Consequências
+
+- Cada escrita composta é pensada como um lote; leituras no meio dele não existem.
+- A regra do teste **ainda não foi verificada num D1 real**: por isso o status é "com teste pendente".
+- Operações que dependem do resultado de uma leitura para decidir a escrita precisam virar um único comando condicional.
+
+## Quando revisitar
+
+Se o D1 passar a aceitar transações interativas, ou se o primeiro fluxo composto não couber em `batch`.

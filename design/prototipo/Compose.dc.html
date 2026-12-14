@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Desktop — Contato (nova mensagem)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a}
+.f{width:100%;box-sizing:border-box;background:transparent;border:0;border-bottom:1px solid #262626;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px;padding:10px 0;outline:none}
+.f:focus{border-bottom-color:#4ade80}
+.f::placeholder{color:#8a8a8a}
+
+/* ── polimento (skills do Emil): tokens, toque, tipografia ── */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+h1{letter-spacing:-.02em}
+button,a[data-press]{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}
+button:active,a[data-press]:active{transform:scale(.97)}
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+@keyframes fade-only{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){button,a[data-press]{transition-property:opacity,background-color,border-color,color}button:active,a[data-press]:active{transform:none}}
+
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+@keyframes scrim{from{opacity:0}}
+section[role="dialog"]{transform-origin:100% 100%;animation:pop 200ms var(--ease-out) both}
+.scrim{animation:scrim 200ms ease-out both}
+@media (prefers-reduced-motion:reduce){section[role="dialog"]{animation:fade-only 200ms ease-out both}}
+</style>
+</helmet>
+<div style="position:relative;display:flex;flex-wrap:wrap;align-content:flex-start;width:100%;min-height:820px;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px;overflow:hidden">
+  <header style="flex:0 0 100%;height:40px;box-sizing:border-box;position:relative;background:#0f0f0f;border-bottom:1px solid #262626"><dc-import name="CompanionBar" crumb="Contato" here="Compose.dc.html" hint-size="1360px,39px" style="position:absolute;left:0;right:0;top:0;bottom:0;display:block"></dc-import></header>
+  <dc-import name="Sidebar" active="contato" h="820" author="{{ false }}" hint-size="272px,820px" style="display:flex;flex:none"></dc-import>
+  <section aria-hidden="true" style="width:360px;flex:none;border-right:1px solid #262626;padding:16px">
+    <div style="font-family:'Nunito Sans';font-weight:800;font-size:18px;margin-bottom:16px">Caixa de entrada</div>
+    <div style="height:70px;border-bottom:1px solid #262626;color:#737373">· · ·</div>
+    <div style="height:70px;border-bottom:1px solid #262626;color:#737373">· · ·</div>
+  </section>
+  <main style="flex:1;min-width:0;padding:32px 48px;color:#737373">Selecione um e-mail para ler.</main>
+  <div class="scrim" style="position:absolute;inset:0;background:rgba(0,0,0,.55)"></div>
+  <!-- janela de composição -->
+  <section role="dialog" aria-label="Nova mensagem" style="position:absolute;right:48px;bottom:0;width:560px;background:#171717;border:1px solid #333;border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.5)">
+    <header style="display:flex;align-items:center;padding:12px 18px;border-bottom:1px solid #262626">
+      <h2 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:15px;flex:1">Nova mensagem</h2>
+      <button type="button" style="height:28px;padding:0 10px;margin-right:10px;border:1px solid #404040;border-radius:7px;background:transparent;color:#d4d4d4;font-family:'Noto Sans';font-size:12px;cursor:pointer">Copiar e-mail</button>
+      <span style="font-size:12px;color:#a3a3a3">Esc para fechar</span>
+    </header>
+    <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+      <form style="padding:6px 18px 18px">
+        <div style="display:flex;align-items:center;gap:12px"><label for="to" style="width:48px;color:#a3a3a3;font-size:13px">Para</label><input id="to" class="f" value="Leonardo Sarmento" readonly></div>
+        <div style="display:flex;align-items:center;gap:12px"><label for="nome" style="width:48px;color:#a3a3a3;font-size:13px">De</label><input id="nome" class="f" placeholder="Seu nome e e-mail"></div>
+        <div style="margin-left:60px;font-size:12px;color:#8a8a8a;padding:4px 0 2px">Só para eu poder responder — não entra em nenhuma lista.</div>
+        <div style="display:flex;align-items:center;gap:12px"><label for="assunto" style="width:48px;color:#a3a3a3;font-size:13px">Assunto</label><input id="assunto" class="f" placeholder="Sobre o que você quer falar?"></div>
+        <label for="msg" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Mensagem</label>
+        <textarea id="msg" class="f" rows="9" placeholder="Escreva sua mensagem (aceita markdown)" style="resize:none;margin-top:6px;line-height:1.6"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px;font-size:12px;color:#8a8a8a"><span style="flex:1">Aceita Markdown · respondo em até [PRAZO]</span><span>0 / 2000</span></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:16px">
+          <button type="button" onClick="{{ send }}" style="height:40px;padding:0 20px;border:0;border-radius:8px;background:#2e7d32;color:#fff;font-weight:600;font-family:'Noto Sans';font-size:14px;cursor:pointer">Enviar</button>
+          <span style="font-size:12px;color:#a3a3a3"><kbd style="border:1px solid #404040;border-radius:4px;padding:1px 6px">Ctrl</kbd> + <kbd style="border:1px solid #404040;border-radius:4px;padding:1px 6px">Enter</kbd></span>
+        </div>
+      </form>
+    </sc-if>
+    <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:56px 18px;text-align:center">
+        <div style="display:flex;justify-content:center;margin:0 0 12px"><dc-import name="Bot" state="done" size="84" decorative="{{ true }}" hint-size="84px,84px" style="display:inline-flex;flex:none"></dc-import></div>
+        <h3 style="margin:0 0 6px;font-family:'Nunito Sans';font-weight:800;font-size:18px">Mensagem enviada</h3>
+        <p style="margin:0 0 20px;color:#a3a3a3">Respondo por e-mail em até [PRAZO]. Enquanto isso, que tal ler um post?</p>
+        <button type="button" onClick="{{ reset }}" style="height:36px;padding:0 16px;border:1px solid #404040;border-radius:8px;background:transparent;color:#fafafa;font-family:'Noto Sans';cursor:pointer">Escrever outra</button>
+      </div>
+    </sc-if>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { sent: false }; }
+  renderVals() {
+    return {
+      sent: this.state.sent,
+      notSent: !this.state.sent,
+      send: () => this.setState({ sent: true }),
+      reset: () => this.setState({ sent: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

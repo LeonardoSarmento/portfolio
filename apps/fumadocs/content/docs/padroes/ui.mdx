@@ -1,0 +1,107 @@
+---
+title: "Padrões de UI"
+description: "Regras do shadcn na base ui-sdk, cores, texto longo, acessibilidade e mobile."
+icon: Component
+---
+
+## Adicionar um componente
+
+```bash
+cd apps/web
+npx shadcn@latest add <componente>
+```
+
+O `components.json` do web aponta os aliases para `packages/ui`, então o arquivo cai em `packages/ui/src/components/`. Se o comando perguntar se pode sobrescrever um arquivo existente, **responda não**, a não ser que queira atualizar aquele componente de propósito.
+
+Antes de escrever um componente do zero, veja se o shadcn já tem: `Empty` (estado vazio), `Skeleton`, `Badge`, `Alert`, `Separator`. Se ainda não estiver instalado, instale.
+
+## Regras da base ui-sdk
+
+A base `ui-sdk` difere do que a maioria dos tutoriais mostra. Consulte a documentação instalada: `node_modules/@ui-sdk/react/docs/llms.txt` e `docs/components/<nome>.md`. Não leia o `dist` do pacote.
+
+| Errado | Certo |
+| --- | --- |
+| `<DialogTrigger asChild><Button/></DialogTrigger>` | `<DialogTrigger render={<Button />}>Abrir</DialogTrigger>` |
+| `<Button render={<a href="/x" />} nativeButton={false}>` | `<Button render={<a href="/x" />}>` (sem `nativeButton`) |
+| `<TooltipProvider>` em volta do app | Nada: tooltips funcionam sozinhos |
+| `import { toast } from "sonner"` | `import { toast } from "@portfolio/ui/components/toast"` e `toast("...")`, `toast.success(...)`, `toast.error(...)` |
+| `toast.error(msg, { action: { label, onClick } })` | `toast.error(msg, { action: { label, onAction } })` |
+| `data-selected:bg-accent` | `data-[selected]:bg-accent` (estados booleanos são strings vazias) |
+| `<Slider defaultValue={50} />` | `<Slider defaultValue={[50]} />` |
+| `<Accordion defaultValue={[0]}>` | `<Accordion defaultValue={["0"]}>` (valores sempre texto) |
+| `<Checkbox indeterminate />` | `<Checkbox checked="indeterminate" />` |
+| `DialogPortal`, `DropdownMenuPortal` | Não existem: não precisa de portal |
+| `z-50` para consertar sobreposição | Nada: popups usam a camada de topo do navegador |
+
+Outras diferenças que mordem:
+
+- **Popups renderizam no lugar**, ao lado do gatilho, e vão para o topo pelo atributo `popover` ou `<dialog>`. Um seletor de filhos no pai (`*:w-full`) também atinge o popup. Exclua com `*:not-[[popover]]:w-full`.
+- `overflow-hidden` de um ancestral **não** recorta um popup.
+- `Select`: o `placeholder` fica na raiz (`<Select placeholder="...">`), sem item `{ value: null }`.
+- `side` aceita `top`, `bottom`, `left`, `right`, `start`, `end`. `data-side` no popup é sempre físico (`left` ou `right`).
+- `Calendar` usa texto ISO (`"2026-12-03"`), não `Date`.
+
+### `@layer ui-sdk`
+
+O `globals.css` **precisa** começar com:
+
+```css
+@layer ui-sdk;
+
+@import "tailwindcss";
+```
+
+A camada declarada primeiro dá prioridade mais baixa aos estilos de runtime do ui-sdk, para que suas classes vençam. Se alguém mover essa linha para depois dos imports, popups e itens fechados passam a se comportar mal.
+
+## Estilo
+
+- **Cores semânticas, sempre:** `bg-primary`, `text-muted-foreground`, `border`, `text-destructive`. Nunca `bg-blue-500` nem hex solto.
+- **Status** com `Badge` ou tokens, não com cor crua.
+- `className` é para **layout**, não para redefinir cor ou tipografia de um componente que já tem variantes.
+- Espaço entre filhos com `flex` e `gap-*`, não `space-x-*` ou `space-y-*`.
+- `size-*` quando largura e altura são iguais.
+- `cn()` para classes condicionais, sem ternário em template string.
+- Ícones são do **Phosphor** (`@phosphor-icons/react`, nomes terminados em `Icon`). Dentro de `Button`, use `data-icon="inline-start"` ou `inline-end`, e **sem** classes de tamanho no ícone.
+- Formulários com `FieldGroup` e `Field`, validação com `data-invalid` e `aria-invalid`.
+- `Dialog`, `Sheet` e `Drawer` **sempre** com título (`sr-only` se escondido).
+- `Avatar` sempre com `AvatarFallback`.
+
+## Texto longo e dados extremos
+
+Toda lista e todo cabeçalho precisam sobreviver ao pior caso. O protótipo “Pior caso” do canvas mostra cada regra.
+
+| Problema | Regra |
+| --- | --- |
+| Coluna de texto empurra a data para fora | `min-w-0` na coluna de texto, `shrink-0` em avatar, ícone e data |
+| Nome ou assunto longo | `truncate` (uma linha). O nome completo aparece ao abrir |
+| Prévia sem limite | `line-clamp-2` e `break-words` |
+| E-mail ou URL sem espaço | `break-words` (equivale a `overflow-wrap: anywhere`) |
+| Nome de arquivo | Cortar o **meio**, não a extensão: nome em `truncate`, extensão em `shrink-0` |
+| Contagens | Teto (`99+`). Números nunca são truncados |
+| Número que muda | `tabular-nums` |
+| Campo ausente | “(sem assunto)” e “(sem prévia)” em cinza e itálico |
+| Japonês, emoji | Teste: não use `text-transform` nem larguras em `ch` que os quebrem |
+
+## Estados
+
+Toda tela de dados desenha: **vazio** (`Empty`), **carregando** (`Skeleton` com a forma real), **sem resultados**, **erro** (preserva o que a pessoa digitou) e **404**. O avatar do bot marca cada estado (ver [Avatar](/docs/produto/avatar)).
+
+## Acessibilidade
+
+- Tudo operável por teclado; foco visível (anel verde de 2 px).
+- Botão só com ícone tem `aria-label`.
+- Contraste mínimo de 4,5:1.
+- Cor nunca é o único sinal: acompanhe com texto ou ícone.
+- Respeite `prefers-reduced-motion` ([ADR 0008](/docs/decisoes/frontend/0008-movimento-e-teclado)).
+
+## Mobile
+
+- Alvo de toque de 44 px.
+- Campos com 16 px de fonte (evita zoom no iOS).
+- `100dvh` no contêiner do app, nunca `100vh`.
+- `env(safe-area-inset-bottom)` em barras fixas e sheets.
+- Hover só com `(hover: hover) and (pointer: fine)`.
+
+## Movimento
+
+Siga a tabela de [Design](/docs/produto/design#movimento). Em resumo: ação de teclado não anima, só `transform` e `opacity`, nunca `transition: all`, saída mais rápida que a entrada.

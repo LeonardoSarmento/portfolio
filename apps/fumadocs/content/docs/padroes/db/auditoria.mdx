@@ -1,0 +1,52 @@
+---
+title: "Auditoria do código atual"
+description: "O que packages/db, packages/infra e o consumo do banco fazem de diferente das regras DB, com correção e prioridade."
+icon: ClipboardCheck
+---
+
+Comparação do código de hoje com as [regras DB](/docs/padroes/db/regras) e as [migrações](/docs/padroes/db/migracoes). As pendências **Altas** marcadas "Corrigido" foram aplicadas em 2026-12-07; o resto segue aberto. A prioridade **Alta** significa "antes de qualquer deploy público".
+
+## Pendências
+
+| # | Prioridade | Achado | Regra | Onde |
+| --- | --- | --- | --- | --- |
+| AD1 | <Status>Corrigido</Status> | **Nenhuma migração gerada.** `src/migrations` só tem `.gitkeep`, e o Alchemy aplica essa pasta: o primeiro deploy criaria um D1 **sem** `user`, `session`, `account` nem `verification`, e o login não funcionaria | MG1, MG2 | `packages/db/src/migrations`, `packages/infra/alchemy.run.ts` |
+| AD2 | <Status>Média</Status> | **Resquícios de outro fluxo:** script `db:migrate:deploy` (`drizzle-kit migrate`) e `driver: "d1-http"` sem `dbCredentials`. O histórico de migrações deve ser do Alchemy; `migrate` e o driver HTTP sem credenciais não funcionam como estão | MG2 | `packages/db/package.json`, `drizzle.config.ts` |
+| AD3 | <Status>Média</Status> | **Sem testes de banco nem de migração** e sem D1 local de teste | DB11, MG | `packages/db` |
+| AD4 | <Status>Média, verificar</Status> | **Cópias duplicadas no pnpm:** duas de `drizzle-orm`, duas de `drizzle-kit` e duas do `@better-auth/drizzle-adapter` (variações de peers). Se o adaptador e o `packages/db` resolverem cópias diferentes do Drizzle, os tipos das relações podem divergir | DB18 | `pnpm-lock.yaml`, `node_modules/.pnpm` |
+| AD5 | <Status>Média</Status> | **Versões fora de um lugar só:** `drizzle-orm` no `catalog` (fixo em 1.0.0-rc.6) e `drizzle-kit` fixo à mão em `packages/db`. É um release candidate | DB18 | `pnpm-workspace.yaml`, `packages/db/package.json` |
+| AD6 | <Status>Média</Status> | **Cliente criado por requisição:** `getDb()` chama `createDb(ENV)` a cada uso (e o `createContext` o chama de novo) | DB10 | `apps/server/src/services.ts`, `context.ts` (ver [AB4](/docs/padroes/auth/auditoria)) |
+| AD7 | <Status>Média</Status> | **Sem limpeza** de `session` e `verification` expiradas, e sem plano de retenção para as tabelas que só crescem | DB15 | `packages/db`, `apps/server` |
+| AD8 | <Status>Baixa</Status> | **Dependências sem uso** em `packages/db`: `@libsql/client`, `libsql` e `zod` (o código só usa `drizzle-orm/d1`) | DB10 | `packages/db/package.json` |
+| AD9 | <Status>Baixa</Status> | **Colunas repetidas e inconsistentes:** `createdAt` e `updatedAt` escritos à mão em cada tabela; `updatedAt` tem padrão em `user` e `verification`, não em `session` e `account` | DB1 | `packages/db/src/schema/auth.ts` |
+| AD10 | <Status>Baixa</Status> | `export {}` sobra em `schema/index.ts` (resto do template) | — | `packages/db/src/schema/index.ts` |
+| AD11 | <Status>Baixa</Status> | **Nomes de índice** misturam estilos (`session_userId_idx`, em camelCase) com colunas em snake_case | DB4 | `packages/db/src/schema/auth.ts` |
+| AD12 | <Status>Baixa</Status> | **Sem tabelas de domínio** (posts, mensagens) nem `CHECK`; o esquema só tem as do Better Auth | DB3 | [ADR 0006](/docs/decisoes/produto-e-stack/0006-conteudo-em-markdown) |
+| AD13 | <Status>Baixa</Status> | **Scripts mínimos:** só `db:generate` na raiz; faltam `check`, aplicar em local e, se útil, `studio` | MG | `package.json` |
+| AD14 | <Status>Baixa</Status> | **Sem `.gitattributes`** para marcar `snapshot.json` como gerado | MG | raiz do repositório |
+
+## O que já está certo
+
+| Regra | Evidência |
+| --- | --- |
+| Cliente com `drizzle-orm/d1` e `relations` | `packages/db/src/index.ts` |
+| `createDb` recebe o `env` (não importa binding global) | `index.ts`, `config.ts` |
+| Chaves estrangeiras com `onDelete: "cascade"` e **índice** em cada uma | `session.user_id`, `account.user_id` |
+| `UNIQUE` em `user.email` e `session.token` | `auth.ts` |
+| Índice em `verification.identifier` | `auth.ts` |
+| Tempo em `timestamp_ms` com padrão no banco e `$onUpdate` | `auth.ts` |
+| Booleano como `integer` de modo `boolean` | `user.email_verified` |
+| Relações v2 com `defineRelationsPart`, mescladas em um só lugar | `relations.ts` |
+| O Better Auth **não** usa transação em SQLite (`transaction` não ligado) | `packages/auth/src/index.ts`, adaptador |
+| Nenhum `db.transaction` no código | busca em `apps` e `packages` |
+| O Alchemy aplica migrações de uma pasta no deploy | `Cloudflare.D1.Database("database", { migrations: ... })` |
+| `env.ts` do `varlock` ignorado pelo Git | `packages/db/.gitignore` |
+| `drizzle-orm` fixo por versão exata | `pnpm-workspace.yaml` |
+
+## Ordem sugerida de correção
+
+1. **AD1** (primeira migração): sem ela o deploy não funciona. Gerar, revisar o SQL, testar em D1 local.
+2. **AD2 e AD13**: limpar o fluxo para o Alchemy ser o único a aplicar.
+3. **AD4 e AD5**: junto com AB8 do Better Auth (uma cópia de cada).
+4. **AD3**: banco local de teste antes da primeira tabela de domínio.
+5. O resto, junto com o primeiro recurso real (posts), que também traz `_columns.ts` e as regras de retenção.

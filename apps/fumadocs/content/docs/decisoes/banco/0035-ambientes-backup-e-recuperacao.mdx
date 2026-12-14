@@ -1,0 +1,38 @@
+---
+title: "0035 · Ambientes, backup e recuperação"
+description: "D1 local para desenvolvimento e teste, Time Travel como rede de segurança e exportação como cópia fria."
+icon: Database
+---
+
+**Status:** Aceita · **Data:** 2026-12-07 · **Regras:** [DB15, DB16](/docs/padroes/db/regras)
+
+## Contexto
+
+O D1 tem **Time Travel** sempre ligado (qualquer minuto dos últimos 30 dias no plano pago, 7 no grátis), com restauração que **sobrescreve o banco e cancela consultas em andamento**, limitada a 10 por 10 minutos por banco. Há exportação (`wrangler d1 export`) com limitações (tabelas virtuais, bloqueio de requisições). O `wrangler dev` usa banco **local** por padrão, separado do de produção, e os dados persistem entre execuções. O padrão local ou remoto de `d1 execute` e `migrations apply` **não é declarado** na documentação. Não há ambiente de homologação definido ainda.
+
+## Decisão
+
+1. **Desenvolvimento e testes usam D1 local**, nunca o remoto. Os comandos do `wrangler` levam **sempre** `--local` ou `--remote` explícito.
+2. **Time Travel é a rede de segurança:** antes de uma migração destrutiva, anotar o bookmark (`wrangler d1 time-travel info`). A restauração é decisão humana, registrada.
+3. **Exportação periódica** (`wrangler d1 export --remote`) guardada fora do D1 como cópia fria **depois que houver conteúdo que importe** (posts e mensagens). Não bloqueia o início.
+4. **Dados de teste** vêm de uma fábrica em `packages/db/src/testing`, sobre um banco vazio criado pelas migrações.
+5. **Um ambiente de produção e um local** por enquanto; um de homologação só se o deploy automático exigir ([decisões em aberto](/docs/decisoes/em-aberto)).
+6. **Segredos e dados pessoais** do banco não vão para logs; o `evlog` mascara e-mail, e erros do Drizzle omitem parâmetros por padrão (**não** ligar `paramsInErrors` em produção).
+
+## Alternativas
+
+| Opção | Por que não |
+| --- | --- |
+| Testar contra o D1 remoto | Mutações no remoto não se desfazem; custa linhas e mistura dados |
+| Backup só por exportação | Mais trabalho; o Time Travel já cobre a janela de 30 dias |
+| Sem cópia fria | Depende de uma só ferramenta e de um só fornecedor |
+
+## Consequências
+
+- Todo desenvolvedor precisa do D1 local funcionando antes da primeira tabela de domínio.
+- A restauração do Time Travel afeta **o banco inteiro**: tem custo (cancela consultas em andamento).
+- A cópia fria exige uma rotina e um lugar para guardá-la (R2 ou similar), por decidir.
+
+## Quando revisitar
+
+Quando houver conteúdo que importe, ou se um segundo ambiente (homologação) entrar.

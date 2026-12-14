@@ -1,0 +1,40 @@
+---
+title: "0039 · Anexos no R2 e histórico de versões"
+description: "Capa e anexos em um bucket R2 do autor, e uma cópia do estado anterior a cada salvamento que muda o texto."
+icon: Database
+---
+
+**Status:** Aceita, com verificação pendente (R2 e `db.batch` reais) · **Data:** 2026-12-11 · **Regras:** [DB11, DB12](/docs/padroes/db/regras)
+
+## Contexto
+
+A decisão em aberto 11 perguntava onde guardar imagens e anexos. O editor tinha capa, anexos e histórico apenas como dados simulados. A recomendação era o R2 da Cloudflare.
+
+## Decisão
+
+**Anexos e capa**
+
+1. Os arquivos ficam em um bucket **R2** (`attachments`), ligado ao Worker do servidor como o D1. No `alchemy dev` ele roda no gateway local, sem credenciais.
+2. A tabela `attachment` guarda o que o D1 pode guardar (nome, tipo, tamanho, tipo de uso `file`, `image` ou `cover`); o conteúdo fica no R2. A chave do objeto é um UUID **gerado pelo servidor**, nunca algo vindo do cliente.
+3. Só o **autor** envia e apaga (`POST` e `DELETE /attachments`), sem exceção (ADR 0016). Limites: 10 MiB para arquivo e 5 MiB para imagem ou capa, também em `CHECK` no banco.
+4. Tipos permitidos: pdf, zip, txt, md, json, png, jpg, webp e gif. **SVG fica de fora** (pode carregar script). As imagens são conferidas pelos primeiros bytes; o tipo declarado pelo navegador é ignorado.
+5. A resposta de `GET /attachments/:key` leva `X-Content-Type-Options: nosniff`, e tudo que não é imagem sai como `attachment`. Anexo de post **publicado** tem `public, max-age=3600`; o de **rascunho** só é servido ao autor, com `private, no-store`, e quem não pode ver recebe **404** (não se revela que existe).
+6. A capa é um anexo `cover` único por post; trocar substitui a anterior no mesmo `batch`. Apagar o post apaga também os objetos do R2, porque o `ON DELETE CASCADE` só remove as linhas.
+
+**Histórico de versões**
+
+7. A tabela `post_version` guarda assunto, corpo, labels e endereço. Cada versão é o estado **anterior** a um salvamento que mudou de fato esses campos, gravada no mesmo `db.batch` da escrita (ADR 0033). Salvar sem mudança, criar e publicar não geram versão.
+8. No máximo **50 versões por post**; as mais antigas saem no mesmo `batch`.
+9. Restaurar grava antes o estado atual (então a restauração também se desfaz) e mantém o status do post.
+
+## Alternativas
+
+- **Imagens em base64 no D1:** simples, mas estoura o limite de linha e infla o banco.
+- **Versão = cópia do estado novo:** a primeira edição não teria o texto original guardado.
+- **Servir o R2 por um domínio público do bucket:** não permite negar anexo de rascunho.
+
+## Consequências
+
+- Arquivos órfãos no R2 são possíveis se a compensação falhar; não há limpeza automática, e a falha só aparece como contagem em `orphanObjects` no log.
+- Duas capas enviadas ao mesmo tempo: o índice único recusa uma, mas o erro ainda não vira 409.
+- **Não verificado em ambiente real:** upload e download no `workerd`, e o comportamento do `db.batch` no D1 de produção. A prova `scripts/prove-anexos.mjs` cobre o fluxo inteiro no R2 local.

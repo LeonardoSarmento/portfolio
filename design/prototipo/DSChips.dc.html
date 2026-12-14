@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Design system — Chips, alternativas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@800&family=Noto+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.tag{font-size:11px;letter-spacing:.06em;color:#8a8a8a;text-transform:uppercase}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;color:#d4d4d4}
+h2{margin:0;font-family:'Nunito Sans';font-weight:800;font-size:18px}
+.card{border:1px solid #262626;border-radius:14px;background:#111;min-width:0;display:flex;flex-direction:column}
+.hd{padding:16px 18px 12px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid #262626}
+.hd b{font-family:'Nunito Sans';font-weight:800;font-size:15px}
+.hd span{font-size:12px;color:#a3a3a3;line-height:1.5}
+.body{padding:16px 18px;display:flex;flex-direction:column;gap:18px}
+.lab{font-size:11px;color:#8a8a8a;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:8px}
+.row{padding:12px 0;display:flex;flex-direction:column;gap:4px;border-top:1px solid #262626}
+.t{font-weight:600;font-size:14px}
+.p{font-size:12px;color:#a3a3a3;line-height:1.5}
+.cur{font-size:11px;border:1px solid #404040;border-radius:999px;padding:1px 8px;color:#d4d4d4}
+/* A: texto com cerquilha */
+.a{font-size:12px;color:#8a8a8a}
+/* B: ponto + texto */
+.b{font-size:12px;color:#a3a3a3;display:inline-flex;align-items:center;gap:5px}
+.b i{width:6px;height:6px;border-radius:50%;display:block}
+/* C: tonal sem borda */
+.c{font-size:11px;font-weight:500;background:#1f1f1f;color:#d4d4d4;border-radius:6px;padding:2px 7px}
+</style>
+</helmet>
+<div style="width:100%;min-height:1000px;box-sizing:border-box;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px;padding:56px 64px;display:flex;flex-direction:column;gap:32px">
+
+  <header style="display:flex;flex-direction:column;gap:10px;max-width:820px">
+    <div class="tag">Design system · proposta</div>
+    <h1 style="margin:0;font-family:'Nunito Sans';font-weight:800;font-size:36px;letter-spacing:-.02em;text-wrap:balance">Chips e badges: alternativas</h1>
+    <p style="margin:0;color:#a3a3a3;line-height:1.6;text-wrap:pretty">O problema hoje: todo chip é uma cápsula com borda, então cada linha da lista ganha 2 ou 3 caixinhas que competem com o título. O mesmo formato serve para label, filtro e status, três coisas diferentes. Proposta: separar por função e deixar a caixa só onde ela é ação.</p>
+  </header>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2>1 · Labels dentro da linha da lista</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+      <div class="card"><div class="hd"><b>Hoje · cápsula com borda</b><span>Ruído: 2 caixas por linha, contorno mais forte que o texto da prévia.</span></div>
+        <div class="body" style="gap:0"><div class="row" style="border-top:0"><div class="t">Por que escolhi TanStack</div><div class="p">Router, Query e Table cobrem rotas e dados.</div><div style="display:flex;gap:6px;margin-top:4px"><span class="cur">stack</span><span class="cur">notas</span></div></div>
+        <div class="row"><div class="t">Olá, mundo</div><div class="p">Este portfólio funciona como uma caixa de entrada.</div><div style="display:flex;gap:6px;margin-top:4px"><span class="cur">novidades</span></div></div></div></div>
+      <div class="card"><div class="hd"><b>A · Texto com cerquilha</b><span>Sem caixa. Lê como metadado, junto da data. Mais limpo, menos escaneável.</span></div>
+        <div class="body" style="gap:0"><div class="row" style="border-top:0"><div class="t">Por que escolhi TanStack</div><div class="p">Router, Query e Table cobrem rotas e dados.</div><div style="display:flex;gap:10px;margin-top:4px"><span class="a">#stack</span><span class="a">#notas</span></div></div>
+        <div class="row"><div class="t">Olá, mundo</div><div class="p">Este portfólio funciona como uma caixa de entrada.</div><div style="display:flex;gap:10px;margin-top:4px"><span class="a">#novidades</span></div></div></div></div>
+      <div class="card"><div class="hd"><b>B · Ponto colorido + texto</b><span>Estilo Gmail/Linear. A cor identifica o tema de relance; o texto continua legível.</span></div>
+        <div class="body" style="gap:0"><div class="row" style="border-top:0"><div class="t">Por que escolhi TanStack</div><div class="p">Router, Query e Table cobrem rotas e dados.</div><div style="display:flex;gap:12px;margin-top:4px"><span class="b"><i style="background:#4ade80"></i>stack</span><span class="b"><i style="background:#7dd3fc"></i>notas</span></div></div>
+        <div class="row"><div class="t">Olá, mundo</div><div class="p">Este portfólio funciona como uma caixa de entrada.</div><div style="display:flex;gap:12px;margin-top:4px"><span class="b"><i style="background:#fbbf24"></i>novidades</span></div></div></div></div>
+      <div class="card"><div class="hd"><b>C · Tonal, sem borda</b><span>Mantém o formato de etiqueta, mas só com fundo suave e canto menor. Mais calmo que a cápsula.</span></div>
+        <div class="body" style="gap:0"><div class="row" style="border-top:0"><div class="t">Por que escolhi TanStack</div><div class="p">Router, Query e Table cobrem rotas e dados.</div><div style="display:flex;gap:6px;margin-top:4px"><span class="c">stack</span><span class="c">notas</span></div></div>
+        <div class="row"><div class="t">Olá, mundo</div><div class="p">Este portfólio funciona como uma caixa de entrada.</div><div style="display:flex;gap:6px;margin-top:4px"><span class="c">novidades</span></div></div></div></div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2>2 · Filtros da lista</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+      <div class="card"><div class="hd"><b>Hoje · pílulas</b><span>Parecem etiquetas, não controles. Só a cor da borda diz qual está ativo.</span></div>
+        <div class="body"><div style="display:flex;gap:6px;flex-wrap:wrap"><span style="font-size:12px;border:1px solid #4ade80;color:#86efac;border-radius:999px;padding:3px 10px">todos</span><span style="font-size:12px;border:1px solid #404040;color:#d4d4d4;border-radius:999px;padding:3px 10px">stack</span><span style="font-size:12px;border:1px solid #404040;color:#d4d4d4;border-radius:999px;padding:3px 10px">notas</span><span style="font-size:12px;border:1px solid #404040;color:#d4d4d4;border-radius:999px;padding:3px 10px">novidades</span></div></div></div>
+      <div class="card"><div class="hd"><b>D · Abas com sublinhado</b><span>Lê como navegação. Ativo: texto claro e linha verde de 2 px; inativo: cinza. Contagem ao lado.</span></div>
+        <div class="body"><div role="tablist" style="display:flex;gap:18px;border-bottom:1px solid #262626">
+          <button type="button" role="tab" aria-selected="true" style="all:unset;cursor:pointer;font-size:13px;font-weight:600;color:#fafafa;padding:6px 0 8px;border-bottom:2px solid #4ade80;margin-bottom:-1px">Todos <span style="color:#a3a3a3;font-weight:400">12</span></button>
+          <button type="button" role="tab" aria-selected="false" style="all:unset;cursor:pointer;font-size:13px;color:#a3a3a3;padding:6px 0 8px">Stack <span style="color:#8a8a8a">5</span></button>
+          <button type="button" role="tab" aria-selected="false" style="all:unset;cursor:pointer;font-size:13px;color:#a3a3a3;padding:6px 0 8px">Notas <span style="color:#8a8a8a">4</span></button>
+          <button type="button" role="tab" aria-selected="false" style="all:unset;cursor:pointer;font-size:13px;color:#a3a3a3;padding:6px 0 8px">Novidades <span style="color:#8a8a8a">3</span></button></div></div></div>
+      <div class="card"><div class="hd"><b>E · Controle segmentado</b><span>Um trilho só, com o ativo em relevo. Bom no mobile, onde ocupa a largura toda.</span></div>
+        <div class="body"><div role="tablist" style="display:flex;background:#171717;border:1px solid #262626;border-radius:8px;padding:2px;gap:2px;width:max-content;max-width:100%">
+          <button type="button" role="tab" aria-selected="true" style="all:unset;cursor:pointer;font-size:12px;font-weight:600;color:#fafafa;background:#2a2a2a;border-radius:6px;padding:5px 12px">Todos</button>
+          <button type="button" role="tab" aria-selected="false" style="all:unset;cursor:pointer;font-size:12px;color:#a3a3a3;padding:5px 12px">Stack</button>
+          <button type="button" role="tab" aria-selected="false" style="all:unset;cursor:pointer;font-size:12px;color:#a3a3a3;padding:5px 12px">Notas</button>
+          <button type="button" role="tab" aria-selected="false" style="all:unset;cursor:pointer;font-size:12px;color:#a3a3a3;padding:5px 12px">Novidades</button></div></div></div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2>3 · Status (publicado, rascunho, falhou)</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+      <div class="card"><div class="hd"><b>Hoje · selo preenchido</b><span>Três fundos coloridos disputam atenção com o verde do acento.</span></div>
+        <div class="body"><div style="display:flex;gap:8px;flex-wrap:wrap"><span style="font-size:12px;background:#14532d;color:#bbf7d0;border-radius:999px;padding:2px 10px">publicado</span><span style="font-size:12px;background:#2a2108;color:#fcd34d;border-radius:999px;padding:2px 10px">rascunho</span><span style="font-size:12px;background:#220d0d;color:#fca5a5;border-radius:999px;padding:2px 10px">falhou</span></div></div></div>
+      <div class="card"><div class="hd"><b>F · Ícone + texto, sem fundo</b><span>Status é informação, não ação. Ponto ou ícone na cor do estado e o texto em cinza. O texto garante que não depende só da cor.</span></div>
+        <div class="body"><div style="display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#d4d4d4">
+          <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:50%;background:#4ade80"></span>Publicado</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:50%;border:1.5px solid #fbbf24;box-sizing:border-box"></span>Rascunho</span>
+          <span style="display:inline-flex;align-items:center;gap:6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Falhou</span></div></div></div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:12px;max-width:900px">
+    <h2>Recomendação</h2>
+    <ul style="margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:8px;color:#d4d4d4;line-height:1.6">
+      <li><b style="font-weight:600">Labels na lista: B</b> (ponto + texto). Dá a cor como atalho visual sem criar caixas. Na lista só aparecem as duas primeiras; o resto vira “+2”.</li>
+      <li><b style="font-weight:600">Filtros: D</b> (abas com sublinhado) no desktop e <b style="font-weight:600">E</b> (segmentado) no mobile. Tem cara de controle e mostra a contagem.</li>
+      <li><b style="font-weight:600">Status: F</b>. Fica a cápsula com borda só para o que o usuário pode remover, como as tags no editor, onde ela é de fato um controle.</li>
+      <li>O <span class="mono">kbd</span> continua como está: é uma tecla, e a caixa é o que diz isso.</li>
+    </ul>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

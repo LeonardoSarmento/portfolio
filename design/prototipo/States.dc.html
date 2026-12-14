@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estados das telas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@600;700;800&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0a}
+.card{border:1px solid #262626;border-radius:14px;background:#111;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.cap{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #222;background:#0e0e0e;font-size:12px;color:#a3a3a3}
+.cap b{color:#fafafa;font-weight:600}
+.pill{font-size:11px;border:1px solid #333;border-radius:999px;padding:0 8px;color:#a3a3a3;line-height:18px}
+.sk{background:#202020;border-radius:6px;animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
+.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none}
+.p{background:#2e7d32;color:#fff}.g{border:1px solid #404040;color:#fafafa;font-weight:500}
+
+/* ── polimento (skills do Emil): tokens, toque, tipografia ── */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance}p{text-wrap:pretty}
+h1{letter-spacing:-.02em}
+button,a[data-press]{touch-action:manipulation;transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease}
+button:active,a[data-press]:active{transform:scale(.97)}
+button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:2px solid #4ade80;outline-offset:2px}
+@keyframes fade-only{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){button,a[data-press]{transition-property:opacity,background-color,border-color,color}button:active,a[data-press]:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+</style>
+</helmet>
+<div style="width:100%;min-height:820px;box-sizing:border-box;padding:32px;background:#0a0a0a;color:#fafafa;font-family:'Noto Sans',sans-serif;font-size:14px">
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+
+    <!-- 1 lista vazia -->
+    <section class="card" aria-label="Lista vazia">
+      <div class="cap"><b>Lista vazia</b><span class="pill">Posts</span></div>
+      <div style="padding:56px 28px;text-align:center;flex:1">
+        <div style="display:flex;justify-content:center;margin:0 0 14px"><dc-import name="Bot" state="waiting" size="88" decorative="{{ true }}" hint-size="88px,88px" style="display:inline-flex;flex:none"></dc-import></div>
+        <h3 style="margin:0 0 6px;font-family:'Nunito Sans';font-weight:800;font-size:18px">Nenhum e-mail com essa label</h3>
+        <p style="margin:0 0 20px;color:#a3a3a3;line-height:1.6">Ainda não escrevi nada sobre “[label]”. Veja todos os posts ou volte em breve.</p>
+        <a class="btn g" href="States.dc.html">Limpar filtro</a>
+      </div>
+    </section>
+
+    <!-- 2 carregando -->
+    <section class="card" aria-label="Lista carregando">
+      <div class="cap"><dc-import name="Bot" state="thinking" size="22" decorative="{{ true }}" hint-size="22px,22px" style="display:inline-flex;flex:none"></dc-import><b>Carregando</b><span class="pill">Posts</span><span style="flex:1"></span><span>skeleton com a forma real</span></div>
+      <div aria-busy="true" style="flex:1">
+        <div style="padding:14px 16px;border-bottom:1px solid #222"><div style="display:flex;gap:8px;margin-bottom:10px"><div class="sk" style="width:120px;height:12px"></div><div style="flex:1"></div><div class="sk" style="width:40px;height:12px"></div></div><div class="sk" style="width:86%;height:14px;margin-bottom:8px"></div><div class="sk" style="width:94%;height:11px;margin-bottom:6px"></div><div class="sk" style="width:60%;height:11px;margin-bottom:10px"></div><div style="display:flex;gap:6px"><div class="sk" style="width:48px;height:18px;border-radius:999px"></div><div class="sk" style="width:48px;height:18px;border-radius:999px"></div></div></div>
+        <div style="padding:14px 16px;border-bottom:1px solid #222"><div style="display:flex;gap:8px;margin-bottom:10px"><div class="sk" style="width:120px;height:12px"></div><div style="flex:1"></div><div class="sk" style="width:40px;height:12px"></div></div><div class="sk" style="width:72%;height:14px;margin-bottom:8px"></div><div class="sk" style="width:90%;height:11px;margin-bottom:6px"></div><div class="sk" style="width:55%;height:11px"></div></div>
+        <div style="padding:14px 16px"><div style="display:flex;gap:8px;margin-bottom:10px"><div class="sk" style="width:120px;height:12px"></div><div style="flex:1"></div><div class="sk" style="width:40px;height:12px"></div></div><div class="sk" style="width:80%;height:14px;margin-bottom:8px"></div><div class="sk" style="width:92%;height:11px"></div></div>
+      </div>
+    </section>
+
+    <!-- 3 busca sem resultados -->
+    <section class="card" aria-label="Busca sem resultados">
+      <div class="cap"><b>Sem resultados</b><span class="pill">Busca global</span></div>
+      <div style="padding:16px 18px;border-bottom:1px solid #222;display:flex;align-items:center;gap:10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#86efac" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4"/></svg><span style="font-family:'Nunito Sans';font-weight:700;font-size:16px">kubernetes</span></div>
+      <div style="padding:28px 22px;flex:1">
+        <div style="margin:0 0 10px"><dc-import name="Bot" state="waiting" size="56" decorative="{{ true }}" hint-size="56px,56px" style="display:inline-flex;flex:none"></dc-import></div>
+        <div style="font-weight:600;margin-bottom:4px">Nada encontrado para “kubernetes”</div>
+        <div style="font-size:13px;color:#a3a3a3;line-height:1.6;margin-bottom:16px">Confira a grafia ou tente um termo mais geral.</div>
+        <div style="font-size:11px;letter-spacing:.06em;color:#8a8a8a;margin-bottom:8px">TENTE</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px"><span class="pill" style="font-size:12px;padding:2px 10px;color:#d4d4d4">stack</span><span class="pill" style="font-size:12px;padding:2px 10px;color:#d4d4d4">tanstack</span><span class="pill" style="font-size:12px;padding:2px 10px;color:#d4d4d4">notas</span></div>
+        <a class="btn g" href="Compose.dc.html">Sugerir este tema ao autor</a>
+      </div>
+    </section>
+
+    <!-- 4 erro de envio -->
+    <section class="card" aria-label="Erro ao enviar mensagem">
+      <div class="cap"><b>Erro de envio</b><span class="pill">Contato</span></div>
+      <div style="padding:18px">
+        <div role="alert" style="display:flex;gap:12px;padding:12px 14px;border:1px solid #7f1d1d;background:#220d0d;border-radius:10px;margin-bottom:16px">
+          <dc-import name="Bot" state="blocked" size="34" color="#fca5a5" decorative="{{ true }}" hint-size="34px,34px" style="display:inline-flex;flex:none"></dc-import>
+          <div style="font-size:13px;line-height:1.5"><b style="color:#fecaca">Não foi possível enviar.</b> <span style="color:#d4d4d4">Sua mensagem continua aqui, nada foi perdido. Tente de novo ou copie o e-mail.</span></div>
+        </div>
+        <div style="border-bottom:1px solid #262626;padding:8px 0;font-size:13px;color:#a3a3a3">Assunto · <span style="color:#fafafa">Sobre uma vaga</span></div>
+        <div style="padding:10px 0 18px;font-size:13px;color:#d4d4d4;line-height:1.6">Oi Leonardo, vi seu projeto e gostaria de…</div>
+        <div style="display:flex;gap:10px"><a class="btn p" href="States.dc.html">Tentar de novo</a><a class="btn g" href="States.dc.html">Copiar e-mail</a></div>
+      </div>
+    </section>
+
+    <!-- 5 aviso ao sair -->
+    <section class="card" aria-label="Aviso ao sair do editor">
+      <div class="cap"><b>Sair com alterações</b><span class="pill">Editor · só autor</span></div>
+      <div style="padding:34px 24px;flex:1;display:flex;align-items:center;justify-content:center">
+        <div role="alertdialog" aria-label="Alterações não salvas" style="width:100%;max-width:330px;border:1px solid #333;border-radius:14px;background:#171717;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.5)">
+          <div style="margin:0 0 8px"><dc-import name="Bot" state="waiting" size="44" decorative="{{ true }}" hint-size="44px,44px" style="display:inline-flex;flex:none"></dc-import></div><h3 style="margin:0 0 6px;font-family:'Nunito Sans';font-weight:800;font-size:17px">Sair sem salvar?</h3>
+          <p style="margin:0 0 18px;font-size:13px;color:#a3a3a3;line-height:1.55">Você tem alterações de há 40 s que ainda não viraram rascunho.</p>
+          <div style="display:flex;gap:8px;justify-content:flex-end"><a class="btn g" href="States.dc.html" style="height:34px">Descartar</a><a class="btn p" href="States.dc.html" style="height:34px">Salvar e sair</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 post não encontrado -->
+    <section class="card" aria-label="Post não encontrado">
+      <div class="cap"><b>E-mail não encontrado</b><span class="pill">Leitura · 404</span></div>
+      <div style="padding:52px 28px;text-align:center;flex:1">
+        <div style="display:flex;justify-content:center;margin:0 0 10px"><dc-import name="Bot" state="blocked" size="96" color="#fbbf24" decorative="{{ true }}" hint-size="96px,96px" style="display:inline-flex;flex:none"></dc-import></div>
+        <h3 style="margin:0 0 6px;font-family:'Nunito Sans';font-weight:800;font-size:18px">Este e-mail foi arquivado ou não existe</h3>
+        <p style="margin:0 0 20px;color:#a3a3a3;line-height:1.6">O endereço pode ter mudado. Volte para a caixa de entrada ou busque pelo assunto.</p>
+        <div style="display:flex;gap:10px;justify-content:center"><a class="btn p" href="Main.dc.html">Caixa de entrada</a><a class="btn g" href="Search.dc.html">Buscar <kbd style="font-family:'Noto Sans';font-size:11px;border:1px solid #404040;border-radius:4px;padding:0 5px">Ctrl K</kbd></a></div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+---
+title: "0002 · Branches legacy e v2"
+description: "Como a versão antiga foi preservada e como a nova chega à main."
+icon: Boxes
+---
+
+**Status:** Aceita · **Data:** 2026-12-06
+
+## Contexto
+
+A v2 é uma reescrita completa, em stack diferente (monorepo, Cloudflare). Não queremos perder o portfólio atual, que está no ar e funcionando.
+
+## Decisão
+
+- **`legacy`**: guarda o portfólio anterior, inclusive as alterações que ainda não estavam commitadas. Foi enviada ao GitHub.
+- **`v2`**: nasce de `legacy`, mas todo o conteúdo foi substituído pelo novo projeto gerado.
+- **`main`**: continua com a versão antiga até a v2 estar pronta. A v2 entra na `main` depois, por pull request.
+
+## Alternativas
+
+- **Repositório novo:** perde o histórico e os links. Descartado.
+- **Pasta `v2/` dentro do repositório:** mistura dois projetos com ferramentas diferentes. Descartado.
+
+## Consequências
+
+- O histórico antigo continua acessível em `legacy` e em `main`.
+- A `v2` não compartilha arquivos com a antiga; não há como “puxar” componentes antigos por merge, só copiando.
+- Antes de unir à `main`, decidir se o deploy antigo (Vercel) fica no ar em outro endereço. Entra em [decisões em aberto](/docs/decisoes/em-aberto).
