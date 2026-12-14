@@ -1,3 +1,4 @@
+import { Image } from "@portfolio/ui/components/image";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import type { KeyboardEvent as ReactKeyEvent, ReactNode } from "react";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -342,7 +343,7 @@ function Preview({ post, pill }: { post: PreviewPost; pill: (live: boolean) => R
           {live ? t("drafts.edit") : t("drafts.continueWriting")} <span aria-hidden="true">→</span>
         </Link>
       </div>
-      {post.cover ? <img src={post.cover} alt="" className="border-line h-56 w-full flex-none border-b object-cover" /> : null}
+      {post.cover ? <Image src={post.cover} alt="" className="border-line h-56 w-full flex-none border-b object-cover" /> : null}
       <div className="mx-auto w-full max-w-[780px] flex-1 px-7 py-9 @container">
         <h2 className="font-display m-0 mb-3 text-[30px] leading-tight font-extrabold text-balance">{post.subject}</h2>
         <dl className="text-dim m-0 mb-5 flex flex-wrap gap-x-7 gap-y-2 text-[13px]">

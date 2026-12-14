@@ -1,3 +1,4 @@
+import { Image } from "@portfolio/ui/components/image";
 import { toast } from "@portfolio/ui/components/toast";
 import { Skeleton } from "@portfolio/ui/components/skeleton";
 import { useEffect, useRef, useState } from "react";
@@ -108,7 +109,7 @@ export function AttachmentSheet({ slug, id, onClose, onSelect }: { slug: string;
 
           <div className="flex flex-1 flex-col gap-[18px] overflow-y-auto px-[22px] py-5">
             {isImageName(current.name) ? (
-              <img src={current.url} alt={current.name} className="border-line max-h-[60vh] w-full rounded-xl border bg-[#171717] object-contain" />
+              <Image src={current.url} alt={current.name} className="border-line max-h-[60vh] w-full rounded-xl border bg-[#171717] object-contain" />
             ) : textUrl ? (
               <div className="border-line overflow-hidden rounded-xl border bg-[#0c0c0c]">
                 <div className="text-dim border-b border-b-[#222] px-3 py-2 text-xs">{current.name}</div>

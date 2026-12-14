@@ -1,3 +1,4 @@
+import { Image } from "@portfolio/ui/components/image";
 import { InstagramLogoIcon, PlayIcon } from "@phosphor-icons/react";
 import { useT } from "@/i18n/react";
 import { useQuery } from "@tanstack/react-query";
@@ -43,7 +44,7 @@ export function InstagramFeed() {
         {posts.map((post) => (
           <li key={post.id} className="bg-field-2 relative aspect-square overflow-hidden rounded-[10px]">
             <a href={post.permalink} target="_blank" rel="noopener noreferrer" data-press aria-label={post.caption.slice(0, 80) || t("contact.viewPost")} className="focus-visible:ring-signal block size-full outline-none focus-visible:ring-2">
-              <img src={post.imageUrl} alt={post.caption.slice(0, 120)} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} className="size-full object-cover transition-transform duration-200 hover:[@media(hover:hover)]:scale-[1.04]" />
+              <Image src={post.imageUrl} alt={post.caption.slice(0, 120)} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} className="size-full object-cover transition-transform duration-200 hover:[@media(hover:hover)]:scale-[1.04]" />
               {post.isVideo ? <PlayIcon weight="fill" size={16} aria-hidden="true" className="absolute top-2 right-2 text-white drop-shadow" /> : null}
             </a>
           </li>

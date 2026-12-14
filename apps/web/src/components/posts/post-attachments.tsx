@@ -1,3 +1,4 @@
+import { Image } from "@portfolio/ui/components/image";
 import { toast } from "@portfolio/ui/components/toast";
 import { Skeleton } from "@portfolio/ui/components/skeleton";
 import { useRef, useState } from "react";
@@ -176,7 +177,7 @@ export function CoverField({ postId, ensureId }: { postId: string | null; ensure
         </div>
       ) : cover ? (
         <figure className="m-0">
-          <img src={cover.url} alt={t("postTools.files.coverAlt")} className="border-line-3 aspect-[16/6] w-full rounded-[10px] border object-cover" />
+          <Image src={cover.url} alt={t("postTools.files.coverAlt")} className="border-line-3 aspect-[16/6] w-full rounded-[10px] border object-cover" />
           <figcaption className="mt-2 flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => input.current?.click()} disabled={progress !== null} className={small}>{t("postTools.files.changeCover")}</button>
             {confirming ? (
