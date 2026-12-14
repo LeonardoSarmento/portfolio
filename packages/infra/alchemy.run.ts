@@ -14,8 +14,8 @@ export const db = Cloudflare.D1.Database("database", {
 /** Post files and images, and covers (decision 11: R2). Dev uses the local R2 simulator: no credentials. */
 export const attachments = Cloudflare.R2.Bucket("attachments");
 
-/** `alchemy dev` stages (`dev_<user>`) log locally; only other stages ship logs to Axiom. */
-const isDevStage = (stage: string) => stage.startsWith("dev");
+/** `alchemy dev` stages (`dev_<user>`) log locally; other stages ship logs to Axiom only when `AXIOM=on` (needs an Axiom profile). */
+const isDevStage = (stage: string) => stage.startsWith("dev") || process.env.AXIOM !== "on";
 
 export const observability = Effect.gen(function* () {
   const { stage } = yield* Alchemy.Stack;
@@ -61,7 +61,11 @@ export const observabilityBindings = {
   AXIOM_EDGE_URL: observabilityEnv.pipe(Effect.map(({ AXIOM_EDGE_URL }) => AXIOM_EDGE_URL)),
 };
 
+/** Custom domains only on production (the zone leosarmento.com is in this Cloudflare account). */
+const onProduction = process.env.PORTFOLIO_DOMAINS === "on";
+
 export const server = Cloudflare.Worker("server", {
+  ...(onProduction ? { domain: "api.leosarmento.com" } : {}),
   main: "../../apps/server/src/index.ts",
   /** Daily: renews the Instagram token when close to expiring and refreshes the cached feed. */
   crons: ["17 5 * * *"],
@@ -101,6 +105,7 @@ export default Alchemy.Stack(
     const serverWorker = yield* server;
     const webWorker = yield* Cloudflare.Website.Vite("web", {
       rootDir: "../../apps/web",
+      ...(onProduction ? { domain: { name: "leosarmento.com", redirects: ["www.leosarmento.com"] } } : {}),
       compatibility: {
         flags: ["nodejs_compat", "global_fetch_strictly_public"],
       },
