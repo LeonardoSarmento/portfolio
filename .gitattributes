@@ -1,0 +1,7 @@
+# Four migrations were applied to production from a Windows checkout, so the history there holds the hash of their CRLF text
+# (Alchemy compares sha256 of migration.sql and refuses a changed one). Keep them CRLF on every checkout, the CI runner included.
+# Never edit these files; new migrations are plain LF.
+packages/db/src/migrations/20261207114909_unusual_magneto/migration.sql text eol=crlf
+packages/db/src/migrations/20261207133813_petite_vermin/migration.sql text eol=crlf
+packages/db/src/migrations/20261207151143_living_ezekiel/migration.sql text eol=crlf
+packages/db/src/migrations/20261213011920_analytics/migration.sql text eol=crlf
