@@ -100,6 +100,19 @@ CORS_ORIGIN=https://leosarmento.com PORTFOLIO_DOMAINS=on \
 - `AXIOM=on` ships logs to Axiom (needs an Axiom profile); without it logs stay in Cloudflare (`pnpm exec alchemy logs --stage production -r web`).
 - The Cloudflare zone must not hold other DNS records for the apex or `www`.
 
+### Continuous delivery
+
+`.github/workflows`: pull requests to `main` run the quality gate (`ci.yml` → `_ci.yml`: types, build, tests); a push to `main` (or "Run workflow" on `cd.yml`) runs the gate and then `alchemy deploy --stage production`. The deploy job uses the GitHub Environment **Production**:
+
+| Kind | Name | What |
+| --- | --- | --- |
+| secret | `CLOUDFLARE_API_TOKEN` | Account API token that can edit Workers, D1, R2, DNS and routes of the zone (create it in the Cloudflare dashboard; the local OAuth profile is not usable in CI) |
+| secret | `BETTER_AUTH_SECRET`, `AUTHOR_EMAIL` | as in `apps/server/.env` |
+| secret | `INSTAGRAM_ACCESS_TOKEN` | optional first Instagram token |
+| variable | `CLOUDFLARE_ACCOUNT_ID`, `CORS_ORIGIN` | the account and `https://leosarmento.com` |
+
+`PORTFOLIO_DOMAINS=on` is set by the workflow. Add required reviewers to the Environment if a deploy should wait for approval.
+
 ### Creating the author's account
 
 1. Set `AUTHOR_EMAIL` in `apps/server/.env` and deploy with `ALLOW_SIGNUP=true`.
