@@ -21,10 +21,11 @@ export function UserMenu({ name, email, collapsed, author }: { name: string; ema
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={t("account.menuOf", name)}
+        // The name is the visible text (name and email), so it has to contain it: a voice-control user says what they read.
+        aria-label={collapsed ? t("account.menuOf", name) : `${t("account.menuOf", name)} ${email}`}
         className={`hover:[@media(hover:hover)]:bg-selected flex items-center gap-2.5 rounded-xl text-left active:scale-[0.99] ${collapsed ? "size-10 justify-center" : "min-w-0 flex-1 p-1.5"}`}
       >
-        <span className="bg-line font-display flex size-[34px] flex-none items-center justify-center rounded-full text-[13px] font-extrabold">{initialsOf(name)}</span>
+        <span aria-hidden="true" data-initials={initialsOf(name)} className="bg-line font-display flex size-[34px] flex-none items-center justify-center rounded-full text-[13px] font-extrabold before:content-[attr(data-initials)]" />
         {collapsed ? null : (
           <>
             <span className="min-w-0 flex-1 leading-tight">
