@@ -79,11 +79,7 @@ export function ProjectsView({ children }: { children: ReactNode }) {
       </section>
       <div className={`relative isolate min-w-0 flex-1 flex-col overflow-y-auto md:flex ${reading ? "flex" : "hidden"}`}>
         <AmbientBackground />
-        {reading ? (
-          <Link to="/projetos" className="text-dim border-line block border-b px-4 py-3 text-sm md:hidden">{t("projects.backToProjects")}</Link>
-        ) : (
-          <ProjectsLanding />
-        )}
+        {reading ? null : <ProjectsLanding />}
         {children}
       </div>
     </main>

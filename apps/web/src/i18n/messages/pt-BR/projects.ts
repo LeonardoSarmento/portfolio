@@ -21,6 +21,5 @@ export const projects = {
   none: "Nenhum projeto ainda.",
   countOf: (shown: number, total: number, filtered: boolean) => `${filtered ? `${shown} de ${total}` : total} conversas`,
   allTags: "todos",
-  backToProjects: "← Projetos",
   sheetKicker: (year: string) => (year ? `Projeto · ${year}` : "Projeto"),
 };

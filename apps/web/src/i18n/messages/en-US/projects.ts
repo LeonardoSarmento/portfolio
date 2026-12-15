@@ -23,6 +23,5 @@ export const projects: Messages["projects"] = {
   none: "No projects yet.",
   countOf: (shown, total, filtered) => `${filtered ? `${shown} of ${total}` : total} ${total === 1 ? "conversation" : "conversations"}`,
   allTags: "all",
-  backToProjects: "← Projects",
   sheetKicker: (year) => (year ? `Project · ${year}` : "Project"),
 };
