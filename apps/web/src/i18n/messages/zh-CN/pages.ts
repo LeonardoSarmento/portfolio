@@ -1,7 +1,8 @@
 import type { Messages } from "../pt-BR";
 
 export const pages: Messages["pages"] = {
-  about: "Leonardo Sarmento · 软件开发工程师",
+  about: "Leonardo Sarmento · 自由职业软件工程师",
+  postsDescription: "Leonardo Sarmento 关于 React、TypeScript、移动开发和软件架构的笔记与文章。",
   archive: "归档 · Leonardo Sarmento",
   contact: "联系",
   resume: "简历",
@@ -10,7 +11,7 @@ export const pages: Messages["pages"] = {
   contactDescription: "联系 Leonardo Sarmento：合作提议、问题或只是打个招呼。回复会通过电子邮件发送。",
   resumeDescription: "软件开发者 Leonardo Sarmento 的简历：经验、教育、项目和技术。",
   projectsDescription: "Leonardo Sarmento 的项目与案例研究：每个项目的问题、技术栈和成果。",
-  aboutDescription: "Leonardo Sarmento，巴西维多利亚的软件开发者：背景、经验和教育。",
+  aboutDescription: "Leonardo Sarmento，巴西维多利亚的自由职业软件工程师：网页与移动端、经验、教育和合作方式。",
   login: "登录",
   postNotFound: "未找到这篇文章",
   postNotFoundHint: "地址可能已更改，或这篇文章已变为草稿。",

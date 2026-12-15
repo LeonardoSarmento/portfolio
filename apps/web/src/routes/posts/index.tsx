@@ -2,6 +2,7 @@ import { createFileRoute, useSearch } from "@tanstack/react-router";
 
 import { PostsLanding } from "@/components/posts/posts-landing";
 import { Inbox } from "@/components/posts/inbox";
+import { pageHead } from "@/lib/page-head";
 import { parseVista } from "@/lib/library";
 import type { Vista } from "@/lib/library";
 import { listPostsOptions, parseListSearch } from "@/lib/posts";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/posts/")({
     ...parseListSearch(s),
     vista: parseVista(s.vista),
   }),
+  head: pageHead("nav.posts", "pages.postsDescription"),
   loader: ({ context }) =>
     context.queryClient.ensureQueryData(listPostsOptions(context.trpc)),
   component: Home,

@@ -1,7 +1,8 @@
 import type { Messages } from "../pt-BR";
 
 export const pages: Messages["pages"] = {
-  about: "Leonardo Sarmento · Software Developer",
+  about: "Leonardo Sarmento · Freelance Software Engineer",
+  postsDescription: "Notes and articles by Leonardo Sarmento on React, TypeScript, mobile and software architecture.",
   archive: "Archive · Leonardo Sarmento",
   contact: "Contact",
   resume: "Résumé",
@@ -10,7 +11,7 @@ export const pages: Messages["pages"] = {
   contactDescription: "Get in touch with Leonardo Sarmento: a proposal, a question or just a hello. Replies arrive by e-mail.",
   resumeDescription: "Résumé of Leonardo Sarmento, software developer: experience, education, projects and technologies.",
   projectsDescription: "Projects and case studies by Leonardo Sarmento: the problem, the stack and the result of each.",
-  aboutDescription: "Leonardo Sarmento, software developer in Vitória, Brazil: background, experience and education.",
+  aboutDescription: "Leonardo Sarmento, freelance software engineer in Vitória, Brazil: web and mobile, experience, education and how to hire.",
   login: "Sign in",
   postNotFound: "Post not found",
   postNotFoundHint: "The address may have changed, or the post became a draft.",

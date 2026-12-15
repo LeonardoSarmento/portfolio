@@ -64,6 +64,8 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       {
         title: t("brand.title"),
       },
+      // Google Search Console: proves the site is the owner's. Only when `VITE_GOOGLE_SITE_VERIFICATION` is set (a DNS record works too).
+      ...(import.meta.env.VITE_GOOGLE_SITE_VERIFICATION ? [{ name: "google-site-verification", content: String(import.meta.env.VITE_GOOGLE_SITE_VERIFICATION) }] : []),
       // Description and social card of the site; a page with its own (a post) overrides them.
       ...pageMeta({ title: t("brand.title"), description: t("brand.description"), path: leaf.pathname, locale, siteName: t("brand.name") }),
     ],
@@ -83,7 +85,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       { children: THEME_HEAD_SCRIPT },
       { children: SPLASH_HEAD_SCRIPT },
       { children: SIDEBAR_HEAD_SCRIPT },
-      siteJsonLd({ name: t("brand.name"), description: t("brand.description"), locale }),
+      siteJsonLd({ name: t("brand.name"), description: t("brand.description"), locale, jobTitle: t("brand.jobTitle"), offer: t("brand.offer") }),
     ],
     };
   },

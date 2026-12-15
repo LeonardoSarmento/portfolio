@@ -1,5 +1,6 @@
 export const pages = {
-  about: "Leonardo Sarmento · Desenvolvedor de Software",
+  about: "Leonardo Sarmento · Engenheiro de Software Freelancer",
+  postsDescription: "Notas e artigos de Leonardo Sarmento sobre React, TypeScript, mobile e arquitetura de software.",
   archive: "Arquivo · Leonardo Sarmento",
   contact: "Contato",
   resume: "Currículo",
@@ -8,7 +9,7 @@ export const pages = {
   contactDescription: "Fale com Leonardo Sarmento: proposta, dúvida ou só um oi. A resposta chega por e-mail.",
   resumeDescription: "Currículo de Leonardo Sarmento, desenvolvedor de software: experiência, formação, projetos e tecnologias.",
   projectsDescription: "Projetos e estudos de caso de Leonardo Sarmento: o problema, a stack e o resultado de cada um.",
-  aboutDescription: "Leonardo Sarmento, desenvolvedor de software em Vitória, ES: trajetória, experiência e formação.",
+  aboutDescription: "Leonardo Sarmento, engenheiro de software freelancer em Vitória, ES: web e mobile, experiência, formação e como contratar.",
   login: "Entrar",
   postNotFound: "Post não encontrado",
   postNotFoundHint: "O endereço pode ter mudado, ou o post virou rascunho.",

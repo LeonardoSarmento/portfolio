@@ -44,8 +44,14 @@ export function jsonLd(data: Record<string, unknown>) {
   return { type: "application/ld+json", children: JSON.stringify(data).replaceAll("<", "\\u003c") };
 }
 
-/** Who the site is about and what it is: on every page, so a crawler or an AI assistant can name the author. */
-export function siteJsonLd(options: { name: string; description: string; locale: Locale }) {
+/** What the author works with, for `knowsAbout`: the same stack the About page and the case studies name. */
+export const KNOWS_ABOUT = ["React", "React Native", "Expo", "TypeScript", "Node.js", "REST APIs", "TanStack Query", "TanStack Router", "Redux Toolkit", "Frontend architecture", "Offline-first apps", "Bluetooth (BLE) integration", "BPMN"];
+
+/**
+ * Who the site is about and what it is: on every page, so a crawler or an AI assistant can name the author and
+ * knows the author takes freelance work (`ProfessionalService`).
+ */
+export function siteJsonLd(options: { name: string; description: string; locale: Locale; jobTitle: string; offer: string }) {
   return jsonLd({
     "@context": "https://schema.org",
     "@graph": [
@@ -54,8 +60,27 @@ export function siteJsonLd(options: { name: string; description: string; locale:
         "@id": `${SITE_URL}/#author`,
         name: options.name,
         url: SITE_URL,
-        jobTitle: "Software Developer",
+        jobTitle: options.jobTitle,
+        description: options.description,
         image: SOCIAL_IMAGE.url,
+        address: { "@type": "PostalAddress", addressLocality: "Vitória", addressRegion: "ES", addressCountry: "BR" },
+        knowsAbout: KNOWS_ABOUT,
+        knowsLanguage: ["pt-BR", "en"],
+        sameAs: SAME_AS,
+      },
+      {
+        "@type": "ProfessionalService",
+        "@id": `${SITE_URL}/#service`,
+        name: `${options.name} · ${options.jobTitle}`,
+        url: SITE_URL,
+        description: options.offer,
+        image: SOCIAL_IMAGE.url,
+        provider: { "@id": `${SITE_URL}/#author` },
+        founder: { "@id": `${SITE_URL}/#author` },
+        areaServed: ["Brazil", "Worldwide"],
+        availableLanguage: ["pt-BR", "en"],
+        serviceType: ["Web application development", "Mobile application development", "Frontend architecture", "API integration"],
+        contactPoint: { "@type": "ContactPoint", contactType: "sales", url: `${SITE_URL}/contato`, availableLanguage: ["pt-BR", "en"] },
         sameAs: SAME_AS,
       },
       {
@@ -68,6 +93,36 @@ export function siteJsonLd(options: { name: string; description: string; locale:
         publisher: { "@id": `${SITE_URL}/#author` },
       },
     ],
+  });
+}
+
+/** A trail of pages (Home > Projects > one project), for the path Google shows under the result. `path`s have no language prefix. */
+export function breadcrumbJsonLd(items: Array<{ name: string; path: string }>, locale: Locale) {
+  return jsonLd({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({ "@type": "ListItem", position: index + 1, name: item.name, item: `${SITE_URL}${joinLocale(item.path, locale)}` })),
+  });
+}
+
+/** One case study: a `SoftwareSourceCode` when it has a public repository, a `CreativeWork` otherwise. */
+export function projectJsonLd(project: { slug: string; title: string; summary: string; date: string; stack: Array<string>; repo?: string; demo?: string; cover?: string; locale: Locale }) {
+  const image = project.cover ? (project.cover.startsWith("/") ? `${SITE_URL}${project.cover}` : project.cover) : SOCIAL_IMAGE.url;
+  return jsonLd({
+    "@context": "https://schema.org",
+    "@type": project.repo ? "SoftwareSourceCode" : "CreativeWork",
+    name: project.title,
+    headline: project.title,
+    description: project.summary,
+    url: `${SITE_URL}${joinLocale(`/projetos/${project.slug}`, project.locale)}`,
+    image,
+    dateCreated: project.date || undefined,
+    keywords: project.stack.length > 0 ? project.stack.join(", ") : undefined,
+    codeRepository: project.repo,
+    sameAs: project.demo,
+    // Case studies are written in Portuguese whatever the language of the page.
+    inLanguage: "pt-BR",
+    author: { "@id": `${SITE_URL}/#author` },
   });
 }
 
