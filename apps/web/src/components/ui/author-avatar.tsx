@@ -1,5 +1,5 @@
 import { Image } from "@portfolio/ui/components/image";
-import { usePortrait } from "@/lib/settings";
+import { portraitSources, usePortrait } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 
 /**
@@ -12,6 +12,8 @@ export function AuthorAvatar({ size = 40, className }: { size?: number; classNam
   return (
     <Image
       src={portrait}
+      sizes={`${size}px`}
+      sources={portraitSources(portrait)}
       alt=""
       width={size}
       height={size}

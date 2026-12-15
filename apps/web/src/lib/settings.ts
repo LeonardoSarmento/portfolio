@@ -4,6 +4,12 @@ import type { TRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import type { AvatarDefinition } from "open-bot-avatar";
 
 import defaultPortrait from "@/assets/leonardo-avatar.jpg";
+import portrait96Avif from "@/assets/leonardo-avatar-96.avif";
+import portrait96Webp from "@/assets/leonardo-avatar-96.webp";
+import portrait192Avif from "@/assets/leonardo-avatar-192.avif";
+import portrait192Webp from "@/assets/leonardo-avatar-192.webp";
+import portrait320Avif from "@/assets/leonardo-avatar-320.avif";
+import portrait320Webp from "@/assets/leonardo-avatar-320.webp";
 import { DEFAULT_LOCALE } from "@/i18n/config";
 import type { Locale } from "@/i18n/config";
 import { useI18n } from "@/i18n/react";
@@ -90,6 +96,17 @@ export function useProfile(): Profile {
 /** The face used for the author: the photo sent in the settings, or the one bundled with the site. */
 export function usePortrait(): string {
   return useSiteSettings()?.avatarUrl ?? defaultPortrait;
+}
+
+/** AVIF and WebP encodings of the bundled portrait (scripts/otimizar-capas.mjs), by width. A portrait sent in the settings has none. */
+export function portraitSources(portrait: string): Array<{ type: string; srcSet: string }> | undefined {
+  if (portrait !== defaultPortrait) {
+    return undefined;
+  }
+  return [
+    { type: "image/avif", srcSet: `${portrait96Avif} 96w, ${portrait192Avif} 192w, ${portrait320Avif} 320w` },
+    { type: "image/webp", srcSet: `${portrait96Webp} 96w, ${portrait192Webp} 192w, ${portrait320Webp} 320w` },
+  ];
 }
 
 export const DEFAULT_COMPANION_COLOR = "#4ade80";
