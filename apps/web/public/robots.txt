@@ -6,17 +6,20 @@ Disallow: /mensagens
 Disallow: /rascunhos
 Disallow: /analytics
 Disallow: /configuracoes
+Disallow: /design
 Disallow: /en/dashboard
 Disallow: /en/escrever
 Disallow: /en/mensagens
 Disallow: /en/rascunhos
 Disallow: /en/analytics
 Disallow: /en/configuracoes
+Disallow: /en/design
 Disallow: /zh/dashboard
 Disallow: /zh/escrever
 Disallow: /zh/mensagens
 Disallow: /zh/rascunhos
 Disallow: /zh/analytics
 Disallow: /zh/configuracoes
+Disallow: /zh/design
 
 Sitemap: https://leosarmento.com/sitemap.xml
