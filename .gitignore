@@ -64,3 +64,6 @@ proof/critica/
 # test output
 playwright-report/
 test-results/
+
+# HyperFrames working files
+design/splash-hyperframes/.hyperframes/

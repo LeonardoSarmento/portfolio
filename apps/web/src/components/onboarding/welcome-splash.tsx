@@ -4,8 +4,8 @@ import { useT } from "@/i18n/react";
 import { AmbientBackground } from "@/components/layout/ambient";
 import { LOCALES, LOCALE_INFO } from "@/i18n/config";
 import { markSeen } from "@/lib/first-visit";
-import { MiniDesktop, MiniPhone, Wax } from "@/components/onboarding/splash-art";
-import { css } from "@/components/onboarding/welcome-splash-css";
+import { Wax } from "@/components/onboarding/splash-art";
+import { SPLASH_TIMING, css } from "@/components/onboarding/welcome-splash-css";
 import { useProfile } from "@/lib/settings";
 
 // The first visit opens on a letter. The site is a portfolio shaped like an inbox, so the welcome is
@@ -13,6 +13,11 @@ import { useProfile } from "@/lib/settings";
 // background as the site. Breaking the seal opens the flap, the letter rises, and the letter is a
 // small, faithful picture of the portfolio itself: it grows to exactly the size of the screen and the
 // real page is under it (the hand-off is 1:1, nothing jumps).
+//
+// The hand-off is the real page, not a picture of it: when the letter has risen, the page itself (the first element of
+// <body>) is placed over the letter, at the letter's exact rectangle, and grows to `transform: none`. Nothing is scaled up
+// from a bitmap (so nothing is blurry) and nothing is swapped at the end (so nothing pops). The timings are
+// SPLASH_TIMING, taken from the HyperFrames animatic in design/splash-hyperframes.
 //
 // Techniques borrowed from MengTo/Skills: the wax seal with a pressed mark and a rolled rim
 // ("sculpt-wax-seals"), a 1:1 hand-off from the miniature to the live page ("3d-floorplan-intro"),
@@ -38,10 +43,12 @@ export function WelcomeSplash() {
   const profile = useProfile();
   const root = useRef<HTMLDivElement>(null);
   const letter = useRef<HTMLDivElement>(null);
+  const screen = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>("closed");
   const [active, setActive] = useState(true);
   const [layout, setLayout] = useState<Layout>("desktop");
   const timers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const grown = useRef<{ page: HTMLElement; before: [string, string, string, string] } | null>(null);
 
   // Seen already (the head script did not flag the page): nothing to show, nothing to keep.
   useEffect(() => {
@@ -52,9 +59,20 @@ export function WelcomeSplash() {
   // The miniature is drawn at the screen's real size (1360×800 or 390×844) and scaled to fit the letter.
   useEffect(() => {
     const fit = () => {
-      const stage = Math.min(layout === "phone" ? 340 : 380, window.innerWidth * 0.86);
-      const letterWidth = stage * (layout === "phone" ? 0.25 : 0.86);
-      root.current?.style.setProperty("--k", String(letterWidth / (layout === "phone" ? 390 : 1360)));
+      const stage = Math.min(layout === "phone" ? 340 : 380, window.innerWidth * 0.86, window.innerHeight * 0.62);
+      const host = root.current;
+      if (!host) {return;}
+      // The letter has the screen's own proportions, so the page fits it 1:1, and it is as wide as the envelope can hold:
+      // at most 86% of its width and at most 88% of its height (a tall screen gives a narrower letter, never one that sticks out).
+      const ratio = window.innerHeight / window.innerWidth;
+      const share = Math.min(0.86, (0.64 * 0.88) / ratio);
+      const letterWidth = stage * share;
+      host.style.setProperty("--pw", String(share));
+      // The miniature is the screen's own size and shape, so the letter has the screen's proportions and the page fits it 1:1.
+      host.style.setProperty("--vw", `${window.innerWidth}px`);
+      host.style.setProperty("--vh", `${window.innerHeight}px`);
+      host.style.setProperty("--ar", String(window.innerHeight / window.innerWidth));
+      host.style.setProperty("--k", String(letterWidth / window.innerWidth));
     };
     fit();
     window.addEventListener("resize", fit);
@@ -63,31 +81,92 @@ export function WelcomeSplash() {
 
   const finish = () => {
     timers.current.forEach(clearTimeout);
+    // The page is back to its own place: drop the hand-off's temporary styles (it already is where it ends, nothing moves).
+    if (grown.current) {
+      const { page, before } = grown.current;
+      grown.current = null;
+      page.getAnimations().forEach((running) => running.cancel());
+      // Back to what the page had before (nothing, today), not to a blank slate.
+      [page.style.position, page.style.zIndex, page.style.transformOrigin, page.style.backgroundColor] = before;
+    }
     setPhase("done");
     markSeen("splash");
     delete document.documentElement.dataset.splash;
     timers.current = [setTimeout(() => setActive(false), 260)];
   };
 
+  // The page: the first thing in <body> that is not the splash and fills the screen.
+  const pageRoot = () =>
+    [...document.body.children].find((el): el is HTMLElement => el instanceof HTMLElement && el !== root.current && el.tagName !== "SCRIPT" && el.offsetHeight >= window.innerHeight * 0.9) ?? null;
+
+  // The letter has risen: the real page takes its rectangle and grows to the screen.
+  const handOff = () => {
+    const el = letter.current;
+    const host = root.current;
+    const page = pageRoot();
+    const stage = el?.closest(".sp-stage")?.getBoundingClientRect();
+    if (!el || !host || !page || !stage || typeof page.animate !== "function") {
+      // Nothing to hand over to: the envelope just goes away.
+      setPhase("emerging");
+      timers.current.push(setTimeout(finish, 600));
+      return;
+    }
+    // The letter's rectangle once risen, from layout (not from a tilted, moving bitmap): its place in the envelope,
+    // the envelope's float, minus the rise (the letter leaves by 62% of its own height).
+    const floatY = Number.parseFloat(getComputedStyle(host.querySelector(".sp-env") as Element).translate.split(" ")[1] ?? "0") || 0;
+    const x = stage.left + el.offsetLeft;
+    const y = stage.top + el.offsetTop + floatY - el.offsetHeight * 0.62;
+    const k = el.offsetWidth / window.innerWidth;
+    const from = `translate(${x}px, ${y}px) scale(${k})`;
+    const hidden = page.offsetHeight * SPLASH_TIMING.pocket; // still inside the envelope's pocket: not drawn yet
+    const clip = (bottom: number, radius: number) => `inset(0px 0px ${bottom}px 0px round ${radius}px)`;
+    const before: [string, string, string, string] = [page.style.position, page.style.zIndex, page.style.transformOrigin, page.style.backgroundColor];
+    page.style.position = "relative";
+    page.style.zIndex = "101"; // over the envelope (z 100)
+    page.style.transformOrigin = "0 0";
+    // The page is see-through (the body shows behind it): while it is over the envelope it gets the body's own colour, so the envelope is never seen through it.
+    page.style.backgroundColor = getComputedStyle(document.body).backgroundColor;
+    // The page grows over the whole hand-off; the clip that keeps its lower part in the pocket opens early (the envelope
+    // drops away meanwhile), so the envelope is never seen in front of the page.
+    page.animate(
+      [{ clipPath: clip(hidden, 6 / k) }, { clipPath: clip(0, 0) }],
+      { duration: SPLASH_TIMING.grow * SPLASH_TIMING.unclip, easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "both" },
+    );
+    const animation = page.animate(
+      [{ transform: from }, { transform: "translate(0px, 0px) scale(1)" }],
+      { duration: SPLASH_TIMING.grow, easing: SPLASH_TIMING.growEase, fill: "both" },
+    );
+    grown.current = { page, before };
+    setPhase("emerging");
+    animation.finished.then(finish, () => {});
+  };
+
   const open = () => {
     if (phase !== "closed") {return;}
     markSeen("splash"); // a reload in the middle must not show it again
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {finish(); return;}
+    // The letter is a copy of the page as it is right now (same markup, same styles, same photos), drawn at the screen's size
+    // and scaled down: when the real page takes its place the two are the same picture.
+    const page = pageRoot();
+    if (page && screen.current) {
+      const copy = page.cloneNode(true) as HTMLElement;
+      copy.removeAttribute("id");
+      copy.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+      copy.setAttribute("aria-hidden", "true");
+      copy.inert = true;
+      copy.style.cssText = "width:100%;height:100%;pointer-events:none";
+      // cloneNode forgets how far each panel is scrolled (a link such as /#trajetoria opens scrolled): copy it over.
+      const original = [page, ...page.querySelectorAll<HTMLElement>("*")];
+      const twin = [copy, ...copy.querySelectorAll<HTMLElement>("*")];
+      original.forEach((node, i) => {
+        if (node.scrollTop || node.scrollLeft) {twin[i].scrollTop = node.scrollTop; twin[i].scrollLeft = node.scrollLeft;}
+      });
+      screen.current.replaceChildren(copy);
+    }
     setPhase("opening");
-    // Once the letter has risen and everything is still, measure it: the hand-off to the real page is
-    // exact (the miniature's centre goes to the screen's centre and it grows to cover the screen).
     timers.current = [
-      setTimeout(() => {
-        const el = letter.current;
-        if (el && root.current) {
-          const r = el.getBoundingClientRect(); // risen, not yet scaled
-          root.current.style.setProperty("--dx", `${window.innerWidth / 2 - (r.left + r.width / 2)}px`);
-          root.current.style.setProperty("--dy", `${window.innerHeight / 2 - (r.top + r.height / 2)}px`);
-          root.current.style.setProperty("--s", String(Math.max(window.innerWidth / r.width, window.innerHeight / r.height)));
-        }
-        setPhase("emerging");
-      }, 1350),
-      setTimeout(finish, 2450),
+      setTimeout(handOff, SPLASH_TIMING.handOff),
+      setTimeout(finish, SPLASH_TIMING.handOff + SPLASH_TIMING.grow + 1500), // safety net only
     ];
   };
 
@@ -145,7 +224,6 @@ export function WelcomeSplash() {
   };
 
   if (!active) {return null;}
-  const phone = layout === "phone";
     return (
     <div id="splash" ref={root} data-phase={phase} data-layout={layout} role="dialog" aria-modal="true" aria-label={t("onboarding.welcomeLabel")} className="font-ui fixed inset-0 z-[100] flex-col items-center justify-center gap-12 text-foreground">
       <style href="welcome-splash" precedence="default">{css}</style>
@@ -161,9 +239,8 @@ export function WelcomeSplash() {
           <div className="sp-back sp-paper" aria-hidden="true" />
           <div className="sp-lining" aria-hidden="true" />
           <div ref={letter} className="sp-letter" aria-hidden="true">
-            <div className="sp-screen" style={{ transform: "scale(var(--k, .2))" }}>
-              {phone ? <MiniPhone /> : <MiniDesktop />}
-            </div>
+            {/* A copy of the live page is put here when the envelope is opened (see open()): the letter is the site as it is today. */}
+            <div ref={screen} className="sp-screen" style={{ width: "var(--vw, 100vw)", height: "var(--vh, 100vh)", transform: "scale(var(--k, .2))" }} />
           </div>
           <div className="sp-pocket" aria-hidden="true" />
           <div className="sp-crease" aria-hidden="true" />

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      /* Animatic of the welcome envelope (apps/web/src/components/onboarding/welcome-splash*.ts*).
+         The timeline below is the source of truth for the timings and easings; the CSS of the real
+         splash uses the same numbers (see SPLASH_TIMING in welcome-splash-css.ts). */
+      :root {
+        --ground: #0a0a0a;
+        --paper: #e9e3d3;
+        --paper-2: #f1ecdf;
+        --ink: #1a1a17;
+        --lining: #1d6a3e;
+        --signal: #4ade80;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); font-family: "Noto Sans", "Segoe UI", sans-serif; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #aurora { position: absolute; inset: 0; background:
+        radial-gradient(48% 42% at 50% 46%, rgba(74,222,128,.16), transparent 72%),
+        radial-gradient(40% 36% at 92% 4%, rgba(74,222,128,.12), transparent 70%),
+        radial-gradient(40% 36% at 6% 96%, rgba(34,197,94,.10), transparent 70%); }
+      #dots { position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 1.5px, transparent 1.6px); background-size: 36px 36px; }
+      #scrim { position: absolute; inset: 0; }
+      #head { position: absolute; left: 0; right: 0; top: 150px; text-align: center; color: #fff; }
+      #head .chip { display: inline-block; border: 1px solid rgba(74,222,128,.28); background: rgba(74,222,128,.08); color: #86efac; border-radius: 999px; padding: 8px 22px; font-size: 22px; font-weight: 600; }
+      #head h1 { margin-top: 22px; font-size: 64px; font-weight: 800; letter-spacing: -.02em; }
+      #head p { margin-top: 14px; font-size: 26px; color: #9a9a93; }
+
+      #stage { position: absolute; left: 580px; top: 390px; width: 760px; height: 487px; perspective: 1700px; }
+      #shadow { position: absolute; left: 6%; right: 6%; bottom: -44px; height: 60px; border-radius: 50%; background: rgba(0,0,0,.75); filter: blur(28px); }
+      #env { position: absolute; inset: 0; transform-style: preserve-3d; }
+      .paper { background-color: var(--paper); }
+      #back { position: absolute; inset: 0; border-radius: 22px; z-index: 0; box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+      #lining { position: absolute; left: 0; right: 0; top: 0; height: 54%; border-radius: 22px 22px 0 0; background: repeating-linear-gradient(135deg, var(--lining) 0 6px, #14502d 6px 12px); }
+      #letter { position: absolute; z-index: 2; left: 7%; width: 86%; bottom: 7%; aspect-ratio: 1.7; border-radius: 10px; overflow: hidden; background: var(--ground); box-shadow: 0 0 0 1px #2e2e2e, 0 12px 32px rgba(0,0,0,.35); transform-origin: 50% 50%; }
+      /* the letter's face is drawn at the final size (1920x1080) and scaled down: it ends at scale 1, crisp */
+      #face { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: var(--ground); color: #f4f4f1; }
+      #face .top { height: 70px; border-bottom: 1px solid #1f1f1f; background: #0f0f0f; display: flex; align-items: center; justify-content: center; }
+      #face .top i { width: 38px; height: 38px; border-radius: 10px; background: var(--signal); }
+      #face .cols { display: flex; height: 1010px; }
+      #face .rail { width: 380px; border-right: 1px solid #1f1f1f; background: #0d0d0d; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+      #face .rail b { font-size: 26px; } #face .rail span { height: 56px; border-radius: 12px; padding: 14px 18px; font-size: 24px; color: #a1a19a; }
+      #face .rail .on { background: #1b1b1b; color: #fff; }
+      #face .list { width: 560px; border-right: 1px solid #1f1f1f; padding: 28px; font-size: 24px; display: flex; flex-direction: column; gap: 10px; }
+      #face .list .sel { border-left: 5px solid var(--signal); background: #161616; padding: 22px; }
+      #face .read { flex: 1; padding: 56px 72px; }
+      #face .banner { height: 380px; border-radius: 28px; background: linear-gradient(135deg, #14532d 0%, #0a2e18 45%, #0a0a0a 100%); padding: 56px; display: flex; align-items: flex-end; gap: 44px; }
+      #face .avatar { width: 200px; height: 200px; border-radius: 50%; background: #3b6b53; border: 6px solid #0a0a0a; }
+      #face .name { font-size: 84px; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
+      #face .text { margin-top: 48px; font-family: Georgia, serif; font-size: 34px; line-height: 1.55; color: #e7e7e2; }
+      #pocket { position: absolute; inset: 0; z-index: 3; border-radius: 22px; clip-path: polygon(0 0, 50% 53%, 100% 0, 100% 100%, 0 100%); background: linear-gradient(115deg, rgba(0,0,0,.07), transparent 40%), var(--paper-2); }
+      #address { position: absolute; z-index: 4; left: 9%; bottom: 10%; color: var(--ink); }
+      #address b { display: block; font-size: 38px; font-weight: 800; } #address span { display: block; margin-top: 4px; font-size: 20px; color: #55524a; }
+      #flap { position: absolute; left: 0; right: 0; top: 0; height: 54%; z-index: 5; transform-style: preserve-3d; transform-origin: 50% 0; }
+      #flap i { position: absolute; inset: 0; backface-visibility: hidden; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+      #flap .face { background: linear-gradient(to bottom, rgba(255,255,255,.35), rgba(0,0,0,.07)), var(--paper); }
+      #flap .under { transform: rotateX(180deg); background: repeating-linear-gradient(135deg, var(--lining) 0 6px, #14502d 6px 12px); }
+      #seal { position: absolute; z-index: 7; left: 50%; top: 50%; width: 21%; aspect-ratio: 1; margin: -10.5% 0 0 -10.5%; }
+      #seal b { position: absolute; top: 0; bottom: 0; width: 50%; background: radial-gradient(circle at 40% 32%, #58c27d, #228448 55%, #0d4425); }
+      #seal .l { left: 0; border-radius: 80px 0 0 80px; } #seal .r { right: 0; border-radius: 0 80px 80px 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+      <div id="scrim" class="clip" data-start="0" data-duration="3" data-track-index="0"><div id="aurora"></div><div id="dots"></div></div>
+      <div id="head" class="clip" data-start="0" data-duration="3" data-track-index="1">
+        <span class="chip">● 1 nova mensagem</span>
+        <h1>Bem-vindo ao meu portfólio</h1>
+        <p>Desenvolvedor de Software · React, React Native e TypeScript</p>
+      </div>
+      <div id="stage" class="clip" data-start="0" data-duration="3" data-track-index="2">
+        <div id="shadow"></div>
+        <div id="env">
+          <div id="back" class="paper"></div>
+          <div id="lining"></div>
+          <div id="letter">
+            <div id="face">
+              <div class="top"><i></i></div>
+              <div class="cols">
+                <div class="rail"><b>Leonardo Sarmento</b><span>Posts</span><span>Projetos</span><span class="on">Sobre</span><span>Contato</span><span>Arquivo</span></div>
+                <div class="list"><b style="font-size:30px">Sobre</b><div class="sel"><b>Oi, eu sou o Leonardo</b></div><div style="padding:22px"><b>Currículo</b></div></div>
+                <div class="read"><div class="banner"><div class="avatar"></div><div><div class="name">Leonardo<br />Sarmento</div></div></div><div class="text">Engenheiro de software full-stack, com foco em React, React Native, TypeScript e NestJS.</div></div>
+              </div>
+            </div>
+          </div>
+          <div id="pocket"></div>
+          <div id="address"><b>Para você</b><span>De Leonardo Sarmento · Portfólio</span></div>
+          <div id="flap"><i class="face"></i><i class="under"></i></div>
+          <div id="seal"><b class="l"></b><b class="r"></b></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      // Numbers shared with apps/web (SPLASH_TIMING). Seconds.
+      const T = { seal: 0, flap: 0.1, rise: 0.5, grow: 0.9, growDur: 1.05 }; // handOff 900 ms, grow 1050 ms = SPLASH_TIMING
+      const tl = gsap.timeline({ paused: true });
+      const L = document.querySelector("#letter");
+      const face = document.querySelector("#face");
+      const lw = 760 * 0.86;                       // letter width in the envelope
+      const k = lw / 1920;                         // the face is drawn at 1920x1080 and starts at k
+      gsap.set(face, { scale: k });
+      gsap.set("#flap", { transformPerspective: 1700 });
+
+      // 0. paper rests: the address is written (handled by the real splash), the envelope floats
+      tl.fromTo("#env", { y: 0 }, { y: -6, duration: 0.5, ease: "sine.inOut" }, 0);
+
+      // 1. the seal breaks and falls, the flap opens
+      tl.to("#seal .l", { x: -26, y: 34, rotation: -24, duration: 0.5, ease: "power2.in" }, T.seal)
+        .to("#seal .r", { x: 26, y: 40, rotation: 20, duration: 0.5, ease: "power2.in" }, T.seal)
+        .to("#seal", { opacity: 0, duration: 0.35, ease: "none" }, T.seal + 0.18)
+        .to("#head", { opacity: 0, duration: 0.26, ease: "power1.out" }, T.seal)
+        .to("#address", { opacity: 0, duration: 0.2, ease: "none" }, T.seal)
+        .to("#flap", { rotationX: 180, duration: 0.6, ease: "power4.out" }, T.flap)
+        .set("#flap", { zIndex: 1 }, T.flap + 0.28);
+
+      // 2. the letter rises out of the envelope (62% of its own height) ...
+      const rise = -(lw / 1.7) * 0.62;
+      tl.to(L, { y: rise, duration: 0.62, ease: "power3.out" }, T.rise);
+
+      // 3. ... and, without stopping, flies to the centre of the screen and grows to the screen's size (1:1).
+      const cx = 1920 / 2 - (580 + 380);           // screen centre minus the letter's centre (x)
+      const cy = 1080 / 2 - (390 + 487 - 487 * 0.07 - (lw / 1.7) / 2 + rise); // y of the risen letter's centre
+      const s = Math.max(1920 / lw, 1080 / (lw / 1.7));
+      tl.set(L, { zIndex: 9 }, T.grow)
+        .to(L, { x: cx, y: rise + cy, scale: s, borderRadius: 0, duration: T.growDur, ease: "power3.inOut" }, T.grow) // app: cubic-bezier(0.45, 0, 0.1, 1)
+        .to("#back, #pocket, #lining, #flap, #shadow", { opacity: 0, y: "+=26", duration: 0.4, ease: "power2.out" }, T.grow)
+        .to("#scrim", { opacity: 0, duration: 0.6, ease: "none" }, T.grow + 0.5)
+        ;
+      // 4. in the app the letter IS the real page (it ends at transform: none), so there is nothing to cross-fade:
+      // the animatic ends holding the full screen, which is the page ready to use.
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
