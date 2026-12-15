@@ -37,7 +37,7 @@ export function AboutSignature({ contacts }: { contacts: Array<AboutContact> }) 
                 <b className="block font-semibold">{c.label}</b>
                 <span className="text-dim block truncate text-xs">{c.value}</span>
               </span>
-              <span aria-hidden="true" className="text-dim">↗</span>
+              <span aria-hidden="true" className="text-dim">↗︎</span>
             </a>
           </li>
         ))}

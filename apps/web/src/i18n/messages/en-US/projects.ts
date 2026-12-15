@@ -1,8 +1,8 @@
 import type { Messages } from "../pt-BR";
 
 export const projects: Messages["projects"] = {
-  demo: "Demo ↗",
-  code: "Code ↗",
+  demo: "Demo ↗︎",
+  code: "Code ↗︎",
   live: "Live",
   role: "Role",
   year: "Year",
@@ -12,8 +12,8 @@ export const projects: Messages["projects"] = {
   fact: "Fact sheet",
   stack: "Stack",
   readCase: "Read the case study",
-  demoShort: "Demo ↗",
-  github: "GitHub ↗",
+  demoShort: "Demo ↗︎",
+  github: "GitHub ↗︎",
   intro: (count) => (count === 1 ? "The project has a story behind it. Pick it to see the result." : `Each of the ${count} projects has a story behind it. Pick one to see the result.`),
   introEmpty: "The projects are still on their way.",
   all: "All projects",

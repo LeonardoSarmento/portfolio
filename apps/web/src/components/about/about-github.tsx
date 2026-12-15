@@ -11,7 +11,7 @@ export function AboutGithub() {
     <section id="github" className="scroll-mt-6" aria-label={t("about.sectionGithub")}>
       <div className="mb-4 flex items-baseline">
         <h2 className={`${section} mb-0 flex-1`}>{t("about.sectionGithub")}</h2>
-        {ABOUT.links.github ? <a href={ABOUT.links.github} target="_blank" rel="noopener noreferrer" className="text-signal-soft text-[13px] hover:underline">@{github.user} ↗</a> : null}
+        {ABOUT.links.github ? <a href={ABOUT.links.github} target="_blank" rel="noopener noreferrer" className="text-signal-soft text-[13px] hover:underline">@{github.user} ↗︎</a> : null}
       </div>
       <div className="border-line bg-card mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-[14px] border px-5 py-4">
         <div><b className="font-display text-2xl font-extrabold tabular-nums">{github.publicRepos}</b> <span className="text-dim text-[13px]">{t("about.publicRepos")}</span></div>

@@ -1,8 +1,8 @@
 import type { Messages } from "../pt-BR";
 
 export const projects: Messages["projects"] = {
-  demo: "演示 ↗",
-  code: "代码 ↗",
+  demo: "演示 ↗︎",
+  code: "代码 ↗︎",
   live: "已上线",
   role: "角色",
   year: "年份",
@@ -12,8 +12,8 @@ export const projects: Messages["projects"] = {
   fact: "项目信息",
   stack: "技术栈",
   readCase: "阅读案例分析",
-  demoShort: "演示 ↗",
-  github: "GitHub ↗",
+  demoShort: "演示 ↗︎",
+  github: "GitHub ↗︎",
   intro: (count) => `这 ${count} 个项目背后都有一段故事。选一个看看成果。`,
   introEmpty: "项目即将上线。",
   all: "所有项目",
