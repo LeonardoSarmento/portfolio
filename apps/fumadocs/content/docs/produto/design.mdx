@@ -27,7 +27,7 @@ As cores vêm do preset do shadcn `bkE7dwYTo` (estilo `ui-sdk-mira`) e vivem com
 | Texto sobre o acento | `--primary-foreground` | `oklch(0.982 0.018 155.826)` |
 | Erro | `--destructive` | `oklch(0.577 0.245 27.325)` |
 
-O site hoje renderiza só no tema escuro (`className="dark"` em `__root.tsx`). Tema claro é uma [decisão em aberto](/docs/decisoes/em-aberto).
+O tema padrão é o escuro; o visitante alterna entre claro, escuro e o do dispositivo no menu de tema (`lib/theme.ts`). O script do `<head>` aplica a classe `dark` antes da primeira pintura.
 
 <Callout type="warn" title="Hex dos protótipos">
   Os protótipos do canvas usam hex aproximados (fundo `#0a0a0a`, acento `#4ade80`) porque não leem as variáveis do projeto. Ao implementar, troque pelos tokens.
@@ -43,9 +43,7 @@ O site hoje renderiza só no tema escuro (`className="dark"` em `__root.tsx`). T
 
 Conteúdo em Markdown é renderizado dentro de `typeset typeset-docs max-w-[42em]`. O preset `.typeset-docs` fixa tamanho de 15 px, entrelinha de 1,6 e fluxo de 1 em. Detalhes em [ADR 0005](/docs/decisoes/produto-e-stack/0005-typeset-e-fontes).
 
-<Callout type="warn" title="Lacuna conhecida">
-  O preset declara `--font-sans: "Inter Variable"` mas a fonte não é importada, então a interface cai no sans-serif do sistema. Importe `@fontsource-variable/inter` ou troque a variável antes de refinar a tipografia da interface.
-</Callout>
+`--font-sans` aponta para Noto Sans Variable (com a fonte de reserva ajustada), a mesma da interface compacta: o corpo do site nunca cai no sans-serif do sistema.
 
 Texto: títulos com `text-wrap: balance` e tracking de −0,02 em, parágrafos com `text-wrap: pretty`, números com `tabular-nums`.
 

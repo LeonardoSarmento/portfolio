@@ -33,7 +33,7 @@ const aliases: Record<string, string> = {
 export const highlightMarkdownCode: CodeHighlighter = (code, lang, options) =>
   base(code, lang ? (aliases[lang.toLowerCase()] ?? lang) : lang, options);
 
-// The site is dark only (`className="dark"` on <html>); the light theme is the fallback.
+// The default theme is dark but the visitor can switch (lib/theme.ts); the light theme is the fallback here.
 export const markdownThemeCss = createThemeCss({
   light: githubLightTheme,
   dark: githubDarkTheme,
