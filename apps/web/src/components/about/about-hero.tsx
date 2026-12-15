@@ -18,23 +18,23 @@ export function AboutHero({ contacts, stats }: { contacts: Array<AboutContact>; 
         {/* Hero: the cover carries the name, so the avatar, the name and the text share one left edge. */}
         <div
           data-testid="about-cover"
-          className="dark text-foreground border-line relative flex min-h-[260px] flex-col justify-end overflow-hidden rounded-[18px] border bg-[linear-gradient(135deg,#14532d_0%,#0a2e18_45%,#0a0a0a_100%)] p-6 md:min-h-[300px] md:p-8"
+          className="dark text-foreground border-line relative flex min-h-[260px] flex-col justify-end overflow-hidden rounded-[18px] border bg-[linear-gradient(135deg,#14532d_0%,#0a2e18_45%,#0a0a0a_100%)] p-6 @xl:min-h-[300px] @xl:p-8"
         >
           <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] bg-[length:32px_32px] [mask-image:linear-gradient(to_bottom,black,transparent_90%)]" />
           <div aria-hidden="true" className="absolute -top-24 -right-16 size-72 rounded-full bg-[radial-gradient(circle,rgba(74,222,128,0.25),transparent_70%)]" />
-          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:gap-6">
+          <div className="relative flex flex-col gap-5 @xl:flex-row @xl:items-end @xl:gap-6">
             <span className="bg-background border-background flex-none self-start rounded-full border-4 shadow-[0_10px_40px_rgba(0,0,0,0.45)]">
               <AuthorAvatar size={128} />
             </span>
             <div className="min-w-0 pb-1">
-              <h1 className="font-display m-0 mb-2.5 text-[40px] leading-[1.05] font-extrabold tracking-tight text-balance md:text-[52px]">{profile.name}</h1>
-              <p className="text-soft m-0 mb-3 text-base md:text-lg"><Known value={profile.tagline} placeholder={t("about.phTagline")} /></p>
+              <h1 className="font-display m-0 mb-2.5 text-[40px] leading-[1.05] font-extrabold tracking-tight text-balance @2xl:text-[52px]">{profile.name}</h1>
+              <p className="text-soft m-0 mb-3 text-base @xl:text-lg"><Known value={profile.tagline} placeholder={t("about.phTagline")} /></p>
               <div data-testid="availability" className="text-signal-softer inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
                 <span className="inline-flex items-center gap-2">
                   <span aria-hidden="true" className="bg-signal size-2 rounded-full" />
                   {t("contact.availableFor", "")}<Known value={profile.availableFor} placeholder={t("about.phAvailable")} />
                 </span>
-                <span aria-hidden="true" className="text-faint max-sm:hidden">·</span>
+                <span aria-hidden="true" className="text-faint @max-xl:hidden">·</span>
                 <span className="text-dim"><Known value={profile.city} placeholder={t("about.phCity")} /></span>
               </div>
             </div>

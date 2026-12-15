@@ -71,7 +71,7 @@ export function MobileDrawer() {
   // A modal drawer hidden by `md:hidden` would still hold the page: growing past the phone breakpoint with the drawer
   // open closes it.
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 64rem)");
+    const wide = window.matchMedia("(min-width: 72rem)");
     const onChange = () => wide.matches && closeDrawer();
     wide.addEventListener("change", onChange);
     return () => wide.removeEventListener("change", onChange);

@@ -1,10 +1,10 @@
 @import "@portfolio/ui/globals.css";
 
-/* The frame (sidebar + list + reading column) needs about 1024 px: below it, a tablet in portrait gets the
+/* The frame (sidebar + list + reading column) needs about 1150 px (an iPad Pro 13" in portrait is 1032): below it, a tablet in portrait gets the
    phone layout (top bar, drawer, one column at a time) instead of three squeezed columns. `md:` in this app
-   means "has room for the side navigation"; keep the JS media queries (63.99rem) in step with it. */
+   means "has room for the side navigation"; keep the JS media queries (71.99rem) in step with it. */
 @theme {
-  --breakpoint-md: 64rem;
+  --breakpoint-md: 72rem;
 }
 
 /* The motion curves of the site (Emil Kowalski: the built-in easings are too weak). ease-out for what
@@ -61,7 +61,7 @@ a[data-press] {
   color: var(--body-text);
 }
 /* Phone only: the reader's own font, size and spacing (board 46). */
-@media (max-width: 63.99rem) {
+@media (max-width: 71.99rem) {
   .inbox-prose {
     font-family: var(--reader-font, var(--font-serif));
     font-size: var(--reader-size, 15px);

@@ -89,7 +89,7 @@ function ProjectPageContent({ slug, ficha }: { slug: string; ficha?: true }) {
         }}
       />
       <div className="flex items-start gap-10 px-5 py-8 md:px-12">
-      <article className="max-w-[820px] min-w-0 flex-1">
+      <article className="max-w-[960px] min-w-0 flex-1 max-[1599px]:mx-auto min-[1600px]:max-w-[820px]">
         <h1 className="font-display m-0 mb-5 text-[30px] leading-tight font-extrabold tracking-tight">{project.title}</h1>
         <div className="mb-6 flex items-center gap-3">
           <AuthorAvatar size={40} />

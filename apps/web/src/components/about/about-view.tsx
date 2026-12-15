@@ -88,7 +88,7 @@ export function AboutView() {
         </PageHeader>
         <style href="about-entrance" precedence="default">{entrance}</style>
         <div className="mx-auto flex w-full max-w-[1240px] items-start gap-10 px-5 py-8 md:px-10">
-          <article className="about-enter @container flex min-w-0 max-w-[820px] flex-1 flex-col gap-12">
+          <article className="about-enter @container flex min-w-0 max-w-[960px] flex-1 flex-col gap-12 max-[1599px]:mx-auto min-[1600px]:max-w-[820px]">
             <AboutHero contacts={contacts} stats={stats} />
 
             <AboutWork />

@@ -112,7 +112,7 @@ export function AppSidebar() {
         <div className="flex flex-col items-center gap-2 pt-3.5 pb-2.5">
           <BotAvatar size={34} />
           <NavTip label={t("nav.expand")} hint="B">
-            <button type="button" onClick={toggleSidebar} aria-label={t("nav.expandSidebar")} aria-expanded={false} className="hover:[@media(hover:hover)]:bg-selected text-soft flex size-9 items-center justify-center rounded-lg active:scale-[0.97]">
+            <button type="button" onClick={toggleSidebar} aria-label={t("nav.expandSidebar")} aria-expanded={false} className="max-[1439px]:hidden hover:[@media(hover:hover)]:bg-selected text-soft flex size-9 items-center justify-center rounded-lg active:scale-[0.97]">
               <PathIcon d={ICON.sidebar} />
             </button>
           </NavTip>

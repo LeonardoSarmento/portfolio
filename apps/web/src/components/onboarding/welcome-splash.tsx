@@ -46,7 +46,7 @@ export function WelcomeSplash() {
   // Seen already (the head script did not flag the page): nothing to show, nothing to keep.
   useEffect(() => {
     if (document.documentElement.dataset.splash !== "1") {setActive(false);}
-    setLayout(window.matchMedia("(max-width: 63.99rem)").matches ? "phone" : "desktop");
+    setLayout(window.matchMedia("(max-width: 71.99rem)").matches ? "phone" : "desktop");
   }, []);
 
   // The miniature is drawn at the screen's real size (1360×800 or 390×844) and scaled to fit the letter.
