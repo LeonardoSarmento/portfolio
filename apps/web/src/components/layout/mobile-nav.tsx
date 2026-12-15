@@ -81,7 +81,9 @@ export function MobileDrawer() {
   return (
     // Swipe left to close (the panel follows the finger, the scrim fades with it); swipe right from the left edge of the screen to open.
     <Drawer.Root open={open} onOpenChange={(next) => (next ? openDrawer() : closeDrawer())} swipeDirection="left">
-      <Drawer.SwipeArea className="fixed inset-y-0 left-0 z-40 w-5 md:hidden" />
+      {/* iOS Safari keeps the first ~20 px for its back swipe and cancels pointer events that start on a pannable element,
+          so the strip is wider than that and takes the horizontal pan itself (touch-none). */}
+      <Drawer.SwipeArea className="fixed inset-y-0 left-0 z-40 w-8 touch-none md:hidden" />
       <Drawer.Portal>
         <Drawer.Backdrop className="fixed inset-0 z-50 bg-black/65 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-[260ms] ease-out data-swiping:duration-0 data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--drawer-swipe-strength)*260ms)] md:hidden" />
         <Drawer.Viewport className="fixed inset-0 z-50 flex items-stretch justify-start md:hidden">
